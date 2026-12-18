@@ -92,12 +92,20 @@ No workflow uses cron more often than hourly. Artifacts are retained for at most
 ## 5. One-time settings outside the repository
 
 1. **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**
-   (needed for `dashboard.yml` deploy).
-2. Optional: **Settings -> Actions -> General -> Workflow permissions** can
+   (needed for `dashboard.yml`; without it `actions/configure-pages` fails).
+2. **Settings -> Actions -> General -> Workflow permissions -> Allow GitHub
+   Actions to create and approve pull requests** (needed for `gh pr create`
+   with `GITHUB_TOKEN` in the publish job). The default workflow permission can
    stay at "Read repository contents and packages permissions"; each workflow
    declares the permissions it needs.
 3. If branch protection is enabled on `main`, allow the auto-merge job to merge
    after verification (or keep `main` unprotected for the bot's verified PRs).
+
+Observed on the initial push of commit `7e061ab`: `verification.yml` and
+`formal-proofs.yml` ran green on GitHub; `dashboard.yml` failed at
+`actions/configure-pages` because Pages was not enabled; `research-cycle.yml`
+was not triggered from the founding environment because `workflow_dispatch`
+needs an authenticated token. Exact manual steps: `reports/setup-notes.md`.
 
 ## 6. Incident rule
 

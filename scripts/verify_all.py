@@ -16,11 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from agents.critic import CriticAgent  # noqa: E402
 from experiments.registry import EXPERIMENTS  # noqa: E402
 from mathematics.property_tests import run_property_checks  # noqa: E402
-from mathematics.status import Claim, utc_now  # noqa: E402
+from mathematics.status import Check, Claim, utc_now  # noqa: E402
 from orchestrator.state import load_json  # noqa: E402
-from scripts.artifact_policy import allowed_artifact_file, normalize_rel, paths_from_git_status, validate_changed_files  # noqa: E402
+from scripts.artifact_policy import paths_from_git_status, validate_changed_files  # noqa: E402
 from scripts.check_workflows import validate_all as validate_workflows  # noqa: E402
 from verification.engine import VerificationEngine, verify_reproducibility  # noqa: E402
 from verification.lean import verify_lean_proofs  # noqa: E402
@@ -38,9 +39,18 @@ def run_pytest(root: Path, timeout: int = 600) -> dict:
     return {"passed": proc.returncode == 0, "returncode": proc.returncode, "tail": tail, "stderr_tail": (proc.stderr or "").strip().splitlines()[-5:]}
 
 
-def reverify_experiments(root: Path) -> dict:
+def reverify_experiments(root: Path, config: dict | None = None) -> dict:
+    """Re-run every experiment and compare status AND reproducibility hash to memory.
+
+    The fresh claims go through the same VerificationEngine + Critic audit path
+    as in a research cycle, so their reproducibility hash covers statement,
+    assumptions, scope, status and evidence. A stored claim whose statement or
+    evidence was rewritten (even with a recomputed self-hash) fails the fresh
+    hash comparison.
+    """
     stored_doc = load_json(root / "memory" / "verified_results.json", {"claims": []})
     stored = {c["id"]: c for c in stored_doc.get("claims", [])}
+    critic = CriticAgent(None, config or {})
     results = []
     errors = []
     for name, fn in EXPERIMENTS.items():
@@ -49,18 +59,40 @@ def reverify_experiments(root: Path) -> dict:
         engine = VerificationEngine(0)
         for item in out["claims"]:
             fresh = engine.evaluate(item["claim"], item["checks"])
+            issues = critic._audit(fresh)
+            audit_check = Check(
+                name="critic_agent_audit",
+                kind="critic",
+                passed=not issues,
+                essential=True,
+                detail=(
+                    "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                    if not issues
+                    else "Critic audit found issues: " + "; ".join(issues)
+                ),
+                data={"issues": issues, "status_before": fresh.status},
+            )
+            fresh = engine.evaluate(fresh, [Check.from_dict(e) for e in fresh.evidence] + [audit_check])
             old = stored.get(fresh.id)
             old_status = old.get("status") if old else None
+            stored_hash = old.get("reproducibility_hash") if old else None
+            hash_match = True if old is None else stored_hash == fresh.reproducibility_hash
             if old is not None and old_status != fresh.status:
                 errors.append(f"{fresh.id}: stored status {old_status} != fresh status {fresh.status}")
+            if old is not None and not hash_match:
+                errors.append(
+                    f"{fresh.id}: stored reproducibility hash {str(stored_hash)[:16]}... does not match fresh deterministic re-run "
+                    f"{fresh.reproducibility_hash[:16]}... (statement, assumptions, scope or evidence differs)"
+                )
             results.append({
                 "experiment": name,
                 "claim_id": fresh.id,
                 "fresh_status": fresh.status,
                 "stored_status": old_status,
                 "match": old is None or old_status == fresh.status,
+                "hash_match": hash_match,
                 "fresh_hash": fresh.reproducibility_hash,
-                "stored_hash": old.get("reproducibility_hash") if old else None,
+                "stored_hash": stored_hash,
                 "checks": len(fresh.evidence),
                 "failed_checks": [e["name"] for e in fresh.evidence if not e["passed"]],
             })
@@ -107,7 +139,7 @@ def main() -> int:
 
     pytest_res = {"passed": True, "skipped": True} if args.skip_pytest else run_pytest(root)
     prop = run_property_checks()
-    exp = reverify_experiments(root)
+    exp = reverify_experiments(root, config)
     wf = validate_workflows(root)
     lean = verify_lean_proofs(root, run=not args.skip_lean)
     lean_status = "skipped" if args.skip_lean else ("passed" if lean.get("passed") else ("unavailable" if not lean.get("available") else "failed"))
@@ -145,7 +177,7 @@ def main() -> int:
     (reports / "verification-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     rows = "\n".join(
-        f"| {r['experiment']} | {r['claim_id']} | {r['stored_status'] or '-'} | {r['fresh_status']} | {'yes' if r['match'] else 'NO'} | {r['checks']} |"
+        f"| {r['experiment']} | {r['claim_id']} | {r['stored_status'] or '-'} | {r['fresh_status']} | {'yes' if r['match'] else 'NO'} | {'yes' if r['hash_match'] else 'NO'} | {r['checks']} |"
         for r in exp["results"]
     )
     md = f"""# Verification Report
@@ -167,8 +199,12 @@ def main() -> int:
 
 ## Experiment re-verification (stored memory vs fresh run)
 
-| Experiment | Claim | Stored | Fresh | Match | Checks |
-| --- | --- | --- | --- | --- | --- |
+The fresh run repeats the VerificationEngine + Critic audit path. `Hash match`
+compares the stored reproducibility hash with the fresh one, so rewritten
+statements or evidence fail even if the status is unchanged.
+
+| Experiment | Claim | Stored | Fresh | Match | Hash match | Checks |
+| --- | --- | --- | --- | --- | --- | --- |
 {rows}
 
 ## Workflow validation errors

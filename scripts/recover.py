@@ -21,7 +21,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from orchestrator.state import load_json  # noqa: E402
-from scripts.artifact_policy import validate_changed_files  # noqa: E402
 
 ACTIVE_STATUSES = {"in_progress", "queued", "waiting", "requested", "pending"}
 

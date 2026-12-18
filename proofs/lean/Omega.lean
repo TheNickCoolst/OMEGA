@@ -58,7 +58,3 @@ theorem no_dimensionless_combination
     (hT : -2 * a - b - c = 0) :
     a = 0 ∧ b = 0 ∧ c = 0 := by
   omega
-
-/-- The fine-structure constant cannot equal the unique dimensionless monomial 1. -/
-theorem alpha_is_not_one (alpha : Int) (h : alpha = 1) (hne : alpha ≠ 1) : False := by
-  exact hne h

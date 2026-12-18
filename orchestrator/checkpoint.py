@@ -4,6 +4,15 @@ from __future__ import annotations
 from mathematics.status import utc_now
 
 
+def _remaining_today(store) -> int | None:
+    usage = store.resource_usage or {}
+    max_cycles = (usage.get("limits") or {}).get("max_cycles_per_day")
+    if max_cycles is None:
+        return None
+    used = int(((usage.get("daily") or {}).get(utc_now()[:10]) or {}).get("cycles", 0))
+    return max(0, int(max_cycles) - used)
+
+
 def build_checkpoint(store, status: str, task_id: str | None, next_task: dict | None, next_prompt_path: str, report_path: str, extra: dict | None = None) -> dict:
     checkpoint = {
         "schema_version": 1,
@@ -18,7 +27,7 @@ def build_checkpoint(store, status: str, task_id: str | None, next_task: dict | 
         "state_hash": store.state_hash(),
         "pending_changes": [],
         "updated_at": utc_now(),
-        "budget_remaining_today": store.resource_usage.get("limits", {}).get("max_cycles_per_day"),
+        "budget_remaining_today": _remaining_today(store),
     }
     if extra:
         checkpoint.update(extra)

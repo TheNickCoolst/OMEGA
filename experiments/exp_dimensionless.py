@@ -16,6 +16,9 @@ TASK_ID = "T-002"
 
 
 def _refutation_alpha() -> list:
+    # Fix mpmath precision explicitly so interval endpoints are reproducible
+    # regardless of which experiments ran earlier in the same process.
+    mp.mp.dps = 60
     dataset = load_dataset()
     alpha = dataset["constants"]["alpha"]
     alpha_iv = ivmath.iv_value_unc(alpha["value"], alpha["uncertainty"])
@@ -46,7 +49,7 @@ def _refutation_alpha() -> list:
             "critic_scope_not_a_no_go_theorem",
             True,
             detail=(
-                "Scope: the refutation applies to the stated hypothesis that alpha is a function of G, hbar, c alone. "
+                "Scope: the refutation applies to the stated hypothesis that alpha is a dimensionless power-law monomial in G, hbar, c alone. "
                 "It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, "
                 "boundary conditions or quantum numbers. It also does not address anthropic or multiverse arguments."
             ),
@@ -126,8 +129,8 @@ def run(task: dict, ctx: dict) -> dict:
         {
             "claim": make_claim(
                 "C-CONST-1",
-                "Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone",
-                "There exists a dimensionless function of G, hbar and c alone that equals the fine-structure constant alpha.",
+                "Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c",
+                "There exists a dimensionless power-law monomial G^a hbar^b c^d that equals the fine-structure constant alpha.",
                 assumptions=["Classical dimensional analysis with M, L, T base dimensions", "alpha is dimensionless"],
                 scope="Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not excluded.",
                 task_id=TASK_ID,
@@ -199,8 +202,8 @@ interval excludes 1; symbolic refutation check.
         "hypotheses": [
             {
                 "id": "H-002",
-                "title": "alpha can be derived from G, hbar and c alone",
-                "statement": "The fine-structure constant is a dimensionless function of G, hbar and c alone.",
+                "title": "alpha can be derived as a power-law monomial from G, hbar and c alone",
+                "statement": "The fine-structure constant is a dimensionless power-law monomial G^a hbar^b c^d in G, hbar and c alone.",
                 "claim_id": "C-CONST-1",
                 "notes": "Refuted for monomial dimensionless expressions; a deeper theory with new dimensionless structure is not excluded.",
             }

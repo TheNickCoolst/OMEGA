@@ -126,4 +126,11 @@ class MemoryStore:
             for note in notes:
                 bounded_append(entry.setdefault("notes", []), f"cycle {cycle}: {note}", max_len=12)
         if stats:
-            entry.setdefault("stats", {}).update(stats)
+            current = entry.setdefault("stats", {})
+            for key, value in stats.items():
+                if key.startswith("last_"):
+                    current[key] = value
+                elif isinstance(value, (int, float)) and not isinstance(value, bool) and isinstance(current.get(key), (int, float)):
+                    current[key] = current.get(key, 0) + value
+                else:
+                    current[key] = value

@@ -14,7 +14,10 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: first program executed. See [reports/](reports/) and
+- Research: T-001..T-007 executed and verified (16 claims: 9
+  FORMALLY_VERIFIED, 6 NUMERICALLY_SUPPORTED, 1 REFUTED; one planning cycle).
+  T-008..T-012 are proposed with complete implementation prompts in
+  [prompts/generated/](prompts/generated/). See [reports/](reports/) and
   [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
   quantized open-weight models (licences and numbers in
@@ -97,9 +100,17 @@ re-runs the full verification sweep on main and on pull requests.
 The dashboard is built into `dashboard/` and deployed by `dashboard.yml` to
 GitHub Pages: <https://thenickcoolst.github.io/OMEGA/>.
 
-One-time repository setting: **Settings -> Pages -> Build and deployment ->
-Source: GitHub Actions**. Without this setting the build still succeeds, but
-the deploy job stops with an error.
+One-time repository settings:
+
+1. **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
+   Without this setting the dashboard build succeeds, but `actions/configure-pages`
+   fails and nothing is deployed.
+2. **Settings -> Actions -> General -> Workflow permissions -> Allow GitHub
+   Actions to create and approve pull requests**. Without this setting the
+   publish job cannot run `gh pr create` with `GITHUB_TOKEN`.
+
+See [reports/setup-notes.md](reports/setup-notes.md) for branch protection
+notes and the exact status of what was verified on GitHub.
 
 ## Honest limitations
 
@@ -112,5 +123,13 @@ the deploy job stops with an error.
   does not derive quantum gravity, does not explain the numerical values of
   constants, and does not produce new empirical predictions.
 - GitHub Actions workflows were validated locally (YAML schema, security rules,
-  pytest). Actual runner execution must be checked in the Actions tab after the
-  first push; this environment has no Actions API token.
+  pytest). On the initial push to `main` (commit `7e061ab`), `verification` and
+  `formal-proofs` ran green on GitHub; `dashboard` failed at
+  `actions/configure-pages` because GitHub Pages is not enabled yet. The
+  `research-cycle`, `auto-merge` and `recovery` workflows have not been executed
+  on GitHub from the founding environment (no token for `workflow_dispatch`).
+  Enable the two settings above and trigger `research-cycle` once manually.
+- The scheduled loop is deterministic: it executes registered experiments and
+  writes prompts, but it cannot write new experiment code by itself. When no
+  executable pending task remains it becomes idle (no commits, no PRs) until an
+  agent session implements the next generated prompt (currently T-008).

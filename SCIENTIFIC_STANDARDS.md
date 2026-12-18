@@ -46,8 +46,10 @@ Relevant checks are selected per claim from:
 - **Conservation laws and symmetries**: energy, current, unitarity, invariance.
 - **Critic**: independent counterexample search, assumption audit, numerical
   stability, known literature limits.
-- **Reproducibility**: deterministic seeds, pinned dependencies, SHA-256 hash
-  over claim statement, assumptions and evidence.
+- **Reproducibility**: deterministic seeds, exact tested dependency versions in
+  `constraints.txt`, SHA-256 hash over claim statement, assumptions, scope,
+  status and evidence. `scripts/verify_all.py` re-runs every experiment and
+  compares both status and reproducibility hash against memory.
 
 ## 4. Status rules (implemented in `verification/engine.py`)
 
