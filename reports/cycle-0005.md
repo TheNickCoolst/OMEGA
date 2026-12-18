@@ -1,9 +1,9 @@
 # Research Cycle 0005 - T-005: Spectral dimension of discrete toy geometries
 
-- Date (UTC): 2026-12-18T14:45:37+00:00
+- Date (UTC): 2026-12-18T15:14:21+00:00
 - Task: T-005 (priority 5)
 - Status: **completed**
-- Runtime: 1.534 s
+- Runtime: 1.707 s
 - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=248, fallbacks=0
 - Report files: theory theories/T-005-spectral-dimension-of-discrete-toy-geometries.md; dashboard data rebuilt separately
 - Next task: T-006 - Global Noether current and local U(1) gauge invariance (executable); prompt: `prompts/generated/T-006-global-noether-current-and-local-u-1-gauge-invar.md`
@@ -116,8 +116,8 @@ Use the deterministic mathematics and verification engine for every result.
 
 ## Optimization profile
 
-- Runtime: 1.472 s; max RSS: 187892 KB
-- Notes: within targets: runtime 1.47s, max RSS 187892 KB
+- Runtime: 1.637 s; max RSS: 186568 KB
+- Notes: within targets: runtime 1.64s, max RSS 186568 KB
 - Suggestions: none
 
 ## Infrastructure check
@@ -137,7 +137,7 @@ Use the deterministic mathematics and verification engine for every result.
 ## Resource usage
 
 - Daily cycles: 5/12 (remaining today: 7)
-- Runtime today: 2.701 s
+- Runtime today: 2.936 s
 - LLM calls/tokens today: 5/1272
 
 ## Reproduction

@@ -1,6 +1,6 @@
 # OMEGA FOLLOW-UP TASK PROMPT - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin
 
-Generated: 2026-12-18 (UTC) | Target cycle: 8 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-18 (UTC) | Target cycle: 9 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
@@ -10,10 +10,10 @@ T-011 (implementation; priority 11; status proposed)
 This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.
 
 ## Current Research State
-- Completed cycles before this task: 6; planning for cycle 8.
-- Current focus: Implement T-007: Thermodynamic derivation of the Einstein equations (Jacobson route).
-- Last cycle: completed (task T-006).
-- Verified claims in memory: 15; failed approaches: 1.
+- Completed cycles before this task: 7; planning for cycle 9.
+- Current focus: Implement T-008: Spectral dimension of 2D causal sets.
+- Last cycle: completed (task T-007).
+- Verified claims in memory: 16; failed approaches: 1.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
@@ -22,7 +22,7 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4
 
 ## Known Results
-- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone (task T-002, cycle 2)
+- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c (task T-002, cycle 2)
 - C-CONST-2 [FORMALLY_VERIFIED]: The only dimensionless product of G, hbar and c is 1 (task T-002, cycle 2)
 - C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)
 

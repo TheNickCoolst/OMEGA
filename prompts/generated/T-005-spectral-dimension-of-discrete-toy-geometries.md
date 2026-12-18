@@ -24,7 +24,7 @@ This task is executable with the current repository. Validate the heat-kernel sp
 ## Known Results
 - C-BH-2 [FORMALLY_VERIFIED]: The Schwarzschild black hole saturates the Bekenstein bound at R = r_s and lies strictly below it for R > r_s (task T-003, cycle 3)
 - C-BH-3 [NUMERICALLY_SUPPORTED]: A solar-mass Schwarzschild black hole has positive entropy and temperature, with S/k_B about 1.05e77 and T about 6.17e-8 K (task T-003, cycle 3)
-- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone (task T-002, cycle 2)
+- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c (task T-002, cycle 2)
 - C-CONST-2 [FORMALLY_VERIFIED]: The only dimensionless product of G, hbar and c is 1 (task T-002, cycle 2)
 - C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)
 - C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)

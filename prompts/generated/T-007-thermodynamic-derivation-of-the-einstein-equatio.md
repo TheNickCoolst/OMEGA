@@ -1,18 +1,18 @@
 # OMEGA FOLLOW-UP TASK PROMPT - T-007: Thermodynamic derivation of the Einstein equations (Jacobson route)
 
-Generated: 2026-12-18 (UTC) | Target cycle: 8 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-18 (UTC) | Target cycle: 7 | Prompt kind: executable | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
-T-007 (implementation; priority 7; status proposed)
+T-007 (execution; priority 7; status pending)
 
 ## Scientific Goal
-This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.
+This task is executable with the current repository. Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.
 
 ## Current Research State
-- Completed cycles before this task: 6; planning for cycle 8.
-- Current focus: Implement T-007: Thermodynamic derivation of the Einstein equations (Jacobson route).
-- Last cycle: completed (task T-006).
+- Completed cycles before this task: 5; planning for cycle 7.
+- Current focus: Execute T-006: Global Noether current and local U(1) gauge invariance.
+- Last cycle: completed (task T-005).
 - Verified claims in memory: 15; failed approaches: 1.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T14:45:40+00:00",
+  "updated_at": "2026-12-18T15:14:24+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -140,7 +140,7 @@
       "task_id": "T-003",
       "hypothesis_id": "H-003",
       "cycle": 3,
-      "updated_at": "2026-12-18T14:45:33+00:00",
+      "updated_at": "2026-12-18T15:14:16+00:00",
       "reproducibility_hash": "299c56ed44fa9d32555b0c6f91cfca4cc06a561e3f17244afcc46440aeef6128",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -222,7 +222,7 @@
       "task_id": "T-003",
       "hypothesis_id": "H-003",
       "cycle": 3,
-      "updated_at": "2026-12-18T14:45:33+00:00",
+      "updated_at": "2026-12-18T15:14:16+00:00",
       "reproducibility_hash": "680840117091b5c8e6bfcc39b33475d636879db85ebfd765128f723a61f07291",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -320,14 +320,14 @@
       "task_id": "T-003",
       "hypothesis_id": "H-003",
       "cycle": 3,
-      "updated_at": "2026-12-18T14:45:33+00:00",
+      "updated_at": "2026-12-18T15:14:16+00:00",
       "reproducibility_hash": "6daad846f2c3e0caaea4920b5ba29df131ae0d8874bc19f2d1a98252b3bcbaa7",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
       "id": "C-CONST-1",
-      "title": "Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone",
-      "statement": "There exists a dimensionless function of G, hbar and c alone that equals the fine-structure constant alpha.",
+      "title": "Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c",
+      "statement": "There exists a dimensionless power-law monomial G^a hbar^b c^d that equals the fine-structure constant alpha.",
       "status": "REFUTED",
       "assumptions": [
         "Classical dimensional analysis with M, L, T base dimensions",
@@ -343,7 +343,7 @@
           "data": {
             "alpha": 0.0072973525643,
             "alpha_uncertainty": 1.1e-12,
-            "sigma_distance_from_1": 902456952214.2728
+            "sigma_distance_from_1": 902456952214.2727
           },
           "refutes": true,
           "essential": true
@@ -355,7 +355,7 @@
           "detail": "CODATA alpha interval [7.297352563200e-03, 7.297352565400e-03] does not contain 1",
           "data": {
             "lower": 0.0072973525632,
-            "upper": 0.0072973525654
+            "upper": 0.007297352565399999
           },
           "refutes": false,
           "essential": true
@@ -364,7 +364,7 @@
           "name": "critic_scope_not_a_no_go_theorem",
           "kind": "critic",
           "passed": true,
-          "detail": "Scope: the refutation applies to the stated hypothesis that alpha is a function of G, hbar, c alone. It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, boundary conditions or quantum numbers. It also does not address anthropic or multiverse arguments.",
+          "detail": "Scope: the refutation applies to the stated hypothesis that alpha is a dimensionless power-law monomial in G, hbar, c alone. It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, boundary conditions or quantum numbers. It also does not address anthropic or multiverse arguments.",
           "data": {},
           "refutes": false,
           "essential": true
@@ -385,8 +385,8 @@
       "task_id": "T-002",
       "hypothesis_id": "H-002",
       "cycle": 2,
-      "updated_at": "2026-12-18T14:45:31+00:00",
-      "reproducibility_hash": "d1a939e551203ef963d31696779dde3d61fe0469c57fd8e0972305b24dfd9251",
+      "updated_at": "2026-12-18T15:14:14+00:00",
+      "reproducibility_hash": "48f7db26bffe792037acfcaf7fc485d8d879dc2bfbead7bb54846dc45bc18067",
       "notes": "engine: refuted by check 'refute_alpha_from_G_hbar_c': Any dimensionless monomial in G, hbar and c equals 1 (invertible dimension matrix, trivial null space). The fine-structure constant alpha = e^2/(4 pi eps_0 hbar c) is dimensionless and measured as 0.0072973525643 +- 1.1e-12 (CODATA 2022), which excludes 1 by 9.025e+11 standard uncertainties. Therefore alpha cannot be expressed as a dimensionless monomial in G, hbar, c alone."
     },
     {
@@ -472,7 +472,7 @@
       "task_id": "T-002",
       "hypothesis_id": "H-002",
       "cycle": 2,
-      "updated_at": "2026-12-18T14:45:31+00:00",
+      "updated_at": "2026-12-18T15:14:14+00:00",
       "reproducibility_hash": "773519fef2d00d4b1caefa16ddff4e41f2e54c50fae1551cc39b3f0f9264813e",
       "notes": "engine: formal proof plus at least one independent check"
     },
@@ -533,7 +533,7 @@
       "task_id": "T-002",
       "hypothesis_id": "H-002",
       "cycle": 2,
-      "updated_at": "2026-12-18T14:45:31+00:00",
+      "updated_at": "2026-12-18T15:14:14+00:00",
       "reproducibility_hash": "781ed8a16a25da90afd7136bd1985b04f65beb5d4775bd24827f5446b8493ba0",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
@@ -622,7 +622,7 @@
       "task_id": "T-006",
       "hypothesis_id": "H-007",
       "cycle": 6,
-      "updated_at": "2026-12-18T14:45:40+00:00",
+      "updated_at": "2026-12-18T15:14:23+00:00",
       "reproducibility_hash": "3a5da3bbc6e650baf4a204b2c52a34f89903fa058d7daca9bb840219e97ede54",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -694,8 +694,139 @@
       "task_id": "T-006",
       "hypothesis_id": "H-007",
       "cycle": 6,
-      "updated_at": "2026-12-18T14:45:40+00:00",
+      "updated_at": "2026-12-18T15:14:23+00:00",
       "reproducibility_hash": "482afb11b17831986301035a0968d7e8ca46ea3deef17e056138dd40a36cc9cc",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    },
+    {
+      "id": "C-JAC-1",
+      "title": "Horizon thermodynamics fixes the Einstein coupling 8 pi G / c^4 under stated equilibrium assumptions",
+      "statement": "Under the stated local Rindler equilibrium assumptions (theta = sigma = 0 at p, entropy density eta = k_B c^3/(4 G hbar), Unruh temperature T = hbar a/(2 pi c k_B)), delta Q = T dS for all null horizon generators gives R_ab k^a k^b = (8 pi G / c^4) T_ab k^a k^b. Because g_ab k^a k^b = 0, the trace and cosmological-constant terms drop out of this projection; Lambda enters only as an undetermined integration constant.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "Local Rindler causal horizon through each spacetime point, with boost Killing vector chi^a = -kappa lambda k^a",
+        "Local thermodynamic equilibrium at p: expansion theta = 0 and shear sigma_ab = 0; O(lambda^2) terms neglected",
+        "Horizon entropy proportional to area with Bekenstein-Hawking density eta = k_B c^3/(4 G hbar)",
+        "Unruh temperature T_U = hbar a/(2 pi c k_B) for an accelerated observer just inside the horizon",
+        "Matter stress tensor T_ab with negligible quantum fluctuations; lambda and kappa cancel from the coefficient"
+      ],
+      "scope": "Algebraic coefficient matching, Raychaudhuri expansion and SI dimensional analysis in a local thermodynamic argument. The standard inference from the null-null projection to the full Einstein equations uses the Bianchi identity and stress-energy conservation and is stated, not formalised. The claim that nature realises the equilibrium conditions is the HYPOTHESIS H-009, not part of this verified claim.",
+      "evidence": [
+        {
+          "name": "symbolic_entropy_density_from_area_law",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "d/dA [k_B c^3 A/(4 G hbar)] = k_B c^3/(4 G hbar) = eta: the area law fixes the entropy density",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_natural_units_eta_is_quarter",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "with G=c=hbar=k_B=1, eta = 1/4",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_natural_units_unruh_temperature",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "with c=hbar=k_B=1, T_U = kappa/(2 pi)",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_null_projection_g_terms_drop",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "(R_ab - 1/2 R g_ab + Lambda g_ab) k^a k^b = R_ab k^a k^b because g_ab k^a k^b = 0; Lambda and the trace term drop out",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_einstein_coupling_8pi",
+          "kind": "exact",
+          "passed": true,
+          "detail": "equating the heat and entropy integrands gives R_ab k^a k^b / (T_ab k^a k^b) = 2 pi / eta = 8*pi = 8 pi in natural units; lambda and kappa cancel identically",
+          "data": {
+            "coefficient_natural_units": "8*pi",
+            "eta_natural_units": "1/4"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_raychaudhuri_leading_expansion",
+          "kind": "exact",
+          "passed": true,
+          "detail": "theta = -R_ab k^a k^b lambda + O(lambda^3) satisfies the shear-free Raychaudhuri equation dtheta/dlambda = -theta^2/2 - R_ab k^a k^b with theta(0)=0 through O(lambda^2); hence delta A = -R_ab k^a k^b integral lambda dlambda dA",
+          "data": {
+            "residual_through_lambda2": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_si_dimensional_match",
+          "kind": "exact",
+          "passed": true,
+          "detail": "exact dimension algebra: [(G/c^4) T_ab] = L^-2, equal to [R_ab] = L^-2; the SI coefficient is therefore 8 pi G/c^4",
+          "data": {
+            "dimension": "L^-2",
+            "target": "L^-2"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_equilibrium_assumptions",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Assumptions: local Rindler horizon through a point p; boost Killing vector normalized as chi^a = -kappa lambda k^a; local equilibrium theta = sigma = 0 at p; entropy proportional to horizon area with the Bekenstein-Hawking density eta = k_B c^3/(4 G hbar); Unruh temperature T_U = hbar a/(2 pi c k_B); neglect of O(lambda^2) gradient terms and non-equilibrium entropy production. The checks are algebraic and dimensional; the standard step from 'for all null k' to the full Einstein tensor (X_ab = f g_ab, f fixed by Bianchi + conservation) is stated but not formalised in Lean. The physical claim that nature realises these conditions is HYPOTHESIS, not a theorem of quantum gravity.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_lambda_and_units",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Lambda enters only as an integration constant; its value is not derived. Natural units G=c=hbar=k_B=1 are used for the coefficient 2 pi/eta = 8 pi; the SI factor G/c^4 is fixed uniquely by dimensional analysis. No claim is made about non-equilibrium entropy production (which would add bulk viscosity terms) or about higher-curvature corrections.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-007",
+      "hypothesis_id": "H-009",
+      "cycle": 7,
+      "updated_at": "2026-12-18T15:14:24+00:00",
+      "reproducibility_hash": "0b2c2016bf06dfb82a94a350c0dcb2107080232dba6244aef5cd5d9b77e8dabd",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
     {
@@ -726,7 +857,7 @@
           "name": "exact_raychaudhuri",
           "kind": "exact",
           "passed": true,
-          "detail": "a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (1 - 4 rho/rho_c)",
+          "detail": "a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (4 rho/rho_c - 1)",
           "data": {},
           "refutes": false,
           "essential": true
@@ -824,8 +955,8 @@
       "task_id": "T-004",
       "hypothesis_id": "H-004",
       "cycle": 4,
-      "updated_at": "2026-12-18T14:45:34+00:00",
-      "reproducibility_hash": "351d652573830af29b09dd2f217a86700bd89634844d04af649f716a89af428e",
+      "updated_at": "2026-12-18T15:14:17+00:00",
+      "reproducibility_hash": "2446ca1bb7e07b9788cc470bdb07eded57e597a0d6c5f68bdda472649da8df46",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
     {
@@ -928,7 +1059,7 @@
       "task_id": "T-004",
       "hypothesis_id": "H-004",
       "cycle": 4,
-      "updated_at": "2026-12-18T14:45:34+00:00",
+      "updated_at": "2026-12-18T15:14:17+00:00",
       "reproducibility_hash": "5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
@@ -1184,7 +1315,7 @@
       "task_id": "T-001",
       "hypothesis_id": "H-001",
       "cycle": 1,
-      "updated_at": "2026-12-18T14:45:29+00:00",
+      "updated_at": "2026-12-18T15:14:13+00:00",
       "reproducibility_hash": "9fe7fc32ab59915dcf172e262031a5d835c2e651b964fca343742aa35390b40f",
       "notes": "engine: formal proof plus at least one independent check"
     },
@@ -1298,7 +1429,7 @@
       "task_id": "T-001",
       "hypothesis_id": "H-001",
       "cycle": 1,
-      "updated_at": "2026-12-18T14:45:29+00:00",
+      "updated_at": "2026-12-18T15:14:13+00:00",
       "reproducibility_hash": "4facf8acf911028badc0612a71bc49192fba99cbfa1c863f5702e2a9a0250989",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -1478,7 +1609,7 @@
       "task_id": "T-001",
       "hypothesis_id": "H-001",
       "cycle": 1,
-      "updated_at": "2026-12-18T14:45:29+00:00",
+      "updated_at": "2026-12-18T15:14:13+00:00",
       "reproducibility_hash": "fd297692cfc0e986cafdd3512898c7639fada10929222d7d1e25e5bbd3fdb11b",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
@@ -1759,7 +1890,7 @@
       "task_id": "T-005",
       "hypothesis_id": "H-005",
       "cycle": 5,
-      "updated_at": "2026-12-18T14:45:37+00:00",
+      "updated_at": "2026-12-18T15:14:21+00:00",
       "reproducibility_hash": "c4a37d2181a4f3b2f017387bd1bed9d3ccc0551a280432936e6254b07326af86",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
@@ -1900,7 +2031,7 @@
       "task_id": "T-005",
       "hypothesis_id": "H-006",
       "cycle": 5,
-      "updated_at": "2026-12-18T14:45:37+00:00",
+      "updated_at": "2026-12-18T15:14:21+00:00",
       "reproducibility_hash": "02651a41cb7e61493b48c84c1d4d31e79c22e2d6ced1db9caaa29ec7eb0e89ec",
       "notes": "engine: numeric evidence with at least two independent checks"
     }

@@ -1,9 +1,9 @@
 # Research Cycle 0004 - T-004: Effective loop quantum cosmology bounce
 
-- Date (UTC): 2026-12-18T14:45:34+00:00
+- Date (UTC): 2026-12-18T15:14:17+00:00
 - Task: T-004 (priority 4)
 - Status: **completed**
-- Runtime: 0.349 s
+- Runtime: 0.377 s
 - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=299, fallbacks=0
 - Report files: theory theories/T-004-effective-lqc-bounce.md; dashboard data rebuilt separately
 - Next task: T-005 - Spectral dimension of discrete toy geometries (executable); prompt: `prompts/generated/T-005-spectral-dimension-of-discrete-toy-geometries.md`
@@ -23,7 +23,7 @@ Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann e
 
 | Claim | Status | Scope | Hash |
 | --- | --- | --- | --- |
-| C-LQC-1: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with … | **FORMALLY_VERIFIED** | Theorem about the effective minisuperspace model, not full loop quantum gravity. | `351d652573830af2` |
+| C-LQC-1: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with … | **FORMALLY_VERIFIED** | Theorem about the effective minisuperspace model, not full loop quantum gravity. | `2446ca1bb7e07b97` |
 | C-LQC-2: The effective dust bounce solution is non-singular, symmetric, matches the anal… | **NUMERICALLY_SUPPORTED** | Numerical support for the effective model's dust bounce; no claim about full quantum gravity. | `5a6206940f2b3fda` |
 
 ### C-LQC-1 - The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density
@@ -41,7 +41,7 @@ Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann e
 | Check | Kind | Passed | Detail |
 | --- | --- | --- | --- |
 | symbolic_friedmann_at_bounce | symbolic | yes | H^2(rho=rho_c) = 0 exactly in the effective Friedmann equation |
-| exact_raychaudhuri | exact | yes | a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (1 - 4 rho/rho_c) |
+| exact_raychaudhuri | exact | yes | a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (4 rho/rho_c - 1) |
 | symbolic_bounce_acceleration | symbolic | yes | at rho=rho_c: a''/a = 4 pi rho_c > 0, so the bounce is a minimum of the scale factor |
 | symbolic_gr_raychaudhuri_limit | symbolic | yes | for rho_c -> infinity: a''/a -> -(4 pi/3) rho (GR dust deceleration) |
 | symbolic_acceleration_sign_change | symbolic | yes | a''/a = (4 pi/3) rho (4 rho/rho_c - 1): deceleration in GR limit, acceleration near the bounce, zero at rho = rho_c/4 |
@@ -51,7 +51,7 @@ Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann e
 | critic_effective_model | critic | yes | Scope: effective minisuperspace LQC with dust. gamma is a free Barbero-Immirzi parameter here (illustrative value 0.2375 is common in the literature, not derived). Inverse-volume and higher-curvature corrections are neg… |
 | critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |
 
-**Reproducibility hash:** `351d652573830af29b09dd2f217a86700bd89634844d04af649f716a89af428e`
+**Reproducibility hash:** `2446ca1bb7e07b9788cc470bdb07eded57e597a0d6c5f68bdda472649da8df46`
 
 ### C-LQC-2 - The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density
 
@@ -124,8 +124,8 @@ Use the deterministic mathematics and verification engine for every result.
 
 ## Optimization profile
 
-- Runtime: 0.289 s; max RSS: 124568 KB
-- Notes: within targets: runtime 0.29s, max RSS 124568 KB
+- Runtime: 0.317 s; max RSS: 124604 KB
+- Notes: within targets: runtime 0.32s, max RSS 124604 KB
 - Suggestions: none
 
 ## Infrastructure check
@@ -145,7 +145,7 @@ Use the deterministic mathematics and verification engine for every result.
 ## Resource usage
 
 - Daily cycles: 4/12 (remaining today: 8)
-- Runtime today: 1.167 s
+- Runtime today: 1.229 s
 - LLM calls/tokens today: 4/1024
 
 ## Reproduction

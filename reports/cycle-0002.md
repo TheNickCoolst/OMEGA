@@ -1,9 +1,9 @@
 # Research Cycle 0002 - T-002: Dismantle the dream: can dimensionless constants come from G, hbar, c alone?
 
-- Date (UTC): 2026-12-18T14:45:31+00:00
+- Date (UTC): 2026-12-18T15:14:14+00:00
 - Task: T-002 (priority 2)
 - Status: **completed**
-- Runtime: 0.232 s
+- Runtime: 0.209 s
 - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=187, fallbacks=0
 - Report files: theory theories/T-002-no-dimensionless-constant-from-g-hbar-c-alone.md; dashboard data rebuilt separately
 - Next task: T-003 - Schwarzschild thermodynamics, Smarr relation and Bekenstein bound (executable); prompt: `prompts/generated/T-003-schwarzschild-thermodynamics-smarr-relation-and.md`
@@ -22,15 +22,15 @@ Test hypothesis H-002: the fine-structure constant alpha is derivable from G, hb
 
 | Claim | Status | Scope | Hash |
 | --- | --- | --- | --- |
-| C-CONST-1: Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar… | **REFUTED** | Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not exclu… | `d1a939e551203ef9` |
+| C-CONST-1: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-l… | **REFUTED** | Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not exclu… | `48f7db26bffe7920` |
 | C-CONST-2: The only dimensionless product of G, hbar and c is 1 | **FORMALLY_VERIFIED** | Exact dimensional algebra. | `773519fef2d00d4b` |
 | C-CONST-3: The CODATA value of alpha is not 1 | **NUMERICALLY_SUPPORTED** | Numerical consistency check on published data. | `781ed8a16a25da90` |
 
-### C-CONST-1 - Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone
+### C-CONST-1 - Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c
 
 **Status:** REFUTED
 
-**Statement:** There exists a dimensionless function of G, hbar and c alone that equals the fine-structure constant alpha.
+**Statement:** There exists a dimensionless power-law monomial G^a hbar^b c^d that equals the fine-structure constant alpha.
 
 **Assumptions:** Classical dimensional analysis with M, L, T base dimensions; alpha is dimensionless
 
@@ -42,10 +42,10 @@ Test hypothesis H-002: the fine-structure constant alpha is derivable from G, hb
 | --- | --- | --- | --- |
 | refute_alpha_from_G_hbar_c | symbolic | yes (refutes) | Any dimensionless monomial in G, hbar and c equals 1 (invertible dimension matrix, trivial null space). The fine-structure constant alpha = e^2/(4 pi eps_0 hbar c) is dimensionless and measured as 0.0072973525643 +- 1.1… |
 | interval_alpha_excludes_one | interval | yes | CODATA alpha interval [7.297352563200e-03, 7.297352565400e-03] does not contain 1 |
-| critic_scope_not_a_no_go_theorem | critic | yes | Scope: the refutation applies to the stated hypothesis that alpha is a function of G, hbar, c alone. It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, boundary conditions or q… |
+| critic_scope_not_a_no_go_theorem | critic | yes | Scope: the refutation applies to the stated hypothesis that alpha is a dimensionless power-law monomial in G, hbar, c alone. It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, … |
 | critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |
 
-**Reproducibility hash:** `d1a939e551203ef963d31696779dde3d61fe0469c57fd8e0972305b24dfd9251`
+**Reproducibility hash:** `48f7db26bffe792037acfcaf7fc485d8d879dc2bfbead7bb54846dc45bc18067`
 
 ### C-CONST-2 - The only dimensionless product of G, hbar and c is 1
 
@@ -137,8 +137,8 @@ Use the deterministic mathematics and verification engine for every result.
 
 ## Optimization profile
 
-- Runtime: 0.163 s; max RSS: 149488 KB
-- Notes: within targets: runtime 0.16s, max RSS 149488 KB
+- Runtime: 0.125 s; max RSS: 149384 KB
+- Notes: within targets: runtime 0.13s, max RSS 149384 KB
 - Suggestions: none
 
 ## Infrastructure check
@@ -158,7 +158,7 @@ Use the deterministic mathematics and verification engine for every result.
 ## Resource usage
 
 - Daily cycles: 2/12 (remaining today: 10)
-- Runtime today: 0.503 s
+- Runtime today: 0.474 s
 - LLM calls/tokens today: 2/429
 
 ## Reproduction

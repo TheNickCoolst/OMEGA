@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T14:45:28+00:00",
+  "updated_at": "2026-12-18T15:14:11+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -62,8 +62,8 @@
         "The Planck scale is the unique dimensionful scale constructible from G, hbar and c."
       ],
       "prompt_generated": false,
-      "started_at": "2026-12-18T14:45:29+00:00",
-      "completed_at": "2026-12-18T14:45:29+00:00",
+      "started_at": "2026-12-18T15:14:12+00:00",
+      "completed_at": "2026-12-18T15:14:13+00:00",
       "completed_cycle": 1,
       "claim_ids": [
         "C-PLANCK-1",
@@ -131,8 +131,8 @@
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-002-dismantle-the-dream-can-dimensionless-constants.md",
       "prompt_kind": "executable",
-      "started_at": "2026-12-18T14:45:31+00:00",
-      "completed_at": "2026-12-18T14:45:31+00:00",
+      "started_at": "2026-12-18T15:14:14+00:00",
+      "completed_at": "2026-12-18T15:14:14+00:00",
       "completed_cycle": 2,
       "claim_ids": [
         "C-CONST-1",
@@ -201,8 +201,8 @@
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-003-schwarzschild-thermodynamics-smarr-relation-and.md",
       "prompt_kind": "executable",
-      "started_at": "2026-12-18T14:45:32+00:00",
-      "completed_at": "2026-12-18T14:45:33+00:00",
+      "started_at": "2026-12-18T15:14:15+00:00",
+      "completed_at": "2026-12-18T15:14:16+00:00",
       "completed_cycle": 3,
       "claim_ids": [
         "C-BH-1",
@@ -270,8 +270,8 @@
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-004-effective-loop-quantum-cosmology-bounce.md",
       "prompt_kind": "executable",
-      "started_at": "2026-12-18T14:45:34+00:00",
-      "completed_at": "2026-12-18T14:45:34+00:00",
+      "started_at": "2026-12-18T15:14:17+00:00",
+      "completed_at": "2026-12-18T15:14:17+00:00",
       "completed_cycle": 4,
       "claim_ids": [
         "C-LQC-1",
@@ -337,8 +337,8 @@
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-005-spectral-dimension-of-discrete-toy-geometries.md",
       "prompt_kind": "executable",
-      "started_at": "2026-12-18T14:45:36+00:00",
-      "completed_at": "2026-12-18T14:45:37+00:00",
+      "started_at": "2026-12-18T15:14:19+00:00",
+      "completed_at": "2026-12-18T15:14:21+00:00",
       "completed_cycle": 5,
       "claim_ids": [
         "C-SD-1",
@@ -403,8 +403,8 @@
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-006-global-noether-current-and-local-u-1-gauge-invar.md",
       "prompt_kind": "executable",
-      "started_at": "2026-12-18T14:45:39+00:00",
-      "completed_at": "2026-12-18T14:45:40+00:00",
+      "started_at": "2026-12-18T15:14:22+00:00",
+      "completed_at": "2026-12-18T15:14:23+00:00",
       "completed_cycle": 6,
       "claim_ids": [
         "C-GAUGE-1",
@@ -416,8 +416,8 @@
       "id": "T-007",
       "title": "Thermodynamic derivation of the Einstein equations (Jacobson route)",
       "priority": 7,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "jacobson_thermo",
       "hypothesis_ids": [
         "H-009"
       ],
@@ -475,7 +475,14 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
-      "prompt_kind": "implementation"
+      "prompt_kind": "executable",
+      "started_at": "2026-12-18T15:14:24+00:00",
+      "completed_at": "2026-12-18T15:14:24+00:00",
+      "completed_cycle": 7,
+      "claim_ids": [
+        "C-JAC-1"
+      ],
+      "summary": "C-JAC-1=FORMALLY_VERIFIED"
     },
     {
       "id": "T-008",

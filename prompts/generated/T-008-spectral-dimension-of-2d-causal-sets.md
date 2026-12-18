@@ -1,6 +1,6 @@
 # OMEGA FOLLOW-UP TASK PROMPT - T-008: Spectral dimension of 2D causal sets
 
-Generated: 2026-12-18 (UTC) | Target cycle: 8 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-18 (UTC) | Target cycle: 9 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
@@ -10,10 +10,10 @@ T-008 (implementation; priority 8; status proposed)
 This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Extend T-005 to causal sets. Construct Poisson sprinklings of 2D Minkowski diamonds for several N, define a diffusion process on the causal order, and test whether the spectral dimension approaches 2 in an intermediate scale window.
 
 ## Current Research State
-- Completed cycles before this task: 6; planning for cycle 8.
-- Current focus: Implement T-007: Thermodynamic derivation of the Einstein equations (Jacobson route).
-- Last cycle: completed (task T-006).
-- Verified claims in memory: 15; failed approaches: 1.
+- Completed cycles before this task: 7; planning for cycle 9.
+- Current focus: Implement T-008: Spectral dimension of 2D causal sets.
+- Last cycle: completed (task T-007).
+- Verified claims in memory: 16; failed approaches: 1.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations

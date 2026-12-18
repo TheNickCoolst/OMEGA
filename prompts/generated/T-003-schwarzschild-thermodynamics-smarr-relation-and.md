@@ -24,7 +24,7 @@ This task is executable with the current repository. Verify the leading semiclas
 - S <= 2 pi k_B R E / (hbar c), saturated at R = r_s
 
 ## Known Results
-- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone (task T-002, cycle 2)
+- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c (task T-002, cycle 2)
 - C-CONST-2 [FORMALLY_VERIFIED]: The only dimensionless product of G, hbar and c is 1 (task T-002, cycle 2)
 - C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)
 - C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)
