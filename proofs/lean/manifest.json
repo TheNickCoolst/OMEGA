@@ -1,0 +1,16 @@
+{
+  "toolchain_tested": "Lean 4.37.1 (stable, x86_64-linux)",
+  "files": [
+    {
+      "path": "proofs/lean/Omega.lean",
+      "theorems": [
+        "dim_matrix_det_M_L_T",
+        "planck_length_exponents_unique",
+        "planck_time_exponents_unique",
+        "planck_mass_exponents_unique",
+        "planck_energy_exponents_unique",
+        "no_dimensionless_combination"
+      ]
+    }
+  ]
+}

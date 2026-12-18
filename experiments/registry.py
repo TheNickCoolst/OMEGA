@@ -1,0 +1,28 @@
+"""Registry of executable experiments."""
+from __future__ import annotations
+
+from experiments.exp_black_hole import run as run_black_hole
+from experiments.exp_dimensionless import run as run_dimensionless
+from experiments.exp_gauge import run as run_gauge
+from experiments.exp_lqc import run as run_lqc
+from experiments.exp_planck import run as run_planck
+from experiments.exp_spectral import run as run_spectral
+
+EXPERIMENTS = {
+    "planck_units": run_planck,
+    "dimensionless_constants": run_dimensionless,
+    "black_hole_thermo": run_black_hole,
+    "lqc_bounce": run_lqc,
+    "spectral_dimension": run_spectral,
+    "gauge_noether": run_gauge,
+}
+
+
+def get_experiment(name: str | None):
+    if not name:
+        return None
+    return EXPERIMENTS.get(name)
+
+
+def implemented_experiments() -> list[str]:
+    return sorted(EXPERIMENTS)

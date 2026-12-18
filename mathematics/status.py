@@ -1,0 +1,156 @@
+"""Epistemic status, claims, evidence checks and reproducibility hashes."""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any
+
+
+class Status(str, Enum):
+    UNVERIFIED = "UNVERIFIED"
+    HYPOTHESIS = "HYPOTHESIS"
+    CONJECTURE = "CONJECTURE"
+    NUMERICALLY_SUPPORTED = "NUMERICALLY_SUPPORTED"
+    FORMALLY_VERIFIED = "FORMALLY_VERIFIED"
+    EMPIRICALLY_SUPPORTED = "EMPIRICALLY_SUPPORTED"
+    REFUTED = "REFUTED"
+
+
+STATUS_VALUES = [s.value for s in Status]
+
+# Evidence kinds used by the verification engine.
+EVIDENCE_KINDS = (
+    "formal",
+    "z3",
+    "symbolic",
+    "exact",
+    "interval",
+    "numeric",
+    "critic",
+    "literature",
+    "property",
+)
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def canonical_json(obj: Any) -> str:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str)
+
+
+def sha256_of(obj: Any) -> str:
+    return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()
+
+
+@dataclass
+class Check:
+    """One verification check attached to a claim."""
+
+    name: str
+    kind: str
+    passed: bool
+    detail: str = ""
+    data: dict = field(default_factory=dict)
+    refutes: bool = False
+    essential: bool = True
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "kind": self.kind,
+            "passed": bool(self.passed),
+            "detail": self.detail,
+            "data": self.data,
+            "refutes": bool(self.refutes),
+            "essential": bool(self.essential),
+        }
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Check":
+        return cls(
+            name=d["name"],
+            kind=d.get("kind", "symbolic"),
+            passed=bool(d.get("passed", False)),
+            detail=d.get("detail", ""),
+            data=d.get("data", {}),
+            refutes=bool(d.get("refutes", False)),
+            essential=bool(d.get("essential", True)),
+        )
+
+
+@dataclass
+class Claim:
+    """A scientific or mathematical statement with evidence and status."""
+
+    id: str
+    title: str
+    statement: str
+    status: str = Status.UNVERIFIED.value
+    assumptions: list[str] = field(default_factory=list)
+    scope: str = ""
+    evidence: list[dict] = field(default_factory=list)
+    task_id: str = ""
+    hypothesis_id: str = ""
+    cycle: int = 0
+    updated_at: str = ""
+    reproducibility_hash: str = ""
+    notes: str = ""
+
+    def compute_hash(self) -> str:
+        payload = {
+            "id": self.id,
+            "title": self.title,
+            "statement": self.statement,
+            "assumptions": self.assumptions,
+            "scope": self.scope,
+            "status": self.status,
+            "evidence": self.evidence,
+        }
+        return sha256_of(payload)
+
+    def finalize(self, status: str | None = None) -> "Claim":
+        if status is not None:
+            self.status = status
+        self.updated_at = utc_now()
+        self.reproducibility_hash = self.compute_hash()
+        return self
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "statement": self.statement,
+            "status": self.status,
+            "assumptions": list(self.assumptions),
+            "scope": self.scope,
+            "evidence": list(self.evidence),
+            "task_id": self.task_id,
+            "hypothesis_id": self.hypothesis_id,
+            "cycle": self.cycle,
+            "updated_at": self.updated_at,
+            "reproducibility_hash": self.reproducibility_hash,
+            "notes": self.notes,
+        }
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Claim":
+        return cls(
+            id=d["id"],
+            title=d.get("title", ""),
+            statement=d.get("statement", ""),
+            status=d.get("status", Status.UNVERIFIED.value),
+            assumptions=list(d.get("assumptions", [])),
+            scope=d.get("scope", ""),
+            evidence=list(d.get("evidence", [])),
+            task_id=d.get("task_id", ""),
+            hypothesis_id=d.get("hypothesis_id", ""),
+            cycle=int(d.get("cycle", 0)),
+            updated_at=d.get("updated_at", ""),
+            reproducibility_hash=d.get("reproducibility_hash", ""),
+            notes=d.get("notes", ""),
+        )
