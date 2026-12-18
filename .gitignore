@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+*.gguf
+.DS_Store
+/tmp/
+memory/.last_publish_meta.json

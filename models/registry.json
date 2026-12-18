@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "name": "FreePath model policy",
+    "primary": "deterministic mathematical engine (no neural network required)",
+    "optional": "local quantized GGUF model served by llama.cpp on 127.0.0.1",
+    "paid_apis": "forbidden",
+    "non_local_endpoints": "rejected unless trusted config sets allow_non_local=true (default false)",
+    "model_output_status": "never evidence for a claim; drafts only"
+  },
+  "tested_environment": {
+    "date": "2026-12-18",
+    "host_os": "Ubuntu 24.04.5 LTS (cloud sandbox)",
+    "cpu": "AMD Ryzen 7 3800X, 2 vCPUs assigned",
+    "ram_mb": 3910,
+    "runtime": "llama.cpp b13435 prebuilt Ubuntu x64 binary, llama-server",
+    "threads": 2,
+    "command_example": "llama-server -m <model>.gguf --host 127.0.0.1 --port 8080 -t 2 -c 1024"
+  },
+  "models": [
+    {
+      "id": "smollm2-135m-instruct-q4_k_m",
+      "name": "SmolLM2-135M-Instruct",
+      "publisher": "HuggingFaceTB (GGUF conversion: unsloth)",
+      "parameters": "135M",
+      "quantization": "Q4_K_M",
+      "file_size_bytes": 105454144,
+      "sha256": "ed5fa30c487b282ec156c29062f1222e5c20875a944ac98289dbd242e947f747",
+      "license": "Apache-2.0",
+      "license_class": "permissive",
+      "license_source": "https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF",
+      "source_url": "https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+      "measured": {
+        "status": "benchmarked",
+        "date": "2026-12-18",
+        "runtime": "llama.cpp b13435, CPU, 2 threads, context 1024",
+        "server_rss_kb": 181532,
+        "prompt_eval_tokens_per_s": 182.95,
+        "generation_tokens_per_sec": 83.21,
+        "prompt_tokens": 41,
+        "completion_tokens": 21,
+        "notes": "Loaded and answered a short chat completion request. Output was generic; the model is too small for reliable mathematical reasoning."
+      },
+      "suitability": "Very fast and small; usable only for short drafting or scaffolding under verification. Not suitable as a source of mathematical claims.",
+      "recommended_role": "optional lightweight drafting; deterministic backend is default"
+    },
+    {
+      "id": "qwen2.5-0.5b-instruct-q4_k_m",
+      "name": "Qwen2.5-0.5B-Instruct",
+      "publisher": "Qwen (Alibaba)",
+      "parameters": "0.49B",
+      "quantization": "Q4_K_M",
+      "file_size_bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "license": "Apache-2.0",
+      "license_class": "permissive",
+      "license_source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "measured": {
+        "status": "benchmarked",
+        "date": "2026-12-18",
+        "runtime": "llama.cpp b13435, CPU, 2 threads, context 2048",
+        "server_rss_kb": 616348,
+        "prompt_eval_tokens_per_s": 83.25,
+        "generation_tokens_per_sec": 28.14,
+        "prompt_tokens": 51,
+        "completion_tokens": 64,
+        "notes": "Loaded and answered a request asking for the Planck length formula. The answer was factually wrong (gave hbar/c instead of sqrt(hbar G/c^3)). This is direct evidence that model text must never be treated as evidence."
+      },
+      "suitability": "Usable for short text drafting in English; demonstrated factual errors on basic physics. Not suitable for derivations or numerical answers.",
+      "recommended_role": "optional drafting with mandatory verification; deterministic backend is default"
+    },
+    {
+      "id": "qwen2.5-1.5b-instruct-q4_k_m",
+      "name": "Qwen2.5-1.5B-Instruct",
+      "publisher": "Qwen (Alibaba)",
+      "parameters": "1.54B",
+      "quantization": "Q4_K_M",
+      "file_size_bytes": 1117320736,
+      "sha256": null,
+      "license": "Apache-2.0",
+      "license_class": "permissive",
+      "license_source": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "measured": {
+        "status": "not_benchmarked",
+        "date": "2026-12-18",
+        "file_size_checked": true,
+        "license_checked": true,
+        "notes": "File size and Apache-2.0 licence checked via Hugging Face API and HTTP headers on 2026-12-18. Not loaded in this environment; expected RAM about 1.3-1.6 GB and lower speed than the 0.5B model. Benchmark before use."
+      },
+      "suitability": "Candidate for better drafting quality if RAM and CPU time allow; unverified in this environment.",
+      "recommended_role": "candidate; must be benchmarked before use"
+    },
+    {
+      "id": "llama-3.2-1b-instruct-q4_k_m",
+      "name": "Llama-3.2-1B-Instruct",
+      "publisher": "Meta (GGUF conversion: bartowski)",
+      "parameters": "1.24B",
+      "quantization": "Q4_K_M",
+      "file_size_bytes": 807694464,
+      "sha256": null,
+      "license": "Llama 3.2 Community License",
+      "license_class": "community (not OSI-approved)",
+      "license_source": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF",
+      "source_url": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+      "measured": {
+        "status": "not_benchmarked",
+        "date": "2026-12-18",
+        "file_size_checked": true,
+        "license_checked": true,
+        "notes": "File size and licence tag (llama3.2, gated=false) checked via Hugging Face API/headers on 2026-12-18. Community licence has acceptable-use and attribution conditions; review before use. Not loaded here."
+      },
+      "suitability": "Possible drafting model with a community licence. Review licence obligations before use; unverified performance.",
+      "recommended_role": "candidate only after licence review and benchmark"
+    }
+  ],
+  "decision": {
+    "default_backend": "deterministic",
+    "ci_backend": "deterministic",
+    "optional_local_model": "smollm2-135m-instruct-q4_k_m (fastest) or qwen2.5-0.5b-instruct-q4_k_m (better text, slower, still error-prone)",
+    "reason": "Measured models are useful only for short drafts. Symbolic algebra, Z3, Lean and interval arithmetic remain the source of every verified claim."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "project": "PROJECT OMEGA",
+  "schema_version": 1,
+  "deterministic_first": true,
+  "budget": {
+    "max_cycles_per_day": 12,
+    "max_runtime_seconds_per_cycle": 900,
+    "max_llm_calls_per_cycle": 6,
+    "max_llm_tokens_per_cycle": 3000,
+    "workflow_timeout_minutes": 25,
+    "artifact_max_bytes": 8000000
+  },
+  "llm": {
+    "mode": "auto",
+    "base_url": "http://127.0.0.1:8080",
+    "model": "local-gguf",
+    "timeout_seconds": 60,
+    "max_tokens": 256,
+    "temperature": 0.2,
+    "allow_non_local": false
+  },
+  "statuses": [
+    "UNVERIFIED",
+    "HYPOTHESIS",
+    "CONJECTURE",
+    "NUMERICALLY_SUPPORTED",
+    "FORMALLY_VERIFIED",
+    "EMPIRICALLY_SUPPORTED",
+    "REFUTED"
+  ],
+  "allowed_artifact_prefixes": [
+    "memory/",
+    "reports/",
+    "prompts/generated/",
+    "hypotheses/",
+    "theories/",
+    "failures/"
+  ],
+  "allowed_exact_files": [
+    "dashboard/index.html",
+    "dashboard/data.json"
+  ],
+  "allowed_artifact_suffixes": [
+    ".json",
+    ".md",
+    ".html",
+    ".css",
+    ".js",
+    ".txt"
+  ],
+  "github": {
+    "research_workflow": "research-cycle.yml",
+    "verification_workflow": "verification.yml",
+    "dashboard_workflow": "dashboard.yml",
+    "recovery_workflow": "recovery.yml",
+    "branch_prefix": "research/cycle-",
+    "main_branch": "main"
+  }
+}

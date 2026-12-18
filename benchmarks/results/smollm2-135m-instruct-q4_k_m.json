@@ -1,0 +1,55 @@
+{
+  "backend": "llama_cpp",
+  "model": "smollm2-135m-instruct-q4_k_m",
+  "max_tokens": 48,
+  "runs": [
+    {
+      "prompt": "Define the Planck length in one sentence and give its formula in terms of G, hbar and c.",
+      "wall_s": 0.5437,
+      "latency_s": 0.5436,
+      "prompt_tokens": 43,
+      "completion_tokens": 48,
+      "prompt_tokens_per_s": 79.1,
+      "generation_tokens_per_s": 88.3,
+      "text_excerpt": "The Planck length is defined as the smallest distance between two point-like objects, typically atoms or molecules, which are considered to be the fundamental units of measurement in physics. It is given by the formula: Planck length = 4 * ",
+      "error": ""
+    },
+    {
+      "prompt": "A dimensionless constant is a pure number. Explain in two sentences why G, hbar and c alone cannot fix the fine-structure constant.",
+      "wall_s": 0.5099,
+      "latency_s": 0.5099,
+      "prompt_tokens": 51,
+      "completion_tokens": 48,
+      "prompt_tokens_per_s": 100.03,
+      "generation_tokens_per_s": 94.14,
+      "text_excerpt": "G, hbar, and c alone cannot fix the fine-structure constant because they are not pure numbers. They are not defined in terms of physical quantities like length, time, and mass, but rather as pure numbers that describe the fundamental",
+      "error": ""
+    },
+    {
+      "prompt": "Write one short, cautious research note title for testing whether a discrete graph has a stable spectral dimension.",
+      "wall_s": 0.216,
+      "latency_s": 0.2159,
+      "prompt_tokens": 42,
+      "completion_tokens": 17,
+      "prompt_tokens_per_s": 194.51,
+      "generation_tokens_per_s": 78.73,
+      "text_excerpt": "Title: \"Testing the Stability of Spectral Dimensions in a Discrete Graph\"",
+      "error": ""
+    }
+  ],
+  "summary": {
+    "n_runs": 3,
+    "errors": 0,
+    "mean_generation_tokens_per_s": 87.06,
+    "mean_prompt_tokens_per_s": 124.55,
+    "mean_latency_s": 0.4231
+  },
+  "environment": {
+    "cpu_count": 2,
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "base_url": "http://127.0.0.1:8083",
+    "server_rss_kb": 186276
+  },
+  "timestamp": "2026-12-18T14:43:03+00:00"
+}

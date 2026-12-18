@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "dataset": "omega-fundamental-constants",
+  "sources": [
+    {
+      "id": "CODATA2022",
+      "citation": "CODATA Recommended Values of the Fundamental Physical Constants: 2022 (NIST SP 959 / Rev. Mod. Phys. 2025)",
+      "url": "https://physics.nist.gov/cuu/Constants/",
+      "note": "Values retrieved 2026-12-18; G and alpha carry experimental uncertainty, h, c, k_B, e are exact in the 2019 SI."
+    },
+    {
+      "id": "IAU2015",
+      "citation": "IAU 2015 Resolution B3: nominal solar and planetary conversion constants",
+      "url": "https://www.iau.org/static/resolutions/IAU2015_English.pdf",
+      "note": "Nominal solar mass parameter GM_sun is an exact nominal constant."
+    }
+  ],
+  "constants": {
+    "c": {
+      "symbol": "c",
+      "name": "speed of light in vacuum",
+      "value": 299792458.0,
+      "uncertainty": 0.0,
+      "unit": "m s^-1",
+      "exact": true,
+      "source": "CODATA2022"
+    },
+    "h": {
+      "symbol": "h",
+      "name": "Planck constant",
+      "value": 6.62607015e-34,
+      "uncertainty": 0.0,
+      "unit": "J s",
+      "exact": true,
+      "source": "CODATA2022"
+    },
+    "G": {
+      "symbol": "G",
+      "name": "Newtonian constant of gravitation",
+      "value": 6.67430e-11,
+      "uncertainty": 1.5e-15,
+      "unit": "m^3 kg^-1 s^-2",
+      "exact": false,
+      "source": "CODATA2022"
+    },
+    "k_B": {
+      "symbol": "k_B",
+      "name": "Boltzmann constant",
+      "value": 1.380649e-23,
+      "uncertainty": 0.0,
+      "unit": "J K^-1",
+      "exact": true,
+      "source": "CODATA2022"
+    },
+    "e": {
+      "symbol": "e",
+      "name": "elementary charge",
+      "value": 1.602176634e-19,
+      "uncertainty": 0.0,
+      "unit": "C",
+      "exact": true,
+      "source": "CODATA2022"
+    },
+    "alpha": {
+      "symbol": "alpha",
+      "name": "fine-structure constant",
+      "value": 7.2973525643e-3,
+      "uncertainty": 1.1e-12,
+      "unit": "1",
+      "exact": false,
+      "source": "CODATA2022"
+    },
+    "alpha_inv": {
+      "symbol": "alpha^-1",
+      "name": "inverse fine-structure constant",
+      "value": 137.035999177,
+      "uncertainty": 2.1e-8,
+      "unit": "1",
+      "exact": false,
+      "source": "CODATA2022"
+    },
+    "GM_sun": {
+      "symbol": "GM_sun",
+      "name": "nominal solar mass parameter",
+      "value": 1.3271244e20,
+      "uncertainty": 0.0,
+      "unit": "m^3 s^-2",
+      "exact": true,
+      "source": "IAU2015"
+    }
+  },
+  "derived": {
+    "hbar": {
+      "symbol": "hbar",
+      "formula": "h/(2*pi)",
+      "value": 1.0545718176461565e-34,
+      "uncertainty": 0.0,
+      "unit": "J s",
+      "exact": true,
+      "source": "CODATA2022"
+    }
+  },
+  "reference_values": {
+    "planck": {
+      "l_P": {"value": 1.616255e-35, "uncertainty": 1.8e-40, "unit": "m", "source": "CODATA2022", "url": "https://physics.nist.gov/cgi-bin/cuu/Value?plkl"},
+      "t_P": {"value": 5.391247e-44, "uncertainty": 6.0e-49, "unit": "s", "source": "CODATA2022", "url": "https://physics.nist.gov/cgi-bin/cuu/Value?plkt"},
+      "m_P": {"value": 2.176434e-8, "uncertainty": 2.4e-13, "unit": "kg", "source": "CODATA2022", "url": "https://physics.nist.gov/cgi-bin/cuu/Value?plkm"},
+      "T_P": {"value": 1.416784e32, "uncertainty": 1.6e27, "unit": "K", "source": "CODATA2022", "url": "https://physics.nist.gov/cgi-bin/cuu/Value?plktp"}
+    }
+  }
+}
