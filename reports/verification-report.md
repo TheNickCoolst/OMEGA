@@ -13,7 +13,7 @@
 | experiment re-verification | pass (16 claims) |
 | workflow validation | pass (7 workflows) |
 | Lean 4 proofs | passed |
-| artifact allowlist | skipped |
+| artifact allowlist | pass |
 
 ## Experiment re-verification (stored memory vs fresh run)
 
