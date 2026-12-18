@@ -69,6 +69,17 @@ def test_engine_attaches_evidence_hash_and_reproducibility():
     assert verify_reproducibility(tampered) is False
 
 
+def test_reproducibility_hash_tolerates_last_bit_float_jitter():
+    a = make_claim()
+    a.evidence = [{"name": "n", "kind": "numeric", "passed": True, "data": {"x": 1.234567890123456, "y": 0.0}}]
+    b = make_claim()
+    b.evidence = [{"name": "n", "kind": "numeric", "passed": True, "data": {"x": 1.234567890123457, "y": -0.0}}]
+    assert a.compute_hash() == b.compute_hash()
+    c = make_claim()
+    c.evidence = [{"name": "n", "kind": "numeric", "passed": True, "data": {"x": 1.2345678902}}]
+    assert a.compute_hash() != c.compute_hash()
+
+
 def test_check_constructors_kinds():
     assert symbolic_check("s", 0).passed is True
     assert symbolic_check("s_bad", 1).passed is False

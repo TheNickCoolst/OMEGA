@@ -48,8 +48,10 @@ Relevant checks are selected per claim from:
   stability, known literature limits.
 - **Reproducibility**: deterministic seeds, exact tested dependency versions in
   `constraints.txt`, SHA-256 hash over claim statement, assumptions, scope,
-  status and evidence. `scripts/verify_all.py` re-runs every experiment and
-  compares both status and reproducibility hash against memory.
+  status and evidence (floating-point evidence values canonicalized to 12
+  significant digits so hashes agree across CPUs and library builds).
+  `scripts/verify_all.py` re-runs every experiment and compares both status
+  and reproducibility hash against memory.
 
 ## 4. Status rules (implemented in `verification/engine.py`)
 

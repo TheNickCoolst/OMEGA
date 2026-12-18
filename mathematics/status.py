@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
+import math
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
@@ -43,8 +44,28 @@ def canonical_json(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str)
 
 
+def stable_for_hash(obj: Any) -> Any:
+    """Canonicalize floats to 12 significant digits for cross-platform hashes.
+
+    Numeric evidence can differ in the last bits across CPUs, BLAS builds or
+    library patch versions. Rounding to 12 significant digits keeps hashes
+    reproducible across runners while still changing when a result changes
+    meaningfully.
+    """
+    if isinstance(obj, float):
+        if math.isnan(obj) or math.isinf(obj):
+            return repr(obj)
+        rounded = float(f"{obj:.12g}")
+        return 0.0 if rounded == 0 else rounded
+    if isinstance(obj, dict):
+        return {str(k): stable_for_hash(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [stable_for_hash(v) for v in obj]
+    return obj
+
+
 def sha256_of(obj: Any) -> str:
-    return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()
+    return hashlib.sha256(canonical_json(stable_for_hash(obj)).encode("utf-8")).hexdigest()
 
 
 @dataclass

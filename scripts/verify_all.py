@@ -226,8 +226,12 @@ statements or evidence fail even if the status is unchanged.
         "overall_passed": passed,
         "failures": failures,
         "pytest": pytest_res.get("passed"),
+        "pytest_tail": pytest_res.get("tail", [])[-3:],
         "experiments": len(exp["results"]),
+        "experiment_errors": exp["errors"][:8],
         "workflows_passed": wf.get("passed"),
+        "workflow_errors": wf.get("errors", [])[:8],
+        "git_allowlist": git_check,
         "lean": lean_status,
         "report": str(reports / "verification-report.md"),
     }, indent=2))

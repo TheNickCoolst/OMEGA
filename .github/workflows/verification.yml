@@ -35,6 +35,23 @@ jobs:
         run: python -m pip install -c constraints.txt -e ".[dev]"
       - name: Run verification sweep
         run: python scripts/verify_all.py --skip-lean
+      - name: Annotate verification failure
+        if: failure()
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          p = pathlib.Path('reports/verification-report.json')
+          if p.exists():
+              d = json.loads(p.read_text())
+              summary = {
+                  'failures': d.get('failures'),
+                  'pytest_tail': d.get('pytest', {}).get('tail', [])[-4:],
+                  'experiment_errors': d.get('experiments', {}).get('errors', [])[:5],
+                  'workflow_errors': d.get('workflows', {}).get('errors', [])[:5],
+                  'git_allowlist_errors': d.get('git_allowlist', {}).get('errors', [])[:5],
+              }
+              print('::error title=Verification failed::' + json.dumps(summary)[:1200])
+          EOF
       - name: Upload verification report
         if: always()
         uses: actions/upload-artifact@v4
