@@ -322,7 +322,8 @@
   },
   "git_allowlist": {
     "passed": true,
-    "skipped": "disabled"
+    "errors": [],
+    "paths": []
   },
-  "generated_at": "2026-12-18T17:07:55+00:00"
+  "generated_at": "2026-12-18T17:08:57+00:00"
 }
