@@ -1,0 +1,92 @@
+# OMEGA FOLLOW-UP TASK PROMPT - T-012: Toy Page curve from random-unitary black-hole evaporation
+
+Generated: 2026-12-18 (UTC) | Target cycle: 8 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
+
+## Task ID
+T-012 (implementation; priority 12; status proposed)
+
+## Scientific Goal
+This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.
+
+## Current Research State
+- Completed cycles before this task: 6; planning for cycle 8.
+- Current focus: Implement T-007: Thermodynamic derivation of the Einstein equations (Jacobson route).
+- Last cycle: completed (task T-006).
+- Verified claims in memory: 15; failed approaches: 1.
+- Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
+
+## Relevant Equations
+- Initial state on B x R with dim B = dim R = N
+- Random unitary U on B x R, trace out B at each step
+- S(radiation) = -Tr rho_R ln rho_R
+- Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0
+
+## Known Results
+- C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)
+- C-GAUGE-1 [FORMALLY_VERIFIED]: The free complex scalar field has a conserved U(1) Noether current on-shell (task T-006, cycle 6)
+- C-GAUGE-2 [FORMALLY_VERIFIED]: Local U(1) phase invariance requires a gauge connection; the minimal gauged scalar Lagrangian is locally invariant (task T-006, cycle 6)
+- C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)
+- C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)
+- C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)
+- C-PLANCK-2 [FORMALLY_VERIFIED]: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c) (task T-001, cycle 1)
+- C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)
+- C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)
+- C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)
+
+## Failed Approaches
+- F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.
+
+## Concrete Next Steps
+- Implement a discrete evaporation toy model with random unitaries
+- Compute radiation entropy versus emitted fraction
+- Verify a Page-like turnover and global purity
+- State the limitations relative to semiclassical Hawking radiation and quantum gravity
+
+## Affected Files
+- simulations/page_curve.py
+- experiments/exp_page_curve.py
+- experiments/registry.py
+- tests/test_page_curve.py
+
+## Expected Scientific Results
+- NUMERICALLY_SUPPORTED: Page-like curve in the toy model
+- HYPOTHESIS: relevance to the physical information paradox
+
+## Mandatory Verification Methods
+- Exact or Lanczos-based entropy computation for small N (<= 64)
+- Average over fixed random seeds and report standard error
+- Check unitarity of the global evolution and purity of the total state
+- Critic audit: toy model assumptions, no claim of resolving the paradox
+
+## Abort Criteria
+- Global state purity deviates from 1 by more than 1e-10
+- Entropy curve is monotone or fails to turn over for all seeds
+- Runtime exceeds 600 seconds
+
+## Resource Limits
+- max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).
+- Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.
+
+## Commit Requirements
+- Toy-model scope and assumptions documented
+- All tests pass
+
+## Agent Role Assignments
+- **Director**: Confirm priority, keep this prompt authoritative, update memory at the end.
+- **Mathematics Agent**: Check the stated equations, exact algebra and proof obligations; add symbolic or formal checks where needed.
+- **Theoretical Physics Agent**: Audit physical assumptions, units, limits and the scope of every interpretation.
+- **Discovery Agent**: Propose at most one falsifiable hypothesis variant; mark it HYPOTHESIS until checked. Do not assert results.
+- **Simulation Agent**: Implement bounded deterministic numerics with fixed seeds; record runtime and memory.
+- **Verification Agent**: Run all mandatory checks through VerificationEngine; attach a reproducibility hash.
+- **Critic Agent**: Try to refute the claim: edge cases, hidden assumptions, counterexamples, numerical instability, scope overreach.
+- **Optimization Agent**: Profile runtime and memory; keep experiments inside the resource limits; suggest bounded improvements.
+- **Infrastructure Agent**: Check memory schema, budget, workflow validation and that the publication split is intact.
+- **Archivist**: Write the report, update verified_results, hypotheses, failures, checkpoint and the next prompt.
+
+## Handoff
+1. Read memory/research_state.json, memory/checkpoint.json, memory/task_queue.json, memory/verified_results.json, memory/failed_approaches.json.
+2. Check the daily budget in memory/resource_usage.json.
+3. Implement or execute only this task, then run the cycle; the Archivist updates memory and generates the next prompt.
+4. Push verified work; autonomous cycles use research branch -> PR -> verification -> auto-merge.
+5. A passed test is not a physical theory. State assumptions and scope in every claim.

@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "agents": {
+    "director": {
+      "role": "director",
+      "last_cycle": 7,
+      "notes": [
+        "cycle 2: selected T-002 (Dismantle the dream: can dimensionless constants come from G, hbar, c alone?)",
+        "cycle 2: next task T-003 (executable)",
+        "cycle 3: selected T-003 (Schwarzschild thermodynamics, Smarr relation and Bekenstein bound)",
+        "cycle 3: next task T-004 (executable)",
+        "cycle 4: selected T-004 (Effective loop quantum cosmology bounce)",
+        "cycle 4: next task T-005 (executable)",
+        "cycle 5: selected T-005 (Spectral dimension of discrete toy geometries)",
+        "cycle 5: next task T-006 (executable)",
+        "cycle 6: selected T-006 (Global Noether current and local U(1) gauge invariance)",
+        "cycle 6: next task T-007 (implementation)",
+        "cycle 7: selected no executable task (planning/idle)",
+        "cycle 7: planning cycle: 6 prompts; next T-007"
+      ],
+      "stats": {
+        "decisions": 1
+      },
+      "updated_at": "2026-12-18T14:45:41+00:00"
+    },
+    "mathematics": {
+      "role": "mathematics",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: T-001: 4 equations, 6 methods, issues=0",
+        "cycle 2: T-002: 3 equations, 4 methods, issues=0",
+        "cycle 3: T-003: 5 equations, 5 methods, issues=0",
+        "cycle 4: T-004: 4 equations, 5 methods, issues=0",
+        "cycle 5: T-005: 3 equations, 5 methods, issues=0",
+        "cycle 6: T-006: 4 equations, 4 methods, issues=0"
+      ],
+      "stats": {
+        "formulations": 1
+      },
+      "updated_at": "2026-12-18T14:45:39+00:00"
+    },
+    "theoretical_physics": {
+      "role": "theoretical_physics",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: T-001: reviewed 3 claims, issues=0",
+        "cycle 2: T-002: reviewed 3 claims, issues=0",
+        "cycle 3: T-003: reviewed 3 claims, issues=0",
+        "cycle 4: T-004: reviewed 2 claims, issues=0",
+        "cycle 5: T-005: reviewed 2 claims, issues=0",
+        "cycle 6: T-006: reviewed 2 claims, issues=0"
+      ],
+      "stats": {
+        "reviews": 1
+      },
+      "updated_at": "2026-12-18T14:45:40+00:00"
+    },
+    "discovery": {
+      "role": "discovery",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: T-001: draft backend=deterministic, model=rule-based-scaffold, tokens=242",
+        "cycle 2: T-002: draft backend=deterministic, model=rule-based-scaffold, tokens=187",
+        "cycle 3: T-003: draft backend=deterministic, model=rule-based-scaffold, tokens=296",
+        "cycle 4: T-004: draft backend=deterministic, model=rule-based-scaffold, tokens=299",
+        "cycle 5: T-005: draft backend=deterministic, model=rule-based-scaffold, tokens=248",
+        "cycle 6: T-006: draft backend=deterministic, model=rule-based-scaffold, tokens=321"
+      ],
+      "stats": {
+        "drafts": 1
+      },
+      "updated_at": "2026-12-18T14:45:39+00:00"
+    },
+    "simulation": {
+      "role": "simulation",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: T-001: executed planck_units in 0.05s, max RSS 149416 KB",
+        "cycle 2: T-002: executed dimensionless_constants in 0.02s, max RSS 149488 KB",
+        "cycle 3: T-003: executed black_hole_thermo in 0.11s, max RSS 123624 KB",
+        "cycle 4: T-004: executed lqc_bounce in 0.15s, max RSS 124568 KB",
+        "cycle 5: T-005: executed spectral_dimension in 1.36s, max RSS 187892 KB",
+        "cycle 6: T-006: executed gauge_noether in 0.84s, max RSS 124796 KB"
+      ],
+      "stats": {
+        "runs": 1
+      },
+      "updated_at": "2026-12-18T14:45:40+00:00"
+    },
+    "verification": {
+      "role": "verification",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: evaluated 3 claims; property checks passed=True",
+        "cycle 2: evaluated 3 claims; property checks passed=True",
+        "cycle 3: evaluated 3 claims; property checks passed=True",
+        "cycle 4: evaluated 2 claims; property checks passed=True",
+        "cycle 5: evaluated 2 claims; property checks passed=True",
+        "cycle 6: evaluated 2 claims; property checks passed=True"
+      ],
+      "stats": {
+        "claims_evaluated": 2
+      },
+      "updated_at": "2026-12-18T14:45:40+00:00"
+    },
+    "critic": {
+      "role": "critic",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: T-001: audited 3 claims, issues=0, refuted=[]",
+        "cycle 2: T-002: audited 3 claims, issues=0, refuted=['C-CONST-1']",
+        "cycle 3: T-003: audited 3 claims, issues=0, refuted=[]",
+        "cycle 4: T-004: audited 2 claims, issues=0, refuted=[]",
+        "cycle 5: T-005: audited 2 claims, issues=0, refuted=[]",
+        "cycle 6: T-006: audited 2 claims, issues=0, refuted=[]"
+      ],
+      "stats": {
+        "audits": 1
+      },
+      "updated_at": "2026-12-18T14:45:40+00:00"
+    },
+    "optimization": {
+      "role": "optimization",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: T-001: within targets: runtime 0.21s, max RSS 149416 KB",
+        "cycle 2: T-002: within targets: runtime 0.16s, max RSS 149488 KB",
+        "cycle 3: T-003: within targets: runtime 0.25s, max RSS 123624 KB",
+        "cycle 4: T-004: within targets: runtime 0.29s, max RSS 124568 KB",
+        "cycle 5: T-005: within targets: runtime 1.47s, max RSS 187892 KB",
+        "cycle 6: T-006: within targets: runtime 0.94s, max RSS 124796 KB"
+      ],
+      "stats": {
+        "profiles": 1
+      },
+      "updated_at": "2026-12-18T14:45:40+00:00"
+    },
+    "infrastructure": {
+      "role": "infrastructure",
+      "last_cycle": 6,
+      "notes": [
+        "cycle 1: checked 7 workflows; issues=0",
+        "cycle 2: checked 7 workflows; issues=0",
+        "cycle 3: checked 7 workflows; issues=0",
+        "cycle 4: checked 7 workflows; issues=0",
+        "cycle 5: checked 7 workflows; issues=0",
+        "cycle 6: checked 7 workflows; issues=0"
+      ],
+      "stats": {
+        "checks": 1
+      },
+      "updated_at": "2026-12-18T14:45:40+00:00"
+    },
+    "archivist": {
+      "role": "archivist",
+      "last_cycle": 7,
+      "notes": [
+        "cycle 1: archived cycle 1 task T-001: 3 claims; next T-002",
+        "cycle 2: archived cycle 2 task T-002: 3 claims; next T-003",
+        "cycle 3: archived cycle 3 task T-003: 3 claims; next T-004",
+        "cycle 4: archived cycle 4 task T-004: 2 claims; next T-005",
+        "cycle 5: archived cycle 5 task T-005: 2 claims; next T-006",
+        "cycle 6: archived cycle 6 task T-006: 2 claims; next T-007",
+        "cycle 7: planning cycle 7: wrote 6 prompts"
+      ],
+      "stats": {
+        "reports": 1,
+        "last_archived_cycle": 6,
+        "planning_cycles": 1
+      },
+      "updated_at": "2026-12-18T14:45:41+00:00"
+    }
+  }
+}

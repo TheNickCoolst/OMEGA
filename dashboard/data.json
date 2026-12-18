@@ -1,0 +1,2865 @@
+{
+  "generated_at": "2026-12-18T14:45:43+00:00",
+  "project": "PROJECT OMEGA",
+  "source": "https://github.com/TheNickCoolst/OMEGA",
+  "state": {
+    "schema_version": 1,
+    "project": "PROJECT OMEGA",
+    "cycle": 7,
+    "status": "active",
+    "current_focus": "Implement T-007: Thermodynamic derivation of the Einstein equations (Jacobson route)",
+    "next_task_id": "T-007",
+    "open_questions": [
+      "Unification of quantum mechanics and gravity",
+      "Origin of spacetime, constants and interactions",
+      "Singularity resolution and black hole information",
+      "Test whether any dimensionless constant can be formed from G, hbar, c alone (T-002).",
+      "Study the thermodynamic route from horizon entropy to the Einstein equations (T-007, proposed).",
+      "Implement and run T-007: Thermodynamic derivation of the Einstein equations (Jacobson route)",
+      "Implement and run T-008: Spectral dimension of 2D causal sets",
+      "Implement and run T-009: Entanglement first law in a finite-dimensional toy model",
+      "Implement and run T-010: Origin of quantum probabilities: envariance and the Born rule",
+      "Implement and run T-011: Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "Implement and run T-012: Toy Page curve from random-unitary black-hole evaporation",
+      "List dimensionless parameters of the Standard Model and identify which new structure could generate them (T-011, proposed)."
+    ],
+    "last_cycle": {
+      "cycle": 7,
+      "task_id": null,
+      "title": "Planning: implementation prompts for proposed tasks",
+      "status": "planning",
+      "completed_at": "2026-12-18T14:45:41+00:00",
+      "report": "reports/cycle-0007.md",
+      "claims": {},
+      "runtime_seconds": 0.001,
+      "next_task_id": "T-007"
+    },
+    "last_successful_verification": "2026-12-18T14:45:40+00:00",
+    "next_prompt_path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+    "updated_at": "2026-12-18T14:45:41+00:00",
+    "last_discovery_backend": "deterministic"
+  },
+  "checkpoint": {
+    "schema_version": 1,
+    "cycle": 7,
+    "status": "planning",
+    "task_id": null,
+    "next_task_id": "T-007",
+    "next_task_title": "Thermodynamic derivation of the Einstein equations (Jacobson route)",
+    "next_prompt_path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+    "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
+    "last_report": "reports/cycle-0007.md",
+    "state_hash": "d1aa44e8669af0cee0cc7324871fefe4b412525d879b07231b402521d2fddcbc",
+    "pending_changes": [],
+    "updated_at": "2026-12-18T14:45:41+00:00",
+    "budget_remaining_today": 5,
+    "prompts_written": [
+      "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+      "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md",
+      "prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md",
+      "prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md",
+      "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
+      "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md"
+    ],
+    "runtime_seconds": 0.001
+  },
+  "stats": {
+    "cycles_completed": 7,
+    "claims_total": 15,
+    "claims_by_status": {
+      "UNVERIFIED": 0,
+      "HYPOTHESIS": 0,
+      "CONJECTURE": 0,
+      "NUMERICALLY_SUPPORTED": 6,
+      "FORMALLY_VERIFIED": 8,
+      "EMPIRICALLY_SUPPORTED": 0,
+      "REFUTED": 1
+    },
+    "verified_count": 14,
+    "hypotheses_total": 9,
+    "hypotheses_by_status": {
+      "UNVERIFIED": 0,
+      "HYPOTHESIS": 2,
+      "CONJECTURE": 0,
+      "NUMERICALLY_SUPPORTED": 3,
+      "FORMALLY_VERIFIED": 3,
+      "EMPIRICALLY_SUPPORTED": 0,
+      "REFUTED": 1
+    },
+    "active_hypotheses": 2,
+    "refuted_claims": 1,
+    "failed_approaches": 1,
+    "pending_tasks": 0,
+    "proposed_tasks": 6,
+    "completed_tasks": 6,
+    "blocked_tasks": 0,
+    "last_successful_verification": "2026-12-18T14:45:40+00:00"
+  },
+  "claims": [
+    {
+      "id": "C-PLANCK-1",
+      "title": "Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions",
+      "statement": "Let [G] = M^-1 L^3 T^-2, [hbar] = M L^2 T^-1, [c] = L T^-1. The dimension matrix is invertible (det = 2 in (M,L,T) row order). Hence for each target dimension M^p L^q T^r there is a unique triple of rational exponents (a,b,d) with [G^a hbar^b c^d] = M^p L^q T^r. For length, time, mass and energy: l_P = G^(1/2) hbar^(1/2) c^(-3/2), t_P = G^(1/2) hbar^(1/2) c^(-5/2), m_P = G^(-1/2) hbar^(1/2) c^(1/2), E_P = G^(-1/2) hbar^(1/2) c^(5/2). The null space is trivial: no non-constant product of G, hbar, c is dimensionless.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "G > 0, hbar > 0, c > 0",
+        "Classical dimensional analysis with independent M, L, T base dimensions"
+      ],
+      "scope": "Exact dimensional algebra. Does not derive the numerical values of G, hbar, c and does not assert that the Planck scale is directly observable.",
+      "evidence": [
+        {
+          "name": "det_dimension_matrix_G_hbar_c",
+          "kind": "exact",
+          "passed": true,
+          "detail": "det of the 3x3 dimension matrix for (G, hbar, c) is 2; nonzero implies unique exponents for every target dimension",
+          "data": {
+            "determinant": "2"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_exponents_l_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "l_P: exact rational solution {'G': '1/2', 'hbar': '1/2', 'c': '-3/2'}; expected {'G': '1/2', 'hbar': '1/2', 'c': '-3/2'}",
+          "data": {
+            "solution": {
+              "exponents": {
+                "G": "1/2",
+                "hbar": "1/2",
+                "c": "-3/2"
+              },
+              "consistent": true,
+              "unique": true,
+              "rank": 3,
+              "n_unknowns": 3,
+              "nullspace": [],
+              "message": "unique solution"
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "reconstruction_l_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "applying exponents {'G': '1/2', 'hbar': '1/2', 'c': '-3/2'} to (G,hbar,c) gives dimension L^1; target L^1",
+          "data": {
+            "reconstructed": "L^1",
+            "target": "L^1"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_exponents_t_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "t_P: exact rational solution {'G': '1/2', 'hbar': '1/2', 'c': '-5/2'}; expected {'G': '1/2', 'hbar': '1/2', 'c': '-5/2'}",
+          "data": {
+            "solution": {
+              "exponents": {
+                "G": "1/2",
+                "hbar": "1/2",
+                "c": "-5/2"
+              },
+              "consistent": true,
+              "unique": true,
+              "rank": 3,
+              "n_unknowns": 3,
+              "nullspace": [],
+              "message": "unique solution"
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "reconstruction_t_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "applying exponents {'G': '1/2', 'hbar': '1/2', 'c': '-5/2'} to (G,hbar,c) gives dimension T^1; target T^1",
+          "data": {
+            "reconstructed": "T^1",
+            "target": "T^1"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_exponents_m_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "m_P: exact rational solution {'G': '-1/2', 'hbar': '1/2', 'c': '1/2'}; expected {'G': '-1/2', 'hbar': '1/2', 'c': '1/2'}",
+          "data": {
+            "solution": {
+              "exponents": {
+                "G": "-1/2",
+                "hbar": "1/2",
+                "c": "1/2"
+              },
+              "consistent": true,
+              "unique": true,
+              "rank": 3,
+              "n_unknowns": 3,
+              "nullspace": [],
+              "message": "unique solution"
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "reconstruction_m_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "applying exponents {'G': '-1/2', 'hbar': '1/2', 'c': '1/2'} to (G,hbar,c) gives dimension M^1; target M^1",
+          "data": {
+            "reconstructed": "M^1",
+            "target": "M^1"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_exponents_E_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "E_P: exact rational solution {'G': '-1/2', 'hbar': '1/2', 'c': '5/2'}; expected {'G': '-1/2', 'hbar': '1/2', 'c': '5/2'}",
+          "data": {
+            "solution": {
+              "exponents": {
+                "G": "-1/2",
+                "hbar": "1/2",
+                "c": "5/2"
+              },
+              "consistent": true,
+              "unique": true,
+              "rank": 3,
+              "n_unknowns": 3,
+              "nullspace": [],
+              "message": "unique solution"
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "reconstruction_E_P",
+          "kind": "exact",
+          "passed": true,
+          "detail": "applying exponents {'G': '-1/2', 'hbar': '1/2', 'c': '5/2'} to (G,hbar,c) gives dimension M^1 L^2 T^-2; target M^1 L^2 T^-2",
+          "data": {
+            "reconstructed": "M^1 L^2 T^-2",
+            "target": "M^1 L^2 T^-2"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "no_dimensionless_combination",
+          "kind": "exact",
+          "passed": true,
+          "detail": "the null space of the dimension matrix is trivial: no product of G, hbar, c is dimensionless",
+          "data": {
+            "nullspace": []
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "z3_planck_length_exponents_unique",
+          "kind": "z3",
+          "passed": true,
+          "detail": "Z3 proves a=1,b=1,c=-3 is the unique integer solution (halved: 1/2, 1/2, -3/2)",
+          "data": {
+            "solver_exists": "sat",
+            "solver_unique": "unsat",
+            "claimed_solution": [
+              1,
+              1,
+              -3
+            ],
+            "encoding": "integer doubled exponents (a,b,c) = 2*(x_G, x_hbar, x_c)"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "z3_planck_time_exponents_unique",
+          "kind": "z3",
+          "passed": true,
+          "detail": "Z3 proves a=1,b=1,c=-5; halved exponents (1/2, 1/2, -5/2)",
+          "data": {
+            "solver_exists": "sat",
+            "solver_unique": "unsat",
+            "claimed_solution": [
+              1,
+              1,
+              -5
+            ],
+            "encoding": "integer doubled exponents (a,b,c) = 2*(x_G, x_hbar, x_c)"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "z3_planck_mass_exponents_unique",
+          "kind": "z3",
+          "passed": true,
+          "detail": "Z3 proves a=-1,b=1,c=1; halved exponents (-1/2, 1/2, 1/2)",
+          "data": {
+            "solver_exists": "sat",
+            "solver_unique": "unsat",
+            "claimed_solution": [
+              -1,
+              1,
+              1
+            ],
+            "encoding": "integer doubled exponents (a,b,c) = 2*(x_G, x_hbar, x_c)"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_positive_constants",
+          "kind": "critic",
+          "passed": true,
+          "detail": "scope: the derivation assumes G>0, hbar>0, c>0. The exponents are formal; the physical interpretation (Planck scale as the scale where quantum and gravitational effects meet) is a hypothesis, not part of the algebraic theorem.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-001",
+      "hypothesis_id": "H-001",
+      "cycle": 1,
+      "updated_at": "2026-12-18T14:45:29+00:00",
+      "reproducibility_hash": "9fe7fc32ab59915dcf172e262031a5d835c2e651b964fca343742aa35390b40f",
+      "notes": "engine: formal proof plus at least one independent check"
+    },
+    {
+      "id": "C-PLANCK-2",
+      "title": "Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c)",
+      "statement": "From the exponent definitions, the algebraic identities t_P = l_P/c, m_P = hbar/(l_P c), E_P = m_P c^2 = hbar/t_P = k_B T_P hold exactly for positive constants.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "G > 0, hbar > 0, c > 0, k_B > 0"
+      ],
+      "scope": "Algebraic identities among definitions; verified symbolically and at 60-digit precision.",
+      "evidence": [
+        {
+          "name": "symbolic_t_P_equals_l_P_over_c",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "t_P_equals_l_P_over_c: exact residual = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_m_P_equals_hbar_over_l_P_c",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "m_P_equals_hbar_over_l_P_c: exact residual = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_E_P_equals_m_P_c2",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "E_P_equals_m_P_c2: exact residual = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_E_P_equals_hbar_over_t_P",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "E_P_equals_hbar_over_t_P: exact residual = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_E_P_equals_kB_T_P",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "E_P_equals_kB_T_P: exact residual = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_T_P_equals_E_P_over_kB",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "T_P_equals_E_P_over_kB: exact residual = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_mpmath_relations",
+          "kind": "exact",
+          "passed": true,
+          "detail": "60-digit evaluation: E_P = m_P c^2 = hbar/t_P = k_B T_P with relative residual < 1e-50",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_relation_dimensions",
+          "kind": "critic",
+          "passed": true,
+          "detail": "every term in the relations has dimension energy (or the stated unit); the identities follow algebraically from the definitions and do not independently fix the numerical value of any constant.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-001",
+      "hypothesis_id": "H-001",
+      "cycle": 1,
+      "updated_at": "2026-12-18T14:45:29+00:00",
+      "reproducibility_hash": "4facf8acf911028badc0612a71bc49192fba99cbfa1c863f5702e2a9a0250989",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    },
+    {
+      "id": "C-PLANCK-3",
+      "title": "Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G",
+      "statement": "Using c, h (exact), G = 6.67430(15)e-11 and k_B (exact) from CODATA 2022, the computed values agree with the published CODATA Planck length, time, mass and temperature to better than 1e-6 relative. Interval arithmetic with the uncertainty of G encloses the published values and yields relative half-widths of 1.1e-5 for l_P, t_P, m_P and T_P.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "CODATA 2022 recommended values",
+        "G uncertainty treated as an interval; h, c, k_B exact in the 2019 SI"
+      ],
+      "scope": "Numerical consistency check, not an independent measurement.",
+      "evidence": [
+        {
+          "name": "numeric_codata_l_P",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "l_P = 1.61625502442e-35 vs CODATA 2022 1.616255e-35 (relative deviation 1.511e-08)",
+          "data": {
+            "computed": "1.61625502442e-35",
+            "codata": "1.616255e-35",
+            "codata_uncertainty": "1.8e-40",
+            "relative_deviation": 1.5111294496536775e-08,
+            "abs_relative_deviation": 1.5111294496536775e-08,
+            "within_rounding": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_codata_t_P",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "t_P = 5.39124644831e-44 vs CODATA 2022 5.391247e-44 (relative deviation -1.023e-07)",
+          "data": {
+            "computed": "5.39124644831e-44",
+            "codata": "5.391247e-44",
+            "codata_uncertainty": "6e-49",
+            "relative_deviation": -1.0233001679172836e-07,
+            "abs_relative_deviation": 1.0233001679172836e-07,
+            "within_rounding": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_codata_m_P",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "m_P = 2.17643434272e-8 vs CODATA 2022 2.176434e-08 (relative deviation 1.575e-07)",
+          "data": {
+            "computed": "2.17643434272e-8",
+            "codata": "2.176434e-08",
+            "codata_uncertainty": "2.4e-13",
+            "relative_deviation": 1.5746762741894675e-07,
+            "abs_relative_deviation": 1.5746762741894675e-07,
+            "within_rounding": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_codata_T_P",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "T_P = 1.41678416216e+32 vs CODATA 2022 1.416784e+32 (relative deviation 1.145e-07)",
+          "data": {
+            "computed": "1.41678416216e+32",
+            "codata": "1.416784e+32",
+            "codata_uncertainty": "1.6e+27",
+            "relative_deviation": 1.1445452697531494e-07,
+            "abs_relative_deviation": 1.1445452697531494e-07,
+            "within_rounding": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_internal_relations",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "60-digit internal relation residuals: {'E_P_minus_m_P_c2_rel': 0.0, 'E_P_minus_hbar_over_t_P_rel': 0.0, 'E_P_minus_kB_T_P_rel': 0.0, 't_P_minus_l_P_over_c_rel': 0.0}",
+          "data": {
+            "E_P_minus_m_P_c2_rel": 0.0,
+            "E_P_minus_hbar_over_t_P_rel": 0.0,
+            "E_P_minus_kB_T_P_rel": 0.0,
+            "t_P_minus_l_P_over_c_rel": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "interval_codata_containment",
+          "kind": "interval",
+          "passed": true,
+          "detail": "interval enclosures from the CODATA G uncertainty contain the published central values and overlap their uncertainty intervals",
+          "data": {
+            "l_P": {
+              "lower": 1.6162368622482081e-35,
+              "upper": 1.6162731863951125e-35,
+              "relative_half_width": 1.1237133483813618e-05,
+              "contains_codata_central": true,
+              "overlaps_codata_interval": true,
+              "positive": true,
+              "expected_relative_half_width": 1.1237133482162924e-05
+            },
+            "t_P": {
+              "lower": 5.391185865817239e-44,
+              "upper": 5.391307030129199e-44,
+              "relative_half_width": 1.123713348377759e-05,
+              "contains_codata_central": true,
+              "overlaps_codata_interval": true,
+              "positive": true,
+              "expected_relative_half_width": 1.1237133482162924e-05
+            },
+            "m_P": {
+              "lower": 2.1764098862469034e-08,
+              "upper": 2.1764588000133687e-08,
+              "relative_half_width": 1.1237133483858887e-05,
+              "contains_codata_central": true,
+              "overlaps_codata_interval": true,
+              "positive": true,
+              "expected_relative_half_width": 1.1237133482162924e-05
+            },
+            "T_P": {
+              "lower": 1.4167682418329442e+32,
+              "upper": 1.4168000830184464e+32,
+              "relative_half_width": 1.1237133483900382e-05,
+              "contains_codata_central": true,
+              "overlaps_codata_interval": true,
+              "positive": true,
+              "expected_relative_half_width": 1.1237133482162924e-05
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "interval_uncertainty_propagation",
+          "kind": "interval",
+          "passed": true,
+          "detail": "relative half-widths propagate G's relative uncertainty (2.2e-5) to 1.1e-5 for l_P, t_P, m_P, T_P",
+          "data": {
+            "half_widths": {
+              "l_P": 1.1237133483813618e-05,
+              "t_P": 1.123713348377759e-05,
+              "m_P": 1.1237133483858887e-05,
+              "T_P": 1.1237133483900382e-05
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_codata_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "agreement with CODATA is a consistency check: CODATA values are themselves computed from the same G, h, c definitions (rounding differences only). It is not an independent measurement of a new prediction.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-001",
+      "hypothesis_id": "H-001",
+      "cycle": 1,
+      "updated_at": "2026-12-18T14:45:29+00:00",
+      "reproducibility_hash": "fd297692cfc0e986cafdd3512898c7639fada10929222d7d1e25e5bbd3fdb11b",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-CONST-1",
+      "title": "Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone",
+      "statement": "There exists a dimensionless function of G, hbar and c alone that equals the fine-structure constant alpha.",
+      "status": "REFUTED",
+      "assumptions": [
+        "Classical dimensional analysis with M, L, T base dimensions",
+        "alpha is dimensionless"
+      ],
+      "scope": "Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not excluded.",
+      "evidence": [
+        {
+          "name": "refute_alpha_from_G_hbar_c",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "Any dimensionless monomial in G, hbar and c equals 1 (invertible dimension matrix, trivial null space). The fine-structure constant alpha = e^2/(4 pi eps_0 hbar c) is dimensionless and measured as 0.0072973525643 +- 1.1e-12 (CODATA 2022), which excludes 1 by 9.025e+11 standard uncertainties. Therefore alpha cannot be expressed as a dimensionless monomial in G, hbar, c alone.",
+          "data": {
+            "alpha": 0.0072973525643,
+            "alpha_uncertainty": 1.1e-12,
+            "sigma_distance_from_1": 902456952214.2728
+          },
+          "refutes": true,
+          "essential": true
+        },
+        {
+          "name": "interval_alpha_excludes_one",
+          "kind": "interval",
+          "passed": true,
+          "detail": "CODATA alpha interval [7.297352563200e-03, 7.297352565400e-03] does not contain 1",
+          "data": {
+            "lower": 0.0072973525632,
+            "upper": 0.0072973525654
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_scope_not_a_no_go_theorem",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: the refutation applies to the stated hypothesis that alpha is a function of G, hbar, c alone. It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, boundary conditions or quantum numbers. It also does not address anthropic or multiverse arguments.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "REFUTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-002",
+      "hypothesis_id": "H-002",
+      "cycle": 2,
+      "updated_at": "2026-12-18T14:45:31+00:00",
+      "reproducibility_hash": "d1a939e551203ef963d31696779dde3d61fe0469c57fd8e0972305b24dfd9251",
+      "notes": "engine: refuted by check 'refute_alpha_from_G_hbar_c': Any dimensionless monomial in G, hbar and c equals 1 (invertible dimension matrix, trivial null space). The fine-structure constant alpha = e^2/(4 pi eps_0 hbar c) is dimensionless and measured as 0.0072973525643 +- 1.1e-12 (CODATA 2022), which excludes 1 by 9.025e+11 standard uncertainties. Therefore alpha cannot be expressed as a dimensionless monomial in G, hbar, c alone."
+    },
+    {
+      "id": "C-CONST-2",
+      "title": "The only dimensionless product of G, hbar and c is 1",
+      "statement": "The 3x3 dimension matrix of (G, hbar, c) has determinant 2 (in M, L, T row order). Hence its null space is trivial and G^a hbar^b c^d is dimensionless if and only if a = b = d = 0. The product is 1.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "M, L, T treated as independent base dimensions",
+        "Rational exponents"
+      ],
+      "scope": "Exact dimensional algebra.",
+      "evidence": [
+        {
+          "name": "exact_det_plus_two",
+          "kind": "exact",
+          "passed": true,
+          "detail": "det of the dimension matrix of (G, hbar, c) in (M,L,T) row order is 2",
+          "data": {
+            "determinant": "2"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_trivial_nullspace",
+          "kind": "exact",
+          "passed": true,
+          "detail": "SymPy nullspace of the dimension matrix is empty",
+          "data": {
+            "dimensionless_combinations": []
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_homogeneous_only_trivial",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "det(M) - 2 = 0 and linsolve(M, 0) = [(0, 0, 0)]",
+          "data": {
+            "residual": "0",
+            "solution": "[(0, 0, 0)]",
+            "trivial_only": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "z3_no_dimensionless_G_hbar_c",
+          "kind": "z3",
+          "passed": true,
+          "detail": "Z3 proves the only dimensionless integer combination of G, hbar, c is the trivial one (0,0,0)",
+          "data": {
+            "no_nontrivial_solution": "True",
+            "trivial_solution_exists": "True"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_formal_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The theorem concerns monomials in G, hbar, c under classical dimensional analysis. It does not exclude non-monomial functions of dimensionful constants because such functions require an additional scale or parameter to remain dimensionless (e.g., ln(G/G_0) needs a reference scale G_0).",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-002",
+      "hypothesis_id": "H-002",
+      "cycle": 2,
+      "updated_at": "2026-12-18T14:45:31+00:00",
+      "reproducibility_hash": "773519fef2d00d4b1caefa16ddff4e41f2e54c50fae1551cc39b3f0f9264813e",
+      "notes": "engine: formal proof plus at least one independent check"
+    },
+    {
+      "id": "C-CONST-3",
+      "title": "The CODATA value of alpha is not 1",
+      "statement": "alpha = 7.2973525643(11)e-3 (CODATA 2022); the uncertainty interval excludes 1 by more than 1e9 standard uncertainties.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "CODATA 2022 recommended value"
+      ],
+      "scope": "Numerical consistency check on published data.",
+      "evidence": [
+        {
+          "name": "numeric_alpha_product",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "CODATA alpha * alpha^-1 = 0.999999999995694; consistency of the tabulated pair",
+          "data": {
+            "product": "0.999999999995694"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_alpha_not_one",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "alpha = 0.0072973525643 is far from 1; the only dimensionless monomial in G, hbar, c is 1",
+          "data": {
+            "alpha": "0.0072973525643"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_numeric_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "CODATA values are empirical inputs for this test; the test checks consistency and the numerical exclusion of 1, not a derivation of alpha.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-002",
+      "hypothesis_id": "H-002",
+      "cycle": 2,
+      "updated_at": "2026-12-18T14:45:31+00:00",
+      "reproducibility_hash": "781ed8a16a25da90afd7136bd1985b04f65beb5d4775bd24827f5446b8493ba0",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-BH-1",
+      "title": "Schwarzschild horizon thermodynamics satisfies the first law, the Smarr relation and the area law",
+      "statement": "For the Schwarzschild metric with r_s = 2GM/c^2, A = 4 pi r_s^2 = 16 pi G^2 M^2/c^4, T = hbar c^3/(8 pi G M k_B) and S = k_B c^3 A/(4 G hbar) = 4 pi k_B G M^2/(hbar c): d(M c^2) = T dS, M c^2 = 2 T S, and S = k_B A/(4 l_P^2) with l_P^2 = hbar G/c^3.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "Static Schwarzschild geometry in general relativity",
+        "Semiclassical QFT on a fixed background (Hawking temperature)",
+        "Leading Bekenstein-Hawking area entropy; no quantum-gravity corrections"
+      ],
+      "scope": "Identities of the leading semiclassical formulas. They do not prove that the entropy is exactly area/4 in full quantum gravity.",
+      "evidence": [
+        {
+          "name": "symbolic_area_formula",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "area_formula: exact residual 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_entropy_simplified",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "entropy_simplified: exact residual 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_first_law",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "first_law: exact residual 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_smarr_relation",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "smarr_relation: exact residual 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_bekenstein_saturation_at_horizon",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "bekenstein_saturation_at_horizon: exact residual 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_area_law",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "area_law: exact residual 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_bekenstein_double_radius",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "bekenstein_double_radius: exact residual 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_first_law_coefficient",
+          "kind": "exact",
+          "passed": true,
+          "detail": "T*S = (hbar c^3/(8 pi G M k_B)) * (4 pi k_B G M^2/(hbar c)) = M c^2 / 2 exactly; dE/dM = c^2 = T dS/dM",
+          "data": {
+            "T_times_S_over_Mc2": "1/2",
+            "T_dS_dM_over_c2": "1"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_negative_heat_capacity",
+          "kind": "critic",
+          "passed": true,
+          "detail": "dT/dM = -T/M < 0 for M>0; dS/dM = 2 S/M > 0. The horizon is thermodynamically unstable in isolation (negative heat capacity).",
+          "data": {
+            "dT_dM": "-c**3*hbar/(8*pi*G*M**2*k_B)",
+            "dS_dM": "8*pi*G*M*k_B/(c*hbar)"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_assumptions",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Assumptions: semiclassical QFT on a fixed Schwarzschild background, leading area entropy, thermodynamic equilibrium, no species/greybody corrections, no quantum-gravity corrections. The first law and Smarr relation are identities of the leading-order formulas; they do not prove that the entropy is exactly A/(4 l_P^2) in full quantum gravity.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-003",
+      "hypothesis_id": "H-003",
+      "cycle": 3,
+      "updated_at": "2026-12-18T14:45:33+00:00",
+      "reproducibility_hash": "299c56ed44fa9d32555b0c6f91cfca4cc06a561e3f17244afcc46440aeef6128",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    },
+    {
+      "id": "C-BH-2",
+      "title": "The Schwarzschild black hole saturates the Bekenstein bound at R = r_s and lies strictly below it for R > r_s",
+      "statement": "With S = 4 pi k_B G M^2/(hbar c), E = M c^2 and R = r_s = 2GM/c^2, the Bekenstein bound S <= 2 pi k_B R E/(hbar c) is saturated exactly; at R = 2 r_s the bound equals 2S.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "Bekenstein entropy bound as stated",
+        "R is an enclosing radius for the system"
+      ],
+      "scope": "Exact statement about the leading formulas; the Bekenstein bound itself is a conjecture-level entropy bound, not derived here from quantum gravity.",
+      "evidence": [
+        {
+          "name": "symbolic_bound_at_horizon",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "2 pi k_B R E/(hbar c) at R=r_s equals S exactly: S = 4 pi k_B G M^2/(hbar c)",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_margin_2r_s",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "at R = 2 r_s the Bekenstein bound equals 2S, so S < bound strictly for R > r_s",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_area_law",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "S = k_B A/(4 l_P^2) with l_P^2 = hbar G / c^3",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_bound_ratio",
+          "kind": "exact",
+          "passed": true,
+          "detail": "the Bekenstein bound divided by S equals 1 at R=r_s (saturation)",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_bound_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Saturation is specific to evaluating the bound at the Schwarzschild radius. The Bekenstein bound uses an enclosing radius R; for R < r_s the bound would be violated, which is excluded because the horizon radius is the minimal enclosing radius for the exterior. The bound is a conjecture-level entropy bound in general, not a theorem of quantum gravity.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-003",
+      "hypothesis_id": "H-003",
+      "cycle": 3,
+      "updated_at": "2026-12-18T14:45:33+00:00",
+      "reproducibility_hash": "680840117091b5c8e6bfcc39b33475d636879db85ebfd765128f723a61f07291",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    },
+    {
+      "id": "C-BH-3",
+      "title": "A solar-mass Schwarzschild black hole has positive entropy and temperature, with S/k_B about 1.05e77 and T about 6.17e-8 K",
+      "statement": "Using GM_sun = 1.3271244e20 m^3/s^2 (IAU 2015) and CODATA 2022 constants, M_sun = GM_sun/G, T = hbar c^3/(8 pi GM_sun k_B), S/k_B = 4 pi k_B GM_sun^2/(hbar c G). Interval arithmetic confirms positivity and G-uncertainty propagation.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "IAU 2015 nominal solar mass parameter",
+        "CODATA 2022 G, h, c, k_B"
+      ],
+      "scope": "Numerical illustration, not an observational result.",
+      "evidence": [
+        {
+          "name": "numeric_solar_mass_positive",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "M_sun = 1.9884098707e+30 kg; r_s = 2953.2500761 m; T_H = 6.17026041096e-8 K; S/k_B = 1.04889144785e+77; S = 1.51323049024e+77 bits",
+          "data": {
+            "M_sun_kg": "1.9884098707e+30",
+            "r_s_m": "2953.2500761",
+            "T_H_K": "6.17026041096e-8",
+            "S_over_kB": "1.04889144785e+77",
+            "S_joules_per_K": "1.44815092858e+54",
+            "S_bits": "1.51323049024e+77",
+            "E_J": "1.78709366874e+47",
+            "bekenstein_bound_joules_per_K": "1.44815092858e+54",
+            "S_interval_over_kB": [
+              1.0488678753099163e+77,
+              1.0489150214427733e+77
+            ],
+            "T_interval_K": [
+              6.170260410964971e-08,
+              6.170260410964983e-08
+            ],
+            "S_positive": true,
+            "T_positive": true,
+            "S_depends_on_G_uncertainty": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "interval_positive_entropy_temperature",
+          "kind": "interval",
+          "passed": true,
+          "detail": "interval arithmetic confirms S>0 and T>0; S/k_B lies in [1.048868e+77, 1.048915e+77]",
+          "data": {
+            "M_sun_kg": "1.9884098707e+30",
+            "r_s_m": "2953.2500761",
+            "T_H_K": "6.17026041096e-8",
+            "S_over_kB": "1.04889144785e+77",
+            "S_joules_per_K": "1.44815092858e+54",
+            "S_bits": "1.51323049024e+77",
+            "E_J": "1.78709366874e+47",
+            "bekenstein_bound_joules_per_K": "1.44815092858e+54",
+            "S_interval_over_kB": [
+              1.0488678753099163e+77,
+              1.0489150214427733e+77
+            ],
+            "T_interval_K": [
+              6.170260410964971e-08,
+              6.170260410964983e-08
+            ],
+            "S_positive": true,
+            "T_positive": true,
+            "S_depends_on_G_uncertainty": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_solar_mass_example",
+          "kind": "critic",
+          "passed": true,
+          "detail": "solar-mass example uses the IAU 2015 nominal GM_sun and CODATA 2022 G; it is an order-of-magnitude consistency illustration, not a prediction of an observed black hole.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-003",
+      "hypothesis_id": "H-003",
+      "cycle": 3,
+      "updated_at": "2026-12-18T14:45:33+00:00",
+      "reproducibility_hash": "6daad846f2c3e0caaea4920b5ba29df131ae0d8874bc19f2d1a98252b3bcbaa7",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-LQC-1",
+      "title": "The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density",
+      "statement": "In Planck units (G=c=hbar=1), H^2 = (8 pi/3) rho (1 - rho/rho_c) with rho_c = sqrt(3)/(32 pi^2 gamma^3). For dust, a''/a = (4 pi/3) rho (4 rho/rho_c - 1). At rho = rho_c: H = 0 and a''/a = 4 pi rho_c > 0. For rho_c -> infinity: H^2 -> (8 pi/3) rho and a''/a -> -(4 pi/3) rho. In SI, rho_c = sqrt(3) c^7/(32 pi^2 gamma^3 hbar G^2).",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "Flat FLRW metric",
+        "Effective holonomy-corrected LQC dynamics (no inverse-volume or higher-curvature corrections)",
+        "Dust equation of state p = 0",
+        "gamma > 0; gamma = 0.2375 used only as an illustrative value"
+      ],
+      "scope": "Theorem about the effective minisuperspace model, not full loop quantum gravity.",
+      "evidence": [
+        {
+          "name": "symbolic_friedmann_at_bounce",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "H^2(rho=rho_c) = 0 exactly in the effective Friedmann equation",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_raychaudhuri",
+          "kind": "exact",
+          "passed": true,
+          "detail": "a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (1 - 4 rho/rho_c)",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_bounce_acceleration",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "at rho=rho_c: a''/a = 4 pi rho_c > 0, so the bounce is a minimum of the scale factor",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_gr_raychaudhuri_limit",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "for rho_c -> infinity: a''/a -> -(4 pi/3) rho (GR dust deceleration)",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_acceleration_sign_change",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "a''/a = (4 pi/3) rho (4 rho/rho_c - 1): deceleration in GR limit, acceleration near the bounce, zero at rho = rho_c/4",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_gr_friedmann_limit",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "for rho_c -> infinity: H^2 -> (8 pi/3) rho (GR Friedmann)",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_rho_c_si_form",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "SI energy density rho_c = sqrt(3) c^7/(32 pi^2 gamma^3 hbar G^2) from lambda^2 = 4 sqrt(3) pi gamma l_P^2",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "interval_rho_c_positive",
+          "kind": "interval",
+          "passed": true,
+          "detail": "for gamma=0.2375: rho_c/rho_Pl = 0.409373816478 > 0",
+          "data": {
+            "gamma": 0.2375,
+            "rho_c_over_rho_Planck": "0.409373816478",
+            "positive": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_effective_model",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: effective minisuperspace LQC with dust. gamma is a free Barbero-Immirzi parameter here (illustrative value 0.2375 is common in the literature, not derived). Inverse-volume and higher-curvature corrections are neglected. The bounce proves singularity resolution only inside this effective model.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-004",
+      "hypothesis_id": "H-004",
+      "cycle": 4,
+      "updated_at": "2026-12-18T14:45:34+00:00",
+      "reproducibility_hash": "351d652573830af29b09dd2f217a86700bd89634844d04af649f716a89af428e",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    },
+    {
+      "id": "C-LQC-2",
+      "title": "The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density",
+      "statement": "The ODE dx/dtau = sqrt(x^3-1)/x^2 with x(0)=1, x=a/a_min, tau=sqrt(8 pi rho_c/3)(t-t_b), has the exact solution x(tau) = (1 + 9 tau^2/4)^(1/3). Numerically, solve_ivp agrees with this solution, x >= 1, rho/rho_c = x^-3 <= 1, H changes sign at the bounce, and at x=100 the relative deviation of H^2 from GR is 1e-6 = rho/rho_c.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Same effective LQC model",
+        "Dimensionless Planck units"
+      ],
+      "scope": "Numerical support for the effective model's dust bounce; no claim about full quantum gravity.",
+      "evidence": [
+        {
+          "name": "numeric_ode_matches_analytic_fine",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "max relative error between solve_ivp and x(tau)=(1+9 tau^2/4)^(1/3): 4.621e-11",
+          "data": {
+            "fine": 4.6213141068088996e-11,
+            "coarse": 2.7033779457799747e-09
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_tolerance_convergence",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "error decreases from 2.703e-09 (rtol 1e-8) to 4.621e-11 (rtol 1e-11)",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_bounce_non_singular",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "x_min=1.000000000000, max rho/rho_c=1.000000000000, H changes sign from -0.1310 (contracting) to 0.1310 (expanding)",
+          "data": {
+            "x_min_numerical": 1.0,
+            "rho_max_over_rho_c": 1.0,
+            "H_before_bounce": -0.13100436681222713,
+            "H_after_bounce": 0.13100436681222713,
+            "H_sign_change": true,
+            "x_unimodal_minimum": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_H_from_ode",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "max |H_ODE - H_analytic| = 6.732e-11; max invariant violation |u^2-x^3+1| = 1.930e-09",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_quadrature_bounce_time",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "independent quadrature of dtau/dx gives tau(x=20)=59.624752503575 vs analytic 59.624752503563 (abs error 1.246e-11)",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_gr_limit",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "at x=100 (rho/rho_c=1e-6), relative deviation of H^2 from GR is 1.000e-06, equal to rho/rho_c within 1e-15",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_numeric_parameters",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Bounce in Planck units with rho_c > 0 and dust w=0. The integrator starts exactly at x=1 where dx/dtau=0; DOP853 handles the smooth RHS. Results are dimensionless; rescaling to SI multiplies by rho_c(gamma).",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-004",
+      "hypothesis_id": "H-004",
+      "cycle": 4,
+      "updated_at": "2026-12-18T14:45:34+00:00",
+      "reproducibility_hash": "5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-SD-1",
+      "title": "On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement",
+      "statement": "For the continuous-time random walk on a d-dimensional periodic lattice with normalised Laplacian eigenvalues mu_k = (2/d) sum_j (1-cos k_j), P(sigma) = mean_k exp(-sigma mu_k) and d_s = -2 d ln P/d ln sigma. In the window sigma in [10, L^2/25]: d=2 L=128 gives d_s=2.0097; d=3 L=48 gives 3.0446; d=4 L=28 gives 4.1340. For d=4, refinement L=20,24,28 decreases the deviation monotonically toward 0.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite periodic lattice",
+        "Intermediate diffusion window 1 << sigma << L^2",
+        "Continuous-time random walk"
+      ],
+      "scope": "Toy discrete geometry; validates the estimator, not a quantum gravity model.",
+      "evidence": [
+        {
+          "name": "numeric_lattice_d2",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "d=2, L=128: d_s=2.0097 +- 0.0007 over sigma in [10.0, 655.36]; relative deviation from d: +0.48%",
+          "data": {
+            "slope": -1.004830404409655,
+            "intercept": -1.8105402318118986,
+            "r2": 0.9999934991809544,
+            "slope_stderr": 0.0003364063780242547,
+            "n_points": 60,
+            "d_s": 2.00966080881931,
+            "d_s_stderr": 0.0006728127560485095,
+            "d": 2,
+            "L": 128,
+            "N": 16384,
+            "window": [
+              10.0,
+              655.36
+            ],
+            "relative_deviation_from_d": 0.004830404409654987
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_lattice_d3",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "d=3, L=48: d_s=3.0446 +- 0.0020 over sigma in [10.0, 92.16]; relative deviation from d: +1.49%",
+          "data": {
+            "slope": -1.5222999509235273,
+            "intercept": -2.04882918028258,
+            "r2": 0.9999800644060168,
+            "slope_stderr": 0.0009914486447029833,
+            "n_points": 49,
+            "d_s": 3.0445999018470546,
+            "d_s_stderr": 0.0019828972894059666,
+            "d": 3,
+            "L": 48,
+            "N": 110592,
+            "window": [
+              10.0,
+              92.16
+            ],
+            "relative_deviation_from_d": 0.014866633949018215
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_lattice_d4",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "d=4, L=28: d_s=4.1340 +- 0.0040 over sigma in [10.0, 31.36]; relative deviation from d: +3.35%",
+          "data": {
+            "slope": -2.0670096854617013,
+            "intercept": -2.0324859081477826,
+            "r2": 0.999968113252338,
+            "slope_stderr": 0.0020017742105827895,
+            "n_points": 36,
+            "d_s": 4.1340193709234025,
+            "d_s_stderr": 0.004003548421165579,
+            "d": 4,
+            "L": 28,
+            "N": 614656,
+            "window": [
+              10.0,
+              31.36
+            ],
+            "relative_deviation_from_d": 0.03350484273085064
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_convergence_d4",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "d=4 deviations for L=[20, 24, 28]: [0.0428, 0.0394, 0.0335] (monotone toward 4: True)",
+          "data": {
+            "d": 4,
+            "L_values": [
+              20,
+              24,
+              28
+            ],
+            "results": [
+              {
+                "slope": -2.085634831842824,
+                "intercept": -1.9837060377386955,
+                "r2": 0.999978458378172,
+                "slope_stderr": 0.0019360302707324523,
+                "n_points": 27,
+                "d_s": 4.171269663685648,
+                "d_s_stderr": 0.0038720605414649047,
+                "d": 4,
+                "L": 20,
+                "N": 160000,
+                "window": [
+                  10.0,
+                  20.0
+                ],
+                "relative_deviation_from_d": 0.04281741592141208
+              },
+              {
+                "slope": -2.0787225046814917,
+                "intercept": -2.0015549987011707,
+                "r2": 0.9999751792654609,
+                "slope_stderr": 0.001957177466060483,
+                "n_points": 30,
+                "d_s": 4.157445009362983,
+                "d_s_stderr": 0.003914354932120966,
+                "d": 4,
+                "L": 24,
+                "N": 331776,
+                "window": [
+                  10.0,
+                  23.04
+                ],
+                "relative_deviation_from_d": 0.039361252340745834
+              },
+              {
+                "slope": -2.0670096854617013,
+                "intercept": -2.0324859081477826,
+                "r2": 0.999968113252338,
+                "slope_stderr": 0.0020017742105827895,
+                "n_points": 36,
+                "d_s": 4.1340193709234025,
+                "d_s_stderr": 0.004003548421165579,
+                "d": 4,
+                "L": 28,
+                "N": 614656,
+                "window": [
+                  10.0,
+                  31.36
+                ],
+                "relative_deviation_from_d": 0.03350484273085064
+              }
+            ],
+            "deviations": [
+              0.04281741592141208,
+              0.039361252340745834,
+              0.03350484273085064
+            ],
+            "monotone_toward_d": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_convergence_d3",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "d=3 deviations for L=[24, 32, 48]: [0.028, 0.0211, 0.0149]",
+          "data": {
+            "d": 3,
+            "L_values": [
+              24,
+              32,
+              48
+            ],
+            "results": [
+              {
+                "slope": -1.5420710230516872,
+                "intercept": -1.9936714420235946,
+                "r2": 0.9999887184028154,
+                "slope_stderr": 0.0009788431479181483,
+                "n_points": 30,
+                "d_s": 3.0841420461033744,
+                "d_s_stderr": 0.0019576862958362966,
+                "d": 3,
+                "L": 24,
+                "N": 13824,
+                "window": [
+                  10.0,
+                  23.04
+                ],
+                "relative_deviation_from_d": 0.028047348701124797
+              },
+              {
+                "slope": -1.531663045091893,
+                "intercept": -2.021638554902924,
+                "r2": 0.9999829557620471,
+                "slope_stderr": 0.0010258029208096043,
+                "n_points": 40,
+                "d_s": 3.063326090183786,
+                "d_s_stderr": 0.0020516058416192085,
+                "d": 3,
+                "L": 32,
+                "N": 32768,
+                "window": [
+                  10.0,
+                  40.96
+                ],
+                "relative_deviation_from_d": 0.021108696727928738
+              },
+              {
+                "slope": -1.5222999509235273,
+                "intercept": -2.04882918028258,
+                "r2": 0.9999800644060168,
+                "slope_stderr": 0.0009914486447029833,
+                "n_points": 49,
+                "d_s": 3.0445999018470546,
+                "d_s_stderr": 0.0019828972894059666,
+                "d": 3,
+                "L": 48,
+                "N": 110592,
+                "window": [
+                  10.0,
+                  92.16
+                ],
+                "relative_deviation_from_d": 0.014866633949018215
+              }
+            ],
+            "deviations": [
+              0.028047348701124797,
+              0.021108696727928738,
+              0.014866633949018215
+            ],
+            "monotone_toward_d": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_finite_size_window",
+          "kind": "critic",
+          "passed": true,
+          "detail": "pushing the fit window to sigma in [400,1500] on a 32x32 torus (beyond L^2) drives d_s to 0.001 (deviation 1.999). The estimator is only valid in the intermediate window 1 << sigma << L^2.",
+          "data": {
+            "d": 2,
+            "L": 32,
+            "d_s_intermediate": 2.0281753299186014,
+            "d_s_finite_size_tail": 0.0008741098838497623,
+            "spurious_deviation": 1.9991258901161502
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_lattice_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Lattice results validate the estimator and show that a stable finite spectral dimension is a geometric signature. They are not evidence for any specific model of quantum gravity and do not derive spacetime.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-005",
+      "hypothesis_id": "H-005",
+      "cycle": 5,
+      "updated_at": "2026-12-18T14:45:37+00:00",
+      "reproducibility_hash": "c4a37d2181a4f3b2f017387bd1bed9d3ccc0551a280432936e6254b07326af86",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-SD-2",
+      "title": "An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator",
+      "statement": "For a random graph with N=1200 and mean degree about 10, d_s computed on windows [0.3,1], [1,3], [3,10], [10,30] varies by more than 0.25 and does not approach a stable plateau.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Erdos-Renyi graph G(N,p)",
+        "Normalised Laplacian eigenvalues via dense eigvalsh",
+        "Seed 20261218"
+      ],
+      "scope": "Negative control for non-geometric graphs; finite N=1200.",
+      "evidence": [
+        {
+          "name": "numeric_er_no_stable_dimension",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Erdos-Renyi graph N=1200, mean degree 10.07: d_s across windows [1.073, 2.914, 6.252, 1.145]; spread 5.178 > 0.25",
+          "data": {
+            "N": 1200,
+            "mean_degree_target": 10.0,
+            "mean_degree_realized": 10.068333333333333,
+            "seed": 20261218,
+            "fits": [
+              {
+                "slope": -0.5366333485829583,
+                "intercept": -0.8861185118452879,
+                "r2": 0.979374300892648,
+                "slope_stderr": 0.020813428584747194,
+                "n_points": 16,
+                "d_s": 1.0732666971659166,
+                "d_s_stderr": 0.04162685716949439,
+                "window": [
+                  0.3,
+                  1.0
+                ]
+              },
+              {
+                "slope": -1.4570539581275608,
+                "intercept": -0.8408081802109844,
+                "r2": 0.9880327913939424,
+                "slope_stderr": 0.046290914813522537,
+                "n_points": 14,
+                "d_s": 2.9141079162551216,
+                "d_s_stderr": 0.09258182962704507,
+                "window": [
+                  1.0,
+                  3.0
+                ]
+              },
+              {
+                "slope": -3.125802765670942,
+                "intercept": 1.0164601041474013,
+                "r2": 0.9954297652041073,
+                "slope_stderr": 0.056605873711303094,
+                "n_points": 16,
+                "d_s": 6.251605531341884,
+                "d_s_stderr": 0.11321174742260619,
+                "window": [
+                  3.0,
+                  10.0
+                ]
+              },
+              {
+                "slope": -0.5724147667335278,
+                "intercept": -5.302222696828682,
+                "r2": 0.693059676486621,
+                "slope_stderr": 0.10565275110746286,
+                "n_points": 15,
+                "d_s": 1.1448295334670555,
+                "d_s_stderr": 0.21130550221492572,
+                "window": [
+                  10.0,
+                  30.0
+                ]
+              }
+            ],
+            "d_s_values": [
+              1.0732666971659166,
+              2.9141079162551216,
+              6.251605531341884,
+              1.1448295334670555
+            ],
+            "window_spread": 5.1783388341759675,
+            "stable_finite_dimension": false,
+            "spectral_gap": 0.41156779699968377,
+            "smallest_eigenvalues": [
+              2.220446049250313e-16,
+              0.41156779699968377,
+              0.4130772876763038,
+              0.41633207292770785,
+              0.41896508026827084
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_er_no_plateau",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "d_s across windows [[0.3, 1.0], [1.0, 3.0], [3.0, 10.0], [10.0, 30.0]] is [1.073, 2.914, 6.252, 1.145]; it rises to 6.252 then collapses, with no stable plateau",
+          "data": {
+            "d_s_values": [
+              1.0732666971659166,
+              2.9141079162551216,
+              6.251605531341884,
+              1.1448295334670555
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_er_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Erdos-Renyi graphs have no manifold structure. The absence of a stable spectral dimension is a negative control: the estimator detects geometry, but this does not prove that every non-geometric discrete structure is physically impossible.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-005",
+      "hypothesis_id": "H-006",
+      "cycle": 5,
+      "updated_at": "2026-12-18T14:45:37+00:00",
+      "reproducibility_hash": "02651a41cb7e61493b48c84c1d4d31e79c22e2d6ced1db9caaa29ec7eb0e89ec",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-GAUGE-1",
+      "title": "The free complex scalar field has a conserved U(1) Noether current on-shell",
+      "statement": "In 1+1 dimensions, L = (1/2)[(d_t phi1)^2 + (d_t phi2)^2 - (d_x phi1)^2 - (d_x phi2)^2] - (m^2/2)(phi1^2+phi2^2) is invariant under constant phase rotations (phi1, phi2) -> (phi1 cos a - phi2 sin a, phi1 sin a + phi2 cos a). The Noether current j^t = phi1 d_t phi2 - phi2 d_t phi1, j^x = phi2 d_x phi1 - phi1 d_x phi2 satisfies d_t j^t + d_x j^x = phi1 EOM2 - phi2 EOM1, which vanishes on-shell.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "Classical field theory in 1+1 Minkowski dimensions",
+        "Real scalar doublet representation of U(1)",
+        "Smooth fields, m > 0"
+      ],
+      "scope": "Standard Noether theorem verified symbolically for the free complex scalar. Does not derive the existence of gauge fields.",
+      "evidence": [
+        {
+          "name": "symbolic_global_invariance",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "constant U(1) phase rotation: δL = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_divergence_identity",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "∂_t j^t + ∂_x j^x = phi1 EOM2 - phi2 EOM1 exactly",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_on_shell_conservation",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "on-shell EOM1 = EOM2 = 0 implies ∂_μ j^μ = 0",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_rotating_wave_solution",
+          "kind": "exact",
+          "passed": true,
+          "detail": "φ1=A cos(kx-ωt), φ2=A sin(kx-ωt) with ω²=k²+m² solves the EOM and has constant j^t=A²ω, j^x=A²k",
+          "data": {
+            "eom1": "0",
+            "eom2": "0",
+            "j_t": "-A**2*w",
+            "j_x": "-A**2*k",
+            "divergence": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_noether_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: classical free complex scalar in 1+1 dimensions. The conserved current is the standard U(1) current. It does not by itself imply that a gauge field exists or that U(1) is selected by nature.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-006",
+      "hypothesis_id": "H-007",
+      "cycle": 6,
+      "updated_at": "2026-12-18T14:45:40+00:00",
+      "reproducibility_hash": "3a5da3bbc6e650baf4a204b2c52a34f89903fa058d7daca9bb840219e97ede54",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    },
+    {
+      "id": "C-GAUGE-2",
+      "title": "Local U(1) phase invariance requires a gauge connection; the minimal gauged scalar Lagrangian is locally invariant",
+      "statement": "Under a spacetime-dependent phase rotation with infinitesimal angle alpha(t,x), the ungauged kinetic term changes by terms proportional to d_t alpha and d_x alpha and is not invariant. Introducing A_mu with D_mu = d_mu + i q A_mu and the transformation A_mu -> A_mu - d_mu alpha makes the gauged Lagrangian L = (1/2) sum_a (D_t phi_a)^2 - (1/2) sum_a (D_x phi_a)^2 - (m^2/2) sum_a phi_a^2 - (1/4) F_tx^2 invariant to first order in alpha for arbitrary alpha(t,x).",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "1+1D real scalar doublet with U(1) charge q",
+        "Infinitesimal gauge transformation",
+        "A_mu is a connection, not a physical polarization"
+      ],
+      "scope": "Minimal-coupling argument in a toy Abelian model. It shows how local phase invariance requires a connection; it does not explain the Standard Model gauge group, charge quantisation or coupling values.",
+      "evidence": [
+        {
+          "name": "symbolic_gauged_local_invariance",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "gauged Lagrangian is invariant under δφ = q α J φ, δA_μ = -∂_μ α with arbitrary α(t,x)",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_naive_not_invariant",
+          "kind": "exact",
+          "passed": true,
+          "detail": "ungauged kinetic term varies under local phase by terms proportional to d_t alpha and d_x alpha; it is not locally invariant",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_global_invariance_again",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "when α is constant the derivative terms vanish and the ungauged Lagrangian is invariant",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_gauge_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: 1+1D Abelian Higgs model with real scalar doublet. The check demonstrates minimal coupling: local phase invariance requires a connection A_μ. It does not explain why the Standard Model gauge group is SU(3)xSU(2)xU(1), nor charge quantisation or coupling values.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-006",
+      "hypothesis_id": "H-007",
+      "cycle": 6,
+      "updated_at": "2026-12-18T14:45:40+00:00",
+      "reproducibility_hash": "482afb11b17831986301035a0968d7e8ca46ea3deef17e056138dd40a36cc9cc",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H-001",
+      "title": "Planck scales are the unique dimensionful scales built from G, hbar, c",
+      "statement": "Every length, time, mass and energy scale that is monomial in G, hbar and c is unique; the Planck units are those scales.",
+      "status": "FORMALLY_VERIFIED",
+      "claim_id": "C-PLANCK-1",
+      "task_id": "T-001",
+      "cycle": 1,
+      "notes": "Formal dimensional theorem. Does not fix dimensionless constants or numerical values of G, hbar, c.",
+      "reproducibility_hash": "9fe7fc32ab59915dcf172e262031a5d835c2e651b964fca343742aa35390b40f",
+      "updated_at": "2026-12-18T14:45:29+00:00"
+    },
+    {
+      "id": "H-002",
+      "title": "alpha can be derived from G, hbar and c alone",
+      "statement": "The fine-structure constant is a dimensionless function of G, hbar and c alone.",
+      "status": "REFUTED",
+      "claim_id": "C-CONST-1",
+      "task_id": "T-002",
+      "cycle": 2,
+      "notes": "Refuted for monomial dimensionless expressions; a deeper theory with new dimensionless structure is not excluded.",
+      "reproducibility_hash": "d1a939e551203ef963d31696779dde3d61fe0469c57fd8e0972305b24dfd9251",
+      "updated_at": "2026-12-18T14:45:31+00:00"
+    },
+    {
+      "id": "H-003",
+      "title": "Leading Schwarzschild thermodynamics satisfies the first law, Smarr relation and Bekenstein saturation",
+      "statement": "The Bekenstein-Hawking entropy and Hawking temperature of Schwarzschild satisfy dE = T dS, E = 2TS and saturate the Bekenstein bound at R = r_s.",
+      "status": "FORMALLY_VERIFIED",
+      "claim_id": "C-BH-1",
+      "task_id": "T-003",
+      "cycle": 3,
+      "notes": "Formal identities of the leading semiclassical formulas; not a full quantum-gravity derivation.",
+      "reproducibility_hash": "299c56ed44fa9d32555b0c6f91cfca4cc06a561e3f17244afcc46440aeef6128",
+      "updated_at": "2026-12-18T14:45:33+00:00"
+    },
+    {
+      "id": "H-004",
+      "title": "The effective LQC dust bounce is non-singular and reduces to GR at low density",
+      "statement": "The effective holonomy-corrected Friedmann dynamics with dust replaces the big-bang singularity by a bounce at rho_c and agrees with GR for rho << rho_c.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-LQC-2",
+      "task_id": "T-004",
+      "cycle": 4,
+      "notes": "Effective model result, numerically supported and algebraically checked. Not full LQG.",
+      "reproducibility_hash": "5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b",
+      "updated_at": "2026-12-18T14:45:34+00:00"
+    },
+    {
+      "id": "H-005",
+      "title": "The spectral-dimension estimator recovers lattice dimension and converges under refinement",
+      "statement": "For d-dimensional periodic lattices, the heat-kernel return-probability estimator yields d_s approaching d in an intermediate window.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-SD-1",
+      "task_id": "T-005",
+      "cycle": 5,
+      "notes": "Numerical toy-model validation.",
+      "reproducibility_hash": "c4a37d2181a4f3b2f017387bd1bed9d3ccc0551a280432936e6254b07326af86",
+      "updated_at": "2026-12-18T14:45:37+00:00"
+    },
+    {
+      "id": "H-006",
+      "title": "Non-geometric Erdos-Renyi graphs have no stable finite spectral dimension",
+      "statement": "Random graphs without manifold structure fail to produce a stable finite d_s under the same estimator.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-SD-2",
+      "task_id": "T-005",
+      "cycle": 5,
+      "notes": "Negative control; finite N=1200.",
+      "reproducibility_hash": "02651a41cb7e61493b48c84c1d4d31e79c22e2d6ced1db9caaa29ec7eb0e89ec",
+      "updated_at": "2026-12-18T14:45:37+00:00"
+    },
+    {
+      "id": "H-007",
+      "title": "Local U(1) phase invariance requires a gauge connection",
+      "statement": "A locally phase-invariant scalar theory cannot use the ungauged kinetic term; minimal coupling to A_mu restores invariance.",
+      "status": "FORMALLY_VERIFIED",
+      "claim_id": "C-GAUGE-2",
+      "task_id": "T-006",
+      "cycle": 6,
+      "notes": "Formal toy-model result (1+1D Abelian). Not a derivation of the Standard Model gauge group.",
+      "reproducibility_hash": "482afb11b17831986301035a0968d7e8ca46ea3deef17e056138dd40a36cc9cc",
+      "updated_at": "2026-12-18T14:45:40+00:00"
+    },
+    {
+      "id": "H-008",
+      "title": "Spacetime geometry is encoded in the entanglement structure of quantum states",
+      "statement": "At a pre-geometric level, the connectivity and metric data of a region are functions of the entanglement structure of an underlying quantum state. Classical geometry emerges in the appropriate coarse-grained limit.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 0,
+      "notes": "Long-term program hypothesis; no derivation in this repository yet. Candidate tests: entanglement first law, holographic toy models, causal set diffusion.",
+      "updated_at": "2026-12-18T14:45:29+00:00"
+    },
+    {
+      "id": "H-009",
+      "title": "The Einstein equations follow from horizon thermodynamics",
+      "statement": "Requiring δQ = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 0,
+      "notes": "Proposed for T-007. Needs an exact symbolic re-derivation and a critic audit of the non-equilibrium and equation-of-state assumptions.",
+      "updated_at": "2026-12-18T14:45:29+00:00"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Dimensional skeleton: Planck units from G, hbar, c",
+      "priority": 1,
+      "status": "completed",
+      "experiment": "planck_units",
+      "objective": "Determine all length, time, mass and energy scales constructible from G, hbar, c; prove existence and uniqueness; verify symbolic identities and compare with CODATA 2022.",
+      "hypothesis_ids": [
+        "H-001"
+      ],
+      "claim_ids": [
+        "C-PLANCK-1",
+        "C-PLANCK-2",
+        "C-PLANCK-3"
+      ],
+      "summary": "C-PLANCK-1=FORMALLY_VERIFIED, C-PLANCK-2=FORMALLY_VERIFIED, C-PLANCK-3=NUMERICALLY_SUPPORTED",
+      "completed_cycle": 1,
+      "prompt_path": null,
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-002",
+      "title": "Dismantle the dream: can dimensionless constants come from G, hbar, c alone?",
+      "priority": 2,
+      "status": "completed",
+      "experiment": "dimensionless_constants",
+      "objective": "Test hypothesis H-002: the fine-structure constant alpha is derivable from G, hbar, c alone. Prove or refute using exact dimensional algebra and CODATA alpha.",
+      "hypothesis_ids": [
+        "H-002"
+      ],
+      "claim_ids": [
+        "C-CONST-1",
+        "C-CONST-2",
+        "C-CONST-3"
+      ],
+      "summary": "C-CONST-1=REFUTED, C-CONST-2=FORMALLY_VERIFIED, C-CONST-3=NUMERICALLY_SUPPORTED",
+      "completed_cycle": 2,
+      "prompt_path": "prompts/generated/T-002-dismantle-the-dream-can-dimensionless-constants.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-003",
+      "title": "Schwarzschild thermodynamics, Smarr relation and Bekenstein bound",
+      "priority": 3,
+      "status": "completed",
+      "experiment": "black_hole_thermo",
+      "objective": "Verify the leading semiclassical thermodynamics of Schwarzschild black holes: first law, Smarr relation, area law and Bekenstein bound saturation at R=r_s; include a solar-mass numerical illustration.",
+      "hypothesis_ids": [
+        "H-003"
+      ],
+      "claim_ids": [
+        "C-BH-1",
+        "C-BH-2",
+        "C-BH-3"
+      ],
+      "summary": "C-BH-1=FORMALLY_VERIFIED, C-BH-2=FORMALLY_VERIFIED, C-BH-3=NUMERICALLY_SUPPORTED",
+      "completed_cycle": 3,
+      "prompt_path": "prompts/generated/T-003-schwarzschild-thermodynamics-smarr-relation-and.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-004",
+      "title": "Effective loop quantum cosmology bounce",
+      "priority": 4,
+      "status": "completed",
+      "experiment": "lqc_bounce",
+      "objective": "Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann equation with dust replaces the big-bang singularity by a bounce at rho_c and reduces to GR at low density.",
+      "hypothesis_ids": [
+        "H-004"
+      ],
+      "claim_ids": [
+        "C-LQC-1",
+        "C-LQC-2"
+      ],
+      "summary": "C-LQC-1=FORMALLY_VERIFIED, C-LQC-2=NUMERICALLY_SUPPORTED",
+      "completed_cycle": 4,
+      "prompt_path": "prompts/generated/T-004-effective-loop-quantum-cosmology-bounce.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-005",
+      "title": "Spectral dimension of discrete toy geometries",
+      "priority": 5,
+      "status": "completed",
+      "experiment": "spectral_dimension",
+      "objective": "Validate the heat-kernel spectral dimension estimator on periodic lattices in d=2,3,4, study finite-size convergence, and run a negative control on Erdos-Renyi random graphs.",
+      "hypothesis_ids": [
+        "H-005",
+        "H-006"
+      ],
+      "claim_ids": [
+        "C-SD-1",
+        "C-SD-2"
+      ],
+      "summary": "C-SD-1=NUMERICALLY_SUPPORTED, C-SD-2=NUMERICALLY_SUPPORTED",
+      "completed_cycle": 5,
+      "prompt_path": "prompts/generated/T-005-spectral-dimension-of-discrete-toy-geometries.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-006",
+      "title": "Global Noether current and local U(1) gauge invariance",
+      "priority": 6,
+      "status": "completed",
+      "experiment": "gauge_noether",
+      "objective": "Verify symbolically the conserved U(1) Noether current of a complex scalar doublet and show that local phase invariance requires a gauge connection.",
+      "hypothesis_ids": [
+        "H-007"
+      ],
+      "claim_ids": [
+        "C-GAUGE-1",
+        "C-GAUGE-2"
+      ],
+      "summary": "C-GAUGE-1=FORMALLY_VERIFIED, C-GAUGE-2=FORMALLY_VERIFIED",
+      "completed_cycle": 6,
+      "prompt_path": "prompts/generated/T-006-global-noether-current-and-local-u-1-gauge-invar.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-007",
+      "title": "Thermodynamic derivation of the Einstein equations (Jacobson route)",
+      "priority": 7,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.",
+      "hypothesis_ids": [
+        "H-009"
+      ],
+      "claim_ids": null,
+      "summary": null,
+      "completed_cycle": null,
+      "prompt_path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-008",
+      "title": "Spectral dimension of 2D causal sets",
+      "priority": 8,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Extend T-005 to causal sets. Construct Poisson sprinklings of 2D Minkowski diamonds for several N, define a diffusion process on the causal order, and test whether the spectral dimension approaches 2 in an intermediate scale window.",
+      "hypothesis_ids": [
+        "H-005"
+      ],
+      "claim_ids": null,
+      "summary": null,
+      "completed_cycle": null,
+      "prompt_path": "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-009",
+      "title": "Entanglement first law in a finite-dimensional toy model",
+      "priority": 9,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Verify the first law of entanglement entropy delta S_A = delta <K_A> for small perturbations of a thermal state in a finite-dimensional bipartite quantum system, and map the regime where the linear relation fails.",
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "claim_ids": null,
+      "summary": null,
+      "completed_cycle": null,
+      "prompt_path": "prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-010",
+      "title": "Origin of quantum probabilities: envariance and the Born rule",
+      "priority": 10,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.",
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "claim_ids": null,
+      "summary": null,
+      "completed_cycle": null,
+      "prompt_path": "prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-011",
+      "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "priority": 11,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
+      "hypothesis_ids": [
+        "H-002"
+      ],
+      "claim_ids": null,
+      "summary": null,
+      "completed_cycle": null,
+      "prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-012",
+      "title": "Toy Page curve from random-unitary black-hole evaporation",
+      "priority": 12,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.",
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "claim_ids": null,
+      "summary": null,
+      "completed_cycle": null,
+      "prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+      "attempts": null,
+      "last_error": null
+    }
+  ],
+  "upcoming_tasks": [
+    {
+      "id": "T-007",
+      "title": "Thermodynamic derivation of the Einstein equations (Jacobson route)",
+      "priority": 7,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.",
+      "hypothesis_ids": [
+        "H-009"
+      ],
+      "prompt_path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md"
+    },
+    {
+      "id": "T-008",
+      "title": "Spectral dimension of 2D causal sets",
+      "priority": 8,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Extend T-005 to causal sets. Construct Poisson sprinklings of 2D Minkowski diamonds for several N, define a diffusion process on the causal order, and test whether the spectral dimension approaches 2 in an intermediate scale window.",
+      "hypothesis_ids": [
+        "H-005"
+      ],
+      "prompt_path": "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md"
+    },
+    {
+      "id": "T-009",
+      "title": "Entanglement first law in a finite-dimensional toy model",
+      "priority": 9,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Verify the first law of entanglement entropy delta S_A = delta <K_A> for small perturbations of a thermal state in a finite-dimensional bipartite quantum system, and map the regime where the linear relation fails.",
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "prompt_path": "prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md"
+    },
+    {
+      "id": "T-010",
+      "title": "Origin of quantum probabilities: envariance and the Born rule",
+      "priority": 10,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.",
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "prompt_path": "prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md"
+    },
+    {
+      "id": "T-011",
+      "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "priority": 11,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
+      "hypothesis_ids": [
+        "H-002"
+      ],
+      "prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md"
+    },
+    {
+      "id": "T-012",
+      "title": "Toy Page curve from random-unitary black-hole evaporation",
+      "priority": 12,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.",
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md"
+    }
+  ],
+  "completed_tasks": [
+    {
+      "id": "T-001",
+      "title": "Dimensional skeleton: Planck units from G, hbar, c",
+      "completed_cycle": 1,
+      "summary": "C-PLANCK-1=FORMALLY_VERIFIED, C-PLANCK-2=FORMALLY_VERIFIED, C-PLANCK-3=NUMERICALLY_SUPPORTED",
+      "claim_ids": [
+        "C-PLANCK-1",
+        "C-PLANCK-2",
+        "C-PLANCK-3"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "Dismantle the dream: can dimensionless constants come from G, hbar, c alone?",
+      "completed_cycle": 2,
+      "summary": "C-CONST-1=REFUTED, C-CONST-2=FORMALLY_VERIFIED, C-CONST-3=NUMERICALLY_SUPPORTED",
+      "claim_ids": [
+        "C-CONST-1",
+        "C-CONST-2",
+        "C-CONST-3"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "Schwarzschild thermodynamics, Smarr relation and Bekenstein bound",
+      "completed_cycle": 3,
+      "summary": "C-BH-1=FORMALLY_VERIFIED, C-BH-2=FORMALLY_VERIFIED, C-BH-3=NUMERICALLY_SUPPORTED",
+      "claim_ids": [
+        "C-BH-1",
+        "C-BH-2",
+        "C-BH-3"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "Effective loop quantum cosmology bounce",
+      "completed_cycle": 4,
+      "summary": "C-LQC-1=FORMALLY_VERIFIED, C-LQC-2=NUMERICALLY_SUPPORTED",
+      "claim_ids": [
+        "C-LQC-1",
+        "C-LQC-2"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "Spectral dimension of discrete toy geometries",
+      "completed_cycle": 5,
+      "summary": "C-SD-1=NUMERICALLY_SUPPORTED, C-SD-2=NUMERICALLY_SUPPORTED",
+      "claim_ids": [
+        "C-SD-1",
+        "C-SD-2"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "Global Noether current and local U(1) gauge invariance",
+      "completed_cycle": 6,
+      "summary": "C-GAUGE-1=FORMALLY_VERIFIED, C-GAUGE-2=FORMALLY_VERIFIED",
+      "claim_ids": [
+        "C-GAUGE-1",
+        "C-GAUGE-2"
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "file": "cycle-0007.md",
+      "cycle": 7,
+      "title": "Research Cycle 0007 - Planning cycle",
+      "date": "2026-12-18T14:45:41+00:00",
+      "excerpt": "- Date (UTC): 2026-12-18T14:45:41+00:00 - Status: planning (no new scientific claims) - Reason: no executable pending task remains in the queue - Runtime: 0.001 s - Model backend: deterministic (rule-based-scaffold); calls=0, tokens=0 No experiment was executed and no claim was created, changed or upgraded. The Director and Archivist generated complete implementation prompts for proposed tasks so that a new agent ses",
+      "content": "# Research Cycle 0007 - Planning cycle\n\n- Date (UTC): 2026-12-18T14:45:41+00:00\n- Status: **planning** (no new scientific claims)\n- Reason: no executable pending task remains in the queue\n- Runtime: 0.001 s\n- Model backend: deterministic (rule-based-scaffold); calls=0, tokens=0\n\n## What this cycle did\n\nNo experiment was executed and no claim was created, changed or upgraded. The Director and\nArchivist generated complete implementation prompts for proposed tasks so that a new agent\nsession can continue without extra instructions.\n\n| Task | Title | Prompt kind | Prompt file |\n| --- | --- | --- | --- |\n| T-007 | Thermodynamic derivation of the Einstein equations (Jacobson route) | implementation | `prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md` |\n| T-008 | Spectral dimension of 2D causal sets | implementation | `prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md` |\n| T-009 | Entanglement first law in a finite-dimensional toy model | implementation | `prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md` |\n| T-010 | Origin of quantum probabilities: envariance and the Born rule | implementation | `prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md` |\n| T-011 | Dimensionless parameters of the Standard Model: inventory and structural origin | implementation | `prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md` |\n| T-012 | Toy Page curve from random-unitary black-hole evaporation | implementation | `prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md` |\n\n## Next task\n\nT-007 - Thermodynamic derivation of the Einstein equations (Jacobson route)\n\n## Resource usage\n\n- Daily cycles: 7/12 (remaining today: 5)\n- Runtime today: 3.705 s\n\n## Honest status\n\nPlanning is not research progress. The value of this cycle is a precise, checkable handoff.\n"
+    },
+    {
+      "file": "cycle-0006.md",
+      "cycle": 6,
+      "title": "Research Cycle 0006 - T-006: Global Noether current and local U(1) gauge invariance",
+      "date": "2026-12-18T14:45:40+00:00",
+      "excerpt": "- Date (UTC): 2026-12-18T14:45:40+00:00 - Task: T-006 (priority 6) - Status: completed - Runtime: 1.003 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=321, fallbacks=0 - Report files: theory theories/T-006-global-and-local-u-1-symmetry.md; dashboard data rebuilt separately - Next task: T-007 - Thermodynamic derivation of the Einstein equations (Jacobson route) (implementation); prompt: prompt",
+      "content": "# Research Cycle 0006 - T-006: Global Noether current and local U(1) gauge invariance\n\n- Date (UTC): 2026-12-18T14:45:40+00:00\n- Task: T-006 (priority 6)\n- Status: **completed**\n- Runtime: 1.003 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=321, fallbacks=0\n- Report files: theory theories/T-006-global-and-local-u-1-symmetry.md; dashboard data rebuilt separately\n- Next task: T-007 - Thermodynamic derivation of the Einstein equations (Jacobson route) (implementation); prompt: `prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md`\n\n## Objective\n\nVerify symbolically the conserved U(1) Noether current of a complex scalar doublet and show that local phase invariance requires a gauge connection.\n\n## Equations\n\n- L = (1/2)[(d_t phi1)^2 + (d_t phi2)^2 - (d_x phi1)^2 - (d_x phi2)^2] - (m^2/2)(phi1^2 + phi2^2)\n- j^t = phi1 d_t phi2 - phi2 d_t phi1, j^x = phi2 d_x phi1 - phi1 d_x phi2\n- D_mu = d_mu + i q A_mu, A_mu -> A_mu - d_mu alpha\n- L_gauged = (1/2) sum_a (D_t phi_a)^2 - (1/2) sum_a (D_x phi_a)^2 - (m^2/2) sum_a phi_a^2 - (1/4) F_tx^2\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-GAUGE-1: The free complex scalar field has a conserved U(1) Noether current on-shell | **FORMALLY_VERIFIED** | Standard Noether theorem verified symbolically for the free complex scalar. Does not derive the existence of … | `3a5da3bbc6e650ba` |\n| C-GAUGE-2: Local U(1) phase invariance requires a gauge connection; the minimal gauged sca… | **FORMALLY_VERIFIED** | Minimal-coupling argument in a toy Abelian model. It shows how local phase invariance requires a connection; … | `482afb11b1783198` |\n\n### C-GAUGE-1 - The free complex scalar field has a conserved U(1) Noether current on-shell\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** In 1+1 dimensions, L = (1/2)[(d_t phi1)^2 + (d_t phi2)^2 - (d_x phi1)^2 - (d_x phi2)^2] - (m^2/2)(phi1^2+phi2^2) is invariant under constant phase rotations (phi1, phi2) -> (phi1 cos a - phi2 sin a, phi1 sin a + phi2 cos a). The Noether current j^t = phi1 d_t phi2 - phi2 d_t phi1, j^x = phi2 d_x phi1 - phi1 d_x phi2 satisfies d_t j^t + d_x j^x = phi1 EOM2 - phi2 EOM1, which vanishes on-shell.\n\n**Assumptions:** Classical field theory in 1+1 Minkowski dimensions; Real scalar doublet representation of U(1); Smooth fields, m > 0\n\n**Scope:** Standard Noether theorem verified symbolically for the free complex scalar. Does not derive the existence of gauge fields.\n\n**Engine reason:** engine: exact symbolic derivation with independent exact/interval confirmation\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| symbolic_global_invariance | symbolic | yes | constant U(1) phase rotation: δL = 0 |\n| symbolic_divergence_identity | symbolic | yes | ∂_t j^t + ∂_x j^x = phi1 EOM2 - phi2 EOM1 exactly |\n| symbolic_on_shell_conservation | symbolic | yes | on-shell EOM1 = EOM2 = 0 implies ∂_μ j^μ = 0 |\n| exact_rotating_wave_solution | exact | yes | φ1=A cos(kx-ωt), φ2=A sin(kx-ωt) with ω²=k²+m² solves the EOM and has constant j^t=A²ω, j^x=A²k |\n| critic_noether_scope | critic | yes | Scope: classical free complex scalar in 1+1 dimensions. The conserved current is the standard U(1) current. It does not by itself imply that a gauge field exists or that U(1) is selected by nature. |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `3a5da3bbc6e650baf4a204b2c52a34f89903fa058d7daca9bb840219e97ede54`\n\n### C-GAUGE-2 - Local U(1) phase invariance requires a gauge connection; the minimal gauged scalar Lagrangian is locally invariant\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** Under a spacetime-dependent phase rotation with infinitesimal angle alpha(t,x), the ungauged kinetic term changes by terms proportional to d_t alpha and d_x alpha and is not invariant. Introducing A_mu with D_mu = d_mu + i q A_mu and the transformation A_mu -> A_mu - d_mu alpha makes the gauged Lagrangian L = (1/2) sum_a (D_t phi_a)^2 - (1/2) sum_a (D_x phi_a)^2 - (m^2/2) sum_a phi_a^2 - (1/4) F_tx^2 invariant to first order in alpha for arbitrary alpha(t,x).\n\n**Assumptions:** 1+1D real scalar doublet with U(1) charge q; Infinitesimal gauge transformation; A_mu is a connection, not a physical polarization\n\n**Scope:** Minimal-coupling argument in a toy Abelian model. It shows how local phase invariance requires a connection; it does not explain the Standard Model gauge group, charge quantisation or coupling values.\n\n**Engine reason:** engine: exact symbolic derivation with independent exact/interval confirmation\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| symbolic_gauged_local_invariance | symbolic | yes | gauged Lagrangian is invariant under δφ = q α J φ, δA_μ = -∂_μ α with arbitrary α(t,x) |\n| exact_naive_not_invariant | exact | yes | ungauged kinetic term varies under local phase by terms proportional to d_t alpha and d_x alpha; it is not locally invariant |\n| symbolic_global_invariance_again | symbolic | yes | when α is constant the derivative terms vanish and the ungauged Lagrangian is invariant |\n| critic_gauge_scope | critic | yes | Scope: 1+1D Abelian Higgs model with real scalar doublet. The check demonstrates minimal coupling: local phase invariance requires a connection A_μ. It does not explain why the Standard Model gauge group is SU(3)xSU(2)x… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `482afb11b17831986301035a0968d7e8ca46ea3deef17e056138dd40a36cc9cc`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: none\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-GAUGE-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-GAUGE-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 321\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- L = (1/2)[(d_t phi1)^2 + (d_t phi2)^2 - (d_x phi1)^2 - (d_x phi2)^2] - (m^2/2)(phi1^2 + phi2^2)\n- j^t = phi1 d_t phi2 - phi2 d_t phi1, j^x = phi2 d_x phi1 - phi1 d_x phi2\n- D_mu = d_mu + i q A_mu, A_mu -> A_mu - d_mu alpha\n- L_gauged = (1/2) sum_a (D_t phi_a)^2 - (1/2) sum_a (D_x phi_a)^2 - (m^2/2) sum_a phi_a^2 - (1/4) F_tx^2\n- Local U(1) phase invariance requires a gauge connection.\n- Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 4\n- Verification methods: 4\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 2\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 0.941 s; max RSS: 124796 KB\n- Notes: within targets: runtime 0.94s, max RSS 124796 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- None in this cycle.\n\n## Next ideas and open questions\n\n- Generalise to non-Abelian Yang-Mills and verify the F_ab F^ab invariance symbolically.\n- Couple the gauge field to gravity and study the origin of gauge/gravity duality (long-term).\n\n## Resource usage\n\n- Daily cycles: 6/12 (remaining today: 6)\n- Runtime today: 3.704 s\n- LLM calls/tokens today: 6/1593\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-006\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    },
+    {
+      "file": "cycle-0005.md",
+      "cycle": 5,
+      "title": "Research Cycle 0005 - T-005: Spectral dimension of discrete toy geometries",
+      "date": "2026-12-18T14:45:37+00:00",
+      "excerpt": "- Date (UTC): 2026-12-18T14:45:37+00:00 - Task: T-005 (priority 5) - Status: completed - Runtime: 1.534 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=248, fallbacks=0 - Report files: theory theories/T-005-spectral-dimension-of-discrete-toy-geometries.md; dashboard data rebuilt separately - Next task: T-006 - Global Noether current and local U(1) gauge invariance (executable); prompt: prompts",
+      "content": "# Research Cycle 0005 - T-005: Spectral dimension of discrete toy geometries\n\n- Date (UTC): 2026-12-18T14:45:37+00:00\n- Task: T-005 (priority 5)\n- Status: **completed**\n- Runtime: 1.534 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=248, fallbacks=0\n- Report files: theory theories/T-005-spectral-dimension-of-discrete-toy-geometries.md; dashboard data rebuilt separately\n- Next task: T-006 - Global Noether current and local U(1) gauge invariance (executable); prompt: `prompts/generated/T-006-global-noether-current-and-local-u-1-gauge-invar.md`\n\n## Objective\n\nValidate the heat-kernel spectral dimension estimator on periodic lattices in d=2,3,4, study finite-size convergence, and run a negative control on Erdos-Renyi random graphs.\n\n## Equations\n\n- P(sigma) = (1/N) sum_i exp(-sigma mu_i)\n- d_s = -2 d ln P(sigma) / d ln sigma\n- lattice Laplacian eigenvalues mu_k = (2/d) sum_j (1 - cos k_j)\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-SD-1: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 with… | **NUMERICALLY_SUPPORTED** | Toy discrete geometry; validates the estimator, not a quantum gravity model. | `c4a37d2181a4f3b2` |\n| C-SD-2: An Erdos-Renyi random graph has no stable finite spectral dimension under the s… | **NUMERICALLY_SUPPORTED** | Negative control for non-geometric graphs; finite N=1200. | `02651a41cb7e6149` |\n\n### C-SD-1 - On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** For the continuous-time random walk on a d-dimensional periodic lattice with normalised Laplacian eigenvalues mu_k = (2/d) sum_j (1-cos k_j), P(sigma) = mean_k exp(-sigma mu_k) and d_s = -2 d ln P/d ln sigma. In the window sigma in [10, L^2/25]: d=2 L=128 gives d_s=2.0097; d=3 L=48 gives 3.0446; d=4 L=28 gives 4.1340. For d=4, refinement L=20,24,28 decreases the deviation monotonically toward 0.\n\n**Assumptions:** Finite periodic lattice; Intermediate diffusion window 1 << sigma << L^2; Continuous-time random walk\n\n**Scope:** Toy discrete geometry; validates the estimator, not a quantum gravity model.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_lattice_d2 | numeric | yes | d=2, L=128: d_s=2.0097 +- 0.0007 over sigma in [10.0, 655.36]; relative deviation from d: +0.48% |\n| numeric_lattice_d3 | numeric | yes | d=3, L=48: d_s=3.0446 +- 0.0020 over sigma in [10.0, 92.16]; relative deviation from d: +1.49% |\n| numeric_lattice_d4 | numeric | yes | d=4, L=28: d_s=4.1340 +- 0.0040 over sigma in [10.0, 31.36]; relative deviation from d: +3.35% |\n| numeric_convergence_d4 | numeric | yes | d=4 deviations for L=[20, 24, 28]: [0.0428, 0.0394, 0.0335] (monotone toward 4: True) |\n| numeric_convergence_d3 | numeric | yes | d=3 deviations for L=[24, 32, 48]: [0.028, 0.0211, 0.0149] |\n| critic_finite_size_window | critic | yes | pushing the fit window to sigma in [400,1500] on a 32x32 torus (beyond L^2) drives d_s to 0.001 (deviation 1.999). The estimator is only valid in the intermediate window 1 << sigma << L^2. |\n| critic_lattice_scope | critic | yes | Lattice results validate the estimator and show that a stable finite spectral dimension is a geometric signature. They are not evidence for any specific model of quantum gravity and do not derive spacetime. |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `c4a37d2181a4f3b2f017387bd1bed9d3ccc0551a280432936e6254b07326af86`\n\n### C-SD-2 - An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** For a random graph with N=1200 and mean degree about 10, d_s computed on windows [0.3,1], [1,3], [3,10], [10,30] varies by more than 0.25 and does not approach a stable plateau.\n\n**Assumptions:** Erdos-Renyi graph G(N,p); Normalised Laplacian eigenvalues via dense eigvalsh; Seed 20261218\n\n**Scope:** Negative control for non-geometric graphs; finite N=1200.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_er_no_stable_dimension | numeric | yes | Erdos-Renyi graph N=1200, mean degree 10.07: d_s across windows [1.073, 2.914, 6.252, 1.145]; spread 5.178 > 0.25 |\n| numeric_er_no_plateau | numeric | yes | d_s across windows [[0.3, 1.0], [1.0, 3.0], [3.0, 10.0], [10.0, 30.0]] is [1.073, 2.914, 6.252, 1.145]; it rises to 6.252 then collapses, with no stable plateau |\n| critic_er_scope | critic | yes | Erdos-Renyi graphs have no manifold structure. The absence of a stable spectral dimension is a negative control: the estimator detects geometry, but this does not prove that every non-geometric discrete structure is phy… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `02651a41cb7e61493b48c84c1d4d31e79c22e2d6ced1db9caaa29ec7eb0e89ec`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: none\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-SD-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n| C-SD-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 248\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- P(sigma) = (1/N) sum_i exp(-sigma mu_i)\n- d_s = -2 d ln P(sigma) / d ln sigma\n- lattice Laplacian eigenvalues mu_k = (2/d) sum_j (1 - cos k_j)\n- A stable finite spectral dimension is a signature of manifold-like discrete geometry.\n- Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 3\n- Verification methods: 5\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 2\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 1.472 s; max RSS: 187892 KB\n- Notes: within targets: runtime 1.47s, max RSS 187892 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- None in this cycle.\n\n## Next ideas and open questions\n\n- Apply the estimator to 2D causal sets and causal-set-inspired graphs (T-008, proposed).\n- Test diffusion on a fractal such as the Sierpinski gasket to validate non-integer spectral dimensions.\n\n## Resource usage\n\n- Daily cycles: 5/12 (remaining today: 7)\n- Runtime today: 2.701 s\n- LLM calls/tokens today: 5/1272\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-005\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    },
+    {
+      "file": "cycle-0004.md",
+      "cycle": 4,
+      "title": "Research Cycle 0004 - T-004: Effective loop quantum cosmology bounce",
+      "date": "2026-12-18T14:45:34+00:00",
+      "excerpt": "- Date (UTC): 2026-12-18T14:45:34+00:00 - Task: T-004 (priority 4) - Status: completed - Runtime: 0.349 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=299, fallbacks=0 - Report files: theory theories/T-004-effective-lqc-bounce.md; dashboard data rebuilt separately - Next task: T-005 - Spectral dimension of discrete toy geometries (executable); prompt: prompts/generated/T-005-spectral-dimensio",
+      "content": "# Research Cycle 0004 - T-004: Effective loop quantum cosmology bounce\n\n- Date (UTC): 2026-12-18T14:45:34+00:00\n- Task: T-004 (priority 4)\n- Status: **completed**\n- Runtime: 0.349 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=299, fallbacks=0\n- Report files: theory theories/T-004-effective-lqc-bounce.md; dashboard data rebuilt separately\n- Next task: T-005 - Spectral dimension of discrete toy geometries (executable); prompt: `prompts/generated/T-005-spectral-dimension-of-discrete-toy-geometries.md`\n\n## Objective\n\nVerify symbolically and numerically that the effective flat-FLRW LQC Friedmann equation with dust replaces the big-bang singularity by a bounce at rho_c and reduces to GR at low density.\n\n## Equations\n\n- H^2 = (8 pi G/(3 c^2)) rho (1 - rho/rho_c)\n- rho_c = sqrt(3) c^7 / (32 pi^2 gamma^3 hbar G^2) (SI energy density)\n- Planck units: rho_c = sqrt(3)/(32 pi^2 gamma^3), a''/a = (4 pi/3) rho (4 rho/rho_c - 1)\n- x(tau) = (1 + 9 tau^2/4)^(1/3), x = a/a_min\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-LQC-1: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with … | **FORMALLY_VERIFIED** | Theorem about the effective minisuperspace model, not full loop quantum gravity. | `351d652573830af2` |\n| C-LQC-2: The effective dust bounce solution is non-singular, symmetric, matches the anal… | **NUMERICALLY_SUPPORTED** | Numerical support for the effective model's dust bounce; no claim about full quantum gravity. | `5a6206940f2b3fda` |\n\n### C-LQC-1 - The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** In Planck units (G=c=hbar=1), H^2 = (8 pi/3) rho (1 - rho/rho_c) with rho_c = sqrt(3)/(32 pi^2 gamma^3). For dust, a''/a = (4 pi/3) rho (4 rho/rho_c - 1). At rho = rho_c: H = 0 and a''/a = 4 pi rho_c > 0. For rho_c -> infinity: H^2 -> (8 pi/3) rho and a''/a -> -(4 pi/3) rho. In SI, rho_c = sqrt(3) c^7/(32 pi^2 gamma^3 hbar G^2).\n\n**Assumptions:** Flat FLRW metric; Effective holonomy-corrected LQC dynamics (no inverse-volume or higher-curvature corrections); Dust equation of state p = 0; gamma > 0; gamma = 0.2375 used only as an illustrative value\n\n**Scope:** Theorem about the effective minisuperspace model, not full loop quantum gravity.\n\n**Engine reason:** engine: exact symbolic derivation with independent exact/interval confirmation\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| symbolic_friedmann_at_bounce | symbolic | yes | H^2(rho=rho_c) = 0 exactly in the effective Friedmann equation |\n| exact_raychaudhuri | exact | yes | a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (1 - 4 rho/rho_c) |\n| symbolic_bounce_acceleration | symbolic | yes | at rho=rho_c: a''/a = 4 pi rho_c > 0, so the bounce is a minimum of the scale factor |\n| symbolic_gr_raychaudhuri_limit | symbolic | yes | for rho_c -> infinity: a''/a -> -(4 pi/3) rho (GR dust deceleration) |\n| symbolic_acceleration_sign_change | symbolic | yes | a''/a = (4 pi/3) rho (4 rho/rho_c - 1): deceleration in GR limit, acceleration near the bounce, zero at rho = rho_c/4 |\n| symbolic_gr_friedmann_limit | symbolic | yes | for rho_c -> infinity: H^2 -> (8 pi/3) rho (GR Friedmann) |\n| symbolic_rho_c_si_form | symbolic | yes | SI energy density rho_c = sqrt(3) c^7/(32 pi^2 gamma^3 hbar G^2) from lambda^2 = 4 sqrt(3) pi gamma l_P^2 |\n| interval_rho_c_positive | interval | yes | for gamma=0.2375: rho_c/rho_Pl = 0.409373816478 > 0 |\n| critic_effective_model | critic | yes | Scope: effective minisuperspace LQC with dust. gamma is a free Barbero-Immirzi parameter here (illustrative value 0.2375 is common in the literature, not derived). Inverse-volume and higher-curvature corrections are neg… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `351d652573830af29b09dd2f217a86700bd89634844d04af649f716a89af428e`\n\n### C-LQC-2 - The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** The ODE dx/dtau = sqrt(x^3-1)/x^2 with x(0)=1, x=a/a_min, tau=sqrt(8 pi rho_c/3)(t-t_b), has the exact solution x(tau) = (1 + 9 tau^2/4)^(1/3). Numerically, solve_ivp agrees with this solution, x >= 1, rho/rho_c = x^-3 <= 1, H changes sign at the bounce, and at x=100 the relative deviation of H^2 from GR is 1e-6 = rho/rho_c.\n\n**Assumptions:** Same effective LQC model; Dimensionless Planck units\n\n**Scope:** Numerical support for the effective model's dust bounce; no claim about full quantum gravity.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_ode_matches_analytic_fine | numeric | yes | max relative error between solve_ivp and x(tau)=(1+9 tau^2/4)^(1/3): 4.621e-11 |\n| numeric_tolerance_convergence | numeric | yes | error decreases from 2.703e-09 (rtol 1e-8) to 4.621e-11 (rtol 1e-11) |\n| numeric_bounce_non_singular | numeric | yes | x_min=1.000000000000, max rho/rho_c=1.000000000000, H changes sign from -0.1310 (contracting) to 0.1310 (expanding) |\n| numeric_H_from_ode | numeric | yes | max \\|H_ODE - H_analytic\\| = 6.732e-11; max invariant violation \\|u^2-x^3+1\\| = 1.930e-09 |\n| numeric_quadrature_bounce_time | numeric | yes | independent quadrature of dtau/dx gives tau(x=20)=59.624752503575 vs analytic 59.624752503563 (abs error 1.246e-11) |\n| numeric_gr_limit | numeric | yes | at x=100 (rho/rho_c=1e-6), relative deviation of H^2 from GR is 1.000e-06, equal to rho/rho_c within 1e-15 |\n| critic_numeric_parameters | critic | yes | Bounce in Planck units with rho_c > 0 and dust w=0. The integrator starts exactly at x=1 where dx/dtau=0; DOP853 handles the smooth RHS. Results are dimensionless; rescaling to SI multiplies by rho_c(gamma). |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: none\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-LQC-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-LQC-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 299\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- H^2 = (8 pi G/(3 c^2)) rho (1 - rho/rho_c)\n- rho_c = sqrt(3) c^7 / (32 pi^2 gamma^3 hbar G^2) (SI energy density)\n- Planck units: rho_c = sqrt(3)/(32 pi^2 gamma^3), a''/a = (4 pi/3) rho (4 rho/rho_c - 1)\n- x(tau) = (1 + 9 tau^2/4)^(1/3), x = a/a_min\n- The effective LQC dust bounce is non-singular and approaches GR at low density.\n- Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 4\n- Verification methods: 5\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 2\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 0.289 s; max RSS: 124568 KB\n- Notes: within targets: runtime 0.29s, max RSS 124568 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- None in this cycle.\n\n## Next ideas and open questions\n\n- Extend to radiation domination and scalar perturbations.\n- Check whether the effective bounce is stable under inverse-volume corrections (future task).\n\n## Resource usage\n\n- Daily cycles: 4/12 (remaining today: 8)\n- Runtime today: 1.167 s\n- LLM calls/tokens today: 4/1024\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-004\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    },
+    {
+      "file": "cycle-0003.md",
+      "cycle": 3,
+      "title": "Research Cycle 0003 - T-003: Schwarzschild thermodynamics, Smarr relation and Bekenstein bound",
+      "date": "2026-12-18T14:45:33+00:00",
+      "excerpt": "- Date (UTC): 2026-12-18T14:45:33+00:00 - Task: T-003 (priority 3) - Status: completed - Runtime: 0.315 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=296, fallbacks=0 - Report files: theory theories/T-003-schwarzschild-thermodynamics-and-the-bekenstein.md; dashboard data rebuilt separately - Next task: T-004 - Effective loop quantum cosmology bounce (executable); prompt: prompts/generated/T-",
+      "content": "# Research Cycle 0003 - T-003: Schwarzschild thermodynamics, Smarr relation and Bekenstein bound\n\n- Date (UTC): 2026-12-18T14:45:33+00:00\n- Task: T-003 (priority 3)\n- Status: **completed**\n- Runtime: 0.315 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=296, fallbacks=0\n- Report files: theory theories/T-003-schwarzschild-thermodynamics-and-the-bekenstein.md; dashboard data rebuilt separately\n- Next task: T-004 - Effective loop quantum cosmology bounce (executable); prompt: `prompts/generated/T-004-effective-loop-quantum-cosmology-bounce.md`\n\n## Objective\n\nVerify the leading semiclassical thermodynamics of Schwarzschild black holes: first law, Smarr relation, area law and Bekenstein bound saturation at R=r_s; include a solar-mass numerical illustration.\n\n## Equations\n\n- r_s = 2 G M / c^2, A = 4 pi r_s^2\n- T = hbar c^3 / (8 pi G M k_B)\n- S = k_B c^3 A / (4 G hbar) = 4 pi k_B G M^2 / (hbar c)\n- d(M c^2) = T dS, M c^2 = 2 T S\n- S <= 2 pi k_B R E / (hbar c), saturated at R = r_s\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-BH-1: Schwarzschild horizon thermodynamics satisfies the first law, the Smarr relatio… | **FORMALLY_VERIFIED** | Identities of the leading semiclassical formulas. They do not prove that the entropy is exactly area/4 in ful… | `299c56ed44fa9d32` |\n| C-BH-2: The Schwarzschild black hole saturates the Bekenstein bound at R = r_s and lies… | **FORMALLY_VERIFIED** | Exact statement about the leading formulas; the Bekenstein bound itself is a conjecture-level entropy bound, … | `680840117091b5c8` |\n| C-BH-3: A solar-mass Schwarzschild black hole has positive entropy and temperature, wit… | **NUMERICALLY_SUPPORTED** | Numerical illustration, not an observational result. | `6daad846f2c3e0ca` |\n\n### C-BH-1 - Schwarzschild horizon thermodynamics satisfies the first law, the Smarr relation and the area law\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** For the Schwarzschild metric with r_s = 2GM/c^2, A = 4 pi r_s^2 = 16 pi G^2 M^2/c^4, T = hbar c^3/(8 pi G M k_B) and S = k_B c^3 A/(4 G hbar) = 4 pi k_B G M^2/(hbar c): d(M c^2) = T dS, M c^2 = 2 T S, and S = k_B A/(4 l_P^2) with l_P^2 = hbar G/c^3.\n\n**Assumptions:** Static Schwarzschild geometry in general relativity; Semiclassical QFT on a fixed background (Hawking temperature); Leading Bekenstein-Hawking area entropy; no quantum-gravity corrections\n\n**Scope:** Identities of the leading semiclassical formulas. They do not prove that the entropy is exactly area/4 in full quantum gravity.\n\n**Engine reason:** engine: exact symbolic derivation with independent exact/interval confirmation\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| symbolic_area_formula | symbolic | yes | area_formula: exact residual 0 |\n| symbolic_entropy_simplified | symbolic | yes | entropy_simplified: exact residual 0 |\n| symbolic_first_law | symbolic | yes | first_law: exact residual 0 |\n| symbolic_smarr_relation | symbolic | yes | smarr_relation: exact residual 0 |\n| symbolic_bekenstein_saturation_at_horizon | symbolic | yes | bekenstein_saturation_at_horizon: exact residual 0 |\n| symbolic_area_law | symbolic | yes | area_law: exact residual 0 |\n| symbolic_bekenstein_double_radius | symbolic | yes | bekenstein_double_radius: exact residual 0 |\n| exact_first_law_coefficient | exact | yes | T*S = (hbar c^3/(8 pi G M k_B)) * (4 pi k_B G M^2/(hbar c)) = M c^2 / 2 exactly; dE/dM = c^2 = T dS/dM |\n| critic_negative_heat_capacity | critic | yes | dT/dM = -T/M < 0 for M>0; dS/dM = 2 S/M > 0. The horizon is thermodynamically unstable in isolation (negative heat capacity). |\n| critic_assumptions | critic | yes | Assumptions: semiclassical QFT on a fixed Schwarzschild background, leading area entropy, thermodynamic equilibrium, no species/greybody corrections, no quantum-gravity corrections. The first law and Smarr relation are … |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `299c56ed44fa9d32555b0c6f91cfca4cc06a561e3f17244afcc46440aeef6128`\n\n### C-BH-2 - The Schwarzschild black hole saturates the Bekenstein bound at R = r_s and lies strictly below it for R > r_s\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** With S = 4 pi k_B G M^2/(hbar c), E = M c^2 and R = r_s = 2GM/c^2, the Bekenstein bound S <= 2 pi k_B R E/(hbar c) is saturated exactly; at R = 2 r_s the bound equals 2S.\n\n**Assumptions:** Bekenstein entropy bound as stated; R is an enclosing radius for the system\n\n**Scope:** Exact statement about the leading formulas; the Bekenstein bound itself is a conjecture-level entropy bound, not derived here from quantum gravity.\n\n**Engine reason:** engine: exact symbolic derivation with independent exact/interval confirmation\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| symbolic_bound_at_horizon | symbolic | yes | 2 pi k_B R E/(hbar c) at R=r_s equals S exactly: S = 4 pi k_B G M^2/(hbar c) |\n| symbolic_margin_2r_s | symbolic | yes | at R = 2 r_s the Bekenstein bound equals 2S, so S < bound strictly for R > r_s |\n| symbolic_area_law | symbolic | yes | S = k_B A/(4 l_P^2) with l_P^2 = hbar G / c^3 |\n| exact_bound_ratio | exact | yes | the Bekenstein bound divided by S equals 1 at R=r_s (saturation) |\n| critic_bound_scope | critic | yes | Saturation is specific to evaluating the bound at the Schwarzschild radius. The Bekenstein bound uses an enclosing radius R; for R < r_s the bound would be violated, which is excluded because the horizon radius is the m… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `680840117091b5c8e6bfcc39b33475d636879db85ebfd765128f723a61f07291`\n\n### C-BH-3 - A solar-mass Schwarzschild black hole has positive entropy and temperature, with S/k_B about 1.05e77 and T about 6.17e-8 K\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** Using GM_sun = 1.3271244e20 m^3/s^2 (IAU 2015) and CODATA 2022 constants, M_sun = GM_sun/G, T = hbar c^3/(8 pi GM_sun k_B), S/k_B = 4 pi k_B GM_sun^2/(hbar c G). Interval arithmetic confirms positivity and G-uncertainty propagation.\n\n**Assumptions:** IAU 2015 nominal solar mass parameter; CODATA 2022 G, h, c, k_B\n\n**Scope:** Numerical illustration, not an observational result.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_solar_mass_positive | numeric | yes | M_sun = 1.9884098707e+30 kg; r_s = 2953.2500761 m; T_H = 6.17026041096e-8 K; S/k_B = 1.04889144785e+77; S = 1.51323049024e+77 bits |\n| interval_positive_entropy_temperature | interval | yes | interval arithmetic confirms S>0 and T>0; S/k_B lies in [1.048868e+77, 1.048915e+77] |\n| critic_solar_mass_example | critic | yes | solar-mass example uses the IAU 2015 nominal GM_sun and CODATA 2022 G; it is an order-of-magnitude consistency illustration, not a prediction of an observed black hole. |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `6daad846f2c3e0caaea4920b5ba29df131ae0d8874bc19f2d1a98252b3bcbaa7`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: none\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-BH-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-BH-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-BH-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 296\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- r_s = 2 G M / c^2, A = 4 pi r_s^2\n- T = hbar c^3 / (8 pi G M k_B)\n- S = k_B c^3 A / (4 G hbar) = 4 pi k_B G M^2 / (hbar c)\n- d(M c^2) = T dS, M c^2 = 2 T S\n- S <= 2 pi k_B R E / (hbar c), saturated at R = r_s\n- Leading Schwarzschild thermodynamics satisfies dE = T dS and the Smarr relation.\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 5\n- Verification methods: 5\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 3\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 0.252 s; max RSS: 123624 KB\n- Notes: within targets: runtime 0.25s, max RSS 123624 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- None in this cycle.\n\n## Next ideas and open questions\n\n- Derive the Einstein equations from horizon thermodynamics (Jacobson 1995) as T-007.\n- Study corrections to the area law and the information paradox as T-012.\n\n## Resource usage\n\n- Daily cycles: 3/12 (remaining today: 9)\n- Runtime today: 0.818 s\n- LLM calls/tokens today: 3/725\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-003\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    },
+    {
+      "file": "cycle-0002.md",
+      "cycle": 2,
+      "title": "Research Cycle 0002 - T-002: Dismantle the dream: can dimensionless constants come from G, hbar, c alone?",
+      "date": "2026-12-18T14:45:31+00:00",
+      "excerpt": "- Date (UTC): 2026-12-18T14:45:31+00:00 - Task: T-002 (priority 2) - Status: completed - Runtime: 0.232 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=187, fallbacks=0 - Report files: theory theories/T-002-no-dimensionless-constant-from-g-hbar-c-alone.md; dashboard data rebuilt separately - Next task: T-003 - Schwarzschild thermodynamics, Smarr relation and Bekenstein bound (executable); prom",
+      "content": "# Research Cycle 0002 - T-002: Dismantle the dream: can dimensionless constants come from G, hbar, c alone?\n\n- Date (UTC): 2026-12-18T14:45:31+00:00\n- Task: T-002 (priority 2)\n- Status: **completed**\n- Runtime: 0.232 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=187, fallbacks=0\n- Report files: theory theories/T-002-no-dimensionless-constant-from-g-hbar-c-alone.md; dashboard data rebuilt separately\n- Next task: T-003 - Schwarzschild thermodynamics, Smarr relation and Bekenstein bound (executable); prompt: `prompts/generated/T-003-schwarzschild-thermodynamics-smarr-relation-and.md`\n\n## Objective\n\nTest hypothesis H-002: the fine-structure constant alpha is derivable from G, hbar, c alone. Prove or refute using exact dimensional algebra and CODATA alpha.\n\n## Equations\n\n- G^a hbar^b c^d dimensionless implies a=b=d=0\n- alpha = e^2 / (4 pi eps_0 hbar c), alpha^-1 = 137.035999177(21)\n- dimension matrix det = 2, null space = {0}\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-CONST-1: Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar… | **REFUTED** | Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not exclu… | `d1a939e551203ef9` |\n| C-CONST-2: The only dimensionless product of G, hbar and c is 1 | **FORMALLY_VERIFIED** | Exact dimensional algebra. | `773519fef2d00d4b` |\n| C-CONST-3: The CODATA value of alpha is not 1 | **NUMERICALLY_SUPPORTED** | Numerical consistency check on published data. | `781ed8a16a25da90` |\n\n### C-CONST-1 - Hypothesis H-002: the fine-structure constant alpha can be derived from G, hbar and c alone\n\n**Status:** REFUTED\n\n**Statement:** There exists a dimensionless function of G, hbar and c alone that equals the fine-structure constant alpha.\n\n**Assumptions:** Classical dimensional analysis with M, L, T base dimensions; alpha is dimensionless\n\n**Scope:** Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not excluded.\n\n**Engine reason:** engine: refuted by check 'refute_alpha_from_G_hbar_c': Any dimensionless monomial in G, hbar and c equals 1 (invertible dimension matrix, trivial null space). The fine-structure constant alpha = e^2/(4 pi eps_0 hbar c) is dimensionless and measured as 0.0072973525643 +- 1.1e-12 (CODATA 2022), which excludes 1 by 9.025e+11 standard uncertainties. Therefore alpha cannot be expressed as a dimensionless monomial in G, hbar, c alone.\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| refute_alpha_from_G_hbar_c | symbolic | yes (refutes) | Any dimensionless monomial in G, hbar and c equals 1 (invertible dimension matrix, trivial null space). The fine-structure constant alpha = e^2/(4 pi eps_0 hbar c) is dimensionless and measured as 0.0072973525643 +- 1.1… |\n| interval_alpha_excludes_one | interval | yes | CODATA alpha interval [7.297352563200e-03, 7.297352565400e-03] does not contain 1 |\n| critic_scope_not_a_no_go_theorem | critic | yes | Scope: the refutation applies to the stated hypothesis that alpha is a function of G, hbar, c alone. It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, boundary conditions or q… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `d1a939e551203ef963d31696779dde3d61fe0469c57fd8e0972305b24dfd9251`\n\n### C-CONST-2 - The only dimensionless product of G, hbar and c is 1\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** The 3x3 dimension matrix of (G, hbar, c) has determinant 2 (in M, L, T row order). Hence its null space is trivial and G^a hbar^b c^d is dimensionless if and only if a = b = d = 0. The product is 1.\n\n**Assumptions:** M, L, T treated as independent base dimensions; Rational exponents\n\n**Scope:** Exact dimensional algebra.\n\n**Engine reason:** engine: formal proof plus at least one independent check\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| exact_det_plus_two | exact | yes | det of the dimension matrix of (G, hbar, c) in (M,L,T) row order is 2 |\n| exact_trivial_nullspace | exact | yes | SymPy nullspace of the dimension matrix is empty |\n| symbolic_homogeneous_only_trivial | symbolic | yes | det(M) - 2 = 0 and linsolve(M, 0) = [(0, 0, 0)] |\n| z3_no_dimensionless_G_hbar_c | z3 | yes | Z3 proves the only dimensionless integer combination of G, hbar, c is the trivial one (0,0,0) |\n| critic_formal_scope | critic | yes | The theorem concerns monomials in G, hbar, c under classical dimensional analysis. It does not exclude non-monomial functions of dimensionful constants because such functions require an additional scale or parameter to … |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `773519fef2d00d4b1caefa16ddff4e41f2e54c50fae1551cc39b3f0f9264813e`\n\n### C-CONST-3 - The CODATA value of alpha is not 1\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** alpha = 7.2973525643(11)e-3 (CODATA 2022); the uncertainty interval excludes 1 by more than 1e9 standard uncertainties.\n\n**Assumptions:** CODATA 2022 recommended value\n\n**Scope:** Numerical consistency check on published data.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_alpha_product | numeric | yes | CODATA alpha * alpha^-1 = 0.999999999995694; consistency of the tabulated pair |\n| numeric_alpha_not_one | numeric | yes | alpha = 0.0072973525643 is far from 1; the only dimensionless monomial in G, hbar, c is 1 |\n| critic_numeric_scope | critic | yes | CODATA values are empirical inputs for this test; the test checks consistency and the numerical exclusion of 1, not a derivation of alpha. |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `781ed8a16a25da90afd7136bd1985b04f65beb5d4775bd24827f5446b8493ba0`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: C-CONST-1\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-CONST-1 | REFUTED | REFUTED | none |\n| C-CONST-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-CONST-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 187\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- G^a hbar^b c^d dimensionless implies a=b=d=0\n- alpha = e^2 / (4 pi eps_0 hbar c), alpha^-1 = 137.035999177(21)\n- dimension matrix det = 2, null space = {0}\n- alpha can be expressed as a dimensionless power-law monomial in G, hbar and c.\n- none\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 3\n- Verification methods: 4\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 3\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 0.163 s; max RSS: 149488 KB\n- Notes: within targets: runtime 0.16s, max RSS 149488 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- F-001 **REFUTED**: Power-law derivation of alpha from G, hbar, c - The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\n\n## Next ideas and open questions\n\n- List dimensionless parameters of the Standard Model and identify which new structure could generate them (T-011, proposed).\n- Do not repeat power-law derivations of alpha from G, hbar, c.\n\n## Resource usage\n\n- Daily cycles: 2/12 (remaining today: 10)\n- Runtime today: 0.503 s\n- LLM calls/tokens today: 2/429\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-002\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    },
+    {
+      "file": "cycle-0001.md",
+      "cycle": 1,
+      "title": "Research Cycle 0001 - T-001: Dimensional skeleton: Planck units from G, hbar, c",
+      "date": "2026-12-18T14:45:29+00:00",
+      "excerpt": "- Date (UTC): 2026-12-18T14:45:29+00:00 - Task: T-001 (priority 1) - Status: completed - Runtime: 0.271 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=242, fallbacks=0 - Report files: theory theories/T-001-dimensional-skeleton-planck-units-from-g-hbar-c.md; dashboard data rebuilt separately - Next task: T-002 - Dismantle the dream: can dimensionless constants come from G, hbar, c alone? (exec",
+      "content": "# Research Cycle 0001 - T-001: Dimensional skeleton: Planck units from G, hbar, c\n\n- Date (UTC): 2026-12-18T14:45:29+00:00\n- Task: T-001 (priority 1)\n- Status: **completed**\n- Runtime: 0.271 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=242, fallbacks=0\n- Report files: theory theories/T-001-dimensional-skeleton-planck-units-from-g-hbar-c.md; dashboard data rebuilt separately\n- Next task: T-002 - Dismantle the dream: can dimensionless constants come from G, hbar, c alone? (executable); prompt: `prompts/generated/T-002-dismantle-the-dream-can-dimensionless-constants.md`\n\n## Objective\n\nDetermine all length, time, mass and energy scales constructible from G, hbar, c; prove existence and uniqueness; verify symbolic identities and compare with CODATA 2022.\n\n## Equations\n\n- [G] = M^-1 L^3 T^-2, [hbar] = M L^2 T^-1, [c] = L T^-1\n- dimension matrix det = 2 in (M,L,T) order\n- l_P = sqrt(hbar G / c^3), t_P = sqrt(hbar G / c^5), m_P = sqrt(hbar c / G), E_P = sqrt(hbar c^5 / G)\n- E_P = m_P c^2 = hbar/t_P = k_B T_P\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-PLANCK-1: Planck scales are the unique products of G, hbar, c with length, time, mass and… | **FORMALLY_VERIFIED** | Exact dimensional algebra. Does not derive the numerical values of G, hbar, c and does not assert that the Pl… | `9fe7fc32ab59915d` |\n| C-PLANCK-2: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hba… | **FORMALLY_VERIFIED** | Algebraic identities among definitions; verified symbolically and at 60-digit precision. | `4facf8acf911028b` |\n| C-PLANCK-3: Planck unit values computed from CODATA 2022 constants agree with published COD… | **NUMERICALLY_SUPPORTED** | Numerical consistency check, not an independent measurement. | `fd297692cfc0e986` |\n\n### C-PLANCK-1 - Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** Let [G] = M^-1 L^3 T^-2, [hbar] = M L^2 T^-1, [c] = L T^-1. The dimension matrix is invertible (det = 2 in (M,L,T) row order). Hence for each target dimension M^p L^q T^r there is a unique triple of rational exponents (a,b,d) with [G^a hbar^b c^d] = M^p L^q T^r. For length, time, mass and energy: l_P = G^(1/2) hbar^(1/2) c^(-3/2), t_P = G^(1/2) hbar^(1/2) c^(-5/2), m_P = G^(-1/2) hbar^(1/2) c^(1/2), E_P = G^(-1/2) hbar^(1/2) c^(5/2). The null space is trivial: no non-constant product of G, hbar, c is dimensionless.\n\n**Assumptions:** G > 0, hbar > 0, c > 0; Classical dimensional analysis with independent M, L, T base dimensions\n\n**Scope:** Exact dimensional algebra. Does not derive the numerical values of G, hbar, c and does not assert that the Planck scale is directly observable.\n\n**Engine reason:** engine: formal proof plus at least one independent check\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| det_dimension_matrix_G_hbar_c | exact | yes | det of the 3x3 dimension matrix for (G, hbar, c) is 2; nonzero implies unique exponents for every target dimension |\n| exact_exponents_l_P | exact | yes | l_P: exact rational solution {'G': '1/2', 'hbar': '1/2', 'c': '-3/2'}; expected {'G': '1/2', 'hbar': '1/2', 'c': '-3/2'} |\n| reconstruction_l_P | exact | yes | applying exponents {'G': '1/2', 'hbar': '1/2', 'c': '-3/2'} to (G,hbar,c) gives dimension L^1; target L^1 |\n| exact_exponents_t_P | exact | yes | t_P: exact rational solution {'G': '1/2', 'hbar': '1/2', 'c': '-5/2'}; expected {'G': '1/2', 'hbar': '1/2', 'c': '-5/2'} |\n| reconstruction_t_P | exact | yes | applying exponents {'G': '1/2', 'hbar': '1/2', 'c': '-5/2'} to (G,hbar,c) gives dimension T^1; target T^1 |\n| exact_exponents_m_P | exact | yes | m_P: exact rational solution {'G': '-1/2', 'hbar': '1/2', 'c': '1/2'}; expected {'G': '-1/2', 'hbar': '1/2', 'c': '1/2'} |\n| reconstruction_m_P | exact | yes | applying exponents {'G': '-1/2', 'hbar': '1/2', 'c': '1/2'} to (G,hbar,c) gives dimension M^1; target M^1 |\n| exact_exponents_E_P | exact | yes | E_P: exact rational solution {'G': '-1/2', 'hbar': '1/2', 'c': '5/2'}; expected {'G': '-1/2', 'hbar': '1/2', 'c': '5/2'} |\n| reconstruction_E_P | exact | yes | applying exponents {'G': '-1/2', 'hbar': '1/2', 'c': '5/2'} to (G,hbar,c) gives dimension M^1 L^2 T^-2; target M^1 L^2 T^-2 |\n| no_dimensionless_combination | exact | yes | the null space of the dimension matrix is trivial: no product of G, hbar, c is dimensionless |\n| z3_planck_length_exponents_unique | z3 | yes | Z3 proves a=1,b=1,c=-3 is the unique integer solution (halved: 1/2, 1/2, -3/2) |\n| z3_planck_time_exponents_unique | z3 | yes | Z3 proves a=1,b=1,c=-5; halved exponents (1/2, 1/2, -5/2) |\n| z3_planck_mass_exponents_unique | z3 | yes | Z3 proves a=-1,b=1,c=1; halved exponents (-1/2, 1/2, 1/2) |\n| critic_positive_constants | critic | yes | scope: the derivation assumes G>0, hbar>0, c>0. The exponents are formal; the physical interpretation (Planck scale as the scale where quantum and gravitational effects meet) is a hypothesis, not part of the algebraic t… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `9fe7fc32ab59915dcf172e262031a5d835c2e651b964fca343742aa35390b40f`\n\n### C-PLANCK-2 - Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c)\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** From the exponent definitions, the algebraic identities t_P = l_P/c, m_P = hbar/(l_P c), E_P = m_P c^2 = hbar/t_P = k_B T_P hold exactly for positive constants.\n\n**Assumptions:** G > 0, hbar > 0, c > 0, k_B > 0\n\n**Scope:** Algebraic identities among definitions; verified symbolically and at 60-digit precision.\n\n**Engine reason:** engine: exact symbolic derivation with independent exact/interval confirmation\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| symbolic_t_P_equals_l_P_over_c | symbolic | yes | t_P_equals_l_P_over_c: exact residual = 0 |\n| symbolic_m_P_equals_hbar_over_l_P_c | symbolic | yes | m_P_equals_hbar_over_l_P_c: exact residual = 0 |\n| symbolic_E_P_equals_m_P_c2 | symbolic | yes | E_P_equals_m_P_c2: exact residual = 0 |\n| symbolic_E_P_equals_hbar_over_t_P | symbolic | yes | E_P_equals_hbar_over_t_P: exact residual = 0 |\n| symbolic_E_P_equals_kB_T_P | symbolic | yes | E_P_equals_kB_T_P: exact residual = 0 |\n| symbolic_T_P_equals_E_P_over_kB | symbolic | yes | T_P_equals_E_P_over_kB: exact residual = 0 |\n| exact_mpmath_relations | exact | yes | 60-digit evaluation: E_P = m_P c^2 = hbar/t_P = k_B T_P with relative residual < 1e-50 |\n| critic_relation_dimensions | critic | yes | every term in the relations has dimension energy (or the stated unit); the identities follow algebraically from the definitions and do not independently fix the numerical value of any constant. |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `4facf8acf911028badc0612a71bc49192fba99cbfa1c863f5702e2a9a0250989`\n\n### C-PLANCK-3 - Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** Using c, h (exact), G = 6.67430(15)e-11 and k_B (exact) from CODATA 2022, the computed values agree with the published CODATA Planck length, time, mass and temperature to better than 1e-6 relative. Interval arithmetic with the uncertainty of G encloses the published values and yields relative half-widths of 1.1e-5 for l_P, t_P, m_P and T_P.\n\n**Assumptions:** CODATA 2022 recommended values; G uncertainty treated as an interval; h, c, k_B exact in the 2019 SI\n\n**Scope:** Numerical consistency check, not an independent measurement.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_codata_l_P | numeric | yes | l_P = 1.61625502442e-35 vs CODATA 2022 1.616255e-35 (relative deviation 1.511e-08) |\n| numeric_codata_t_P | numeric | yes | t_P = 5.39124644831e-44 vs CODATA 2022 5.391247e-44 (relative deviation -1.023e-07) |\n| numeric_codata_m_P | numeric | yes | m_P = 2.17643434272e-8 vs CODATA 2022 2.176434e-08 (relative deviation 1.575e-07) |\n| numeric_codata_T_P | numeric | yes | T_P = 1.41678416216e+32 vs CODATA 2022 1.416784e+32 (relative deviation 1.145e-07) |\n| numeric_internal_relations | numeric | yes | 60-digit internal relation residuals: {'E_P_minus_m_P_c2_rel': 0.0, 'E_P_minus_hbar_over_t_P_rel': 0.0, 'E_P_minus_kB_T_P_rel': 0.0, 't_P_minus_l_P_over_c_rel': 0.0} |\n| interval_codata_containment | interval | yes | interval enclosures from the CODATA G uncertainty contain the published central values and overlap their uncertainty intervals |\n| interval_uncertainty_propagation | interval | yes | relative half-widths propagate G's relative uncertainty (2.2e-5) to 1.1e-5 for l_P, t_P, m_P, T_P |\n| critic_codata_scope | critic | yes | agreement with CODATA is a consistency check: CODATA values are themselves computed from the same G, h, c definitions (rounding differences only). It is not an independent measurement of a new prediction. |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `fd297692cfc0e986cafdd3512898c7639fada10929222d7d1e25e5bbd3fdb11b`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: none\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-PLANCK-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-PLANCK-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-PLANCK-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 242\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- [G] = M^-1 L^3 T^-2, [hbar] = M L^2 T^-1, [c] = L T^-1\n- dimension matrix det = 2 in (M,L,T) order\n- l_P = sqrt(hbar G / c^3), t_P = sqrt(hbar G / c^5), m_P = sqrt(hbar c / G), E_P = sqrt(hbar c^5 / G)\n- E_P = m_P c^2 = hbar/t_P = k_B T_P\n- The Planck scale is the unique dimensionful scale constructible from G, hbar and c.\n- none\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 4\n- Verification methods: 6\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 3\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 0.210 s; max RSS: 149416 KB\n- Notes: within targets: runtime 0.21s, max RSS 149416 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- None in this cycle.\n\n## Next ideas and open questions\n\n- Test whether any dimensionless constant can be formed from G, hbar, c alone (T-002).\n- Study the thermodynamic route from horizon entropy to the Einstein equations (T-007, proposed).\n\n## Resource usage\n\n- Daily cycles: 1/12 (remaining today: 11)\n- Runtime today: 0.271 s\n- LLM calls/tokens today: 1/242\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-001\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    }
+  ],
+  "theories": [
+    {
+      "file": "README.md",
+      "title": "Theory notes",
+      "excerpt": "Each completed research cycle writes one theory note here. The header records the cycle, task, claim IDs and their assigned statuses. Theory notes explain what was derived and what remains a hypothesis; they are not independent evidence.",
+      "content": "# Theory notes\n\nEach completed research cycle writes one theory note here. The header records\nthe cycle, task, claim IDs and their assigned statuses. Theory notes explain\nwhat was derived and what remains a hypothesis; they are not independent\nevidence.\n"
+    },
+    {
+      "file": "T-001-dimensional-skeleton-planck-units-from-g-hbar-c.md",
+      "title": "T-001 - Dimensional skeleton: Planck units from G, hbar, c",
+      "excerpt": "Cycle: 1 Task: T-001 Claims: C-PLANCK-1=FORMALLYVERIFIED, C-PLANCK-2=FORMALLYVERIFIED, C-PLANCK-3=NUMERICALLYSUPPORTED Status of core result: see claims C-PLANCK-1 (formal dimensional theorem) and C-PLANCK-3 (numerical consistency with CODATA 2022). Which scal",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 1 on 2026-12-18T14:45:29+00:00. Status reflects the claims below. -->\n# T-001 - Dimensional skeleton: Planck units from G, hbar, c\n\nCycle: 1 | Task: T-001 | Claims: C-PLANCK-1=FORMALLY_VERIFIED, C-PLANCK-2=FORMALLY_VERIFIED, C-PLANCK-3=NUMERICALLY_SUPPORTED\n\n**Status of core result:** see claims C-PLANCK-1 (formal dimensional theorem) and\nC-PLANCK-3 (numerical consistency with CODATA 2022).\n\n## Question\n\nWhich scales of length, time, mass and energy can be built from Newton's\nconstant G, the reduced Planck constant hbar and the speed of light c, and are\nthey unique?\n\n## Method\n\nRepresent every dimension as an exact rational vector in the base (M, L, T).\nThe columns for G, hbar, c form the matrix\n\n```\n        G    hbar   c\nL       3     2     1\nM      -1     1     0\nT      -2    -1    -1\n```\n\nIts determinant is 2 (or -2 with rows in L,M,T order), so the matrix is\ninvertible over the rationals. Solving\nthe three linear systems for the targets length, time, mass and energy gives\nthe unique exponents shown in C-PLANCK-1. The trivial null space proves that no\nnon-constant dimensionless monomial in G, hbar, c exists.\n\n## Results\n\n| Quantity | Formula | Computed (SI) | CODATA 2022 | Relative deviation |\n| --- | --- | --- | --- | --- |\n| Planck length | sqrt(hbar G / c^3) | 1.61625502442e-35 m | 1.616255e-35 m | 1.51e-08 |\n| Planck time | sqrt(hbar G / c^5) | 5.39124644831e-44 s | 5.391247e-44 s | -1.02e-07 |\n| Planck mass | sqrt(hbar c / G) | 2.17643434272e-8 kg | 2.176434e-08 kg | 1.57e-07 |\n| Planck energy | sqrt(hbar c^5 / G) | 1956081636.7 J | - | internal identity checked |\n| Planck temperature | sqrt(hbar c^5 / G)/k_B | 1.41678416216e+32 K | 1.416784e+32 K | 1.14e-07 |\n\nDeterminant of dimension matrix: 2. Dimensionless\ncombinations of G, hbar, c: 0.\n\n## Verification\n\n- Exact rational linear algebra (SymPy `linsolve`, rank and null space).\n- Z3 proves existence and uniqueness over integers for doubled exponents.\n- Lean 4 proofs in `proofs/lean/Omega.lean` (checked by `formal-proofs.yml`).\n- Symbolic identities among Planck definitions simplify to zero.\n- 60-digit mpmath evaluation gives internal relation residuals below 1e-50.\n- Interval arithmetic propagates the CODATA G uncertainty and encloses the\n  published central values.\n\n## Limitations\n\nThe dimensional skeleton fixes the *form* of the Planck scales, not the\nnumerical values of G, hbar and c. It does not determine any dimensionless\nconstant (see T-002). Identifying the Planck scale with the onset of quantum\ngravity is a physical hypothesis, not a theorem of dimensional analysis."
+    },
+    {
+      "file": "T-002-no-dimensionless-constant-from-g-hbar-c-alone.md",
+      "title": "T-002 - No dimensionless constant from G, hbar, c alone",
+      "excerpt": "Cycle: 2 Task: T-002 Claims: C-CONST-1=REFUTED, C-CONST-2=FORMALLYVERIFIED, C-CONST-3=NUMERICALLYSUPPORTED Result: Hypothesis H-002 is REFUTED for the stated class of derivations. The dimension matrix of (G, hbar, c) has determinant 2 (in M,L,T row order) and ",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 2 on 2026-12-18T14:45:31+00:00. Status reflects the claims below. -->\n# T-002 - No dimensionless constant from G, hbar, c alone\n\nCycle: 2 | Task: T-002 | Claims: C-CONST-1=REFUTED, C-CONST-2=FORMALLY_VERIFIED, C-CONST-3=NUMERICALLY_SUPPORTED\n\n**Result:** Hypothesis H-002 is **REFUTED** for the stated class of derivations.\nThe dimension matrix of (G, hbar, c) has determinant 2 (in M,L,T row order) and trivial null space,\nso the only dimensionless monomial is the constant 1. The fine-structure\nconstant alpha = 7.2973525643(11)e-3 (CODATA 2022) is not 1.\n\n## Why this is a negative result, not a failure\n\nThe dream of deriving all constants from G, hbar and c alone is dimensionally\nimpossible: three dimensionful constants can fix at most three units, not a\ndimensionless number. A prediction of alpha requires new dimensionless\nstructure (a ratio of couplings or charges, boundary conditions, a\ncompactification modulus, a landscape measure, or similar). This narrows the\nsearch: candidate theories must explain where a dimensionless number comes\nfrom, not merely combine G, hbar and c.\n\n## What is not refuted\n\n- A deeper theory with additional fields or parameters may predict alpha.\n- Non-monomial expressions such as logarithms need a reference scale and are\n  not dimensionless functions of G, hbar, c alone.\n- The argument does not prefer any specific deeper theory.\n\n## Verification\n\nExact rational determinant and null space; Z3 proof that the homogeneous\ninteger system has only (0,0,0); interval check that the CODATA alpha\ninterval excludes 1; symbolic refutation check."
+    },
+    {
+      "file": "T-003-schwarzschild-thermodynamics-and-the-bekenstein.md",
+      "title": "T-003 - Schwarzschild thermodynamics and the Bekenstein bound",
+      "excerpt": "Cycle: 3 Task: T-003 Claims: C-BH-1=FORMALLYVERIFIED, C-BH-2=FORMALLYVERIFIED, C-BH-3=NUMERICALLYSUPPORTED Result: Exact symbolic identities verified for the leading Bekenstein-Hawking formulas; numerical illustration for a solar-mass black hole. - Schwarzschi",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 3 on 2026-12-18T14:45:33+00:00. Status reflects the claims below. -->\n# T-003 - Schwarzschild thermodynamics and the Bekenstein bound\n\nCycle: 3 | Task: T-003 | Claims: C-BH-1=FORMALLY_VERIFIED, C-BH-2=FORMALLY_VERIFIED, C-BH-3=NUMERICALLY_SUPPORTED\n\n**Result:** Exact symbolic identities verified for the leading Bekenstein-Hawking\nformulas; numerical illustration for a solar-mass black hole.\n\n## Definitions\n\n- Schwarzschild radius: r_s = 2GM/c^2\n- Horizon area: A = 4 pi r_s^2 = 16 pi G^2 M^2 / c^4\n- Hawking temperature: T = hbar c^3 / (8 pi G M k_B)\n- Bekenstein-Hawking entropy: S = k_B c^3 A / (4 G hbar) = 4 pi k_B G M^2 / (hbar c)\n\n## Verified identities\n\n1. First law: d(M c^2)/dM = c^2 = T dS/dM.\n2. Smarr relation: M c^2 = 2 T S.\n3. Area law: S = k_B A / (4 l_P^2) with l_P^2 = hbar G / c^3.\n4. Bekenstein bound: S = 2 pi k_B r_s E / (hbar c) at R = r_s; for R = 2 r_s the\n   bound is 2S, so S < bound strictly for R > r_s.\n5. Negative heat capacity: dT/dM = -T/M < 0 for M > 0.\n\n## Solar-mass illustration\n\n- M_sun = 1.9884098707e+30 kg\n- r_s = 2953.2500761 m\n- T_H = 6.17026041096e-8 K\n- S/k_B = 1.04889144785e+77\n- S = 1.51323049024e+77 bits\n\n## Verification\n\nSymbolic residuals simplify to zero; exact coefficient checks; 60-digit\nmpmath evaluation; interval arithmetic with the G uncertainty; Critic checks\nfor domain, sign and scope.\n\n## Limitations\n\n- Leading semiclassical order only; no greybody factors, species problem or\n  quantum-gravity corrections.\n- The Bekenstein bound is saturated by Schwarzschild only because R is chosen\n  as r_s. It is not a generic equality.\n- The first law for the leading formulas does not by itself explain the\n  microstates or resolve the information paradox.\n\n## Next question\n\nDoes the same horizon thermodynamics imply the Einstein equations?\nSee T-007 (proposed)."
+    },
+    {
+      "file": "T-004-effective-lqc-bounce.md",
+      "title": "T-004 - Effective LQC bounce",
+      "excerpt": "Cycle: 4 Task: T-004 Claims: C-LQC-1=FORMALLYVERIFIED, C-LQC-2=NUMERICALLYSUPPORTED Result: The effective LQC bounce is exact at the level of the modified Friedmann equation (C-LQC-1) and numerically confirmed as a non-singular, symmetric dust solution (C-LQC-",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 4 on 2026-12-18T14:45:34+00:00. Status reflects the claims below. -->\n# T-004 - Effective LQC bounce\n\nCycle: 4 | Task: T-004 | Claims: C-LQC-1=FORMALLY_VERIFIED, C-LQC-2=NUMERICALLY_SUPPORTED\n\n**Result:** The effective LQC bounce is exact at the level of the modified\nFriedmann equation (C-LQC-1) and numerically confirmed as a non-singular,\nsymmetric dust solution (C-LQC-2). This is a result inside a model, not a\nderivation of quantum gravity.\n\n## Equations (Planck units G = c = hbar = 1)\n\n- Modified Friedmann equation: H^2 = (8 pi/3) rho (1 - rho/rho_c)\n- Critical density: rho_c = sqrt(3)/(32 pi^2 gamma^3) * rho_Pl\n  (from rho_c = 3/(8 pi G gamma^2 lambda^2), lambda^2 = 4 sqrt(3) pi gamma l_P^2)\n- For dust: a''/a = (4 pi/3) rho (4 rho/rho_c - 1)\n- Analytic solution: x = a/a_min = (1 + 9 tau^2/4)^(1/3), tau = sqrt(8 pi rho_c/3)(t - t_b)\n\n## Numerical results\n\n- Maximum relative error vs analytic solution: 4.621e-11\n- x_min = 1.000000000000 (bounce at x = 1)\n- max rho/rho_c = 1.000000000000 (bounded)\n- H(tau=-2) = -0.1310, H(tau=+2) = 0.1310 (sign change)\n- Quadrature check at x=20: tau = 59.624752503575, analytic 59.624752503563\n- GR limit at x=100: relative deviation of H^2 from GR = 1.000e-06 = rho/rho_c\n\n## Interpretation\n\nThe classical big-bang singularity (a -> 0, rho -> infinity) is replaced by a\nfinite-density bounce with a_min > 0 and rho <= rho_c. The bounce occurs where\nthe effective Friedmann equation vanishes, not where a force balances: the\nholonomy correction makes H^2 negative for rho > rho_c, so the contracting\nbranch turns around.\n\n## Limitations\n\n- Effective minisuperspace model; full LQG dynamics is not solved.\n- The Barbero-Immirzi parameter gamma is not derived here. The value 0.2375 is\n  an illustrative commonly used value.\n- Only dust is solved analytically; radiation needs a different solution.\n- The model says nothing yet about perturbations, backreaction or a\n  four-dimensional singularity resolution theorem."
+    },
+    {
+      "file": "T-005-spectral-dimension-of-discrete-toy-geometries.md",
+      "title": "T-005 - Spectral dimension of discrete toy geometries",
+      "excerpt": "Cycle: 5 Task: T-005 Claims: C-SD-1=NUMERICALLYSUPPORTED, C-SD-2=NUMERICALLYSUPPORTED Result: The heat-kernel spectral dimension estimator works on lattices (d = 2, 3, 4 within finite-size bias) and fails on a non-geometric random graph. This is a methodologic",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 5 on 2026-12-18T14:45:37+00:00. Status reflects the claims below. -->\n# T-005 - Spectral dimension of discrete toy geometries\n\nCycle: 5 | Task: T-005 | Claims: C-SD-1=NUMERICALLY_SUPPORTED, C-SD-2=NUMERICALLY_SUPPORTED\n\n**Result:** The heat-kernel spectral dimension estimator works on lattices\n(d = 2, 3, 4 within finite-size bias) and fails on a non-geometric random graph.\nThis is a methodological result about how geometry can be detected in discrete\nmodels, not a derivation of 4D spacetime.\n\n## Estimator\n\nP(sigma) = (1/N) sum_i exp(-sigma mu_i), where mu_i are eigenvalues of the\nnormalised graph Laplacian; d_s = -2 d ln P / d ln sigma on an intermediate\nwindow.\n\n## Lattice results\n\n| d | L | N | window | d_s | fit stderr | relative deviation |\n| --- | --- | --- | --- | --- | --- | --- |\n| 2 | 128 | 16384 | 10-655 | 2.0097 | 0.0007 | +0.48% |\n| 3 | 48 | 110592 | 10-92 | 3.0446 | 0.0020 | +1.49% |\n| 4 | 28 | 614656 | 10-31 | 4.1340 | 0.0040 | +3.35% |\n\nConvergence for d=4 with L = [20, 24, 28]: deviations\n[0.0428, 0.0394, 0.0335].\n\n## Negative controls\n\n- Erdos-Renyi graph (N=1200, mean degree 10.07):\n  d_s values across four windows: [1.073, 2.914, 6.252, 1.145]; spread\n  5.178. No stable dimension.\n- Finite-size abuse: fitting the tail sigma in [400, 1500] on a 32x32 torus\n  gives d_s = 0.001, far from 2, because P(sigma)\n  saturates at 1/N. The valid window is 1 << sigma << L^2.\n\n## Why it matters for the program\n\nSpectral dimension is a coarse, coordinate-free observable. Any candidate\ntheory that claims to derive 4D spacetime at low energies must produce a\nstable d_s = 4 in the infrared. The next step is to apply the same estimator\nto causal sets and other non-lattice quantum geometries (T-008, proposed)."
+    },
+    {
+      "file": "T-006-global-and-local-u-1-symmetry.md",
+      "title": "T-006 - Global and local U(1) symmetry",
+      "excerpt": "Cycle: 6 Task: T-006 Claims: C-GAUGE-1=FORMALLYVERIFIED, C-GAUGE-2=FORMALLYVERIFIED Result: Exact symbolic verification of Noether's theorem for a complex scalar doublet and of the minimal-coupling mechanism in 1+1 dimensions. For constant phase rotations, the",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 6 on 2026-12-18T14:45:40+00:00. Status reflects the claims below. -->\n# T-006 - Global and local U(1) symmetry\n\nCycle: 6 | Task: T-006 | Claims: C-GAUGE-1=FORMALLY_VERIFIED, C-GAUGE-2=FORMALLY_VERIFIED\n\n**Result:** Exact symbolic verification of Noether's theorem for a complex\nscalar doublet and of the minimal-coupling mechanism in 1+1 dimensions.\n\n## Global symmetry\n\nFor constant phase rotations, the free Lagrangian is invariant. The Noether\ncurrent is\n\n- j^t = phi1 d_t phi2 - phi2 d_t phi1\n- j^x = phi2 d_x phi1 - phi1 d_x phi2\n\nand its divergence equals phi1 EOM2 - phi2 EOM1, so it vanishes on-shell. An\nexact rotating plane-wave solution has constant j^t and j^x.\n\n## Local symmetry\n\nIf the phase depends on spacetime, the ungauged kinetic term changes by terms\nproportional to derivatives of alpha. Adding a gauge field with\nD_mu = d_mu + i q A_mu and A_mu -> A_mu - d_mu alpha cancels all variation\nterms to first order.\n\n## Interpretation and limits\n\nThis is the standard mechanism by which a local symmetry necessitates a\nconnection. It is a mathematical result, not a derivation of the gauge group of\nthe Standard Model. Why nature uses U(1) x SU(2) x SU(3), why charges are\nquantised, and why couplings take their values remain open questions."
+    }
+  ],
+  "failed_approaches": [
+    {
+      "id": "F-001",
+      "title": "Power-law derivation of alpha from G, hbar, c",
+      "task_id": "T-002",
+      "claim_id": "C-CONST-1",
+      "description": "Try to write alpha as G^a hbar^b c^d.",
+      "reason": "The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.",
+      "status": "REFUTED",
+      "cycle": 2,
+      "added_at": "2026-12-18T14:45:31+00:00"
+    }
+  ],
+  "resource_usage": {
+    "daily": [
+      {
+        "date": "2026-12-18",
+        "cycles": 7,
+        "runtime_seconds": 3.705,
+        "llm_calls": 6,
+        "llm_tokens": 1593
+      }
+    ],
+    "totals": {
+      "cycles": 7,
+      "runtime_seconds": 3.705,
+      "llm_calls": 6,
+      "llm_tokens": 1593
+    },
+    "limits": {
+      "max_cycles_per_day": 12,
+      "max_runtime_seconds_per_cycle": 900,
+      "max_llm_calls_per_cycle": 6,
+      "max_llm_tokens_per_cycle": 3000,
+      "workflow_timeout_minutes": 25,
+      "artifact_max_bytes": 8000000
+    },
+    "history": [
+      {
+        "date": "2026-12-18",
+        "cycle": 7,
+        "task_id": "T-007",
+        "status": "planning",
+        "runtime_seconds": 0.001,
+        "llm_calls": 0,
+        "llm_tokens": 0,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-18T14:45:41+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "cycle": 6,
+        "task_id": "T-006",
+        "status": "completed",
+        "runtime_seconds": 1.003,
+        "llm_calls": 1,
+        "llm_tokens": 321,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-18T14:45:40+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "cycle": 5,
+        "task_id": "T-005",
+        "status": "completed",
+        "runtime_seconds": 1.534,
+        "llm_calls": 1,
+        "llm_tokens": 248,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-18T14:45:37+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "cycle": 4,
+        "task_id": "T-004",
+        "status": "completed",
+        "runtime_seconds": 0.349,
+        "llm_calls": 1,
+        "llm_tokens": 299,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-18T14:45:34+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "cycle": 3,
+        "task_id": "T-003",
+        "status": "completed",
+        "runtime_seconds": 0.315,
+        "llm_calls": 1,
+        "llm_tokens": 296,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-18T14:45:33+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "cycle": 2,
+        "task_id": "T-002",
+        "status": "completed",
+        "runtime_seconds": 0.232,
+        "llm_calls": 1,
+        "llm_tokens": 187,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-18T14:45:31+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "cycle": 1,
+        "task_id": "T-001",
+        "status": "completed",
+        "runtime_seconds": 0.271,
+        "llm_calls": 1,
+        "llm_tokens": 242,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-18T14:45:29+00:00"
+      }
+    ],
+    "updated_at": "2026-12-18T14:45:41+00:00"
+  },
+  "models": {
+    "tested_environment": {
+      "date": "2026-12-18",
+      "host_os": "Ubuntu 24.04.5 LTS (cloud sandbox)",
+      "cpu": "AMD Ryzen 7 3800X, 2 vCPUs assigned",
+      "ram_mb": 3910,
+      "runtime": "llama.cpp b13435 prebuilt Ubuntu x64 binary, llama-server",
+      "threads": 2,
+      "command_example": "llama-server -m <model>.gguf --host 127.0.0.1 --port 8080 -t 2 -c 1024"
+    },
+    "policy": {
+      "name": "FreePath model policy",
+      "primary": "deterministic mathematical engine (no neural network required)",
+      "optional": "local quantized GGUF model served by llama.cpp on 127.0.0.1",
+      "paid_apis": "forbidden",
+      "non_local_endpoints": "rejected unless trusted config sets allow_non_local=true (default false)",
+      "model_output_status": "never evidence for a claim; drafts only"
+    },
+    "decision": {
+      "default_backend": "deterministic",
+      "ci_backend": "deterministic",
+      "optional_local_model": "smollm2-135m-instruct-q4_k_m (fastest) or qwen2.5-0.5b-instruct-q4_k_m (better text, slower, still error-prone)",
+      "reason": "Measured models are useful only for short drafts. Symbolic algebra, Z3, Lean and interval arithmetic remain the source of every verified claim."
+    },
+    "models": [
+      {
+        "id": "smollm2-135m-instruct-q4_k_m",
+        "name": "SmolLM2-135M-Instruct",
+        "publisher": "HuggingFaceTB (GGUF conversion: unsloth)",
+        "parameters": "135M",
+        "quantization": "Q4_K_M",
+        "file_size_bytes": 105454144,
+        "sha256": "ed5fa30c487b282ec156c29062f1222e5c20875a944ac98289dbd242e947f747",
+        "license": "Apache-2.0",
+        "license_class": "permissive",
+        "license_source": "https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF",
+        "source_url": "https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+        "measured": {
+          "status": "benchmarked",
+          "date": "2026-12-18",
+          "runtime": "llama.cpp b13435, CPU, 2 threads, context 1024",
+          "server_rss_kb": 181532,
+          "prompt_eval_tokens_per_s": 182.95,
+          "generation_tokens_per_sec": 83.21,
+          "prompt_tokens": 41,
+          "completion_tokens": 21,
+          "notes": "Loaded and answered a short chat completion request. Output was generic; the model is too small for reliable mathematical reasoning."
+        },
+        "suitability": "Very fast and small; usable only for short drafting or scaffolding under verification. Not suitable as a source of mathematical claims.",
+        "recommended_role": "optional lightweight drafting; deterministic backend is default"
+      },
+      {
+        "id": "qwen2.5-0.5b-instruct-q4_k_m",
+        "name": "Qwen2.5-0.5B-Instruct",
+        "publisher": "Qwen (Alibaba)",
+        "parameters": "0.49B",
+        "quantization": "Q4_K_M",
+        "file_size_bytes": 491400032,
+        "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "license": "Apache-2.0",
+        "license_class": "permissive",
+        "license_source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "measured": {
+          "status": "benchmarked",
+          "date": "2026-12-18",
+          "runtime": "llama.cpp b13435, CPU, 2 threads, context 2048",
+          "server_rss_kb": 616348,
+          "prompt_eval_tokens_per_s": 83.25,
+          "generation_tokens_per_sec": 28.14,
+          "prompt_tokens": 51,
+          "completion_tokens": 64,
+          "notes": "Loaded and answered a request asking for the Planck length formula. The answer was factually wrong (gave hbar/c instead of sqrt(hbar G/c^3)). This is direct evidence that model text must never be treated as evidence."
+        },
+        "suitability": "Usable for short text drafting in English; demonstrated factual errors on basic physics. Not suitable for derivations or numerical answers.",
+        "recommended_role": "optional drafting with mandatory verification; deterministic backend is default"
+      },
+      {
+        "id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "name": "Qwen2.5-1.5B-Instruct",
+        "publisher": "Qwen (Alibaba)",
+        "parameters": "1.54B",
+        "quantization": "Q4_K_M",
+        "file_size_bytes": 1117320736,
+        "sha256": null,
+        "license": "Apache-2.0",
+        "license_class": "permissive",
+        "license_source": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "measured": {
+          "status": "not_benchmarked",
+          "date": "2026-12-18",
+          "file_size_checked": true,
+          "license_checked": true,
+          "notes": "File size and Apache-2.0 licence checked via Hugging Face API and HTTP headers on 2026-12-18. Not loaded in this environment; expected RAM about 1.3-1.6 GB and lower speed than the 0.5B model. Benchmark before use."
+        },
+        "suitability": "Candidate for better drafting quality if RAM and CPU time allow; unverified in this environment.",
+        "recommended_role": "candidate; must be benchmarked before use"
+      },
+      {
+        "id": "llama-3.2-1b-instruct-q4_k_m",
+        "name": "Llama-3.2-1B-Instruct",
+        "publisher": "Meta (GGUF conversion: bartowski)",
+        "parameters": "1.24B",
+        "quantization": "Q4_K_M",
+        "file_size_bytes": 807694464,
+        "sha256": null,
+        "license": "Llama 3.2 Community License",
+        "license_class": "community (not OSI-approved)",
+        "license_source": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF",
+        "source_url": "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+        "measured": {
+          "status": "not_benchmarked",
+          "date": "2026-12-18",
+          "file_size_checked": true,
+          "license_checked": true,
+          "notes": "File size and licence tag (llama3.2, gated=false) checked via Hugging Face API/headers on 2026-12-18. Community licence has acceptable-use and attribution conditions; review before use. Not loaded here."
+        },
+        "suitability": "Possible drafting model with a community licence. Review licence obligations before use; unverified performance.",
+        "recommended_role": "candidate only after licence review and benchmark"
+      }
+    ],
+    "used": [
+      {
+        "backend": "deterministic",
+        "model": "rule-based-scaffold",
+        "cycles": 7,
+        "llm_calls": 6,
+        "llm_tokens": 1593
+      }
+    ]
+  },
+  "next_prompt": {
+    "path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+    "content": "# OMEGA FOLLOW-UP TASK PROMPT - T-007: Thermodynamic derivation of the Einstein equations (Jacobson route)\n\nGenerated: 2026-12-18 (UTC) | Target cycle: 8 | Prompt kind: implementation | Repository: PROJECT OMEGA\nBinding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.\n\n## Task ID\nT-007 (implementation; priority 7; status proposed)\n\n## Scientific Goal\nThis task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.\n\n## Current Research State\n- Completed cycles before this task: 6; planning for cycle 8.\n- Current focus: Implement T-007: Thermodynamic derivation of the Einstein equations (Jacobson route).\n- Last cycle: completed (task T-006).\n- Verified claims in memory: 15; failed approaches: 1.\n- Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.\n\n## Relevant Equations\n- delta Q = integral T_ab k^a k^b dlambda dA\n- dS = eta delta A, eta = k_B c^3/(4 G hbar)\n- T = hbar a / (2 pi c k_B) (Unruh temperature of a local Rindler horizon)\n- For all null k: (R_ab - 1/2 R g_ab + Lambda g_ab - 8 pi G/c^4 T_ab) k^a k^b = 0 implies the Einstein equations up to a trace term\n\n## Known Results\n- C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)\n- C-GAUGE-1 [FORMALLY_VERIFIED]: The free complex scalar field has a conserved U(1) Noether current on-shell (task T-006, cycle 6)\n- C-GAUGE-2 [FORMALLY_VERIFIED]: Local U(1) phase invariance requires a gauge connection; the minimal gauged scalar Lagrangian is locally invariant (task T-006, cycle 6)\n- C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)\n- C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)\n- C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)\n- C-PLANCK-2 [FORMALLY_VERIFIED]: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c) (task T-001, cycle 1)\n- C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)\n- C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)\n- C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)\n\n## Failed Approaches\n- F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\n\n## Concrete Next Steps\n- Search the literature for the exact Jacobson 1995 conventions; record only sources actually checked\n- Implement physics/jacobson_thermo.py with symbolic null-vector projection algebra in a local Rindler patch\n- Verify the relation between theta, lambda, acceleration a and the T dS coefficient\n- Add critic checks for non-equilibrium entropy production and for the integration constant\n- Register the experiment and run python scripts/run_cycle.py --task-id T-007\n\n## Affected Files\n- physics/jacobson_thermo.py\n- experiments/exp_jacobson.py\n- experiments/registry.py\n- tests/test_jacobson.py\n- theories/\n- memory/task_queue.json\n\n## Expected Scientific Results\n- FORMALLY_VERIFIED for the algebraic coefficient matching under stated assumptions\n- HYPOTHESIS for the claim that nature realises the thermodynamic equilibrium conditions\n- A clear list of assumptions that a full quantum-gravity derivation must replace\n\n## Mandatory Verification Methods\n- Symbolic derivation of the null-null projection and coefficient matching\n- Dimensional analysis of every term\n- Exact check that the coefficient eta = 1/4 in Planck units yields 8 pi G/c^4\n- Check of the local Rindler expansion theta = a lambda and Unruh temperature factors\n- Critic audit: equilibrium assumption, entropy functional, non-equilibrium terms, cosmological constant integration constant\n\n## Abort Criteria\n- Coefficient matching fails by more than an exact rational factor\n- Derivation requires an unstated assumption; in that case classify the physical implication as HYPOTHESIS\n- Runtime exceeds 600 seconds\n\n## Resource Limits\n- max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).\n- Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.\n\n## Commit Requirements\n- Derivation is symbolic and reproducible; assumptions listed\n- Do not claim a full quantum-gravity derivation\n- All tests pass; update CLAUDE.md memory checkpoint\n\n## Agent Role Assignments\n- **Director**: Confirm priority, keep this prompt authoritative, update memory at the end.\n- **Mathematics Agent**: Check the stated equations, exact algebra and proof obligations; add symbolic or formal checks where needed.\n- **Theoretical Physics Agent**: Audit physical assumptions, units, limits and the scope of every interpretation.\n- **Discovery Agent**: Propose at most one falsifiable hypothesis variant; mark it HYPOTHESIS until checked. Do not assert results.\n- **Simulation Agent**: Implement bounded deterministic numerics with fixed seeds; record runtime and memory.\n- **Verification Agent**: Run all mandatory checks through VerificationEngine; attach a reproducibility hash.\n- **Critic Agent**: Try to refute the claim: edge cases, hidden assumptions, counterexamples, numerical instability, scope overreach.\n- **Optimization Agent**: Profile runtime and memory; keep experiments inside the resource limits; suggest bounded improvements.\n- **Infrastructure Agent**: Check memory schema, budget, workflow validation and that the publication split is intact.\n- **Archivist**: Write the report, update verified_results, hypotheses, failures, checkpoint and the next prompt.\n\n## Handoff\n1. Read memory/research_state.json, memory/checkpoint.json, memory/task_queue.json, memory/verified_results.json, memory/failed_approaches.json.\n2. Check the daily budget in memory/resource_usage.json.\n3. Implement or execute only this task, then run the cycle; the Archivist updates memory and generates the next prompt.\n4. Push verified work; autonomous cycles use research branch -> PR -> verification -> auto-merge.\n5. A passed test is not a physical theory. State assumptions and scope in every claim.\n"
+  },
+  "workflows": [
+    "auto-merge.yml",
+    "dashboard.yml",
+    "formal-proofs.yml",
+    "recovery.yml",
+    "research-cycle.yml",
+    "simulation.yml",
+    "verification.yml"
+  ],
+  "statuses": [
+    "UNVERIFIED",
+    "HYPOTHESIS",
+    "CONJECTURE",
+    "NUMERICALLY_SUPPORTED",
+    "FORMALLY_VERIFIED",
+    "EMPIRICALLY_SUPPORTED",
+    "REFUTED"
+  ]
+}

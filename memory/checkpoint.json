@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "cycle": 7,
+  "status": "planning",
+  "task_id": null,
+  "next_task_id": "T-007",
+  "next_task_title": "Thermodynamic derivation of the Einstein equations (Jacobson route)",
+  "next_prompt_path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+  "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
+  "last_report": "reports/cycle-0007.md",
+  "state_hash": "d1aa44e8669af0cee0cc7324871fefe4b412525d879b07231b402521d2fddcbc",
+  "pending_changes": [],
+  "updated_at": "2026-12-18T14:45:41+00:00",
+  "budget_remaining_today": 5,
+  "prompts_written": [
+    "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+    "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md",
+    "prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md",
+    "prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md",
+    "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
+    "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md"
+  ],
+  "runtime_seconds": 0.001
+}

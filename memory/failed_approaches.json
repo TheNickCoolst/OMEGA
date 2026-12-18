@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-18T14:45:40+00:00",
+  "approaches": [
+    {
+      "id": "F-001",
+      "title": "Power-law derivation of alpha from G, hbar, c",
+      "task_id": "T-002",
+      "claim_id": "C-CONST-1",
+      "description": "Try to write alpha as G^a hbar^b c^d.",
+      "reason": "The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.",
+      "status": "REFUTED",
+      "cycle": 2,
+      "added_at": "2026-12-18T14:45:31+00:00"
+    }
+  ]
+}

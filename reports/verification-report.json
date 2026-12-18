@@ -1,0 +1,241 @@
+{
+  "date": "2026-12-18",
+  "overall_passed": true,
+  "failures": [],
+  "pytest": {
+    "passed": true,
+    "returncode": 0,
+    "tail": [
+      "........................................................................ [ 76%]",
+      "......................                                                   [100%]"
+    ],
+    "stderr_tail": []
+  },
+  "property_checks": {
+    "checks": [
+      {
+        "name": "rank_determinant_equivalence",
+        "trials": 40,
+        "seed": 20261218,
+        "singular_cases": 2,
+        "failures": [],
+        "passed": true
+      },
+      {
+        "name": "dimension_group_laws",
+        "trials": 50,
+        "seed": 7,
+        "failures": [],
+        "passed": true
+      },
+      {
+        "name": "exponent_roundtrip",
+        "trials": 30,
+        "seed": 11,
+        "failures": [],
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "experiments": {
+    "results": [
+      {
+        "experiment": "planck_units",
+        "claim_id": "C-PLANCK-1",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "9d9f752a347ed489ea9577899e5f9e76f354d5da8c81b4906ee61f9d709aae4c",
+        "stored_hash": "9fe7fc32ab59915dcf172e262031a5d835c2e651b964fca343742aa35390b40f",
+        "checks": 14,
+        "failed_checks": []
+      },
+      {
+        "experiment": "planck_units",
+        "claim_id": "C-PLANCK-2",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "eadd01e83414125f7674c5aba71b9201965fbd1a3da181bd2a2febd91037deb1",
+        "stored_hash": "4facf8acf911028badc0612a71bc49192fba99cbfa1c863f5702e2a9a0250989",
+        "checks": 8,
+        "failed_checks": []
+      },
+      {
+        "experiment": "planck_units",
+        "claim_id": "C-PLANCK-3",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "fresh_hash": "ea7113ff0f10b9e9e048d1dd0c0c6e3920f9b6332957ee45cbc4a62b3936396b",
+        "stored_hash": "fd297692cfc0e986cafdd3512898c7639fada10929222d7d1e25e5bbd3fdb11b",
+        "checks": 8,
+        "failed_checks": []
+      },
+      {
+        "experiment": "dimensionless_constants",
+        "claim_id": "C-CONST-1",
+        "fresh_status": "REFUTED",
+        "stored_status": "REFUTED",
+        "match": true,
+        "fresh_hash": "a376ace178cf6ad3ebc09f7fbfac194d24cade2d5dcc837139f8f208c5f9c550",
+        "stored_hash": "d1a939e551203ef963d31696779dde3d61fe0469c57fd8e0972305b24dfd9251",
+        "checks": 3,
+        "failed_checks": []
+      },
+      {
+        "experiment": "dimensionless_constants",
+        "claim_id": "C-CONST-2",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "7efa3f0b8fb9a728c302e981c2730a91a2b60f7c15a3a90d6b2d18b6a05928aa",
+        "stored_hash": "773519fef2d00d4b1caefa16ddff4e41f2e54c50fae1551cc39b3f0f9264813e",
+        "checks": 5,
+        "failed_checks": []
+      },
+      {
+        "experiment": "dimensionless_constants",
+        "claim_id": "C-CONST-3",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "fresh_hash": "819794bc4fbbadfcf88d6ce7d49026bc0ed7c1a3d4ed2f15f216d02b101cfff3",
+        "stored_hash": "781ed8a16a25da90afd7136bd1985b04f65beb5d4775bd24827f5446b8493ba0",
+        "checks": 3,
+        "failed_checks": []
+      },
+      {
+        "experiment": "black_hole_thermo",
+        "claim_id": "C-BH-1",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "feb8b5f2afe09626f7699f3183b969f3781d98227bd372c2bb8ed4444f4c27b2",
+        "stored_hash": "299c56ed44fa9d32555b0c6f91cfca4cc06a561e3f17244afcc46440aeef6128",
+        "checks": 10,
+        "failed_checks": []
+      },
+      {
+        "experiment": "black_hole_thermo",
+        "claim_id": "C-BH-2",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "e515d7d73676576cd9c1e9d022012464519d5e564361648d71d07855a4acca5a",
+        "stored_hash": "680840117091b5c8e6bfcc39b33475d636879db85ebfd765128f723a61f07291",
+        "checks": 5,
+        "failed_checks": []
+      },
+      {
+        "experiment": "black_hole_thermo",
+        "claim_id": "C-BH-3",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "fresh_hash": "43fb0c18653da91185bb45e4277454c218a1bf34c3b6b77ac0b24ad5a8bef88f",
+        "stored_hash": "6daad846f2c3e0caaea4920b5ba29df131ae0d8874bc19f2d1a98252b3bcbaa7",
+        "checks": 3,
+        "failed_checks": []
+      },
+      {
+        "experiment": "lqc_bounce",
+        "claim_id": "C-LQC-1",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "93a6cb25a9c495bccaab11f7f5726388c7249c331ad2b1fca964e58ee871e496",
+        "stored_hash": "351d652573830af29b09dd2f217a86700bd89634844d04af649f716a89af428e",
+        "checks": 9,
+        "failed_checks": []
+      },
+      {
+        "experiment": "lqc_bounce",
+        "claim_id": "C-LQC-2",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "fresh_hash": "da034c4aa8fc25ba9bc85238a81a211e7eff6e6d7bb6c89a0c24a92981d3dd62",
+        "stored_hash": "5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b",
+        "checks": 7,
+        "failed_checks": []
+      },
+      {
+        "experiment": "spectral_dimension",
+        "claim_id": "C-SD-1",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "fresh_hash": "1838fb0f45fadbb55464162732a350605aa12972f47c8cb99cd849c2de493534",
+        "stored_hash": "c4a37d2181a4f3b2f017387bd1bed9d3ccc0551a280432936e6254b07326af86",
+        "checks": 7,
+        "failed_checks": []
+      },
+      {
+        "experiment": "spectral_dimension",
+        "claim_id": "C-SD-2",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "fresh_hash": "76a639e4953ad50eecf004421a3c99f22777c5e0be1ccfdd8553838d6e8d1f72",
+        "stored_hash": "02651a41cb7e61493b48c84c1d4d31e79c22e2d6ced1db9caaa29ec7eb0e89ec",
+        "checks": 3,
+        "failed_checks": []
+      },
+      {
+        "experiment": "gauge_noether",
+        "claim_id": "C-GAUGE-1",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "ff37510441f560430f959949f7d71a3d17360233df93c62183e790fc82298c4b",
+        "stored_hash": "3a5da3bbc6e650baf4a204b2c52a34f89903fa058d7daca9bb840219e97ede54",
+        "checks": 5,
+        "failed_checks": []
+      },
+      {
+        "experiment": "gauge_noether",
+        "claim_id": "C-GAUGE-2",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "fresh_hash": "7ea7e22f9db494675223e95264707d8a6db3953b94e58a87174ae556e83875d7",
+        "stored_hash": "482afb11b17831986301035a0968d7e8ca46ea3deef17e056138dd40a36cc9cc",
+        "checks": 4,
+        "failed_checks": []
+      }
+    ],
+    "errors": [],
+    "stored_claim_count": 15
+  },
+  "workflows": {
+    "passed": true,
+    "files": [
+      "research-cycle.yml",
+      "verification.yml",
+      "formal-proofs.yml",
+      "simulation.yml",
+      "auto-merge.yml",
+      "recovery.yml",
+      "dashboard.yml"
+    ],
+    "errors": []
+  },
+  "lean": {
+    "status": "passed",
+    "toolchain_tested": "Lean 4.37.1 (stable, x86_64-linux)",
+    "files": [
+      {
+        "path": "/workspace/chats/c1c84f36a327ceec6367ba48/proofs/lean/Omega.lean",
+        "passed": true,
+        "detail": "compiled"
+      }
+    ]
+  },
+  "git_allowlist": {
+    "passed": true,
+    "skipped": "disabled"
+  },
+  "generated_at": "2026-12-18T14:46:21+00:00"
+}

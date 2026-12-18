@@ -1,0 +1,774 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-18T14:45:28+00:00",
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Dimensional skeleton: Planck units from G, hbar, c",
+      "priority": 1,
+      "status": "completed",
+      "experiment": "planck_units",
+      "hypothesis_ids": [
+        "H-001"
+      ],
+      "objective": "Determine all length, time, mass and energy scales constructible from G, hbar, c; prove existence and uniqueness; verify symbolic identities and compare with CODATA 2022.",
+      "equations": [
+        "[G] = M^-1 L^3 T^-2, [hbar] = M L^2 T^-1, [c] = L T^-1",
+        "dimension matrix det = 2 in (M,L,T) order",
+        "l_P = sqrt(hbar G / c^3), t_P = sqrt(hbar G / c^5), m_P = sqrt(hbar c / G), E_P = sqrt(hbar c^5 / G)",
+        "E_P = m_P c^2 = hbar/t_P = k_B T_P"
+      ],
+      "affected_files": [
+        "physics/planck_units.py",
+        "experiments/exp_planck.py",
+        "proofs/lean/Omega.lean",
+        "datasets/constants.json"
+      ],
+      "verification_methods": [
+        "Exact rational linear algebra and null-space computation",
+        "Z3 proof of existence and uniqueness over integers",
+        "Lean 4 proofs without sorry/axiom",
+        "Symbolic identity simplification in SymPy",
+        "60-digit mpmath evaluation and interval propagation of the G uncertainty",
+        "Critic audit of assumptions and CODATA rounding scope"
+      ],
+      "abort_criteria": [
+        "An essential exact check fails without a documented assumption error",
+        "Runtime exceeds 300 seconds",
+        "Computed values disagree with CODATA 2022 by more than 1e-5 relative"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
+      "commit_requirements": [
+        "All tests pass and reports/verification-report.md is regenerated",
+        "No result is labelled above its evidence",
+        "Commit message starts with feat(research): or research("
+      ],
+      "next_steps": [
+        "Evaluate the dimension matrix exactly and check rank/null space",
+        "Compute the four Planck exponents and verify them with Z3 and Lean",
+        "Compare numerical values with CODATA 2022 and propagate G uncertainty",
+        "Record limits: dimensional form is fixed, numerical constants are not"
+      ],
+      "expected_results": [
+        "FORMALLY_VERIFIED: Planck scales are unique products of G, hbar, c",
+        "NUMERICALLY_SUPPORTED: computed values agree with CODATA within rounding",
+        "No claim about the value of G, hbar or c"
+      ],
+      "hypothesis_seed": [
+        "The Planck scale is the unique dimensionful scale constructible from G, hbar and c."
+      ],
+      "prompt_generated": false,
+      "started_at": "2026-12-18T14:45:29+00:00",
+      "completed_at": "2026-12-18T14:45:29+00:00",
+      "completed_cycle": 1,
+      "claim_ids": [
+        "C-PLANCK-1",
+        "C-PLANCK-2",
+        "C-PLANCK-3"
+      ],
+      "summary": "C-PLANCK-1=FORMALLY_VERIFIED, C-PLANCK-2=FORMALLY_VERIFIED, C-PLANCK-3=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-002",
+      "title": "Dismantle the dream: can dimensionless constants come from G, hbar, c alone?",
+      "priority": 2,
+      "status": "completed",
+      "experiment": "dimensionless_constants",
+      "hypothesis_ids": [
+        "H-002"
+      ],
+      "objective": "Test hypothesis H-002: the fine-structure constant alpha is derivable from G, hbar, c alone. Prove or refute using exact dimensional algebra and CODATA alpha.",
+      "equations": [
+        "G^a hbar^b c^d dimensionless implies a=b=d=0",
+        "alpha = e^2 / (4 pi eps_0 hbar c), alpha^-1 = 137.035999177(21)",
+        "dimension matrix det = 2, null space = {0}"
+      ],
+      "affected_files": [
+        "experiments/exp_dimensionless.py",
+        "physics/planck_units.py",
+        "datasets/constants.json",
+        "failures/"
+      ],
+      "verification_methods": [
+        "Exact determinant and null-space computation",
+        "Z3 proof that no non-trivial dimensionless integer combination exists",
+        "Interval arithmetic showing the CODATA alpha interval excludes 1",
+        "Critic scope check: no-go only for functions of G, hbar, c alone"
+      ],
+      "abort_criteria": [
+        "A non-trivial dimensionless monomial in G, hbar, c is found (would refute the theorem)",
+        "CODATA source cannot be verified",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
+      "commit_requirements": [
+        "Refutation is documented in failures/ and memory/failed_approaches.json",
+        "Scope note states which deeper theories are not excluded",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Compute the dimension matrix determinant and null space exactly",
+        "Run the Z3 homogeneous-system proof",
+        "Check that the CODATA alpha interval excludes 1",
+        "Write the negative result without overclaiming"
+      ],
+      "expected_results": [
+        "REFUTED: H-002 for dimensionless monomials in G, hbar, c",
+        "FORMALLY_VERIFIED: only dimensionless monomial is 1",
+        "Record F-001 failed approach"
+      ],
+      "hypothesis_seed": [
+        "alpha can be expressed as a dimensionless power-law monomial in G, hbar and c."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-002-dismantle-the-dream-can-dimensionless-constants.md",
+      "prompt_kind": "executable",
+      "started_at": "2026-12-18T14:45:31+00:00",
+      "completed_at": "2026-12-18T14:45:31+00:00",
+      "completed_cycle": 2,
+      "claim_ids": [
+        "C-CONST-1",
+        "C-CONST-2",
+        "C-CONST-3"
+      ],
+      "summary": "C-CONST-1=REFUTED, C-CONST-2=FORMALLY_VERIFIED, C-CONST-3=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-003",
+      "title": "Schwarzschild thermodynamics, Smarr relation and Bekenstein bound",
+      "priority": 3,
+      "status": "completed",
+      "experiment": "black_hole_thermo",
+      "hypothesis_ids": [
+        "H-003"
+      ],
+      "objective": "Verify the leading semiclassical thermodynamics of Schwarzschild black holes: first law, Smarr relation, area law and Bekenstein bound saturation at R=r_s; include a solar-mass numerical illustration.",
+      "equations": [
+        "r_s = 2 G M / c^2, A = 4 pi r_s^2",
+        "T = hbar c^3 / (8 pi G M k_B)",
+        "S = k_B c^3 A / (4 G hbar) = 4 pi k_B G M^2 / (hbar c)",
+        "d(M c^2) = T dS, M c^2 = 2 T S",
+        "S <= 2 pi k_B R E / (hbar c), saturated at R = r_s"
+      ],
+      "affected_files": [
+        "physics/black_hole_thermo.py",
+        "experiments/exp_black_hole.py",
+        "datasets/constants.json"
+      ],
+      "verification_methods": [
+        "Exact symbolic residuals in SymPy",
+        "Exact rational coefficient checks",
+        "60-digit numerical evaluation for a solar-mass black hole",
+        "Interval arithmetic with G uncertainty",
+        "Critic audit: negative heat capacity, bound saturation scope, semiclassical assumptions"
+      ],
+      "abort_criteria": [
+        "First law or Smarr residual does not simplify to zero",
+        "Sign error in temperature or entropy",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
+      "commit_requirements": [
+        "Assumptions and semiclassical scope stated in report",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Derive r_s, A, T and S symbolically",
+        "Check first law, Smarr and area law residuals",
+        "Check Bekenstein bound at r_s and 2 r_s",
+        "Compute solar-mass numbers with interval propagation"
+      ],
+      "expected_results": [
+        "FORMALLY_VERIFIED: identities of leading semiclassical formulas",
+        "NUMERICALLY_SUPPORTED: solar-mass illustration",
+        "HYPOTHESIS remains for full quantum-gravity entropy interpretation"
+      ],
+      "hypothesis_seed": [
+        "Leading Schwarzschild thermodynamics satisfies dE = T dS and the Smarr relation."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-003-schwarzschild-thermodynamics-smarr-relation-and.md",
+      "prompt_kind": "executable",
+      "started_at": "2026-12-18T14:45:32+00:00",
+      "completed_at": "2026-12-18T14:45:33+00:00",
+      "completed_cycle": 3,
+      "claim_ids": [
+        "C-BH-1",
+        "C-BH-2",
+        "C-BH-3"
+      ],
+      "summary": "C-BH-1=FORMALLY_VERIFIED, C-BH-2=FORMALLY_VERIFIED, C-BH-3=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-004",
+      "title": "Effective loop quantum cosmology bounce",
+      "priority": 4,
+      "status": "completed",
+      "experiment": "lqc_bounce",
+      "hypothesis_ids": [
+        "H-004"
+      ],
+      "objective": "Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann equation with dust replaces the big-bang singularity by a bounce at rho_c and reduces to GR at low density.",
+      "equations": [
+        "H^2 = (8 pi G/(3 c^2)) rho (1 - rho/rho_c)",
+        "rho_c = sqrt(3) c^7 / (32 pi^2 gamma^3 hbar G^2) (SI energy density)",
+        "Planck units: rho_c = sqrt(3)/(32 pi^2 gamma^3), a''/a = (4 pi/3) rho (4 rho/rho_c - 1)",
+        "x(tau) = (1 + 9 tau^2/4)^(1/3), x = a/a_min"
+      ],
+      "affected_files": [
+        "physics/lqc.py",
+        "simulations/lqc_numeric.py",
+        "experiments/exp_lqc.py"
+      ],
+      "verification_methods": [
+        "Exact symbolic bounce conditions and GR limit",
+        "Symbolic derivation of Raychaudhuri equation from modified Friedmann",
+        "Numerical integration with DOP853 at two tolerances",
+        "Independent quadrature check of the bounce time",
+        "Critic audit of effective-model scope and gamma"
+      ],
+      "abort_criteria": [
+        "Bounce solution is singular or rho exceeds rho_c numerically",
+        "ODE error to analytic solution exceeds 1e-6 after tolerance refinement",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
+      "commit_requirements": [
+        "Effective-model limitations documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Derive rho_c and the modified Friedmann equation",
+        "Verify H=0 and a''>0 at rho=rho_c symbolically",
+        "Integrate the smooth (x,u) ODE system across the bounce",
+        "Compare with analytic solution, quadrature and GR limit"
+      ],
+      "expected_results": [
+        "FORMALLY_VERIFIED: algebraic bounce conditions in the effective model",
+        "NUMERICALLY_SUPPORTED: non-singular symmetric bounce",
+        "Not a result of full loop quantum gravity"
+      ],
+      "hypothesis_seed": [
+        "The effective LQC dust bounce is non-singular and approaches GR at low density."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-004-effective-loop-quantum-cosmology-bounce.md",
+      "prompt_kind": "executable",
+      "started_at": "2026-12-18T14:45:34+00:00",
+      "completed_at": "2026-12-18T14:45:34+00:00",
+      "completed_cycle": 4,
+      "claim_ids": [
+        "C-LQC-1",
+        "C-LQC-2"
+      ],
+      "summary": "C-LQC-1=FORMALLY_VERIFIED, C-LQC-2=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-005",
+      "title": "Spectral dimension of discrete toy geometries",
+      "priority": 5,
+      "status": "completed",
+      "experiment": "spectral_dimension",
+      "hypothesis_ids": [
+        "H-005",
+        "H-006"
+      ],
+      "objective": "Validate the heat-kernel spectral dimension estimator on periodic lattices in d=2,3,4, study finite-size convergence, and run a negative control on Erdos-Renyi random graphs.",
+      "equations": [
+        "P(sigma) = (1/N) sum_i exp(-sigma mu_i)",
+        "d_s = -2 d ln P(sigma) / d ln sigma",
+        "lattice Laplacian eigenvalues mu_k = (2/d) sum_j (1 - cos k_j)"
+      ],
+      "affected_files": [
+        "simulations/spectral_dimension.py",
+        "experiments/exp_spectral.py"
+      ],
+      "verification_methods": [
+        "Deterministic eigenvalue computation (NumPy FFT-free explicit spectrum)",
+        "Fit-window stability and lattice refinement scans",
+        "Negative control: Erdos-Renyi graph with fixed seed",
+        "Finite-size abuse check: window beyond L^2 must break the estimator",
+        "Critic scope check: toy geometry only"
+      ],
+      "abort_criteria": [
+        "Lattice d_s deviates from d by more than 6% in the declared window",
+        "Convergence is non-monotone under refinement",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
+      "commit_requirements": [
+        "Simulation parameters bounded and documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Compute return probabilities for d=2,3,4 lattices",
+        "Fit d_s in sigma in [10, L^2/25]",
+        "Run d=4 and d=3 refinement scans",
+        "Run ER graph negative control and finite-size abuse check"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED: estimator recovers d within finite-size bias",
+        "NUMERICALLY_SUPPORTED: ER graphs have no stable finite d_s",
+        "No claim about full quantum gravity"
+      ],
+      "hypothesis_seed": [
+        "A stable finite spectral dimension is a signature of manifold-like discrete geometry."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-005-spectral-dimension-of-discrete-toy-geometries.md",
+      "prompt_kind": "executable",
+      "started_at": "2026-12-18T14:45:36+00:00",
+      "completed_at": "2026-12-18T14:45:37+00:00",
+      "completed_cycle": 5,
+      "claim_ids": [
+        "C-SD-1",
+        "C-SD-2"
+      ],
+      "summary": "C-SD-1=NUMERICALLY_SUPPORTED, C-SD-2=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-006",
+      "title": "Global Noether current and local U(1) gauge invariance",
+      "priority": 6,
+      "status": "completed",
+      "experiment": "gauge_noether",
+      "hypothesis_ids": [
+        "H-007"
+      ],
+      "objective": "Verify symbolically the conserved U(1) Noether current of a complex scalar doublet and show that local phase invariance requires a gauge connection.",
+      "equations": [
+        "L = (1/2)[(d_t phi1)^2 + (d_t phi2)^2 - (d_x phi1)^2 - (d_x phi2)^2] - (m^2/2)(phi1^2 + phi2^2)",
+        "j^t = phi1 d_t phi2 - phi2 d_t phi1, j^x = phi2 d_x phi1 - phi1 d_x phi2",
+        "D_mu = d_mu + i q A_mu, A_mu -> A_mu - d_mu alpha",
+        "L_gauged = (1/2) sum_a (D_t phi_a)^2 - (1/2) sum_a (D_x phi_a)^2 - (m^2/2) sum_a phi_a^2 - (1/4) F_tx^2"
+      ],
+      "affected_files": [
+        "physics/gauge_noether.py",
+        "experiments/exp_gauge.py"
+      ],
+      "verification_methods": [
+        "Symbolic variation under constant and spacetime-dependent phase rotation",
+        "Exact on-shell divergence identity",
+        "Exact rotating plane-wave solution with constant current",
+        "Critic scope: toy Abelian model, no Standard Model gauge group derivation"
+      ],
+      "abort_criteria": [
+        "Gauged local variation does not simplify to zero",
+        "Ungauged local variation receives no derivative-of-alpha terms",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
+      "commit_requirements": [
+        "Scope note distinguishes toy model from Standard Model",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Verify global invariance and on-shell current conservation",
+        "Verify divergence identity and rotating wave solution",
+        "Compute local phase variation with and without gauge field",
+        "Record scope limits"
+      ],
+      "expected_results": [
+        "FORMALLY_VERIFIED: global Noether current conservation",
+        "FORMALLY_VERIFIED: minimal coupling restores local U(1) invariance",
+        "Not a derivation of the Standard Model gauge group"
+      ],
+      "hypothesis_seed": [
+        "Local U(1) phase invariance requires a gauge connection."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-006-global-noether-current-and-local-u-1-gauge-invar.md",
+      "prompt_kind": "executable",
+      "started_at": "2026-12-18T14:45:39+00:00",
+      "completed_at": "2026-12-18T14:45:40+00:00",
+      "completed_cycle": 6,
+      "claim_ids": [
+        "C-GAUGE-1",
+        "C-GAUGE-2"
+      ],
+      "summary": "C-GAUGE-1=FORMALLY_VERIFIED, C-GAUGE-2=FORMALLY_VERIFIED"
+    },
+    {
+      "id": "T-007",
+      "title": "Thermodynamic derivation of the Einstein equations (Jacobson route)",
+      "priority": 7,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-009"
+      ],
+      "objective": "Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.",
+      "equations": [
+        "delta Q = integral T_ab k^a k^b dlambda dA",
+        "dS = eta delta A, eta = k_B c^3/(4 G hbar)",
+        "T = hbar a / (2 pi c k_B) (Unruh temperature of a local Rindler horizon)",
+        "For all null k: (R_ab - 1/2 R g_ab + Lambda g_ab - 8 pi G/c^4 T_ab) k^a k^b = 0 implies the Einstein equations up to a trace term"
+      ],
+      "affected_files": [
+        "physics/jacobson_thermo.py",
+        "experiments/exp_jacobson.py",
+        "experiments/registry.py",
+        "tests/test_jacobson.py",
+        "theories/",
+        "memory/task_queue.json"
+      ],
+      "verification_methods": [
+        "Symbolic derivation of the null-null projection and coefficient matching",
+        "Dimensional analysis of every term",
+        "Exact check that the coefficient eta = 1/4 in Planck units yields 8 pi G/c^4",
+        "Check of the local Rindler expansion theta = a lambda and Unruh temperature factors",
+        "Critic audit: equilibrium assumption, entropy functional, non-equilibrium terms, cosmological constant integration constant"
+      ],
+      "abort_criteria": [
+        "Coefficient matching fails by more than an exact rational factor",
+        "Derivation requires an unstated assumption; in that case classify the physical implication as HYPOTHESIS",
+        "Runtime exceeds 600 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "Derivation is symbolic and reproducible; assumptions listed",
+        "Do not claim a full quantum-gravity derivation",
+        "All tests pass; update CLAUDE.md memory checkpoint"
+      ],
+      "next_steps": [
+        "Search the literature for the exact Jacobson 1995 conventions; record only sources actually checked",
+        "Implement physics/jacobson_thermo.py with symbolic null-vector projection algebra in a local Rindler patch",
+        "Verify the relation between theta, lambda, acceleration a and the T dS coefficient",
+        "Add critic checks for non-equilibrium entropy production and for the integration constant",
+        "Register the experiment and run python scripts/run_cycle.py --task-id T-007"
+      ],
+      "expected_results": [
+        "FORMALLY_VERIFIED for the algebraic coefficient matching under stated assumptions",
+        "HYPOTHESIS for the claim that nature realises the thermodynamic equilibrium conditions",
+        "A clear list of assumptions that a full quantum-gravity derivation must replace"
+      ],
+      "hypothesis_seed": [
+        "Einstein's field equations follow from horizon thermodynamics plus the Bekenstein-Hawking entropy density."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-007-thermodynamic-derivation-of-the-einstein-equatio.md",
+      "prompt_kind": "implementation"
+    },
+    {
+      "id": "T-008",
+      "title": "Spectral dimension of 2D causal sets",
+      "priority": 8,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-005"
+      ],
+      "objective": "Extend T-005 to causal sets. Construct Poisson sprinklings of 2D Minkowski diamonds for several N, define a diffusion process on the causal order, and test whether the spectral dimension approaches 2 in an intermediate scale window.",
+      "equations": [
+        "Causal order: x < y iff t_y - t_x > |x_y - x_x|",
+        "Sprinkling density rho = N / Vol(diamond)",
+        "Return probability P(sigma) from the order-based walk or comparability graph Laplacian",
+        "d_s = -2 d ln P / d ln sigma"
+      ],
+      "affected_files": [
+        "simulations/causal_set.py",
+        "experiments/exp_causal_set.py",
+        "experiments/registry.py",
+        "tests/test_causal_set.py"
+      ],
+      "verification_methods": [
+        "Finite-size scaling over N and sprinkling seed",
+        "Comparison of at least two walk definitions (comparability graph, order-based diffusion)",
+        "Negative controls: random posets or shuffled labels",
+        "Critic audit: finite-size effects, non-manifold-like sprinkled sets, definition dependence"
+      ],
+      "abort_criteria": [
+        "No stable window exists for any tested walk definition; record as negative result rather than tuning",
+        "Runtime exceeds 600 seconds for N <= 3000",
+        "Memory exceeds 1 GB"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Negative results documented in failures/",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement sprinkling and comparability graph construction",
+        "Test dense eigvalsh for N up to 1500 and Lanczos for larger N",
+        "Compare at least two diffusion definitions",
+        "Report finite-size scaling honestly; do not tune windows to force d_s = 2"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether 2D causal sets yield d_s approaching 2 for a stated walk definition",
+        "No claim that 4D causal sets yield 4 without a separate 4D study"
+      ],
+      "hypothesis_seed": [
+        "Two-dimensional causal sets with a suitable order-based walk have spectral dimension 2 in an intermediate window."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md",
+      "prompt_kind": "implementation"
+    },
+    {
+      "id": "T-009",
+      "title": "Entanglement first law in a finite-dimensional toy model",
+      "priority": 9,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "objective": "Verify the first law of entanglement entropy delta S_A = delta <K_A> for small perturbations of a thermal state in a finite-dimensional bipartite quantum system, and map the regime where the linear relation fails.",
+      "equations": [
+        "rho_AB = exp(-beta H_AB) / Z",
+        "S_A = -Tr rho_A ln rho_A",
+        "K_A = -ln rho_A (modular Hamiltonian), delta S_A = delta <K_A> to first order",
+        "Second-order remainder controlled by relative entropy S(delta rho || rho) >= 0"
+      ],
+      "affected_files": [
+        "physics/entanglement_first_law.py",
+        "experiments/exp_entanglement.py",
+        "experiments/registry.py",
+        "tests/test_entanglement.py"
+      ],
+      "verification_methods": [
+        "Exact diagonalisation with NumPy/SymPy for 2x2 and 2x3 qubit systems",
+        "Numerical derivative check of delta S_A vs delta <K_A> for small perturbation amplitude",
+        "Check linearity in perturbation amplitude and quadratic remainder scaling",
+        "Critic audit: finite dimension, canonical ensemble assumption, no gravity claim"
+      ],
+      "abort_criteria": [
+        "Relative deviation from linearity does not scale quadratically for small amplitude",
+        "Numerical eigendecomposition instability below 1e-10",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 3,
+        "max_llm_tokens": 1000
+      },
+      "commit_requirements": [
+        "Scope note: toy quantum system only, no holographic gravity claim",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement exact thermal state construction for a small bipartite Hamiltonian",
+        "Perturb the state and compute S_A and <K_A>",
+        "Fit the remainder scaling with the perturbation amplitude",
+        "Document the connection to H-008 as a hypothesis only"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED: linear entanglement first law at small perturbation",
+        "NUMERICALLY_SUPPORTED: quadratic remainder scaling",
+        "HYPOTHESIS remains for the gravitational interpretation"
+      ],
+      "hypothesis_seed": [
+        "For small non-equilibrium perturbations, the entanglement entropy change of a subsystem equals the change of its modular energy."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md",
+      "prompt_kind": "implementation"
+    },
+    {
+      "id": "T-010",
+      "title": "Origin of quantum probabilities: envariance and the Born rule",
+      "priority": 10,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "objective": "Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.",
+      "equations": [
+        "A state |psi> = sum_i c_i |s_i> |e_i>",
+        "Unitary swap U_E |e_i> = |e_j>, U_S |s_i> = |s_j>",
+        "Envariance: U_S |psi> = |psi> up to phase after tracing out the environment",
+        "Born rule: p_i = |c_i|^2"
+      ],
+      "affected_files": [
+        "physics/envariance.py",
+        "experiments/exp_envariance.py",
+        "experiments/registry.py",
+        "tests/test_envariance.py"
+      ],
+      "verification_methods": [
+        "Exact symbolic checks of the swap symmetry of entangled states with equal coefficients",
+        "Proof that the symmetry does not extend to unequal coefficients without additional assumptions",
+        "Critic audit: subjective probability interpretation, decision-theoretic assumptions, circularity risk"
+      ],
+      "abort_criteria": [
+        "The argument silently assumes the Born rule in a swap invariance step",
+        "No formal distinction between theorem and interpretation can be stated",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "No claim that the Born rule is derived without assumptions",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement finite-dimensional envariance algebra symbolically",
+        "Check exact swap invariance for equal-amplitude states",
+        "Identify the minimal extra postulate needed for unequal amplitudes",
+        "Classify the result as NUMERICALLY_SUPPORTED, HYPOTHESIS or CONJECTURE with reasons"
+      ],
+      "expected_results": [
+        "A precise map of which parts are algebraic identities and which parts are interpretational assumptions"
+      ],
+      "hypothesis_seed": [
+        "Envariance plus the swap symmetry of entangled states singles out the Born rule as the unique probability assignment."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md",
+      "prompt_kind": "implementation"
+    },
+    {
+      "id": "T-011",
+      "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "priority": 11,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-002"
+      ],
+      "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
+      "equations": [
+        "alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3",
+        "m_e/m_p = 1/1836.152673426(32)",
+        "alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4"
+      ],
+      "affected_files": [
+        "datasets/sm_parameters.json",
+        "research/sm_parameters.md",
+        "hypotheses/registry.json"
+      ],
+      "verification_methods": [
+        "Source check against Particle Data Group / CODATA; record retrieval date and exact table",
+        "Dimensional analysis showing each parameter is dimensionless and independent of G, hbar, c",
+        "Critic audit: no fabricated values, no claim that the list is derived from first principles"
+      ],
+      "abort_criteria": [
+        "A value cannot be traced to a checked public source; omit it instead of guessing",
+        "Runtime exceeds 300 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "Every value has a source URL and retrieval date",
+        "Status is HYPOTHESIS unless a derivation is actually proved",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Retrieve and record CODATA/PDG values with sources",
+        "Classify each parameter by type (gauge coupling, mass ratio, mixing angle, phase, cosmological term)",
+        "For each class list candidate deeper origins (compactification moduli, fixed points, landscape statistics, anthropic selection) as hypotheses",
+        "Do not present candidate origins as established results"
+      ],
+      "expected_results": [
+        "A sourced inventory document",
+        "REFUTED remains for deriving these numbers from G, hbar, c alone",
+        "HYPOTHESIS entries for candidate deeper origins"
+      ],
+      "hypothesis_seed": [
+        "Dimensionless constants require new dimensionless structure beyond G, hbar and c."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
+      "prompt_kind": "implementation"
+    },
+    {
+      "id": "T-012",
+      "title": "Toy Page curve from random-unitary black-hole evaporation",
+      "priority": 12,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-008"
+      ],
+      "objective": "Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.",
+      "equations": [
+        "Initial state on B x R with dim B = dim R = N",
+        "Random unitary U on B x R, trace out B at each step",
+        "S(radiation) = -Tr rho_R ln rho_R",
+        "Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Exact or Lanczos-based entropy computation for small N (<= 64)",
+        "Average over fixed random seeds and report standard error",
+        "Check unitarity of the global evolution and purity of the total state",
+        "Critic audit: toy model assumptions, no claim of resolving the paradox"
+      ],
+      "abort_criteria": [
+        "Global state purity deviates from 1 by more than 1e-10",
+        "Entropy curve is monotone or fails to turn over for all seeds",
+        "Runtime exceeds 600 seconds"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "Toy-model scope and assumptions documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement a discrete evaporation toy model with random unitaries",
+        "Compute radiation entropy versus emitted fraction",
+        "Verify a Page-like turnover and global purity",
+        "State the limitations relative to semiclassical Hawking radiation and quantum gravity"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED: Page-like curve in the toy model",
+        "HYPOTHESIS: relevance to the physical information paradox"
+      ],
+      "hypothesis_seed": [
+        "Unitary evaporation of a finite-dimensional black hole produces a Page curve for the radiation entanglement entropy."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+      "prompt_kind": "implementation"
+    }
+  ]
+}
