@@ -1,6 +1,6 @@
 # OMEGA FOLLOW-UP TASK PROMPT - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin
 
-Generated: 2026-12-18 (UTC) | Target cycle: 9 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-18 (UTC) | Target cycle: 11 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
@@ -10,10 +10,10 @@ T-011 (implementation; priority 11; status proposed)
 This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.
 
 ## Current Research State
-- Completed cycles before this task: 7; planning for cycle 9.
-- Current focus: Implement T-008: Spectral dimension of 2D causal sets.
-- Last cycle: completed (task T-007).
-- Verified claims in memory: 16; failed approaches: 1.
+- Completed cycles before this task: 9; planning for cycle 11.
+- Current focus: Implement T-009: Entanglement first law in a finite-dimensional toy model.
+- Last cycle: completed (task T-008).
+- Verified claims in memory: 18; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
@@ -28,6 +28,7 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 
 ## Failed Approaches
 - F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.
+- F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.
 
 ## Concrete Next Steps
 - Retrieve and record CODATA/PDG values with sources

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T15:29:04+00:00",
+  "updated_at": "2026-12-18T16:01:02+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -488,10 +488,10 @@
       "id": "T-008",
       "title": "Spectral dimension of 2D causal sets",
       "priority": 8,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "causal_set",
       "hypothesis_ids": [
-        "H-005"
+        "H-010"
       ],
       "objective": "Extend T-005 to causal sets. Construct Poisson sprinklings of 2D Minkowski diamonds for several N, define a diffusion process on the causal order, and test whether the spectral dimension approaches 2 in an intermediate scale window.",
       "equations": [
@@ -542,7 +542,15 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md",
-      "prompt_kind": "implementation"
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-18T16:00:35+00:00",
+      "completed_at": "2026-12-18T16:00:50+00:00",
+      "completed_cycle": 9,
+      "claim_ids": [
+        "C-CAUSAL-1",
+        "C-CAUSAL-2"
+      ],
+      "summary": "C-CAUSAL-1=NUMERICALLY_SUPPORTED, C-CAUSAL-2=REFUTED"
     },
     {
       "id": "T-009",

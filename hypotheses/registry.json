@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T15:29:17+00:00",
+  "updated_at": "2026-12-18T16:00:50+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -108,6 +108,18 @@
       "notes": "Algebraic coefficient matching is FORMALLY_VERIFIED in C-JAC-1 under explicit equilibrium assumptions. The physical claim that nature realises these conditions remains HYPOTHESIS; non-equilibrium terms and quantum-gravity corrections are not addressed.",
       "reproducibility_hash": null,
       "updated_at": "2026-12-18T15:29:17+00:00"
+    },
+    {
+      "id": "H-010",
+      "title": "2D causal sets have spectral dimension 2 on a stable intermediate window for simple order-based walks",
+      "statement": "For 2D Poisson causal sets with N in {150, 300, 600, 1200, 1500} and seeds 20261218, 20261219, 20261220, at least one of the comparability-graph or Hasse-diagram normalised-Laplacian walks has a stable intermediate-scale plateau with local d_s in [1.8, 2.2].",
+      "status": "REFUTED",
+      "claim_id": "C-CAUSAL-2",
+      "task_id": "T-008",
+      "cycle": 9,
+      "notes": "Refuted for the two tested graph-Laplacian walks at the tested N values and seeds under pre-declared windows; other walk definitions, other N or seeds, and nonlocal causal-set operators are not excluded.",
+      "reproducibility_hash": "b12b63e6ab6dfb9530693bf30df952ee474a5e81a2926524be06d8a392b0813c",
+      "updated_at": "2026-12-18T16:00:50+00:00"
     }
   ]
 }

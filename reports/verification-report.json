@@ -6,8 +6,8 @@
     "passed": true,
     "returncode": 0,
     "tail": [
-      "........................................................................ [ 72%]",
-      "...........................                                              [100%]"
+      "........................................................................ [ 68%]",
+      ".................................                                        [100%]"
     ],
     "stderr_tail": []
   },
@@ -231,10 +231,34 @@
         "stored_hash": "0b2c2016bf06dfb82a94a350c0dcb2107080232dba6244aef5cd5d9b77e8dabd",
         "checks": 10,
         "failed_checks": []
+      },
+      {
+        "experiment": "causal_set",
+        "claim_id": "C-CAUSAL-1",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "65dc575f1fd602abd7e722cb6a29296999d35cfd1d8cc417979aa45f3d49bf64",
+        "stored_hash": "65dc575f1fd602abd7e722cb6a29296999d35cfd1d8cc417979aa45f3d49bf64",
+        "checks": 14,
+        "failed_checks": []
+      },
+      {
+        "experiment": "causal_set",
+        "claim_id": "C-CAUSAL-2",
+        "fresh_status": "REFUTED",
+        "stored_status": "REFUTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "b12b63e6ab6dfb9530693bf30df952ee474a5e81a2926524be06d8a392b0813c",
+        "stored_hash": "b12b63e6ab6dfb9530693bf30df952ee474a5e81a2926524be06d8a392b0813c",
+        "checks": 15,
+        "failed_checks": []
       }
     ],
     "errors": [],
-    "stored_claim_count": 16
+    "stored_claim_count": 18
   },
   "workflows": {
     "passed": true,
@@ -262,8 +286,7 @@
   },
   "git_allowlist": {
     "passed": true,
-    "errors": [],
-    "paths": []
+    "skipped": "disabled"
   },
-  "generated_at": "2026-12-18T15:29:59+00:00"
+  "generated_at": "2026-12-18T16:01:46+00:00"
 }
