@@ -1,26 +1,26 @@
-# OMEGA FOLLOW-UP TASK PROMPT - T-009: Entanglement first law in a finite-dimensional toy model
+# OMEGA FOLLOW-UP TASK PROMPT - T-010: Origin of quantum probabilities: envariance and the Born rule
 
-Generated: 2026-12-18 (UTC) | Target cycle: 11 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-18 (UTC) | Target cycle: 13 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
-T-009 (implementation; priority 9; status proposed)
+T-010 (implementation; priority 10; status proposed)
 
 ## Scientific Goal
-This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Verify the first law of entanglement entropy delta S_A = delta <K_A> for small perturbations of a thermal state in a finite-dimensional bipartite quantum system, and map the regime where the linear relation fails.
+This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.
 
 ## Current Research State
-- Completed cycles before this task: 9; planning for cycle 11.
-- Current focus: Implement T-009: Entanglement first law in a finite-dimensional toy model.
-- Last cycle: completed (task T-008).
-- Verified claims in memory: 18; failed approaches: 2.
+- Completed cycles before this task: 11; planning for cycle 13.
+- Current focus: Implement T-010: Origin of quantum probabilities: envariance and the Born rule.
+- Last cycle: completed (task T-009).
+- Verified claims in memory: 21; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
-- rho_AB = exp(-beta H_AB) / Z
-- S_A = -Tr rho_A ln rho_A
-- K_A = -ln rho_A (modular Hamiltonian), delta S_A = delta <K_A> to first order
-- Second-order remainder controlled by relative entropy S(delta rho || rho) >= 0
+- A state |psi> = sum_i c_i |s_i> |e_i>
+- Unitary swap U_E |e_i> = |e_j>, U_S |s_i> = |s_j>
+- Envariance: U_S |psi> = |psi> up to phase after tracing out the environment
+- Born rule: p_i = |c_i|^2
 
 ## Known Results
 - C-GAUGE-1 [FORMALLY_VERIFIED]: The free complex scalar field has a conserved U(1) Noether current on-shell (task T-006, cycle 6)
@@ -39,39 +39,36 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.
 
 ## Concrete Next Steps
-- Implement exact thermal state construction for a small bipartite Hamiltonian
-- Perturb the state and compute S_A and <K_A>
-- Fit the remainder scaling with the perturbation amplitude
-- Document the connection to H-008 as a hypothesis only
+- Implement finite-dimensional envariance algebra symbolically
+- Check exact swap invariance for equal-amplitude states
+- Identify the minimal extra postulate needed for unequal amplitudes
+- Classify the result as NUMERICALLY_SUPPORTED, HYPOTHESIS or CONJECTURE with reasons
 
 ## Affected Files
-- physics/entanglement_first_law.py
-- experiments/exp_entanglement.py
+- physics/envariance.py
+- experiments/exp_envariance.py
 - experiments/registry.py
-- tests/test_entanglement.py
+- tests/test_envariance.py
 
 ## Expected Scientific Results
-- NUMERICALLY_SUPPORTED: linear entanglement first law at small perturbation
-- NUMERICALLY_SUPPORTED: quadratic remainder scaling
-- HYPOTHESIS remains for the gravitational interpretation
+- A precise map of which parts are algebraic identities and which parts are interpretational assumptions
 
 ## Mandatory Verification Methods
-- Exact diagonalisation with NumPy/SymPy for 2x2 and 2x3 qubit systems
-- Numerical derivative check of delta S_A vs delta <K_A> for small perturbation amplitude
-- Check linearity in perturbation amplitude and quadratic remainder scaling
-- Critic audit: finite dimension, canonical ensemble assumption, no gravity claim
+- Exact symbolic checks of the swap symmetry of entangled states with equal coefficients
+- Proof that the symmetry does not extend to unequal coefficients without additional assumptions
+- Critic audit: subjective probability interpretation, decision-theoretic assumptions, circularity risk
 
 ## Abort Criteria
-- Relative deviation from linearity does not scale quadratically for small amplitude
-- Numerical eigendecomposition instability below 1e-10
+- The argument silently assumes the Born rule in a swap invariance step
+- No formal distinction between theorem and interpretation can be stated
 - Runtime exceeds 300 seconds
 
 ## Resource Limits
-- max_runtime_seconds=300, max_llm_calls=3, max_llm_tokens=1000; daily cap from config/omega.json (max_cycles_per_day=12).
+- max_runtime_seconds=300, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).
 - Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.
 
 ## Commit Requirements
-- Scope note: toy quantum system only, no holographic gravity claim
+- No claim that the Born rule is derived without assumptions
 - All tests pass
 
 ## Agent Role Assignments

@@ -27,6 +27,13 @@
       "statement": "For 2D Poisson causal sets with N in {150, 300, 600, 1200, 1500} and seeds 20261218, 20261219, 20261220, at least one of the comparability-graph or Hasse-diagram normalised-Laplacian walks has a stable intermediate-scale plateau with local d_s in [1.8, 2.2].",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-008. Needs finite-size scaling over N and seeds, two walk definitions and non-geometric controls."
+    },
+    {
+      "id": "H-011",
+      "title": "Finite-dimensional thermal entanglement first law with quadratic relative-entropy remainder",
+      "statement": "For canonical thermal states of finite-dimensional bipartite toy systems with full-rank reduced state, small state perturbations satisfy Delta S_A = Delta <K_A> + O(eps^2) with remainder -S(rho_A'||rho_A) <= 0, and the linear relation fails at finite perturbation amplitude.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-009. Toy quantum system only; no gravity or holography claim."
     }
   ],
   "tasks": [
@@ -411,9 +418,9 @@
       "id": "T-009",
       "title": "Entanglement first law in a finite-dimensional toy model",
       "priority": 9,
-      "status": "proposed",
-      "experiment": null,
-      "hypothesis_ids": ["H-008"],
+      "status": "pending",
+      "experiment": "entanglement",
+      "hypothesis_ids": ["H-008", "H-011"],
       "objective": "Verify the first law of entanglement entropy delta S_A = delta <K_A> for small perturbations of a thermal state in a finite-dimensional bipartite quantum system, and map the regime where the linear relation fails.",
       "equations": [
         "rho_AB = exp(-beta H_AB) / Z",

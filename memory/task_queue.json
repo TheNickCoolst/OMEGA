@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T16:01:02+00:00",
+  "updated_at": "2026-12-18T17:06:17+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -556,10 +556,11 @@
       "id": "T-009",
       "title": "Entanglement first law in a finite-dimensional toy model",
       "priority": 9,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "entanglement",
       "hypothesis_ids": [
-        "H-008"
+        "H-008",
+        "H-011"
       ],
       "objective": "Verify the first law of entanglement entropy delta S_A = delta <K_A> for small perturbations of a thermal state in a finite-dimensional bipartite quantum system, and map the regime where the linear relation fails.",
       "equations": [
@@ -610,7 +611,16 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md",
-      "prompt_kind": "implementation"
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-18T17:05:43+00:00",
+      "completed_at": "2026-12-18T17:05:43+00:00",
+      "completed_cycle": 11,
+      "claim_ids": [
+        "C-ENT-1",
+        "C-ENT-2",
+        "C-ENT-3"
+      ],
+      "summary": "C-ENT-1=NUMERICALLY_SUPPORTED, C-ENT-2=NUMERICALLY_SUPPORTED, C-ENT-3=FORMALLY_VERIFIED"
     },
     {
       "id": "T-010",

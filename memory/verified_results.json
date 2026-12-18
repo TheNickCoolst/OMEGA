@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T16:00:50+00:00",
+  "updated_at": "2026-12-18T17:05:43+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -1030,6 +1030,322 @@
       "updated_at": "2026-12-18T15:29:07+00:00",
       "reproducibility_hash": "781ed8a16a25da90afd7136bd1985b04f65beb5d4775bd24827f5446b8493ba0",
       "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-ENT-1",
+      "title": "Entanglement first law holds to first order for small perturbations of canonical thermal states in 2x2 and 2x3 toy systems",
+      "statement": "For the bipartite finite-dimensional systems with dim A=2, dim B in {2,3} and fixed canonical thermal reference states rho_AB = exp(-beta H_AB)/Z (beta=1), the entanglement entropy change Delta S_A and the modular energy change Delta <K_A> = Tr[(rho_A(eps)-rho_A) K_A] with K_A = -ln rho_A agree to first order in the perturbation amplitude eps for all six tested curves: Hamiltonian perturbations H + eps V (two directions) and affine state mixing (1-eps) rho + eps sigma. With central-difference step 1e-5 the maximum relative mismatch |dS/deps - d<K>/deps| / max(|dS/deps|, |d<K>/deps|) is 4.85e-10 (threshold 1e-4).",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite-dimensional toy systems: A is a qubit (dim 2), B is a qubit or qutrit (dim 2 or 3)",
+        "Canonical thermal reference state rho_AB = exp(-beta H_AB)/Z with beta=1 and fixed real symmetric Hamiltonians H_AB given in physics/entanglement_first_law.py",
+        "Perturbation families: H_AB + eps V for two fixed directions V (eps > 0), and rho(eps) = (1-eps) rho_ref + eps sigma with sigma = exp(-beta(H+1.5 V1))/Z (0 <= eps <= 1)",
+        "Modular Hamiltonian K_A = -ln rho_A is evaluated once in the unperturbed reference state and held fixed while rho_A is perturbed",
+        "Derivative at eps=0 estimated by central finite differences with step 1e-5"
+      ],
+      "scope": "Numerical statement about finite-dimensional toy systems, fixed Hamiltonians and fixed perturbation directions at the tested amplitude range. It is not a general proof for arbitrary states or perturbations and makes no holographic or gravitational claim.",
+      "evidence": [
+        {
+          "name": "numeric_thermal_reference_states",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised (max trace error 6.66e-16) and positive (minimum eigenvalue -1.21e-04 tolerance).",
+          "data": {
+            "max_trace_error": 6.661338147750939e-16,
+            "min_eigenvalue": 0.000121
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_first_law_small_perturbation",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Across 6 curves (2x2 and 2x3; Hamiltonian directions v1, v2 and affine mixing), central-difference derivatives at zero amplitude satisfy dS/deps = d<K>/deps with maximum relative mismatch 4.85e-10 (threshold 1e-04) and minimum |derivative| 0.023.",
+          "data": {
+            "max_relative_derivative_mismatch": 4.852713451223969e-10,
+            "min_abs_derivative": 0.0229
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_numerical_stability",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Eigendecomposition residuals stay far below 1e-10: maximum identity error 1.67e-16, maximum trace error 6.66e-16, minimum eigenvalue 1.21e-04.",
+          "data": {
+            "max_identity_error": 1.6653345369377348e-16,
+            "max_trace_error": 6.661338147750939e-16,
+            "min_eigenvalue": 0.00012093194306410371
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_scope_toy_only",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: finite-dimensional toy systems (dim A=2, dim B=2 and 3) in a canonical thermal state rho_AB = exp(-beta H_AB)/Z with beta=1 and fixed Hamiltonians/perturbations; affine mixing uses states of the same finite systems. No continuum, field-theory, holographic or gravity claim is made. C-ENT-1 and C-ENT-2 are numerical toy-model statements.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_assumptions_and_H008",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Assumptions: full-rank reference reduced state so K_A = -ln rho_A exists; fixed reference K_A held constant while the state is perturbed; small-amplitude grid {1e-4, 3e-4, 1e-3, 3e-3}; failure threshold D/|Delta<K>| >= 0.10 fixed before the scan. The connection to H-008 (spacetime geometry from entanglement) is a long-term hypothesis only: a toy first law does not derive gravity or holography and leaves H-008 as HYPOTHESIS.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-009",
+      "hypothesis_id": "H-011",
+      "cycle": 11,
+      "updated_at": "2026-12-18T17:05:43+00:00",
+      "reproducibility_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-ENT-2",
+      "title": "The entanglement first-law remainder equals minus the relative entropy, scales quadratically, and leaves the linear regime at mapped finite amplitudes",
+      "statement": "For the same six toy-model curves, the remainder Delta S_A - Delta <K_A> equals the negative quantum relative entropy -S(rho_A(eps)||rho_A) on all sampled amplitudes with maximum identity error 1.67e-16 and is non-positive. Over eps in [0.0001, 0.0003, 0.001, 0.003] the log-log fits of |remainder| give exponents between 2.000 and 2.000 (consistent with 2). With the pre-declared failure criterion S(rho_A(eps)||rho_A) / |Delta <K_A>| >= 10%, every curve leaves the linear regime: the first crossing amplitudes lie between 0.03 and 0.3 (largest relative deviation at eps=1: 9.94 for 2x3/affine/mix_v1). Numerically the eigendecomposition residuals stay below 1e-10 (minimum eigenvalue 1.21e-04).",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Same finite-dimensional toy systems, canonical thermal states and perturbation families as C-ENT-1",
+        "Identity Delta S_A - Delta <K_A> = -S(rho_A(eps)||rho_A) uses a full-rank reference reduced state and the fixed modular Hamiltonian K_A = -ln rho_A",
+        "Quadratic scaling tested on the pre-declared small-amplitude grid {1e-4, 3e-4, 1e-3, 3e-3}; acceptance range for the log-log exponent is [1.8, 2.2]",
+        "Failure regime criterion: relative deviation S(rho_A(eps)||rho_A) / |Delta <K_A>| >= 0.10 on a pre-declared scan grid (Hamiltonian eps in [1e-4, 20], affine eps in [1e-4, 1])"
+      ],
+      "scope": "Numerical statement for the tested finite-dimensional toy models, perturbation directions and amplitude grids. The failure amplitudes are model-dependent O(0.1) values, not universal constants, and no claim about gravity or continuum field theory is made.",
+      "evidence": [
+        {
+          "name": "numeric_thermal_reference_states",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised (max trace error 6.66e-16) and positive (minimum eigenvalue -1.21e-04 tolerance).",
+          "data": {
+            "max_trace_error": 6.661338147750939e-16,
+            "min_eigenvalue": 0.000121
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_remainder_equals_minus_relative_entropy",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "The numerical identity remainder = Delta S_A - Delta <K_A> = -S(rho_A'||rho_A) holds on all sampled amplitudes with maximum error 1.67e-16 (threshold 1e-10); the remainder is non-positive within tolerance on every curve.",
+          "data": {
+            "max_identity_error": 1.6653345369377348e-16,
+            "remainder_non_positive": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_quadratic_remainder_scaling",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Log-log fits of |remainder| over amplitudes [0.0001, 0.0003, 0.001, 0.003] give exponents between 2.000 and 2.000 (acceptance [1.8, 2.2]), consistent with the quadratic second-order remainder S(rho_A'||rho_A) >= 0.",
+          "data": {
+            "exponent_min": 1.9998,
+            "exponent_max": 2.0001,
+            "exponents": {
+              "2x2/hamiltonian/v1": 1.9998,
+              "2x2/hamiltonian/v2": 1.9999,
+              "2x2/affine/mix_v1": 2.0001,
+              "2x3/hamiltonian/v1": 2.0,
+              "2x3/hamiltonian/v2": 1.9998,
+              "2x3/affine/mix_v1": 2.0
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_failure_regime_map",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "With the pre-declared failure criterion D/|Delta <K_A>| >= 10%, every curve leaves the linear regime: crossing amplitudes lie between 0.03 and 0.3 across the 2x2/2x3 systems and the Hamiltonian/affine families; the linear relation fails at O(1) relative perturbation strength.",
+          "data": {
+            "failure_threshold": 0.1,
+            "eps_fail": {
+              "2x2/hamiltonian/v1": 0.1,
+              "2x2/hamiltonian/v2": 0.15,
+              "2x2/affine/mix_v1": 0.1,
+              "2x3/hamiltonian/v1": 0.1,
+              "2x3/hamiltonian/v2": 0.3,
+              "2x3/affine/mix_v1": 0.03
+            },
+            "rel_dev_at_eps_1": {
+              "2x2/hamiltonian/v1": 1.0792383855750207,
+              "2x2/hamiltonian/v2": 0.6202183080830037,
+              "2x2/affine/mix_v1": 1.4975011724540142,
+              "2x3/hamiltonian/v1": 4.950740645280072,
+              "2x3/hamiltonian/v2": 0.3943745891777257,
+              "2x3/affine/mix_v1": 9.9353327125866
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_numerical_stability",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Eigendecomposition residuals stay far below 1e-10: maximum identity error 1.67e-16, maximum trace error 6.66e-16, minimum eigenvalue 1.21e-04.",
+          "data": {
+            "max_identity_error": 1.6653345369377348e-16,
+            "max_trace_error": 6.661338147750939e-16,
+            "min_eigenvalue": 0.00012093194306410371
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_scope_toy_only",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: finite-dimensional toy systems (dim A=2, dim B=2 and 3) in a canonical thermal state rho_AB = exp(-beta H_AB)/Z with beta=1 and fixed Hamiltonians/perturbations; affine mixing uses states of the same finite systems. No continuum, field-theory, holographic or gravity claim is made. C-ENT-1 and C-ENT-2 are numerical toy-model statements.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_assumptions_and_H008",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Assumptions: full-rank reference reduced state so K_A = -ln rho_A exists; fixed reference K_A held constant while the state is perturbed; small-amplitude grid {1e-4, 3e-4, 1e-3, 3e-3}; failure threshold D/|Delta<K>| >= 0.10 fixed before the scan. The connection to H-008 (spacetime geometry from entanglement) is a long-term hypothesis only: a toy first law does not derive gravity or holography and leaves H-008 as HYPOTHESIS.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-009",
+      "hypothesis_id": "H-011",
+      "cycle": 11,
+      "updated_at": "2026-12-18T17:05:43+00:00",
+      "reproducibility_hash": "86776e81d11a300d3501b8a2475093b9accc73c0f081574fea3468df9fd42700",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-ENT-3",
+      "title": "The remainder-relative-entropy identity and the diagonal 2x2 thermal first law hold exactly, and the 2x2/2x3 rational thermal marginals are exact",
+      "statement": "Symbolically, for a diagonal two-level reference state with eigenvalues (l, 1-l) and perturbed state with eigenvalues (m, 1-m), the expression Delta S_A - Delta <K_A> + S(rho'||rho) simplifies exactly to 0, so the remainder equals minus the relative entropy. For the exact diagonal 2x2 bipartite thermal family H = diag(0,1,2,3), the derivative at beta0 of S_A(beta) minus the derivative of <K_A(beta0)>_rho(beta) simplifies exactly to 0. At beta = ln 2, the exact rational partition functions and reduced marginals are Z = 15/8, rho_A = diag(4/5, 1/5) for 2x2 and Z = 63/32, rho_A = diag(8/9, 1/9) for 2x3.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "Diagonal (commuting) states for the symbolic identities; positive eigenvalues so logarithms exist",
+        "Exact diagonal 2x2 bipartite Hamiltonian H = diag(0,1,2,3) with subsystem A the first qubit factor",
+        "Exact rational evaluation at beta = ln 2 for diagonal H = diag(0..d-1) with d = dim A * dim B"
+      ],
+      "scope": "Exact algebraic statements for the diagonal two-level identity, the diagonal 2x2 thermal temperature-derivative family and the rational thermal marginals. They do not prove the first law for arbitrary non-diagonal finite-dimensional states, which remains covered only numerically by C-ENT-1 and C-ENT-2.",
+      "evidence": [
+        {
+          "name": "symbolic_remainder_equals_minus_relative_entropy",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "For diagonal two-level reference eigenvalues l and perturbed eigenvalues m (normalised, l2=1-l1, m2=1-m1): Delta S_A - Delta <K_A> + S(rho'||rho) simplifies to 0, so the remainder equals minus the quantum relative entropy and is non-positive.",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_thermal_first_law_2x2",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "Exact diagonal 2x2 bipartite thermal state with H = diag(0,1,2,3): the derivative at beta0 of S_A(beta) minus the derivative of <K_A(beta0)>_rho(beta) simplifies to 0, i.e. the first-order entanglement first law holds identically for temperature perturbations.",
+          "data": {
+            "residual": "0"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "exact_rational_thermal_2x2_and_2x3",
+          "kind": "exact",
+          "passed": true,
+          "detail": "Exact SymPy rational thermodynamics at beta=ln 2 for diagonal H=diag(0..d-1): 2x2 has Z=15/8 and reduced state diag(4/5, 1/5); 2x3 has Z=63/32 and reduced state diag(8/9, 1/9). Normalisation and partial-trace marginals hold as exact rational identities.",
+          "data": {
+            "Z_2x2": "15/8",
+            "rho_A_2x2": [
+              "4/5",
+              "1/5"
+            ],
+            "Z_2x3": "63/32",
+            "rho_A_2x3": [
+              "8/9",
+              "1/9"
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_scope_toy_only",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: finite-dimensional toy systems (dim A=2, dim B=2 and 3) in a canonical thermal state rho_AB = exp(-beta H_AB)/Z with beta=1 and fixed Hamiltonians/perturbations; affine mixing uses states of the same finite systems. No continuum, field-theory, holographic or gravity claim is made. C-ENT-1 and C-ENT-2 are numerical toy-model statements.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_assumptions_and_H008",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Assumptions: full-rank reference reduced state so K_A = -ln rho_A exists; fixed reference K_A held constant while the state is perturbed; small-amplitude grid {1e-4, 3e-4, 1e-3, 3e-3}; failure threshold D/|Delta<K>| >= 0.10 fixed before the scan. The connection to H-008 (spacetime geometry from entanglement) is a long-term hypothesis only: a toy first law does not derive gravity or holography and leaves H-008 as HYPOTHESIS.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-009",
+      "hypothesis_id": "H-011",
+      "cycle": 11,
+      "updated_at": "2026-12-18T17:05:43+00:00",
+      "reproducibility_hash": "414bc60cefcdf0374ebf77f43c57ba2151f720e7861ffeaa5727c107512d1bef",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
     {
       "id": "C-GAUGE-1",

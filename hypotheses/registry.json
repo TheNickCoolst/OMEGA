@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T16:00:50+00:00",
+  "updated_at": "2026-12-18T17:05:43+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -120,6 +120,18 @@
       "notes": "Refuted for the two tested graph-Laplacian walks at the tested N values and seeds under pre-declared windows; other walk definitions, other N or seeds, and nonlocal causal-set operators are not excluded.",
       "reproducibility_hash": "b12b63e6ab6dfb9530693bf30df952ee474a5e81a2926524be06d8a392b0813c",
       "updated_at": "2026-12-18T16:00:50+00:00"
+    },
+    {
+      "id": "H-011",
+      "title": "Finite-dimensional thermal entanglement first law with quadratic relative-entropy remainder",
+      "statement": "For canonical thermal states of finite-dimensional bipartite toy systems with full-rank reduced state, small state perturbations satisfy Delta S_A = Delta <K_A> + O(eps^2) with remainder -S(rho_A'||rho_A) <= 0, and the linear relation fails at finite perturbation amplitude.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-ENT-1",
+      "task_id": "T-009",
+      "cycle": 11,
+      "notes": "Numerically supported for 2x2 and 2x3 toy systems and six perturbation curves; exact symbolic remainder identity and diagonal 2x2 thermal derivative identity are FORMALLY_VERIFIED in C-ENT-3. No gravity or holography claim; H-008 remains HYPOTHESIS.",
+      "reproducibility_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+      "updated_at": "2026-12-18T17:05:43+00:00"
     }
   ]
 }

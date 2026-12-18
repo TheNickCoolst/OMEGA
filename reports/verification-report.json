@@ -6,8 +6,8 @@
     "passed": true,
     "returncode": 0,
     "tail": [
-      "........................................................................ [ 68%]",
-      ".................................                                        [100%]"
+      "........................................................................ [ 65%]",
+      "......................................                                   [100%]"
     ],
     "stderr_tail": []
   },
@@ -255,10 +255,46 @@
         "stored_hash": "b12b63e6ab6dfb9530693bf30df952ee474a5e81a2926524be06d8a392b0813c",
         "checks": 15,
         "failed_checks": []
+      },
+      {
+        "experiment": "entanglement",
+        "claim_id": "C-ENT-1",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+        "stored_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+        "checks": 6,
+        "failed_checks": []
+      },
+      {
+        "experiment": "entanglement",
+        "claim_id": "C-ENT-2",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "86776e81d11a300d3501b8a2475093b9accc73c0f081574fea3468df9fd42700",
+        "stored_hash": "86776e81d11a300d3501b8a2475093b9accc73c0f081574fea3468df9fd42700",
+        "checks": 8,
+        "failed_checks": []
+      },
+      {
+        "experiment": "entanglement",
+        "claim_id": "C-ENT-3",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "414bc60cefcdf0374ebf77f43c57ba2151f720e7861ffeaa5727c107512d1bef",
+        "stored_hash": "414bc60cefcdf0374ebf77f43c57ba2151f720e7861ffeaa5727c107512d1bef",
+        "checks": 6,
+        "failed_checks": []
       }
     ],
     "errors": [],
-    "stored_claim_count": 18
+    "stored_claim_count": 21
   },
   "workflows": {
     "passed": true,
@@ -286,8 +322,7 @@
   },
   "git_allowlist": {
     "passed": true,
-    "errors": [],
-    "paths": []
+    "skipped": "disabled"
   },
-  "generated_at": "2026-12-18T16:02:52+00:00"
+  "generated_at": "2026-12-18T17:07:55+00:00"
 }

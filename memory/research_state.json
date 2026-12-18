@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "project": "PROJECT OMEGA",
-  "cycle": 10,
+  "cycle": 12,
   "status": "active",
-  "current_focus": "Implement T-009: Entanglement first law in a finite-dimensional toy model",
-  "next_task_id": "T-009",
+  "current_focus": "Implement T-010: Origin of quantum probabilities: envariance and the Born rule",
+  "next_task_id": "T-010",
   "open_questions": [
     "Unification of quantum mechanics and gravity",
     "Origin of spacetime, constants and interactions",
@@ -13,24 +13,25 @@
     "Do not repeat power-law derivations of alpha from G, hbar, c.",
     "Test the nonlocal Benincasa-Dowker causal-set d'Alembertian heat kernel on 2D causal sets (new task; different operator).",
     "Test order-weighted or directed diffusion definitions on 2D causal sets and compare with the graph-Laplacian null result.",
-    "Implement T-009: Entanglement first law in a finite-dimensional toy model",
+    "Test the entanglement first law for non-thermal reference states and subsystem algebras in finite dimensions.",
+    "Keep the connection to H-008 (entanglement geometry) as a hypothesis; no gravitational claim without a separate construction.",
     "Implement T-010: Origin of quantum probabilities: envariance and the Born rule",
     "Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin",
     "Implement T-012: Toy Page curve from random-unitary black-hole evaporation"
   ],
   "last_cycle": {
-    "cycle": 10,
+    "cycle": 12,
     "task_id": null,
     "title": "Planning: implementation prompts for proposed tasks",
     "status": "planning",
-    "completed_at": "2026-12-18T16:01:02+00:00",
-    "report": "reports/cycle-0010.md",
+    "completed_at": "2026-12-18T17:06:17+00:00",
+    "report": "reports/cycle-0012.md",
     "claims": {},
     "runtime_seconds": 0.001,
-    "next_task_id": "T-009"
+    "next_task_id": "T-010"
   },
-  "last_successful_verification": "2026-12-18T16:00:50+00:00",
-  "next_prompt_path": "prompts/generated/T-009-entanglement-first-law-in-a-finite-dimensional-t.md",
-  "updated_at": "2026-12-18T16:01:02+00:00",
+  "last_successful_verification": "2026-12-18T17:05:43+00:00",
+  "next_prompt_path": "prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md",
+  "updated_at": "2026-12-18T17:06:17+00:00",
   "last_discovery_backend": "deterministic"
 }
