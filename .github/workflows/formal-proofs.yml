@@ -1,0 +1,56 @@
+name: formal-proofs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "proofs/lean/**"
+      - "verification/lean.py"
+      - "scripts/verify_lean.py"
+  pull_request:
+    branches: [main]
+    paths:
+      - "proofs/lean/**"
+      - "verification/lean.py"
+      - "scripts/verify_lean.py"
+  schedule:
+    - cron: "31 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omega-formal-proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    name: Lean 4 proof check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout (read-only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Lean 4 toolchain (free, open source)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify Lean proofs
+        run: python scripts/verify_lean.py
+      - name: Upload Lean report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-proofs-report-${{ github.run_id }}
+          path: reports/formal-proofs-report.json
+          retention-days: 3

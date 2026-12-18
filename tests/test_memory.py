@@ -1,0 +1,89 @@
+"""Tests for persistent memory, budget accounting and checkpointing."""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+import pytest
+
+from orchestrator.budget import Budget
+from orchestrator.state import MemoryStore, bounded_append, load_json, save_json_atomic
+from scripts.init_memory import initialize_memory
+
+
+def test_memory_initialisation_creates_required_files(fresh_repo):
+    for name in ("research_state.json", "agent_memory.json", "task_queue.json", "failed_approaches.json",
+                 "verified_results.json", "checkpoint.json", "resource_usage.json", "next_prompt.md"):
+        assert (fresh_repo / "memory" / name).exists(), name
+    store = MemoryStore(fresh_repo).load()
+    assert store.validate() == []
+    assert store.research_state["cycle"] == 0
+    assert len(store.task_queue["tasks"]) == 12
+    assert (fresh_repo / "hypotheses" / "registry.json").exists()
+
+
+def test_memory_roundtrip_and_state_hash(fresh_repo):
+    store = MemoryStore(fresh_repo).load()
+    h1 = store.state_hash()
+    assert h1 == MemoryStore(fresh_repo).load().state_hash()
+    store.research_state["cycle"] = 3
+    store.save()
+    assert MemoryStore(fresh_repo).load().research_state["cycle"] == 3
+    assert store.state_hash() != h1
+
+
+def test_memory_load_fails_when_file_missing(fresh_repo):
+    (fresh_repo / "memory" / "next_prompt.md").unlink()
+    with pytest.raises(FileNotFoundError):
+        MemoryStore(fresh_repo).load()
+
+
+def test_init_memory_is_idempotent_unless_forced(fresh_repo):
+    store = MemoryStore(fresh_repo).load()
+    store.research_state["cycle"] = 9
+    store.save()
+    assert initialize_memory(fresh_repo, force=False) == []
+    assert MemoryStore(fresh_repo).load().research_state["cycle"] == 9
+    written = initialize_memory(fresh_repo, force=True)
+    assert "research_state.json" in written
+    assert MemoryStore(fresh_repo).load().research_state["cycle"] == 0
+
+
+def test_atomic_json_and_bounded_append(tmp_path):
+    path = tmp_path / "nested" / "x.json"
+    save_json_atomic(path, {"a": 1})
+    assert load_json(path) == {"a": 1}
+    items = []
+    for i in range(120):
+        bounded_append(items, i, max_len=100)
+    assert len(items) == 100
+    assert items[0] == 20 and items[-1] == 119
+
+
+def test_budget_daily_limit_and_new_day():
+    cfg = {"max_cycles_per_day": 2, "max_runtime_seconds_per_cycle": 900}
+    usage = {"daily": {}, "totals": {"cycles": 0, "runtime_seconds": 0.0, "llm_calls": 0, "llm_tokens": 0}, "history": []}
+    day1 = datetime(2026, 12, 18, 10, 0, tzinfo=timezone.utc)
+    budget = Budget(usage, cfg, now=day1)
+    assert budget.can_run()[0] is True
+    budget.record(1, "T-001", "completed", 1.5, {"calls": 2, "total_tokens": 100})
+    budget.record(2, "T-002", "completed", 2.5, {"calls": 1, "total_tokens": 50})
+    assert budget.can_run() == (False, "daily cycle limit reached (2/2)")
+    assert budget.remaining_today() == 0
+    assert budget.day["llm_calls"] == 3 and budget.day["llm_tokens"] == 150
+    assert usage["totals"]["cycles"] == 2
+    day2 = datetime(2026, 12, 19, 0, 5, tzinfo=timezone.utc)
+    b2 = Budget(usage, cfg, now=day2)
+    assert b2.can_run()[0] is True
+    assert b2.day["cycles"] == 0
+    assert usage["totals"]["cycles"] == 2
+
+
+def test_budget_history_is_bounded():
+    cfg = {"max_cycles_per_day": 500}
+    usage = {"daily": {}, "totals": {}, "history": []}
+    budget = Budget(usage, cfg, now=datetime(2026, 12, 18, tzinfo=timezone.utc))
+    for i in range(75):
+        budget.record(i, None, "planning", 0.01)
+    assert len(usage["history"]) == 60
+    assert len(usage["daily"]) == 1

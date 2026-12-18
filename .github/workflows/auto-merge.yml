@@ -1,0 +1,109 @@
+name: auto-merge
+
+on:
+  workflow_run:
+    workflows: ["research-cycle"]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: omega-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  find-pr:
+    name: find research PR for run
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      eligible: ${{ steps.find.outputs.eligible }}
+      pr_number: ${{ steps.find.outputs.pr_number }}
+      head_sha: ${{ steps.find.outputs.head_sha }}
+    steps:
+      - name: Checkout trusted main (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find and validate linked PR metadata
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python scripts/find_research_pr.py --root . --run-id "$RUN_ID"
+
+  verify-pr:
+    name: verify PR head (read-only)
+    needs: find-pr
+    if: needs.find-pr.outputs.eligible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout PR head (read-only, no credentials persisted)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.find-pr.outputs.head_sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Verify PR head in read-only mode
+        run: python scripts/verify_all.py --skip-lean
+
+  merge:
+    name: merge verified PR (no PR code checkout)
+    needs: [find-pr, verify-pr]
+    if: needs.find-pr.outputs.eligible == 'true' && needs.verify-pr.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Confirm head SHA, merge, dispatch follow-up workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.find-pr.outputs.pr_number }}
+          HEAD_SHA: ${{ needs.find-pr.outputs.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python scripts/merge_research_pr.py --root . --pr-number "$PR_NUMBER" --expected-sha "$HEAD_SHA" --run-id "$RUN_ID"
+
+  reject:
+    name: comment on failed verification
+    needs: [find-pr, verify-pr]
+    if: always() && needs.find-pr.result == 'success' && needs.find-pr.outputs.eligible == 'true' && needs.verify-pr.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment verification failure on PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.find-pr.outputs.pr_number }}
+          HEAD_SHA: ${{ needs.find-pr.outputs.head_sha }}
+        run: gh pr comment "$PR" --body "PROJECT OMEGA verification failed for head SHA $HEAD_SHA. The PR was not merged. See the auto-merge workflow logs."

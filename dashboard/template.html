@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROJECT OMEGA - Research Dashboard</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --ink: #161a22; --muted: #5a6473; --line: #e1e5eb;
+    --accent: #1f4fa3; --accent2: #0f6b5c; --dark: #0c1a2b; --dark2: #16324f;
+    --green: #0f7b4f; --green-bg: #e2f4eb; --blue: #1b5fb0; --blue-bg: #e4eefb;
+    --red: #a3231f; --red-bg: #fbe8e7; --amber: #8a5a00; --amber-bg: #fbf0d9;
+    --purple: #6338a8; --purple-bg: #efe7fb; --gray: #4b5563; --gray-bg: #eceff3;
+    --teal: #0b6a72; --teal-bg: #e0f3f4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: linear-gradient(135deg, var(--dark), var(--dark2)); color: #fff; padding: 28px 20px 24px; }
+  header .wrap, main, nav, footer .wrap { max-width: 1180px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.9rem; letter-spacing: 0.06em; }
+  header p { margin: 8px 0 0; color: #c8d6e8; max-width: 820px; }
+  .banner { max-width: 1180px; margin: 16px auto 0; padding: 12px 16px; border-radius: 10px; background: #fff7e0; border: 1px solid #ead9a8; color: #5d4700; font-size: 0.95rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 20px 0; }
+  nav button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 13px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 0.92rem; }
+  nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  main { padding: 0 20px 48px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 16px; box-shadow: 0 1px 2px rgba(12,26,43,0.04); }
+  h2 { font-size: 1.15rem; margin: 22px 0 6px; }
+  h3 { font-size: 1.0rem; margin: 18px 0 6px; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat .num { font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+  .stat .lbl { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+  .b-formally-verified { color: var(--green); background: var(--green-bg); }
+  .b-numerically-supported { color: var(--blue); background: var(--blue-bg); }
+  .b-empirically-supported { color: var(--teal); background: var(--teal-bg); }
+  .b-refuted { color: var(--red); background: var(--red-bg); }
+  .b-hypothesis { color: var(--purple); background: var(--purple-bg); }
+  .b-conjecture { color: var(--amber); background: var(--amber-bg); }
+  .b-unverified { color: var(--gray); background: var(--gray-bg); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .table-wrap { overflow-x: auto; }
+  .claim, .hyp, .report, .task { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-top: 12px; background: #fff; }
+  .claim-head, .hyp-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .claim-title, .hyp-title { font-weight: 650; }
+  .claim-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; color: var(--muted); margin-right: 6px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #f8f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 0.82rem; line-height: 1.45; overflow-x: auto; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  select, input[type=search] { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.9rem; background: #fff; }
+  input[type=search] { min-width: 240px; }
+  .kv { display: grid; grid-template-columns: 180px 1fr; gap: 6px 14px; font-size: 0.92rem; margin-top: 8px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  ul { margin: 6px 0 0 20px; padding: 0; }
+  li { margin: 4px 0; }
+  .pill { display: inline-block; background: var(--gray-bg); border-radius: 6px; padding: 1px 7px; font-size: 0.78rem; margin: 2px 4px 2px 0; color: var(--gray); }
+  .ok { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+  a { color: var(--accent); }
+  footer { border-top: 1px solid var(--line); padding: 22px 20px 36px; color: var(--muted); font-size: 0.86rem; }
+  @media (max-width: 640px) { .kv { grid-template-columns: 1fr; } header h1 { font-size: 1.45rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>PROJECT OMEGA</h1>
+    <p>Autonomous zero-cost research system for fundamental mathematical physics. Every claim carries an explicit epistemic status. Hypotheses are separated from machine-checked results.</p>
+    <p id="meta-line" class="muted" style="color:#9fb4cf"></p>
+  </div>
+</header>
+<div class="banner"><strong>Read this first:</strong> <span class="badge b-formally-verified">FORMALLY_VERIFIED</span> means proved by exact symbolic computation, Z3 or Lean 4 under stated assumptions. <span class="badge b-numerically-supported">NUMERICALLY_SUPPORTED</span> means numerical evidence with convergence checks. <span class="badge b-refuted">REFUTED</span> and <span class="badge b-hypothesis">HYPOTHESIS</span> are not established facts. A passed check is not a physical theory.</div>
+<nav id="tabs"></nav>
+<main>
+  <section class="tab active" id="tab-overview"></section>
+  <section class="tab" id="tab-claims"></section>
+  <section class="tab" id="tab-hypotheses"></section>
+  <section class="tab" id="tab-tasks"></section>
+  <section class="tab" id="tab-reports"></section>
+  <section class="tab" id="tab-resources"></section>
+  <section class="tab" id="tab-models"></section>
+  <section class="tab" id="tab-failures"></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div id="footer-line"></div>
+    <div style="margin-top:6px">Source repository: <a id="repo-link" href="https://github.com/TheNickCoolst/OMEGA">TheNickCoolst/OMEGA</a>. Public dashboard generated from repository memory; no paid services, no tracking scripts, no external fonts.</div>
+  </div>
+</footer>
+<script>
+const OMEGA_DATA = /*__OMEGA_DATA__*/null;
+const D = OMEGA_DATA || {};
+const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const badge = (s) => `<span class="badge b-${esc(String(s || "UNVERIFIED").toLowerCase().replace(/_/g, "-"))}">${esc(s || "UNVERIFIED")}</span>`;
+const fmt = (v) => (v === null || v === undefined || v === "") ? "-" : esc(v);
+const dash = (v) => (v === null || v === undefined || v === "") ? "-" : v;
+
+function renderTabs() {
+  const tabs = [["overview","Overview"],["claims","Claims"],["hypotheses","Hypotheses"],["tasks","Tasks & Next"],["reports","Reports & Theories"],["resources","Cycles & Resources"],["models","Models & Methods"],["failures","Failures"]];
+  const nav = document.getElementById("tabs");
+  nav.innerHTML = tabs.map(([id,label], i) => `<button data-tab="${id}" class="${i===0?"active":""}">${esc(label)}</button>`).join("");
+  nav.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    nav.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("tab-" + b.dataset.tab).classList.add("active");
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }));
+}
+
+function renderOverview() {
+  const s = D.stats || {}; const st = D.state || {};
+  const cards = [
+    [s.cycles_completed, "research cycles"],
+    [s.claims_total, "claims recorded"],
+    [s.verified_count, "verified claims"],
+    [s.refuted_claims, "refuted claims"],
+    [s.hypotheses_total, "hypotheses"],
+    [s.pending_tasks, "pending tasks"],
+    [s.proposed_tasks, "proposed tasks"],
+    [s.failed_approaches, "failed approaches"],
+  ];
+  const directions = (st.open_questions || []).map((q) => `<li>${esc(q)}</li>`).join("") || "<li>No open questions recorded.</li>";
+  const last = st.last_cycle || {};
+  const claimStatus = Object.entries(s.claims_by_status || {}).filter(([,v]) => v > 0).map(([k,v]) => `${badge(k)} <strong>${v}</strong>`).join(" &nbsp; ") || "none yet";
+  document.getElementById("tab-overview").innerHTML = `
+    <div class="grid">${cards.map(([n,l]) => `<div class="stat"><div class="num">${fmt(n)}</div><div class="lbl">${esc(l)}</div></div>`).join("")}</div>
+    <div class="card">
+      <h2>Current focus</h2>
+      <div class="kv">
+        <div>Focus</div><div>${fmt(st.current_focus)}</div>
+        <div>Next task</div><div>${fmt(st.next_task_id)}</div>
+        <div>Last cycle</div><div>${last.cycle ? `cycle ${esc(last.cycle)}: ${esc(last.task_id || "planning")} - <strong>${esc(last.status)}</strong>` : "not run yet"}</div>
+        <div>Last successful verification</div><div>${fmt(s.last_successful_verification)}</div>
+        <div>Claims by status</div><div>${claimStatus}</div>
+        <div>Next prompt file</div><div><code>${fmt(st.next_prompt_path)}</code></div>
+        <div>Budget (today)</div><div>${D.resource_usage && D.resource_usage.daily && D.resource_usage.daily[0] ? `${esc(D.resource_usage.daily[0].cycles)} / ${esc((D.resource_usage.limits || {}).max_cycles_per_day)} cycles` : "no cycles yet"}</div>
+      </div>
+    </div>
+    <div class="card"><h2>Current research directions</h2><ul>${directions}</ul></div>
+    <div class="card"><h2>Next prompt (generated by the Director + Archivist)</h2>
+      ${D.next_prompt && D.next_prompt.content ? `<details open><summary>${esc(D.next_prompt.path || "memory/next_prompt.md")}</summary><pre>${esc(D.next_prompt.content)}</pre></details>` : '<p class="muted">No next prompt generated yet. Run a research cycle or planning cycle.</p>'}
+    </div>
+    <div class="card"><h2>How to read this dashboard</h2>
+      <p class="muted">The dashboard is rebuilt from <code>memory/</code>, <code>reports/</code>, <code>hypotheses/</code>, <code>theories/</code>, <code>failures/</code> and the model registry. It is static and self-contained. It does not fetch external data at view time. Every status shown comes from the repository's deterministic verification engine.</p>
+    </div>`;
+}
+
+function claimCard(c) {
+  const ev = (c.evidence || []).map((e) => `<tr><td><code>${esc(e.name)}</code></td><td>${esc(e.kind)}</td><td class="${e.passed ? "ok" : "bad"}">${e.passed ? "pass" : "FAIL"}${e.refutes ? " (refutes)" : ""}</td><td>${esc(e.detail || "")}</td></tr>`).join("");
+  return `<div class="claim" data-status="${esc(c.status)}" data-search="${esc(((c.id||"")+" "+(c.title||"")+" "+(c.statement||"")+" "+(c.scope||"")).toLowerCase())}">
+    <div class="claim-head"><div><span class="claim-id">${esc(c.id)}</span><span class="claim-title">${esc(c.title)}</span></div>${badge(c.status)}</div>
+    <p>${esc(c.statement || "")}</p>
+    <div class="muted"><strong>Assumptions:</strong> ${esc((c.assumptions || []).join("; ") || "none")}</div>
+    <div class="muted"><strong>Scope:</strong> ${esc(c.scope || "")}</div>
+    <div class="muted"><strong>Task:</strong> ${esc(c.task_id || "-")} &nbsp; <strong>Hypothesis:</strong> ${esc(c.hypothesis_id || "-")} &nbsp; <strong>Cycle:</strong> ${esc(c.cycle || "-")} &nbsp; <strong>Hash:</strong> <code>${esc((c.reproducibility_hash || "").slice(0, 16))}</code></div>
+    <details><summary>Evidence (${(c.evidence || []).length} checks) and engine reason</summary>
+      <p class="muted">${esc(c.notes || "")}</p>
+      <div class="table-wrap"><table><thead><tr><th>Check</th><th>Kind</th><th>Result</th><th>Detail</th></tr></thead><tbody>${ev || '<tr><td colspan="4">No checks</td></tr>'}</tbody></table></div>
+      <p class="muted">Reproducibility hash: <code>${esc(c.reproducibility_hash || "")}</code></p>
+    </details>
+  </div>`;
+}
+
+function renderClaims() {
+  const claims = D.claims || [];
+  const statuses = ["ALL"].concat(D.statuses || []);
+  document.getElementById("tab-claims").innerHTML = `
+    <div class="card"><h2>Claims and verified statements</h2>
+      <p class="muted">Every claim has an exact statement, assumptions, scope, independent evidence checks and a reproducibility hash. Filter and search below.</p>
+      <div class="controls">
+        <select id="claim-status">${statuses.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select>
+        <input id="claim-search" type="search" placeholder="Search claims, statements, scope...">
+        <span class="muted" id="claim-count"></span>
+      </div>
+      <div id="claim-list"></div>
+    </div>`;
+  const list = document.getElementById("claim-list");
+  const count = document.getElementById("claim-count");
+  const draw = () => {
+    const st = document.getElementById("claim-status").value;
+    const q = document.getElementById("claim-search").value.trim().toLowerCase();
+    const filtered = claims.filter((c) => (st === "ALL" || c.status === st) && (!q || ((c.id||"")+" "+(c.title||"")+" "+(c.statement||"")+" "+(c.scope||"")).toLowerCase().includes(q)));
+    list.innerHTML = filtered.length ? filtered.map(claimCard).join("") : '<p class="muted" style="margin-top:14px">No claims match this filter.</p>';
+    count.textContent = `${filtered.length} of ${claims.length} claims`;
+  };
+  document.getElementById("claim-status").addEventListener("change", draw);
+  document.getElementById("claim-search").addEventListener("input", draw);
+  draw();
+}
+
+function renderHypotheses() {
+  const hyps = D.hypotheses || [];
+  const cards = hyps.map((h) => `<div class="hyp">
+    <div class="hyp-head"><div><span class="claim-id">${esc(h.id)}</span><span class="hyp-title">${esc(h.title)}</span></div>${badge(h.status)}</div>
+    <p>${esc(h.statement || "")}</p>
+    <div class="muted"><strong>Linked claim:</strong> ${esc(h.claim_id || "none")} &nbsp; <strong>Task:</strong> ${esc(h.task_id || "-")} &nbsp; <strong>Cycle:</strong> ${esc(h.cycle || "-")}</div>
+    <div class="muted">${esc(h.notes || "")}</div>
+  </div>`).join("") || '<p class="muted">No hypotheses recorded yet.</p>';
+  document.getElementById("tab-hypotheses").innerHTML = `
+    <div class="card"><h2>Hypotheses - conjectures are not results</h2>
+      <p class="muted">Hypotheses inherit the status of their linked claim. HYPOTHESIS and CONJECTURE entries are open proposals and carry no verification claim.</p>
+      ${cards}
+    </div>`;
+}
+
+function taskRow(t) {
+  return `<tr><td><code>${esc(t.id)}</code></td><td>${esc(t.title)}</td><td>${esc(t.priority)}</td><td>${badge(t.status)}</td><td>${esc(t.experiment || "proposed (no experiment yet)")}</td><td>${esc((t.hypothesis_ids || []).join(", "))}</td><td>${esc(t.summary || t.objective || "")}</td></tr>`;
+}
+
+function renderTasks() {
+  const up = D.upcoming_tasks || []; const done = D.completed_tasks || [];
+  document.getElementById("tab-tasks").innerHTML = `
+    <div class="card"><h2>Upcoming research tasks</h2>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Experiment</th><th>Hypotheses</th><th>Objective / summary</th></tr></thead><tbody>${up.map(taskRow).join("") || '<tr><td colspan="7">No upcoming tasks</td></tr>'}</tbody></table></div>
+    </div>
+    <div class="card"><h2>Completed tasks</h2>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Cycle</th><th>Claims</th><th>Summary</th></tr></thead><tbody>${done.map((t) => `<tr><td><code>${esc(t.id)}</code></td><td>${esc(t.title)}</td><td>${esc(t.completed_cycle)}</td><td>${(t.claim_ids || []).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</td><td>${esc(t.summary || "")}</td></tr>`).join("") || '<tr><td colspan="5">No completed tasks yet</td></tr>'}</tbody></table></div>
+    </div>
+    <div class="card"><h2>Checkpoint</h2>
+      <div class="kv">
+        <div>Cycle</div><div>${fmt((D.checkpoint || {}).cycle)}</div>
+        <div>Status</div><div>${fmt((D.checkpoint || {}).status)}</div>
+        <div>Next task</div><div>${fmt((D.checkpoint || {}).next_task_id)} - ${fmt((D.checkpoint || {}).next_task_title)}</div>
+        <div>Next step</div><div>${fmt((D.checkpoint || {}).next_step)}</div>
+        <div>Last report</div><div><code>${fmt((D.checkpoint || {}).last_report)}</code></div>
+      </div>
+    </div>`;
+}
+
+function renderReports() {
+  const reports = D.reports || []; const theories = D.theories || [];
+  const repHtml = reports.map((r) => `<details class="report"><summary>Cycle ${esc(String(r.cycle).padStart(4, "0"))} - ${esc(r.title)} ${r.date ? `<span class="muted">(${esc(r.date)})</span>` : ""}</summary><p class="muted">${esc(r.excerpt || "")}</p><pre>${esc(r.content || "")}</pre></details>`).join("") || '<p class="muted">No reports yet.</p>';
+  const theoHtml = theories.map((t) => `<details class="report"><summary>${esc(t.title)}</summary><p class="muted">${esc(t.excerpt || "")}</p><pre>${esc(t.content || "")}</pre></details>`).join("") || '<p class="muted">No theory notes yet.</p>';
+  document.getElementById("tab-reports").innerHTML = `
+    <div class="card"><h2>Research cycle reports</h2><p class="muted">Full cycle reports including claims, evidence, critic findings, limitations and resource usage.</p>${repHtml}</div>
+    <div class="card"><h2>Documented scientific insights (theory notes)</h2>${theoHtml}</div>`;
+}
+
+function renderResources() {
+  const u = D.resource_usage || {}; const limits = u.limits || {}; const totals = u.totals || {};
+  const daily = (u.daily || []).map((d) => `<tr><td>${esc(d.date)}</td><td>${esc(d.cycles)}</td><td>${esc(d.runtime_seconds)}</td><td>${esc(d.llm_calls)}</td><td>${esc(d.llm_tokens)}</td></tr>`).join("") || '<tr><td colspan="5">No cycles recorded</td></tr>';
+  const hist = (u.history || []).map((h) => `<tr><td>${esc(h.cycle)}</td><td>${esc(h.date)}</td><td>${esc(h.task_id || "-")}</td><td>${esc(h.status)}</td><td>${esc(h.runtime_seconds)} s</td><td>${esc(h.llm_backend)} / ${esc(h.llm_model)}</td><td>${esc(h.llm_calls)} / ${esc(h.llm_tokens)}</td></tr>`).join("") || '<tr><td colspan="7">No cycles yet</td></tr>';
+  document.getElementById("tab-resources").innerHTML = `
+    <div class="grid">
+      <div class="stat"><div class="num">${fmt(totals.cycles)}</div><div class="lbl">total cycles</div></div>
+      <div class="stat"><div class="num">${fmt(totals.runtime_seconds)}</div><div class="lbl">total runtime (s)</div></div>
+      <div class="stat"><div class="num">${fmt(totals.llm_calls)}</div><div class="lbl">LLM calls</div></div>
+      <div class="stat"><div class="num">${fmt(totals.llm_tokens)}</div><div class="lbl">LLM tokens</div></div>
+    </div>
+    <div class="card"><h2>FreePath budget</h2><div class="kv">
+      <div>Permanent budget</div><div><strong>0.00 EUR</strong> - free GitHub runners, open-source libraries, local CPU models only</div>
+      <div>Daily cycle limit</div><div>${fmt(limits.max_cycles_per_day)}</div>
+      <div>Per-cycle runtime limit</div><div>${fmt(limits.max_runtime_seconds_per_cycle)} s</div>
+      <div>Per-cycle LLM limits</div><div>${fmt(limits.max_llm_calls_per_cycle)} calls / ${fmt(limits.max_llm_tokens_per_cycle)} tokens</div>
+      <div>Workflow timeout</div><div>${fmt(limits.workflow_timeout_minutes)} min</div>
+    </div></div>
+    <div class="card"><h2>Daily usage</h2><div class="table-wrap"><table><thead><tr><th>Date (UTC)</th><th>Cycles</th><th>Runtime (s)</th><th>LLM calls</th><th>LLM tokens</th></tr></thead><tbody>${daily}</tbody></table></div></div>
+    <div class="card"><h2>Recent cycles</h2><div class="table-wrap"><table><thead><tr><th>Cycle</th><th>Date</th><th>Task</th><th>Status</th><th>Runtime</th><th>Backend / model</th><th>Calls / tokens</th></tr></thead><tbody>${hist}</tbody></table></div></div>
+    <div class="card"><h2>Workflows configured</h2><p>${(D.workflows || []).map((w) => `<span class="pill">${esc(w)}</span>`).join("") || "none"}</p><p class="muted">Workflows run on standard free GitHub-hosted runners. Live run status is in the repository's Actions tab; this static page does not call the GitHub API.</p></div>`;
+}
+
+function renderModels() {
+  const m = D.models || {}; const models = m.models || []; const used = m.used || [];
+  const rows = models.map((x) => {
+    const me = x.measured || {};
+    const speed = me.generation_tokens_per_sec ? `${esc(me.generation_tokens_per_sec)} tok/s` : "not benchmarked";
+    const ram = me.server_rss_kb ? `${Math.round(me.server_rss_kb / 1024)} MB` : "-";
+    const size = x.file_size_bytes ? `${(x.file_size_bytes / 1048576).toFixed(0)} MB` : "-";
+    return `<tr><td><strong>${esc(x.name)}</strong><br><span class="muted">${esc(x.id)}</span></td><td>${esc(x.parameters)}</td><td>${esc(x.quantization)}</td><td>${size}</td><td>${esc(x.license)} <span class="muted">(${esc(x.license_class)})</span></td><td>${esc(me.status || "unknown")}</td><td>${ram}</td><td>${speed}</td><td>${esc(x.suitability || "")}</td></tr>`;
+  }).join("");
+  const usedRows = used.map((x) => `<tr><td>${esc(x.backend)}</td><td>${esc(x.model)}</td><td>${esc(x.cycles)}</td><td>${esc(x.llm_calls)}</td><td>${esc(x.llm_tokens)}</td></tr>`).join("") || '<tr><td colspan="5">No cycles yet</td></tr>';
+  const env = m.tested_environment || {};
+  document.getElementById("tab-models").innerHTML = `
+    <div class="card"><h2>Model policy and used models</h2>
+      <p class="muted">${esc((m.policy || {}).primary || "")}. ${esc((m.policy || {}).optional || "")}. Paid APIs are forbidden; non-local endpoints are rejected.</p>
+      <div class="table-wrap"><table><thead><tr><th>Backend</th><th>Model</th><th>Cycles</th><th>LLM calls</th><th>LLM tokens</th></tr></thead><tbody>${usedRows}</tbody></table></div>
+      <p class="muted" style="margin-top:10px"><strong>Decision:</strong> ${esc((m.decision || {}).reason || "")}</p>
+    </div>
+    <div class="card"><h2>Checked open-weight models</h2>
+      <div class="table-wrap"><table><thead><tr><th>Model</th><th>Params</th><th>Quant</th><th>File</th><th>Licence</th><th>Benchmark</th><th>RSS</th><th>Generation</th><th>Suitability</th></tr></thead><tbody>${rows || '<tr><td colspan="9">Registry empty</td></tr>'}</tbody></table></div>
+      <p class="muted" style="margin-top:10px">Tested environment: ${esc(env.runtime || "")}; CPU ${esc(env.cpu || "")}; threads ${esc(env.threads || "")}; date ${esc(env.date || "")}. Model text is never evidence for a claim.</p>
+    </div>`;
+}
+
+function renderFailures() {
+  const failed = D.failed_approaches || [];
+  const rows = failed.map((f) => `<tr><td><code>${esc(f.id)}</code></td><td>${esc(f.title)}</td><td>${badge(f.status || "REFUTED")}</td><td>${esc(f.task_id || "-")}</td><td>${esc(f.description || "")}</td><td>${esc(f.reason || "")}</td></tr>`).join("") || '<tr><td colspan="6">No failed approaches recorded</td></tr>';
+  document.getElementById("tab-failures").innerHTML = `
+    <div class="card"><h2>Refuted hypotheses and failed approaches</h2>
+      <p class="muted">Negative results are results. They are recorded so that future cycles do not repeat a refuted approach without a new idea.</p>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Approach</th><th>Status</th><th>Task</th><th>What was tried</th><th>Why it failed / was refuted</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>`;
+}
+
+(function init() {
+  if (!OMEGA_DATA) {
+    document.querySelector("main").innerHTML = '<div class="card"><h2>No data</h2><p>The dashboard data placeholder was not replaced. Run <code>python scripts/build_dashboard.py</code>.</p></div>';
+    return;
+  }
+  const st = D.state || {};
+  document.getElementById("meta-line").textContent = `Generated ${D.generated_at || ""} | cycle ${st.cycle || 0} | status ${st.status || "initialized"} | data source: repository memory`;
+  document.getElementById("footer-line").textContent = `Generated at ${D.generated_at || ""}. Static page built from public repository data. No external scripts, no cookies, no analytics.`;
+  renderTabs();
+  renderOverview();
+  renderClaims();
+  renderHypotheses();
+  renderTasks();
+  renderReports();
+  renderResources();
+  renderModels();
+  renderFailures();
+})();
+</script>
+</body>
+</html>

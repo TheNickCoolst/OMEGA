@@ -1,0 +1,56 @@
+name: simulation
+
+on:
+  schedule:
+    - cron: "43 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      experiment:
+        description: "simulation to run"
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - spectral_dimension
+          - lqc_bounce
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omega-simulation
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    name: bounded numerical simulation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      OMEGA_MODEL_MODE: deterministic
+      PYTHONHASHSEED: "0"
+    steps:
+      - name: Checkout (read-only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run simulation
+        env:
+          OMEGA_EXPERIMENT: ${{ inputs.experiment || 'all' }}
+        run: python scripts/run_simulation.py --experiment "$OMEGA_EXPERIMENT" --seed 20261218 --out /tmp/simulation-result.json
+      - name: Upload simulation result
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation-result-${{ github.run_id }}
+          path: /tmp/simulation-result.json
+          retention-days: 3

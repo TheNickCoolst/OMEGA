@@ -1,0 +1,202 @@
+"""Run the full verification sweep: tests, experiment re-checks, workflows, Lean.
+
+Writes reports/verification-report.md and reports/verification-report.json.
+Exit code 0 only if every executed check passes.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from experiments.registry import EXPERIMENTS  # noqa: E402
+from mathematics.property_tests import run_property_checks  # noqa: E402
+from mathematics.status import Claim, utc_now  # noqa: E402
+from orchestrator.state import load_json  # noqa: E402
+from scripts.artifact_policy import allowed_artifact_file, normalize_rel, paths_from_git_status, validate_changed_files  # noqa: E402
+from scripts.check_workflows import validate_all as validate_workflows  # noqa: E402
+from verification.engine import VerificationEngine, verify_reproducibility  # noqa: E402
+from verification.lean import verify_lean_proofs  # noqa: E402
+
+
+def run_pytest(root: Path, timeout: int = 600) -> dict:
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
+    tail = (proc.stdout or "").strip().splitlines()[-12:]
+    return {"passed": proc.returncode == 0, "returncode": proc.returncode, "tail": tail, "stderr_tail": (proc.stderr or "").strip().splitlines()[-5:]}
+
+
+def reverify_experiments(root: Path) -> dict:
+    stored_doc = load_json(root / "memory" / "verified_results.json", {"claims": []})
+    stored = {c["id"]: c for c in stored_doc.get("claims", [])}
+    results = []
+    errors = []
+    for name, fn in EXPERIMENTS.items():
+        task = {"id": f"VERIFY-{name}", "title": name, "objective": "read-only verification sweep"}
+        out = fn(task, {"cycle": 0, "root": str(root)})
+        engine = VerificationEngine(0)
+        for item in out["claims"]:
+            fresh = engine.evaluate(item["claim"], item["checks"])
+            old = stored.get(fresh.id)
+            old_status = old.get("status") if old else None
+            if old is not None and old_status != fresh.status:
+                errors.append(f"{fresh.id}: stored status {old_status} != fresh status {fresh.status}")
+            results.append({
+                "experiment": name,
+                "claim_id": fresh.id,
+                "fresh_status": fresh.status,
+                "stored_status": old_status,
+                "match": old is None or old_status == fresh.status,
+                "fresh_hash": fresh.reproducibility_hash,
+                "stored_hash": old.get("reproducibility_hash") if old else None,
+                "checks": len(fresh.evidence),
+                "failed_checks": [e["name"] for e in fresh.evidence if not e["passed"]],
+            })
+    for cid, old in stored.items():
+        try:
+            ok = verify_reproducibility(Claim.from_dict(old))
+        except Exception as exc:  # noqa: BLE001
+            ok = False
+            errors.append(f"{cid}: cannot parse stored claim: {exc}")
+            continue
+        if not ok:
+            errors.append(f"{cid}: stored reproducibility hash does not match stored content")
+    if stored:
+        fresh_ids = {r["claim_id"] for r in results}
+        for cid in stored:
+            if cid not in fresh_ids:
+                errors.append(f"{cid}: stored claim has no registered experiment")
+    return {"results": results, "errors": errors, "stored_claim_count": len(stored)}
+
+
+def check_git_allowlist(root: Path, config: dict) -> dict:
+    """Reject uncommitted or PR changes outside the allowlist (used on CI checkouts)."""
+    try:
+        proc = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=str(root), capture_output=True, text=True, timeout=30)
+    except Exception as exc:  # noqa: BLE001
+        return {"passed": True, "skipped": f"git unavailable: {exc}", "paths": []}
+    if proc.returncode != 0:
+        return {"passed": True, "skipped": "not a git worktree", "paths": []}
+    paths = paths_from_git_status(proc.stdout)
+    # The verification report itself is generated untracked inside reports/ and is allowed.
+    errors = validate_changed_files(paths, config)
+    return {"passed": len(errors) == 0, "errors": errors, "paths": paths}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=str(ROOT))
+    parser.add_argument("--skip-lean", action="store_true")
+    parser.add_argument("--skip-pytest", action="store_true")
+    parser.add_argument("--skip-git-allowlist", action="store_true")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    config = load_json(root / "config" / "omega.json")
+
+    pytest_res = {"passed": True, "skipped": True} if args.skip_pytest else run_pytest(root)
+    prop = run_property_checks()
+    exp = reverify_experiments(root)
+    wf = validate_workflows(root)
+    lean = verify_lean_proofs(root, run=not args.skip_lean)
+    lean_status = "skipped" if args.skip_lean else ("passed" if lean.get("passed") else ("unavailable" if not lean.get("available") else "failed"))
+    git_check = {"passed": True, "skipped": "disabled"} if args.skip_git_allowlist else check_git_allowlist(root, config)
+
+    failures = []
+    if not pytest_res.get("passed"):
+        failures.append("pytest failed")
+    if not prop.get("passed"):
+        failures.append("property checks failed")
+    if exp["errors"]:
+        failures.append("experiment re-verification errors")
+    if not wf.get("passed"):
+        failures.append("workflow validation errors")
+    if lean_status == "failed":
+        failures.append("Lean check failed")
+    if not git_check.get("passed"):
+        failures.append("changes outside the research artefact allowlist")
+
+    passed = len(failures) == 0
+    report = {
+        "date": datetime.now(timezone.utc).date().isoformat(),
+        "overall_passed": passed,
+        "failures": failures,
+        "pytest": pytest_res,
+        "property_checks": prop,
+        "experiments": exp,
+        "workflows": wf,
+        "lean": {"status": lean_status, "toolchain_tested": lean.get("toolchain_tested"), "files": [{k: f.get(k) for k in ("path", "passed", "detail")} for f in lean.get("files", [])]},
+        "git_allowlist": git_check,
+        "generated_at": utc_now(),
+    }
+    reports = root / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / "verification-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    rows = "\n".join(
+        f"| {r['experiment']} | {r['claim_id']} | {r['stored_status'] or '-'} | {r['fresh_status']} | {'yes' if r['match'] else 'NO'} | {r['checks']} |"
+        for r in exp["results"]
+    )
+    md = f"""# Verification Report
+
+- Date (UTC): {report['date']}
+- Overall: **{'PASS' if passed else 'FAIL'}**
+- Failures: {', '.join(failures) or 'none'}
+
+## Checks
+
+| Check | Result |
+| --- | --- |
+| pytest | {'skipped' if pytest_res.get('skipped') else ('pass' if pytest_res.get('passed') else 'FAIL')} |
+| property-based checks | {'pass' if prop.get('passed') else 'FAIL'} |
+| experiment re-verification | {'pass' if not exp['errors'] else 'FAIL'} ({len(exp['results'])} claims) |
+| workflow validation | {'pass' if wf.get('passed') else 'FAIL'} ({len(wf.get('files', []))} workflows) |
+| Lean 4 proofs | {lean_status} |
+| artifact allowlist | {'skipped' if git_check.get('skipped') else ('pass' if git_check.get('passed') else 'FAIL')} |
+
+## Experiment re-verification (stored memory vs fresh run)
+
+| Experiment | Claim | Stored | Fresh | Match | Checks |
+| --- | --- | --- | --- | --- | --- |
+{rows}
+
+## Workflow validation errors
+
+{chr(10).join('- ' + e for e in wf.get('errors', [])) or '- none'}
+
+## Experiment errors
+
+{chr(10).join('- ' + e for e in exp['errors']) or '- none'}
+
+## Notes
+
+- This sweep re-runs the deterministic experiments in memory and compares statuses.
+- It does not execute untrusted code with write permissions and uses no secrets.
+- A passed sweep is not a physical theory; see SCIENTIFIC_STANDARDS.md.
+"""
+    (reports / "verification-report.md").write_text(md, encoding="utf-8")
+    print(json.dumps({
+        "overall_passed": passed,
+        "failures": failures,
+        "pytest": pytest_res.get("passed"),
+        "experiments": len(exp["results"]),
+        "workflows_passed": wf.get("passed"),
+        "lean": lean_status,
+        "report": str(reports / "verification-report.md"),
+    }, indent=2))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

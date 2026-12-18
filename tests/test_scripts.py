@@ -1,0 +1,383 @@
+"""Tests for trusted publishing scripts, dashboard build and recovery logic."""
+from __future__ import annotations
+
+import io
+import json
+import tarfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from orchestrator.state import MemoryStore, load_json, save_json_atomic
+from scripts.artifact_policy import (
+    allowed_artifact_file,
+    normalize_rel,
+    paths_from_git_status,
+    validate_artifact_member,
+    validate_changed_files,
+)
+from scripts.build_dashboard import build_dashboard
+from scripts.find_research_pr import validate_pr
+from scripts.merge_research_pr import merge_pr
+from scripts.open_research_pr import commit_message_for, open_pr, pr_body_for
+from scripts.package_artifacts import package_artifacts
+from scripts.publish_cycle import publish
+from scripts.recover import decide_action
+
+from conftest import make_repo
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = load_json(ROOT / "config" / "omega.json")
+
+
+def _set_state(root: Path, cycle: int, status: str = "completed", task_id: str | None = "T-001", claims: dict | None = None):
+    store = MemoryStore(root).load()
+    store.research_state["cycle"] = cycle
+    store.research_state["last_cycle"] = {
+        "cycle": cycle,
+        "status": status,
+        "task_id": task_id,
+        "title": "Test cycle",
+        "claims": claims or {"C-TEST-1": "FORMALLY_VERIFIED"},
+    }
+    store.save()
+    return store
+
+
+# ---------- artifact policy ----------
+
+def test_artifact_allowlist_accepts_generated_data_only():
+    for rel in ("memory/research_state.json", "reports/cycle-0001.md", "prompts/generated/T-007-x.md",
+                "hypotheses/registry.json", "theories/T-001-x.md", "failures/F-001-x.md",
+                "dashboard/index.html", "dashboard/data.json"):
+        assert allowed_artifact_file(rel, CONFIG) is True, rel
+    for rel in ("config/omega.json", "dashboard/template.html", "experiments/registry.py", "scripts/publish_cycle.py",
+                "README.md", "../evil.json", "/etc/passwd", "memory/../config/omega.json", "memory\\x.json",
+                "memory/script.py", "memory/x.exe", "dashboard/index.html.bak", "README.md"):
+        assert allowed_artifact_file(rel, CONFIG) is False, rel
+
+
+def test_validate_artifact_member_rejects_unsafe_or_large():
+    assert validate_artifact_member("reports/cycle-0001.md", 100, CONFIG) == "reports/cycle-0001.md"
+    with pytest.raises(ValueError):
+        validate_artifact_member("../evil.md", 10, CONFIG)
+    with pytest.raises(ValueError):
+        validate_artifact_member("/abs.md", 10, CONFIG)
+    with pytest.raises(ValueError):
+        validate_artifact_member("config/omega.json", 10, CONFIG)
+    with pytest.raises(ValueError):
+        validate_artifact_member("reports/big.md", 3_000_000, CONFIG)
+
+
+def test_normalize_and_git_status_parsing():
+    assert normalize_rel("reports/cycle-0001.md") == "reports/cycle-0001.md"
+    for bad in ("./reports/x.md", "a/../b", "", "reports/", "reports//x.md", "/abs.md"):
+        with pytest.raises(ValueError):
+            normalize_rel(bad)
+    parsed = paths_from_git_status("?? reports/cycle-0001.md\n M memory/research_state.json\nR  old.md -> new.md\n")
+    assert parsed == ["reports/cycle-0001.md", "memory/research_state.json", "new.md"]
+    errors = validate_changed_files(["memory/a.json", "config/omega.json"], CONFIG)
+    assert len(errors) == 1 and "config/omega.json" in errors[0]
+
+
+# ---------- package / publish ----------
+
+def test_package_and_publish_roundtrip(fresh_repo, tmp_path):
+    _set_state(fresh_repo, cycle=1)
+    artifact = tmp_path / "artifact.tar.gz"
+    summary = package_artifacts(fresh_repo, artifact, run_id="123")
+    assert summary["cycle"] == 1 and summary["status"] == "completed"
+    with tarfile.open(artifact, "r:gz") as tf:
+        names = tf.getnames()
+    assert "artifact_meta.json" in names
+    assert "memory/research_state.json" in names
+    assert "hypotheses/registry.json" in names
+    assert all(n == "artifact_meta.json" or allowed_artifact_file(n, CONFIG) for n in names)
+
+    target = make_repo(tmp_path / "target")
+    applied = publish(artifact, target)
+    assert applied["publish"] == "applied"
+    assert applied["cycle"] == 1
+    assert applied["task_id"] == "T-001"
+    assert MemoryStore(target).load().research_state["cycle"] == 1
+    assert (target / "memory" / ".last_publish_meta.json").exists()
+    assert (target / "hypotheses" / "registry.json").exists()
+
+    stale = publish(artifact, target)
+    assert stale["publish"] == "skipped"
+    assert "stale" in stale["reason"]
+
+
+def _make_tar(path: Path, files: dict[str, bytes], meta: dict | None = None, symlink: str | None = None) -> Path:
+    with tarfile.open(path, "w:gz") as tf:
+        if meta is not None:
+            data = json.dumps(meta).encode("utf-8")
+            info = tarfile.TarInfo("artifact_meta.json")
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+        for name, content in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(content)
+            tf.addfile(info, io.BytesIO(content))
+        if symlink:
+            info = tarfile.TarInfo(symlink)
+            info.type = tarfile.SYMTYPE
+            info.linkname = "/etc/passwd"
+            tf.addfile(info)
+    return path
+
+
+def test_publish_rejects_disallowed_member(fresh_repo, tmp_path):
+    meta = {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "x", "claims": {}}
+    bad = _make_tar(tmp_path / "bad.tar.gz", {"config/omega.json": b"{}"}, meta)
+    with pytest.raises(ValueError, match="not allowed"):
+        publish(bad, fresh_repo)
+
+
+def test_publish_rejects_traversal_and_symlinks(fresh_repo, tmp_path):
+    meta = {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "x", "claims": {}}
+    traversal = _make_tar(tmp_path / "trav.tar.gz", {"../evil.md": b"x"}, meta)
+    with pytest.raises(ValueError):
+        publish(traversal, fresh_repo)
+    link = _make_tar(tmp_path / "link.tar.gz", {"reports/ok.md": b"x"}, meta, symlink="reports/link.md")
+    with pytest.raises(ValueError, match="regular file"):
+        publish(link, fresh_repo)
+    assert not (fresh_repo.parent / "evil.md").exists()
+
+
+def test_publish_rejects_cycle_gap_and_bad_meta(fresh_repo, tmp_path):
+    meta = {"cycle": 5, "status": "completed", "task_id": "T-001", "title": "x", "claims": {}}
+    gap = _make_tar(tmp_path / "gap.tar.gz", {"reports/cycle-0005.md": b"x"}, meta)
+    with pytest.raises(ValueError, match="cycle gap"):
+        publish(gap, fresh_repo)
+    no_meta = _make_tar(tmp_path / "nometa.tar.gz", {"reports/x.md": b"x"})
+    with pytest.raises(ValueError, match="artifact_meta.json missing"):
+        publish(no_meta, fresh_repo)
+
+
+def test_publish_skips_idle_artifacts(fresh_repo, tmp_path):
+    meta = {"cycle": 1, "status": "idle", "task_id": None, "title": None, "claims": {}}
+    idle = _make_tar(tmp_path / "idle.tar.gz", {"reports/x.md": b"x"}, meta)
+    result = publish(idle, fresh_repo)
+    assert result["publish"] == "skipped"
+    assert not (fresh_repo / "reports" / "x.md").exists()
+
+
+# ---------- PR helpers ----------
+
+def test_commit_message_and_pr_body():
+    assert commit_message_for(2, "T-002", "Dimensionless", "completed").startswith("research(cycle-0002): T-002")
+    assert commit_message_for(8, None, None, "planning") == "checkpoint(agent): cycle-0008 planning and successor prompts"
+    assert commit_message_for(1, "T-001", "x", "failed") == "research(cycle-0001): record failed experiment T-001"
+    body = pr_body_for({"next_task_id": "T-002", "last_cycle": {"report": "reports/cycle-0001.md"}},
+                       {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "t", "claims": {"C-X": "FORMALLY_VERIFIED"}},
+                       "987")
+    assert "Run-ID: 987" in body
+    assert "C-X" in body and "FORMALLY_VERIFIED" in body
+    assert "allowlisted" in body
+
+
+def test_open_pr_dry_run_lists_only_allowlisted_changes(fresh_repo):
+    import subprocess
+
+    _set_state(fresh_repo, cycle=1)
+    subprocess.run(["git", "init", "-q"], cwd=fresh_repo, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=fresh_repo, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=fresh_repo, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=fresh_repo, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=fresh_repo, check=True)
+    (fresh_repo / "reports" / "cycle-0001.md").write_text("# r", encoding="utf-8")
+    save_json_atomic(fresh_repo / "memory" / ".last_publish_meta.json",
+                     {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "Test", "claims": {"C-X": "FORMALLY_VERIFIED"}})
+    result = open_pr(fresh_repo, run_id="55", dry_run=True)
+    assert result["pr"] == "dry_run"
+    assert result["branch"] == "research/cycle-0001"
+    assert "reports/cycle-0001.md" in result["files"]
+    assert all(not f.startswith("memory/.last_publish_meta") for f in result["files"])
+
+
+def _pr_fixture(**overrides) -> dict:
+    pr = {
+        "number": 7,
+        "headRefName": "research/cycle-0001",
+        "headRefOid": "a" * 40,
+        "baseRefName": "main",
+        "state": "OPEN",
+        "isCrossRepository": False,
+        "body": "Run-ID: 42",
+        "files": [{"path": "memory/research_state.json"}, {"path": "reports/cycle-0001.md"}],
+        "url": "https://github.com/TheNickCoolst/OMEGA/pull/7",
+    }
+    pr.update(overrides)
+    return pr
+
+
+def test_validate_pr_accepts_clean_research_pr():
+    res = validate_pr(_pr_fixture(), CONFIG, "42")
+    assert res["eligible"] is True, res["errors"]
+    assert res["head_sha"] == "a" * 40
+    assert res["pr_number"] == 7
+
+
+@pytest.mark.parametrize("overrides,needle", [
+    ({"files": [{"path": "memory/a.json"}, {"path": "config/omega.json"}]}, "outside allowlist"),
+    ({"files": [{"path": "../x.json"}]}, "unsafe"),
+    ({"files": []}, "no changed files"),
+    ({"isCrossRepository": True}, "fork"),
+    ({"baseRefName": "dev"}, "base"),
+    ({"headRefName": "feature/cycle-0001"}, "head branch"),
+    ({"state": "CLOSED"}, "state"),
+    ({"body": "no marker"}, "Run-ID"),
+])
+def test_validate_pr_rejects_unsafe_or_mismatched_prs(overrides, needle):
+    res = validate_pr(_pr_fixture(**overrides), CONFIG, "42")
+    assert res["eligible"] is False
+    assert any(needle in e for e in res["errors"]), res["errors"]
+
+
+# ---------- recovery decision ----------
+
+def _recover_inputs(now: datetime):
+    runs = []
+    prs = []
+    usage = {"daily": {}}
+    return runs, prs, usage
+
+
+def test_recovery_dispatches_when_stalled():
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    runs, prs, usage = _recover_inputs(now)
+    decision = decide_action(runs, prs, usage, CONFIG, now=now)
+    assert decision["dispatch"] is True
+
+
+def test_recovery_skips_when_run_active():
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    runs = [{"status": "in_progress", "conclusion": None, "createdAt": now.isoformat(), "updatedAt": now.isoformat()}]
+    assert decide_action(runs, [], {"daily": {}}, CONFIG, now=now)["dispatch"] is False
+
+
+def test_recovery_skips_when_research_pr_open():
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    prs = [{"number": 3, "headRefName": "research/cycle-0001"}]
+    d = decide_action([], prs, {"daily": {}}, CONFIG, now=now)
+    assert d["dispatch"] is False and "PR" in d["reason"]
+    other = [{"number": 4, "headRefName": "feature/manual"}]
+    assert decide_action([], other, {"daily": {}}, CONFIG, now=now)["dispatch"] is True
+
+
+def test_recovery_skips_after_recent_success():
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    runs = [{"status": "completed", "conclusion": "success", "createdAt": (now - timedelta(minutes=50)).isoformat(), "updatedAt": (now - timedelta(minutes=30)).isoformat()}]
+    d = decide_action(runs, [], {"daily": {}}, CONFIG, now=now)
+    assert d["dispatch"] is False and "recent successful" in d["reason"]
+
+
+def test_recovery_skips_on_daily_budget_or_recent_failed_run():
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    old_success = {"status": "completed", "conclusion": "success", "createdAt": (now - timedelta(hours=5)).isoformat(), "updatedAt": (now - timedelta(hours=4)).isoformat()}
+    today = now.date().isoformat()
+    d = decide_action([old_success], [], {"daily": {today: {"cycles": 12}}}, CONFIG, now=now)
+    assert d["dispatch"] is False and "budget" in d["reason"]
+    failed_recent = {"status": "completed", "conclusion": "failure", "createdAt": (now - timedelta(minutes=10)).isoformat(), "updatedAt": (now - timedelta(minutes=5)).isoformat()}
+    d = decide_action([old_success, failed_recent], [], {"daily": {}}, CONFIG, now=now)
+    assert d["dispatch"] is False and "last hour" in d["reason"]
+
+
+# ---------- merge validation ----------
+
+class _GhResult:
+    def __init__(self, stdout: str, returncode: int = 0, stderr: str = ""):
+        self.stdout = stdout
+        self.stderr = stderr
+        self.returncode = returncode
+
+
+def test_merge_refuses_sha_mismatch_and_never_calls_merge(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    calls = []
+
+    def fake_gh(args, timeout=120):
+        calls.append(args)
+        return _GhResult(json.dumps(_pr_fixture()))
+
+    monkeypatch.setattr(mr, "_gh", fake_gh)
+    result = merge_pr(fresh_repo, 7, "b" * 40, "42")
+    assert result["merged"] is False
+    assert any("head SHA changed" in e for e in result["errors"])
+    assert not any("merge" in a for a in calls)
+
+
+def test_merge_dry_run_accepts_allowlisted_pr(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    calls = []
+
+    def fake_gh(args, timeout=120):
+        calls.append(args)
+        return _GhResult(json.dumps(_pr_fixture()))
+
+    monkeypatch.setattr(mr, "_gh", fake_gh)
+    result = merge_pr(fresh_repo, 7, "a" * 40, "42", dry_run=True)
+    assert result["dry_run"] is True
+    assert result["merged"] is False
+    assert not any("merge" in a for a in calls)
+
+
+def test_merge_dispatches_followups_after_merge(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    calls = []
+
+    def fake_gh(args, timeout=120):
+        calls.append(args)
+        if args[:2] == ["pr", "view"]:
+            return _GhResult(json.dumps(_pr_fixture()))
+        return _GhResult("ok")
+
+    monkeypatch.setattr(mr, "_gh", fake_gh)
+    result = merge_pr(fresh_repo, 7, "a" * 40, "42")
+    assert result["merged"] is True
+    assert any(a[:2] == ["pr", "merge"] and "--squash" in a for a in calls)
+    assert result["dispatched"]["verification.yml"] == "dispatched"
+    assert result["dispatched"]["dashboard.yml"] == "dispatched"
+
+
+# ---------- dashboard ----------
+
+def test_dashboard_build_escapes_untrusted_data(fresh_repo):
+    store = MemoryStore(fresh_repo).load()
+    store.verified_results["claims"] = [{
+        "id": "C-XSS-1", "title": '<script>alert("x")</script>', "statement": "</script><img src=x onerror=alert(1)>",
+        "status": "FORMALLY_VERIFIED", "assumptions": ["a"], "scope": "test", "evidence": [], "task_id": "T-001",
+        "hypothesis_id": "H-001", "cycle": 1, "updated_at": "2026-12-18T00:00:00+00:00",
+        "reproducibility_hash": "abc", "notes": "n",
+    }]
+    store.research_state["cycle"] = 1
+    store.save()
+    (fresh_repo / "reports" / "cycle-0001.md").write_text("# Research Cycle 0001 - XSS test\n\n- Date (UTC): 2026-12-18T00:00:00+00:00\n\nBody <b>text</b>\n", encoding="utf-8")
+    (fresh_repo / "theories" / "T-001-test.md").write_text("# T-001 - Theory\n\nInsight\n", encoding="utf-8")
+    summary = build_dashboard(fresh_repo)
+    html = (fresh_repo / "dashboard" / "index.html").read_text(encoding="utf-8")
+    data = json.loads((fresh_repo / "dashboard" / "data.json").read_text(encoding="utf-8"))
+    assert summary["claims"] == 1 and summary["reports"] == 1
+    assert "/*__OMEGA_DATA__*/null" not in html
+    assert '<script>alert("x")</script>' not in html
+    assert "</script><img src=x" not in html
+    assert "\\u003cscript\\u003ealert" in html
+    assert "C-XSS-1" in html
+    assert "Research Cycle 0001 - XSS test" in html
+    assert data["claims"][0]["title"] == '<script>alert("x")</script>'
+    assert data["stats"]["verified_count"] == 1
+    assert data["reports"][0]["cycle"] == 1
+    assert data["theories"][0]["title"] == "T-001 - Theory"
+    html_lower = html.lower()
+    assert "<script src" not in html_lower and "http://" not in html_lower.replace("http://www.w3.org", "")  # no external scripts
+
+
+def test_dashboard_requires_placeholder(fresh_repo):
+    (fresh_repo / "dashboard" / "template.html").write_text("<html></html>", encoding="utf-8")
+    with pytest.raises(ValueError):
+        build_dashboard(fresh_repo)

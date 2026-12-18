@@ -1,0 +1,101 @@
+name: research-cycle
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto = next executable task, planning = generate implementation prompts"
+        required: false
+        default: auto
+        type: choice
+        options:
+          - auto
+          - planning
+      task_id:
+        description: "optional task id (auto selects the next pending task)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omega-research-cycle
+  cancel-in-progress: false
+
+jobs:
+  research:
+    name: research (read-only, deterministic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      OMEGA_MODEL_MODE: deterministic
+      PYTHONHASHSEED: "0"
+    steps:
+      - name: Checkout main (read-only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run one research cycle
+        env:
+          OMEGA_MODE: ${{ inputs.mode || 'auto' }}
+          OMEGA_TASK_ID: ${{ inputs.task_id }}
+        run: |
+          args=(--mode "${OMEGA_MODE:-auto}" --dashboard)
+          if [ -n "${OMEGA_TASK_ID}" ]; then args+=(--task-id "${OMEGA_TASK_ID}"); fi
+          python scripts/run_cycle.py "${args[@]}"
+      - name: Package research artefacts
+        run: python scripts/package_artifacts.py --out /tmp/omega-artifacts.tar.gz --run-id "${{ github.run_id }}"
+      - name: Upload research artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-cycle-${{ github.run_id }}
+          path: /tmp/omega-artifacts.tar.gz
+          retention-days: 3
+
+  publish:
+    name: publish (trusted, validates artefact allowlist)
+    needs: research
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download research artefacts
+        uses: actions/download-artifact@v4
+        with:
+          name: research-cycle-${{ github.run_id }}
+          path: /tmp/artifacts
+      - name: Validate and apply artefact archive
+        id: publish
+        env:
+          ARTIFACT: /tmp/artifacts/omega-artifacts.tar.gz
+        run: python scripts/publish_cycle.py --artifact "$ARTIFACT" --root .
+      - name: Commit to research branch and open PR
+        if: steps.publish.outputs.publish == 'applied'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: python scripts/open_research_pr.py --root . --run-id "$RUN_ID"
