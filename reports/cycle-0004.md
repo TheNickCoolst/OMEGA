@@ -1,9 +1,9 @@
 # Research Cycle 0004 - T-004: Effective loop quantum cosmology bounce
 
-- Date (UTC): 2026-12-18T15:14:17+00:00
+- Date (UTC): 2026-12-18T15:22:19+00:00
 - Task: T-004 (priority 4)
 - Status: **completed**
-- Runtime: 0.377 s
+- Runtime: 0.398 s
 - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=299, fallbacks=0
 - Report files: theory theories/T-004-effective-lqc-bounce.md; dashboard data rebuilt separately
 - Next task: T-005 - Spectral dimension of discrete toy geometries (executable); prompt: `prompts/generated/T-005-spectral-dimension-of-discrete-toy-geometries.md`
@@ -24,7 +24,7 @@ Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann e
 | Claim | Status | Scope | Hash |
 | --- | --- | --- | --- |
 | C-LQC-1: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with … | **FORMALLY_VERIFIED** | Theorem about the effective minisuperspace model, not full loop quantum gravity. | `2446ca1bb7e07b97` |
-| C-LQC-2: The effective dust bounce solution is non-singular, symmetric, matches the anal… | **NUMERICALLY_SUPPORTED** | Numerical support for the effective model's dust bounce; no claim about full quantum gravity. | `5a6206940f2b3fda` |
+| C-LQC-2: The effective dust bounce solution is non-singular, symmetric, matches the anal… | **NUMERICALLY_SUPPORTED** | Numerical support for the effective model's dust bounce; no claim about full quantum gravity. | `0837d3fb05aedbfc` |
 
 ### C-LQC-1 - The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density
 
@@ -76,7 +76,7 @@ Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann e
 | critic_numeric_parameters | critic | yes | Bounce in Planck units with rho_c > 0 and dust w=0. The integrator starts exactly at x=1 where dx/dtau=0; DOP853 handles the smooth RHS. Results are dimensionless; rescaling to SI multiplies by rho_c(gamma). |
 | critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |
 
-**Reproducibility hash:** `5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b`
+**Reproducibility hash:** `0837d3fb05aedbfcd46651d2d94867b4327e0162c6257cf9ca876a7b707c322e`
 
 
 ## Critic audit
@@ -124,8 +124,8 @@ Use the deterministic mathematics and verification engine for every result.
 
 ## Optimization profile
 
-- Runtime: 0.317 s; max RSS: 124604 KB
-- Notes: within targets: runtime 0.32s, max RSS 124604 KB
+- Runtime: 0.334 s; max RSS: 124604 KB
+- Notes: within targets: runtime 0.33s, max RSS 124604 KB
 - Suggestions: none
 
 ## Infrastructure check
@@ -145,7 +145,7 @@ Use the deterministic mathematics and verification engine for every result.
 ## Resource usage
 
 - Daily cycles: 4/12 (remaining today: 8)
-- Runtime today: 1.229 s
+- Runtime today: 1.175 s
 - LLM calls/tokens today: 4/1024
 
 ## Reproduction

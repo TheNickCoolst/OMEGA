@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T15:14:24+00:00",
+  "updated_at": "2026-12-18T15:22:26+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -12,7 +12,7 @@
       "cycle": 1,
       "notes": "Formal dimensional theorem. Does not fix dimensionless constants or numerical values of G, hbar, c.",
       "reproducibility_hash": "9fe7fc32ab59915dcf172e262031a5d835c2e651b964fca343742aa35390b40f",
-      "updated_at": "2026-12-18T15:14:13+00:00"
+      "updated_at": "2026-12-18T15:22:14+00:00"
     },
     {
       "id": "H-002",
@@ -23,8 +23,8 @@
       "task_id": "T-002",
       "cycle": 2,
       "notes": "Refuted for monomial dimensionless expressions; a deeper theory with new dimensionless structure is not excluded.",
-      "reproducibility_hash": "48f7db26bffe792037acfcaf7fc485d8d879dc2bfbead7bb54846dc45bc18067",
-      "updated_at": "2026-12-18T15:14:14+00:00"
+      "reproducibility_hash": "5cecd11fb6bcdb40dd78ab54d60d258bd2636545239b2816e9c96deef40f219e",
+      "updated_at": "2026-12-18T15:22:16+00:00"
     },
     {
       "id": "H-003",
@@ -36,7 +36,7 @@
       "cycle": 3,
       "notes": "Formal identities of the leading semiclassical formulas; not a full quantum-gravity derivation.",
       "reproducibility_hash": "299c56ed44fa9d32555b0c6f91cfca4cc06a561e3f17244afcc46440aeef6128",
-      "updated_at": "2026-12-18T15:14:16+00:00"
+      "updated_at": "2026-12-18T15:22:17+00:00"
     },
     {
       "id": "H-004",
@@ -47,8 +47,8 @@
       "task_id": "T-004",
       "cycle": 4,
       "notes": "Effective model result, numerically supported and algebraically checked. Not full LQG.",
-      "reproducibility_hash": "5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b",
-      "updated_at": "2026-12-18T15:14:17+00:00"
+      "reproducibility_hash": "0837d3fb05aedbfcd46651d2d94867b4327e0162c6257cf9ca876a7b707c322e",
+      "updated_at": "2026-12-18T15:22:19+00:00"
     },
     {
       "id": "H-005",
@@ -59,8 +59,8 @@
       "task_id": "T-005",
       "cycle": 5,
       "notes": "Numerical toy-model validation.",
-      "reproducibility_hash": "c4a37d2181a4f3b2f017387bd1bed9d3ccc0551a280432936e6254b07326af86",
-      "updated_at": "2026-12-18T15:14:21+00:00"
+      "reproducibility_hash": "e9c416f7570cd7e7f0e96553813aa8cb456e279b61dd9089e4173484662c2841",
+      "updated_at": "2026-12-18T15:22:22+00:00"
     },
     {
       "id": "H-006",
@@ -71,8 +71,8 @@
       "task_id": "T-005",
       "cycle": 5,
       "notes": "Negative control; finite N=1200.",
-      "reproducibility_hash": "02651a41cb7e61493b48c84c1d4d31e79c22e2d6ced1db9caaa29ec7eb0e89ec",
-      "updated_at": "2026-12-18T15:14:21+00:00"
+      "reproducibility_hash": "6363f895bde62f73f00e8906868955eaf12d7340b972e6caa6ed5d4b8895b8cd",
+      "updated_at": "2026-12-18T15:22:22+00:00"
     },
     {
       "id": "H-007",
@@ -84,7 +84,7 @@
       "cycle": 6,
       "notes": "Formal toy-model result (1+1D Abelian). Not a derivation of the Standard Model gauge group.",
       "reproducibility_hash": "482afb11b17831986301035a0968d7e8ca46ea3deef17e056138dd40a36cc9cc",
-      "updated_at": "2026-12-18T15:14:23+00:00"
+      "updated_at": "2026-12-18T15:22:24+00:00"
     },
     {
       "id": "H-008",
@@ -95,7 +95,7 @@
       "task_id": null,
       "cycle": 0,
       "notes": "Long-term program hypothesis; no derivation in this repository yet. Candidate tests: entanglement first law, holographic toy models, causal set diffusion.",
-      "updated_at": "2026-12-18T15:14:13+00:00"
+      "updated_at": "2026-12-18T15:22:14+00:00"
     },
     {
       "id": "H-009",
@@ -107,7 +107,7 @@
       "cycle": 7,
       "notes": "Algebraic coefficient matching is FORMALLY_VERIFIED in C-JAC-1 under explicit equilibrium assumptions. The physical claim that nature realises these conditions remains HYPOTHESIS; non-equilibrium terms and quantum-gravity corrections are not addressed.",
       "reproducibility_hash": null,
-      "updated_at": "2026-12-18T15:14:24+00:00"
+      "updated_at": "2026-12-18T15:22:26+00:00"
     }
   ]
 }

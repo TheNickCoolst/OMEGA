@@ -8,9 +8,9 @@
   "next_prompt_path": "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
   "last_report": "reports/cycle-0008.md",
-  "state_hash": "edfb142e6a95c23d5720d43266d98d81f4afd05b76a6ff9a0fe0fb34833e86af",
+  "state_hash": "21adacc33a6a6207db0b49299d70e0ba5dcf29f624e946067a1decfda057838a",
   "pending_changes": [],
-  "updated_at": "2026-12-18T15:14:25+00:00",
+  "updated_at": "2026-12-18T15:22:27+00:00",
   "budget_remaining_today": 4,
   "prompts_written": [
     "prompts/generated/T-008-spectral-dimension-of-2d-causal-sets.md",

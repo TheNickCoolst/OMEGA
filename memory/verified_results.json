@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T15:14:24+00:00",
+  "updated_at": "2026-12-18T15:22:26+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -140,7 +140,7 @@
       "task_id": "T-003",
       "hypothesis_id": "H-003",
       "cycle": 3,
-      "updated_at": "2026-12-18T15:14:16+00:00",
+      "updated_at": "2026-12-18T15:22:17+00:00",
       "reproducibility_hash": "299c56ed44fa9d32555b0c6f91cfca4cc06a561e3f17244afcc46440aeef6128",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -222,7 +222,7 @@
       "task_id": "T-003",
       "hypothesis_id": "H-003",
       "cycle": 3,
-      "updated_at": "2026-12-18T15:14:16+00:00",
+      "updated_at": "2026-12-18T15:22:17+00:00",
       "reproducibility_hash": "680840117091b5c8e6bfcc39b33475d636879db85ebfd765128f723a61f07291",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -320,8 +320,8 @@
       "task_id": "T-003",
       "hypothesis_id": "H-003",
       "cycle": 3,
-      "updated_at": "2026-12-18T15:14:16+00:00",
-      "reproducibility_hash": "6daad846f2c3e0caaea4920b5ba29df131ae0d8874bc19f2d1a98252b3bcbaa7",
+      "updated_at": "2026-12-18T15:22:17+00:00",
+      "reproducibility_hash": "e86729d8d601a996df518a3f482078e3b03ab2d5c4540cf0b35b83fb6ddb0984",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -385,8 +385,8 @@
       "task_id": "T-002",
       "hypothesis_id": "H-002",
       "cycle": 2,
-      "updated_at": "2026-12-18T15:14:14+00:00",
-      "reproducibility_hash": "48f7db26bffe792037acfcaf7fc485d8d879dc2bfbead7bb54846dc45bc18067",
+      "updated_at": "2026-12-18T15:22:16+00:00",
+      "reproducibility_hash": "5cecd11fb6bcdb40dd78ab54d60d258bd2636545239b2816e9c96deef40f219e",
       "notes": "engine: refuted by check 'refute_alpha_from_G_hbar_c': Any dimensionless monomial in G, hbar and c equals 1 (invertible dimension matrix, trivial null space). The fine-structure constant alpha = e^2/(4 pi eps_0 hbar c) is dimensionless and measured as 0.0072973525643 +- 1.1e-12 (CODATA 2022), which excludes 1 by 9.025e+11 standard uncertainties. Therefore alpha cannot be expressed as a dimensionless monomial in G, hbar, c alone."
     },
     {
@@ -472,7 +472,7 @@
       "task_id": "T-002",
       "hypothesis_id": "H-002",
       "cycle": 2,
-      "updated_at": "2026-12-18T15:14:14+00:00",
+      "updated_at": "2026-12-18T15:22:16+00:00",
       "reproducibility_hash": "773519fef2d00d4b1caefa16ddff4e41f2e54c50fae1551cc39b3f0f9264813e",
       "notes": "engine: formal proof plus at least one independent check"
     },
@@ -533,7 +533,7 @@
       "task_id": "T-002",
       "hypothesis_id": "H-002",
       "cycle": 2,
-      "updated_at": "2026-12-18T15:14:14+00:00",
+      "updated_at": "2026-12-18T15:22:16+00:00",
       "reproducibility_hash": "781ed8a16a25da90afd7136bd1985b04f65beb5d4775bd24827f5446b8493ba0",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
@@ -622,7 +622,7 @@
       "task_id": "T-006",
       "hypothesis_id": "H-007",
       "cycle": 6,
-      "updated_at": "2026-12-18T15:14:23+00:00",
+      "updated_at": "2026-12-18T15:22:24+00:00",
       "reproducibility_hash": "3a5da3bbc6e650baf4a204b2c52a34f89903fa058d7daca9bb840219e97ede54",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -694,7 +694,7 @@
       "task_id": "T-006",
       "hypothesis_id": "H-007",
       "cycle": 6,
-      "updated_at": "2026-12-18T15:14:23+00:00",
+      "updated_at": "2026-12-18T15:22:24+00:00",
       "reproducibility_hash": "482afb11b17831986301035a0968d7e8ca46ea3deef17e056138dd40a36cc9cc",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -825,7 +825,7 @@
       "task_id": "T-007",
       "hypothesis_id": "H-009",
       "cycle": 7,
-      "updated_at": "2026-12-18T15:14:24+00:00",
+      "updated_at": "2026-12-18T15:22:26+00:00",
       "reproducibility_hash": "0b2c2016bf06dfb82a94a350c0dcb2107080232dba6244aef5cd5d9b77e8dabd",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -955,7 +955,7 @@
       "task_id": "T-004",
       "hypothesis_id": "H-004",
       "cycle": 4,
-      "updated_at": "2026-12-18T15:14:17+00:00",
+      "updated_at": "2026-12-18T15:22:19+00:00",
       "reproducibility_hash": "2446ca1bb7e07b9788cc470bdb07eded57e597a0d6c5f68bdda472649da8df46",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -1059,8 +1059,8 @@
       "task_id": "T-004",
       "hypothesis_id": "H-004",
       "cycle": 4,
-      "updated_at": "2026-12-18T15:14:17+00:00",
-      "reproducibility_hash": "5a6206940f2b3fda62db3e2d1dec3a5ed56e24ded3bdf6693267ef471010d42b",
+      "updated_at": "2026-12-18T15:22:19+00:00",
+      "reproducibility_hash": "0837d3fb05aedbfcd46651d2d94867b4327e0162c6257cf9ca876a7b707c322e",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -1315,7 +1315,7 @@
       "task_id": "T-001",
       "hypothesis_id": "H-001",
       "cycle": 1,
-      "updated_at": "2026-12-18T15:14:13+00:00",
+      "updated_at": "2026-12-18T15:22:14+00:00",
       "reproducibility_hash": "9fe7fc32ab59915dcf172e262031a5d835c2e651b964fca343742aa35390b40f",
       "notes": "engine: formal proof plus at least one independent check"
     },
@@ -1429,7 +1429,7 @@
       "task_id": "T-001",
       "hypothesis_id": "H-001",
       "cycle": 1,
-      "updated_at": "2026-12-18T15:14:13+00:00",
+      "updated_at": "2026-12-18T15:22:14+00:00",
       "reproducibility_hash": "4facf8acf911028badc0612a71bc49192fba99cbfa1c863f5702e2a9a0250989",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -1609,8 +1609,8 @@
       "task_id": "T-001",
       "hypothesis_id": "H-001",
       "cycle": 1,
-      "updated_at": "2026-12-18T15:14:13+00:00",
-      "reproducibility_hash": "fd297692cfc0e986cafdd3512898c7639fada10929222d7d1e25e5bbd3fdb11b",
+      "updated_at": "2026-12-18T15:22:14+00:00",
+      "reproducibility_hash": "0eab19c068902f8a5eb35cc3591bfe5f27f126596b6a82170082bf96110f67b1",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -1890,8 +1890,8 @@
       "task_id": "T-005",
       "hypothesis_id": "H-005",
       "cycle": 5,
-      "updated_at": "2026-12-18T15:14:21+00:00",
-      "reproducibility_hash": "c4a37d2181a4f3b2f017387bd1bed9d3ccc0551a280432936e6254b07326af86",
+      "updated_at": "2026-12-18T15:22:22+00:00",
+      "reproducibility_hash": "e9c416f7570cd7e7f0e96553813aa8cb456e279b61dd9089e4173484662c2841",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -2031,8 +2031,8 @@
       "task_id": "T-005",
       "hypothesis_id": "H-006",
       "cycle": 5,
-      "updated_at": "2026-12-18T15:14:21+00:00",
-      "reproducibility_hash": "02651a41cb7e61493b48c84c1d4d31e79c22e2d6ced1db9caaa29ec7eb0e89ec",
+      "updated_at": "2026-12-18T15:22:22+00:00",
+      "reproducibility_hash": "6363f895bde62f73f00e8906868955eaf12d7340b972e6caa6ed5d4b8895b8cd",
       "notes": "engine: numeric evidence with at least two independent checks"
     }
   ]
