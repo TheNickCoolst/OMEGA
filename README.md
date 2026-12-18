@@ -14,11 +14,13 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-007 executed and verified (16 claims: 9
-  FORMALLY_VERIFIED, 6 NUMERICALLY_SUPPORTED, 1 REFUTED; one planning cycle).
-  T-008..T-012 are proposed with complete implementation prompts in
-  [prompts/generated/](prompts/generated/). See [reports/](reports/) and
-  [memory/verified_results.json](memory/verified_results.json).
+- Research: T-001..T-008 executed and verified (18 claims: 9
+  FORMALLY_VERIFIED, 7 NUMERICALLY_SUPPORTED, 2 REFUTED; two planning cycles).
+  T-008 (spectral dimension of 2D causal sets) is a negative result: simple
+  graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
+  [failures/](failures/). T-009..T-012 are proposed with complete
+  implementation prompts in [prompts/generated/](prompts/generated/). See
+  [reports/](reports/) and [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
   quantized open-weight models (licences and numbers in
   [models/registry.json](models/registry.json)). The deterministic engine is
@@ -132,4 +134,4 @@ notes and the exact status of what was verified on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-008).
+  agent session implements the next generated prompt (currently T-009).

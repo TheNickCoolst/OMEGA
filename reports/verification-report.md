@@ -10,10 +10,10 @@
 | --- | --- |
 | pytest | pass |
 | property-based checks | pass |
-| experiment re-verification | pass (16 claims) |
+| experiment re-verification | pass (18 claims) |
 | workflow validation | pass (7 workflows) |
 | Lean 4 proofs | passed |
-| artifact allowlist | pass |
+| artifact allowlist | skipped |
 
 ## Experiment re-verification (stored memory vs fresh run)
 
@@ -39,6 +39,8 @@ statements or evidence fail even if the status is unchanged.
 | gauge_noether | C-GAUGE-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 6 |
 | gauge_noether | C-GAUGE-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 5 |
 | jacobson_thermo | C-JAC-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 10 |
+| causal_set | C-CAUSAL-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 14 |
+| causal_set | C-CAUSAL-2 | REFUTED | REFUTED | yes | yes | 4 |
 
 ## Workflow validation errors
 
