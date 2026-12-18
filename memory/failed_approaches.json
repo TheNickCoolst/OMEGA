@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T15:50:42+00:00",
+  "updated_at": "2026-12-18T15:29:17+00:00",
   "approaches": [
     {
       "id": "F-001",
@@ -12,17 +12,6 @@
       "status": "REFUTED",
       "cycle": 2,
       "added_at": "2026-12-18T15:29:07+00:00"
-    },
-    {
-      "id": "F-002",
-      "title": "Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets",
-      "claim_id": "C-CAUSAL-2",
-      "description": "Defined spectral dimension from normalised Laplacians of the comparability graph and Hasse cover graph of 2D Minkowski Poisson sprinklings and scanned N=150..1500 (dense) and N=2400 (Lanczos).",
-      "reason": "Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.",
-      "status": "REFUTED",
-      "task_id": "T-008",
-      "cycle": 9,
-      "added_at": "2026-12-18T15:50:42+00:00"
     }
   ]
 }

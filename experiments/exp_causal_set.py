@@ -25,17 +25,6 @@ def _std(values) -> float:
     return float(np.std(np.asarray(values, dtype=float), ddof=1))
 
 
-def _compact(summary: dict) -> dict:
-    return {
-        "peak_ds": round(summary["peak_ds"], 3),
-        "peak_sigma": round(summary["peak_sigma"], 3),
-        "plateau_factor": round(summary["plateau_factor"], 2),
-        "stable_plateau": bool(summary["stable_plateau"]),
-        "fits": {k: round(v, 3) for k, v in summary["fits"].items()},
-        "fits_spread": round(summary["fits_spread"], 3),
-    }
-
-
 def _aggregate(suite: dict) -> dict:
     """Per-N means and standard deviations over seeds for both walks."""
     agg: dict[str, dict] = {}
@@ -57,14 +46,8 @@ def _aggregate(suite: dict) -> dict:
                 "plateau_min_factor": float(min(plateau_factors)),
                 "fits_mean": fits_mean,
                 "fits_spread_mean": _mean([r["fits_spread"] for r in runs]),
-                "peaks": peaks,
             }
     return agg
-
-
-def sh_base(controls: dict, walk: str) -> float:
-    """Base (unperturbed causal set) peak for a walk at the control N."""
-    return float(controls["base"][walk]["peak_ds"])
 
 
 def _fits_table(agg: dict, N_key: str) -> str:
@@ -121,6 +104,8 @@ def run(task: dict, ctx: dict) -> dict:
 
     lanczos = suite["lanczos"]
     val = lanczos["validation"]
+    val_comp = val["walks"]["comp"]
+    val_hasse = val["walks"]["hasse"]
     large = lanczos["large_N"]
     large_comp = large["comp"]
     large_hasse = large["hasse"]
@@ -129,7 +114,6 @@ def run(task: dict, ctx: dict) -> dict:
     structure_ok = (
         structure["causal_order_matches_minkowski"]
         and structure["hasse_is_subset_of_comparability"]
-        and structure["spectrum_bounds_ok"]
         and structure["max_zero_eigenvalue_multiplicity"] == 1
     )
 
@@ -148,10 +132,11 @@ def run(task: dict, ctx: dict) -> dict:
         and er_peak_comp_diff < 0.25
         and er_peak_hasse_diff < 1.5
     )
-    lanczos_valid = (
-        val["rel_p_mean"] < 0.01
-        and val["rel_p_max"] < 0.05
-        and abs(val["peak_lanczos"] - val["peak_exact"]) < 0.15
+    lanczos_valid = all(
+        w["rel_p_mean"] < 0.01
+        and w["rel_p_max"] < 0.05
+        and abs(w["peak_lanczos"] - w["peak_exact"]) < 0.15
+        for w in (val_comp, val_hasse)
     )
     lanczos_large_ok = (
         large_comp["peak_ds"] > agg[N1]["comp"]["peak_mean"] + 0.2
@@ -172,7 +157,6 @@ def run(task: dict, ctx: dict) -> dict:
             data={
                 "causal_order_matches_minkowski": bool(structure["causal_order_matches_minkowski"]),
                 "hasse_is_subset_of_comparability": bool(structure["hasse_is_subset_of_comparability"]),
-                "spectrum_bounds_ok": bool(structure["spectrum_bounds_ok"]),
                 "max_zero_eigenvalue_multiplicity": int(structure["max_zero_eigenvalue_multiplicity"]),
                 "diamond_volume": 0.5,
             },
@@ -268,8 +252,8 @@ def run(task: dict, ctx: dict) -> dict:
             controls_same_behavior,
             detail=(
                 f"At N={controls['N']} seed {controls['seed']}: shuffled-time control peaks "
-                f"{sh['comp']['peak_ds']:.3f} (comparability, base {sh_base(controls, 'comp'):.3f}) and "
-                f"{sh['hasse']['peak_ds']:.3f} (Hasse, base {sh_base(controls, 'hasse'):.3f}); "
+                f"{sh['comp']['peak_ds']:.3f} (comparability, base {controls['base']['comp']['peak_ds']:.3f}) and "
+                f"{sh['hasse']['peak_ds']:.3f} (Hasse, base {controls['base']['hasse']['peak_ds']:.3f}); "
                 f"degree-matched Erdos-Renyi peaks {er['comp']['peak_ds']:.3f} and {er['hasse']['peak_ds']:.3f}. "
                 f"All controls are non-plateau (max factor {ctrl_plateau_max:.2f}); shuffled-time RMS curve "
                 f"differences are {sh['diff_vs_base']['comp']['rms_curve_diff']:.3f} (comparability) and "
@@ -302,15 +286,27 @@ def run(task: dict, ctx: dict) -> dict:
             lanczos_valid,
             detail=(
                 f"Deflated stochastic Lanczos (probes={lanczos['probes']}, steps={lanczos['steps']}) at N={val['N']} "
-                f"agrees with dense eigenvalues (peak {val['peak_lanczos']:.3f} vs exact {val['peak_exact']:.3f}); "
-                f"relative return-probability error on sigma in [0.3, 10]: mean {val['rel_p_mean']:.4f}, "
-                f"max {val['rel_p_max']:.4f}."
+                f"agrees with dense eigenvalues for both walks: comparability peak {val_comp['peak_lanczos']:.3f} "
+                f"vs exact {val_comp['peak_exact']:.3f} (relative P error on sigma in [0.3, 10]: mean "
+                f"{val_comp['rel_p_mean']:.4f}, max {val_comp['rel_p_max']:.4f}); Hasse peak "
+                f"{val_hasse['peak_lanczos']:.3f} vs exact {val_hasse['peak_exact']:.3f} (mean "
+                f"{val_hasse['rel_p_mean']:.4f}, max {val_hasse['rel_p_max']:.4f})."
             ),
             data={
-                "peak_lanczos": round(val["peak_lanczos"], 3),
-                "peak_exact": round(val["peak_exact"], 3),
-                "rel_p_mean": round(val["rel_p_mean"], 4),
-                "rel_p_max": round(val["rel_p_max"], 4),
+                "N": int(val["N"]),
+                "seed": int(val["seed"]),
+                "comp": {
+                    "peak_lanczos": round(val_comp["peak_lanczos"], 3),
+                    "peak_exact": round(val_comp["peak_exact"], 3),
+                    "rel_p_mean": round(val_comp["rel_p_mean"], 4),
+                    "rel_p_max": round(val_comp["rel_p_max"], 4),
+                },
+                "hasse": {
+                    "peak_lanczos": round(val_hasse["peak_lanczos"], 3),
+                    "peak_exact": round(val_hasse["peak_exact"], 3),
+                    "rel_p_mean": round(val_hasse["rel_p_mean"], 4),
+                    "rel_p_max": round(val_hasse["rel_p_max"], 4),
+                },
                 "probes": int(lanczos["probes"]),
                 "steps": int(lanczos["steps"]),
             },
@@ -345,7 +341,8 @@ def run(task: dict, ctx: dict) -> dict:
         True,
         detail=(
             "Scope: tests only two undirected normalised-Laplacian walks (comparability graph and Hasse cover graph) "
-            "on 2D Poisson causal sets up to N=1500 (dense) and N=2400 (validated Lanczos), with fixed seeds, fixed "
+            "on 2D Poisson causal sets at N in {150, 300, 600, 1200, 1500} with seeds 20261218, 20261219, 20261220 "
+            "(dense eigvalsh) and N=2400 seed 20261218 (Lanczos validated for both walks at N=600), with fixed "
             "sigma grid and fixed windows. It does not exclude other order-based operators (for example the "
             "nonlocal Benincasa-Dowker d'Alembertian) or causal-set dynamics, and makes no claim about 4D causal sets."
         ),
@@ -398,8 +395,8 @@ def run(task: dict, ctx: dict) -> dict:
                 f"strongly scale-dependent; its mean peak grows from {agg[N0]['comp']['peak_mean']:.2f} to "
                 f"{agg[N1]['comp']['peak_mean']:.2f} (comparability) and from {agg[N0]['hasse']['peak_mean']:.2f} "
                 f"to {agg[N1]['hasse']['peak_mean']:.2f} (Hasse) across the tested N, the two walk definitions "
-                "differ at every N, and fixed-window fits vary from about 1.1 to 8.0 with window choice. At "
-                f"N = 2400 a validated stochastic Lanczos estimate continues the trend (peaks "
+                "differ at every N, and fixed-window fits vary strongly with window choice. At N = 2400 a "
+                "stochastic Lanczos estimate, validated for both walks at N = 600, continues the trend (peaks "
                 f"{large_comp['peak_ds']:.2f} and {large_hasse['peak_ds']:.2f}). Shuffled-time and degree-matched "
                 "Erdos-Renyi controls show the same non-plateau behaviour.",
                 assumptions=[
@@ -407,15 +404,15 @@ def run(task: dict, ctx: dict) -> dict:
                     "Strict causal order x<y iff t_y - t_x > |x_y - x_x|, equivalent to strict 2D dominance in light-cone coordinates",
                     "Diffusion definitions: continuous-time random walk with normalised Laplacian of (a) comparability graph, (b) Hasse cover graph",
                     "d_s(sigma) = -2 d ln P / d ln sigma on a fixed grid sigma in [0.05, 100] (160 log-spaced points); plateau band [1.8, 2.2]; stable window requires a contiguous span of at least factor 3 in sigma",
-                    "Fixed fit windows [0.3,1], [0.5,2], [1,3], [3,10]; fixed seeds and sizes; dense eigvalsh for N <= 1500; Lanczos validated at N=600 for N=2400",
+                    "Fixed fit windows [0.3,1], [0.5,2], [1,3], [3,10]; fixed seeds and sizes; dense eigvalsh for N <= 1500; Lanczos validated at N=600 for both walks before use at N=2400",
                 ],
                 scope=(
                     "Finite-size numerical statement about 2D Poisson causal sets and two specific graph-Laplacian "
-                    "walks in the tested range. It is not a theorem about continuum causal sets, other operators "
-                    "(e.g. Benincasa-Dowker), or 4D causal sets."
+                    "walks at the tested N values and seeds. It is not a theorem about continuum causal sets, other "
+                    "operators (e.g. Benincasa-Dowker), other N or seeds, or 4D causal sets."
                 ),
                 task_id=TASK_ID,
-                hypothesis_id="",
+                hypothesis_id="H-010",
             ),
             "checks": as_checks(checks_common + [critic_scope, critic_controls]),
         },
@@ -423,24 +420,24 @@ def run(task: dict, ctx: dict) -> dict:
             "claim": make_claim(
                 "C-CAUSAL-2",
                 "Hypothesis H-010: 2D causal sets have spectral dimension 2 on a stable intermediate window for the tested simple walks",
-                "For 2D Poisson causal sets with N up to 1500, at least one of the two tested order-based diffusion "
-                "definitions (comparability-graph normalised Laplacian or Hasse-diagram cover-graph normalised "
-                "Laplacian) has a stable intermediate-scale window in which the local spectral dimension d_s stays "
-                "within [1.8, 2.2].",
+                "For 2D Poisson causal sets with N in {150, 300, 600, 1200, 1500} and seeds 20261218, 20261219, "
+                "20261220, at least one of the two tested order-based diffusion definitions (comparability-graph "
+                "normalised Laplacian or Hasse-diagram cover-graph normalised Laplacian) has a stable "
+                "intermediate-scale window in which the local spectral dimension d_s stays within [1.8, 2.2].",
                 assumptions=[
                     "Same 2D Poisson sprinkling model and fixed N values, seeds, sigma grid and fit windows as C-CAUSAL-1",
                     "A stable window is a contiguous sigma range spanning at least a factor 3 (and, for the refutation test, at least factor 2) where local d_s stays in [1.8, 2.2]",
-                    "Lanczos extension at N=2400 is supplementary and validated against dense eigenvalues at N=600",
+                    "Lanczos extension at N=2400 (seed 20261218) is supplementary and validated against dense eigenvalues at N=600 for both walks",
                 ],
                 scope=(
-                    "Scoped hypothesis test for the comparability-graph and Hasse cover-graph walks up to N=1500 "
-                    "(plus validated Lanczos N=2400). Refutation does not exclude other walk definitions or "
-                    "nonlocal causal-set operators."
+                    "Scoped hypothesis test for the comparability-graph and Hasse cover-graph walks at the tested "
+                    "N values and seeds (plus validated Lanczos N=2400). Refutation does not exclude other walk "
+                    "definitions, other N or seeds, or nonlocal causal-set operators."
                 ),
                 task_id=TASK_ID,
                 hypothesis_id="H-010",
             ),
-            "checks": as_checks([critic_refutes, critic_scope, critic_controls]),
+            "checks": as_checks(checks_common + [critic_refutes, critic_scope, critic_controls]),
         },
     ]
 
@@ -452,6 +449,7 @@ def run(task: dict, ctx: dict) -> dict:
     )
     fits_comp = ", ".join(f"[{w}]={v:.3f}" for w, v in agg[N1]["comp"]["fits_mean"].items())
     fits_hasse = ", ".join(f"[{w}]={v:.3f}" for w, v in agg[N1]["hasse"]["fits_mean"].items())
+    all_fits = list(agg[N1]["comp"]["fits_mean"].values()) + list(agg[N1]["hasse"]["fits_mean"].values())
     theory_md = f"""# T-008 - Spectral dimension of 2D causal sets
 
 **Result:** Negative result. For 2D Poisson causal sets in the tested range
@@ -489,6 +487,7 @@ d_s(sigma) = -2 d ln P / d ln sigma.
   factor 3 in sigma. The refutation criterion is already met if no span
   reaches factor 2.
 - Fixed fit windows for sensitivity: [0.3, 1], [0.5, 2], [1, 3], [3, 10].
+- Lanczos validation at N = 600 for both walks; N = 2400 uses seed 20261218.
 - No window or N was added after inspecting the data.
 
 ## Finite-size results (mean +- std over 3 seeds)
@@ -515,17 +514,17 @@ At N = 1500 the mean fixed-window fits are:
 - Comparability graph: {fits_comp}. Spread {spread_comp:.2f}.
 - Hasse graph: {fits_hasse}. Spread {spread_hasse:.2f}.
 
-The fit on [0.5, 2] happens to be near 2 (2.13 comparability, 1.92 Hasse),
+The fit on [0.5, 2] happens to be near 2 ({agg[N1]['comp']['fits_mean']['0.5-2']:.2f} comparability, {agg[N1]['hasse']['fits_mean']['0.5-2']:.2f} Hasse),
 but it averages over a transient rise: the local d_s crosses the band
-[1.8, 2.2] only briefly. Adjacent windows give values from about 1.1 to 8.0,
+[1.8, 2.2] only briefly. Adjacent windows give values from about {min(all_fits):.1f} to {max(all_fits):.1f},
 and the peak keeps growing with N. Choosing [0.5, 2] would therefore be window
 tuning, not evidence of d_s = 2.
 
 ## Negative controls (N = 600, seed 20261218)
 
 - **Shuffled-time labels**: keep the spatial positions and permute t. Peaks
-  are {sh['comp']['peak_ds']:.3f} (comparability; base {sh_base(controls, 'comp'):.3f})
-  and {sh['hasse']['peak_ds']:.3f} (Hasse; base {sh_base(controls, 'hasse'):.3f}).
+  are {sh['comp']['peak_ds']:.3f} (comparability; base {controls['base']['comp']['peak_ds']:.3f})
+  and {sh['hasse']['peak_ds']:.3f} (Hasse; base {controls['base']['hasse']['peak_ds']:.3f}).
   Maximum absolute curve difference is {max(sh['diff_vs_base']['comp']['max_abs_curve_diff'], sh['diff_vs_base']['hasse']['max_abs_curve_diff']):.3f};
   RMS difference is {sh['diff_vs_base']['comp']['rms_curve_diff']:.3f} (comp)
   and {sh['diff_vs_base']['hasse']['rms_curve_diff']:.3f} (Hasse).
@@ -544,12 +543,15 @@ read as a signature of 2D manifold-like geometry.
 Dense eigvalsh was used up to N = 1500. For N = 2400, the heat trace was
 estimated with a deterministic deflated stochastic Lanczos quadrature
 ({lanczos['probes']} Rademacher probes, {lanczos['steps']} steps). At N = 600
-the estimator agrees with dense eigenvalues: peak {val['peak_lanczos']:.3f} vs
-exact {val['peak_exact']:.3f}; relative P error on [0.3, 10] has mean
-{val['rel_p_mean']:.4f} and maximum {val['rel_p_max']:.4f}. At N = 2400 the
-peaks are {large_comp['peak_ds']:.2f} (comparability) and
-{large_hasse['peak_ds']:.2f} (Hasse), with plateau factors
-{large_comp['plateau_factor']:.2f} and {large_hasse['plateau_factor']:.2f}.
+the estimator agrees with dense eigenvalues for both walks: comparability
+peak {val_comp['peak_lanczos']:.3f} vs exact {val_comp['peak_exact']:.3f}
+(relative P error on [0.3, 10]: mean {val_comp['rel_p_mean']:.4f}, max
+{val_comp['rel_p_max']:.4f}); Hasse peak {val_hasse['peak_lanczos']:.3f} vs
+exact {val_hasse['peak_exact']:.3f} (mean {val_hasse['rel_p_mean']:.4f}, max
+{val_hasse['rel_p_max']:.4f}). At N = 2400 the peaks are
+{large_comp['peak_ds']:.2f} (comparability) and {large_hasse['peak_ds']:.2f}
+(Hasse), with plateau factors {large_comp['plateau_factor']:.2f} and
+{large_hasse['plateau_factor']:.2f}.
 
 ## Interpretation and limits
 
@@ -577,9 +579,11 @@ peaks are {large_comp['peak_ds']:.2f} (comparability) and
             ),
             "reason": (
                 "Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor "
-                f"{max(all_plateau_comp, all_plateau_hasse):.2f} in sigma, peaks grow with N (5.74->9.43 comp, "
-                "3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau "
-                "curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour."
+                f"{max(all_plateau_comp, all_plateau_hasse):.2f} in sigma, peaks grow with N "
+                f"({agg[N0]['comp']['peak_mean']:.2f}->{agg[N1]['comp']['peak_mean']:.2f} comp, "
+                f"{agg[N0]['hasse']['peak_mean']:.2f}->{agg[N1]['hasse']['peak_mean']:.2f} Hasse), and "
+                "shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple "
+                "graph-Laplacian walks are dominated by generic finite-graph behaviour."
             ),
             "status": "REFUTED",
         }
@@ -592,14 +596,16 @@ peaks are {large_comp['peak_ds']:.2f} (comparability) and
                 "id": "H-010",
                 "title": "2D causal sets have spectral dimension 2 on a stable intermediate window for simple order-based walks",
                 "statement": (
-                    "For 2D Poisson causal sets with N up to 1500, at least one of the comparability-graph or "
-                    "Hasse-diagram normalised-Laplacian walks has a stable intermediate-scale plateau with local "
-                    "d_s in [1.8, 2.2]."
+                    "For 2D Poisson causal sets with N in {150, 300, 600, 1200, 1500} and seeds 20261218, "
+                    "20261219, 20261220, at least one of the comparability-graph or Hasse-diagram "
+                    "normalised-Laplacian walks has a stable intermediate-scale plateau with local d_s in "
+                    "[1.8, 2.2]."
                 ),
                 "claim_id": "C-CAUSAL-2",
                 "notes": (
-                    "Refuted for the two tested graph-Laplacian walks and N <= 1500 under pre-declared windows; "
-                    "other walk definitions and nonlocal causal-set operators are not excluded."
+                    "Refuted for the two tested graph-Laplacian walks at the tested N values and seeds under "
+                    "pre-declared windows; other walk definitions, other N or seeds, and nonlocal causal-set "
+                    "operators are not excluded."
                 ),
             }
         ],

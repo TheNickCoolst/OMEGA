@@ -6,7 +6,7 @@ import numpy as np
 from agents.critic import CriticAgent
 from experiments.exp_causal_set import run
 from experiments.registry import EXPERIMENTS
-from mathematics.status import Check, Claim
+from mathematics.status import Check
 from simulations import causal_set as cs
 from verification.engine import VerificationEngine
 
@@ -83,11 +83,17 @@ def test_plateau_metrics_distinguish_plateau_from_crossing():
     res = cs.plateau_metrics(flat, sig)
     assert res["stable_plateau"] is True
     assert res["max_factor"] >= 3.0
+    assert res["max_points"] == len(sig)
     rising = 2.0 * np.log10(sig / sig[0]) + 1.0
     res2 = cs.plateau_metrics(rising, sig)
     assert res2["stable_plateau"] is False
     res3 = cs.plateau_metrics(np.full_like(sig, 4.0), sig)
     assert res3["stable_plateau"] is False
+    single = np.full_like(sig, 5.0)
+    single[10] = 2.0
+    res4 = cs.plateau_metrics(single, sig)
+    assert res4["max_points"] == 1 and res4["max_factor"] == 1.0
+    assert res4["stable_plateau"] is False
 
 
 def test_lanczos_heat_trace_agrees_with_dense_small_graph():
@@ -132,7 +138,9 @@ def test_causal_set_experiment_registered_and_claims_evaluated():
         evaluated.append(claim)
     by_id = {c.id: c for c in evaluated}
     assert by_id["C-CAUSAL-1"].status == "NUMERICALLY_SUPPORTED", by_id["C-CAUSAL-1"].notes
+    assert by_id["C-CAUSAL-1"].hypothesis_id == "H-010"
     assert by_id["C-CAUSAL-2"].status == "REFUTED", by_id["C-CAUSAL-2"].notes
+    assert any(e["kind"] == "numeric" for e in by_id["C-CAUSAL-2"].evidence)
     hyp = out["hypotheses"][0]
     assert hyp["id"] == "H-010" and hyp["claim_id"] == "C-CAUSAL-2"
     assert out["failed_approaches"][0]["id"] == "F-002"

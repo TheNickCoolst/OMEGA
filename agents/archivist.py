@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import traceback
 from pathlib import Path
 
@@ -132,6 +133,20 @@ class ArchivistAgent(BaseAgent):
         store["updated_at"] = now
         return approaches
 
+    def _refresh_open_questions(self, state: dict, ideas: list[str], proposed: list[str]) -> None:
+        """Keep foundational questions and current proposed tasks; drop completed task entries."""
+        completed = {
+            t["id"] for t in self.store.task_queue.get("tasks", []) if t.get("status") == "completed"
+        }
+
+        def _stale(question: str) -> bool:
+            if question.startswith(("Implement and run T-", "Implement T-", "Execute T-")):
+                return True
+            return any(ref in completed for ref in re.findall(r"T-\d{3}", question))
+
+        base = [q for q in (state.get("open_questions") or []) if not _stale(q)]
+        state["open_questions"] = list(dict.fromkeys(base + list(ideas) + list(proposed)))[:12]
+
     def _write_theory(self, ctx: AgentContext, result: dict, claims: list[dict], now: str) -> str | None:
         theory = result.get("theory")
         if not theory:
@@ -223,6 +238,7 @@ class ArchivistAgent(BaseAgent):
         task["claim_ids"] = [c["id"] for c in claims]
         task["summary"] = ", ".join(f"{c['id']}={c['status']}" for c in claims)
         task.pop("last_error", None)
+        self.store.task_queue["updated_at"] = now
 
         budget = Budget(self.store.resource_usage, ctx.config["budget"])
         llm_stats = ctx.llm.stats()
@@ -259,7 +275,7 @@ class ArchivistAgent(BaseAgent):
         )
         ideas = list(result.get("next_ideas", []))
         proposed = [f"Implement and run {t['id']}: {t['title']}" for t in self.store.task_queue.get("tasks", []) if t.get("status") == "proposed"]
-        state["open_questions"] = list(dict.fromkeys((state.get("open_questions") or []) + ideas + proposed))[:12]
+        self._refresh_open_questions(state, ideas, proposed)
         state["next_prompt_path"] = next_prompt_rel
         state["last_discovery_backend"] = discovery.get("backend")
 
@@ -434,6 +450,7 @@ A passed check is not a physical theory. Read assumptions and scope of each clai
         state["cycle"] = ctx.cycle
         state["status"] = "active"
         state["updated_at"] = now
+        self.store.task_queue["updated_at"] = now
         state["last_cycle"] = {
             "cycle": ctx.cycle,
             "task_id": None,
@@ -451,9 +468,7 @@ A passed check is not a physical theory. Read assumptions and scope of each clai
             else "No pending or proposed task: extend the research program"
         )
         state["next_prompt_path"] = primary_prompt
-        state["open_questions"] = list(dict.fromkeys((state.get("open_questions") or []) + [
-            f"Implement {t['id']}: {t['title']}" for t in proposed
-        ]))[:12]
+        self._refresh_open_questions(state, [], [f"Implement {t['id']}: {t['title']}" for t in proposed])
         self.store.checkpoint = build_checkpoint(
             self.store, "planning", None, primary, primary_prompt, report_rel,
             extra={"prompts_written": [p["path"] for p in prompts_written], "runtime_seconds": round(runtime_s, 3), "budget_remaining_today": budget.remaining_today()},

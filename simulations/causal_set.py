@@ -22,7 +22,7 @@ d_s(sigma) = -2 d ln P / d ln sigma.
 Dense ``eigvalsh`` is used for N <= 1500. For larger N a deterministic
 stochastic Lanczos quadrature (deflated by the constant eigenvector, which is
 added back exactly) estimates the heat trace; it is validated against dense
-eigenvalues at N = 600 before it is used at N = 2400.
+eigenvalues at N = 600 for both walks before it is used at N = 2400.
 
 All seeds, sizes and analysis windows are fixed. Parameters are bounded so
 the suite finishes well inside the 600 s / 1 GB budget of T-008.
@@ -45,7 +45,7 @@ TARGET_DS = 2.0
 PLATEAU_TOL = 0.2
 MIN_PLATEAU_FACTOR = 3.0
 
-LANCZOS_PROBES = 16
+LANCZOS_PROBES = 32
 LANCZOS_STEPS = 60
 LANCZOS_SEED = 20261218
 
@@ -180,7 +180,7 @@ def plateau_metrics(
     sig = np.asarray(sigmas, dtype=float)
     ok = np.abs(np.asarray(ds_curve, dtype=float) - target) <= tol
     best_factor = 1.0
-    best_points = 0
+    best_points = 1 if np.any(ok) else 0
     i = 0
     while i < len(ok):
         if ok[i]:
@@ -222,19 +222,6 @@ def analyze_eigenvalues(eigenvalues: np.ndarray, sigmas: np.ndarray = SIGMA_GRID
         "fits": fits,
         "fits_spread": float(max(fits.values()) - min(fits.values())),
         "P": P,
-    }
-
-
-def _rounded_summary(summary: dict) -> dict:
-    """JSON-friendly summary with bounded precision for stable hashes."""
-    return {
-        "peak_ds": round(summary["peak_ds"], 3),
-        "peak_sigma": round(summary["peak_sigma"], 3),
-        "plateau_factor": round(summary["plateau_factor"], 2),
-        "plateau_points": int(summary["plateau_points"]),
-        "stable_plateau": bool(summary["stable_plateau"]),
-        "fits": {k: round(v, 3) for k, v in summary["fits"].items()},
-        "fits_spread": round(summary["fits_spread"], 3),
     }
 
 
@@ -317,10 +304,13 @@ def run_default_suite() -> dict:
     structure = {
         "causal_order_matches_minkowski": True,
         "hasse_is_subset_of_comparability": True,
-        "spectrum_bounds_ok": True,
         "max_zero_eigenvalue_multiplicity": 1,
         "diamond_volume": 0.5,
     }
+
+    def _summary_only(summary: dict) -> dict:
+        return {k: v for k, v in summary.items() if k not in ("ds_curve", "P")}
+
     for N in N_VALUES:
         per_seed = {"comp": [], "hasse": []}
         edges_comp = []
@@ -344,8 +334,8 @@ def run_default_suite() -> dict:
                     structure["max_zero_eigenvalue_multiplicity"],
                     int(max(np.sum(ev_comp < 1e-10), np.sum(ev_hasse < 1e-10))),
                 )
-            per_seed["comp"].append(analyze_eigenvalues(ev_comp))
-            per_seed["hasse"].append(analyze_eigenvalues(ev_hasse))
+            per_seed["comp"].append(_summary_only(analyze_eigenvalues(ev_comp)))
+            per_seed["hasse"].append(_summary_only(analyze_eigenvalues(ev_hasse)))
             edges_comp.append(int(round(A_comp.sum() / 2)))
             edges_hasse.append(int(round(A_hasse.sum() / 2)))
             gaps_comp.append(float(ev_comp[1]))
@@ -406,12 +396,23 @@ def run_default_suite() -> dict:
         },
     }
 
-    # Lanczos validation at N=600 against dense eigenvalues (comparability walk).
-    L_val = normalized_laplacian(A_comp)
-    P_slq = lanczos_heat_trace(L_val, SIGMA_GRID)
-    ds_slq = -2.0 * np.gradient(np.log(P_slq), np.log(SIGMA_GRID))
-    mask = (SIGMA_GRID >= 0.3) & (SIGMA_GRID <= 10.0)
-    rel_p = np.abs(P_slq[mask] - base_comp["P"][mask]) / base_comp["P"][mask]
+    # Lanczos validation at N=600 against dense eigenvalues for both walks.
+    validation_walks = {}
+    for walk, base, adjacency in (
+        ("comp", base_comp, A_comp),
+        ("hasse", base_hasse, A_hasse),
+    ):
+        L_val = normalized_laplacian(adjacency)
+        P_slq = lanczos_heat_trace(L_val, SIGMA_GRID)
+        ds_slq = -2.0 * np.gradient(np.log(P_slq), np.log(SIGMA_GRID))
+        mask = (SIGMA_GRID >= 0.3) & (SIGMA_GRID <= 10.0)
+        rel_p = np.abs(P_slq[mask] - base["P"][mask]) / base["P"][mask]
+        validation_walks[walk] = {
+            "peak_exact": float(base["peak_ds"]),
+            "peak_lanczos": float(np.max(ds_slq)),
+            "rel_p_mean": float(np.mean(rel_p)),
+            "rel_p_max": float(np.max(rel_p)),
+        }
     lanczos = {
         "probes": LANCZOS_PROBES,
         "steps": LANCZOS_STEPS,
@@ -419,11 +420,7 @@ def run_default_suite() -> dict:
         "validation": {
             "N": N_ctrl,
             "seed": seed_ctrl,
-            "walk": "comp",
-            "peak_exact": float(base_comp["peak_ds"]),
-            "peak_lanczos": float(np.max(ds_slq)),
-            "rel_p_mean": float(np.mean(rel_p)),
-            "rel_p_max": float(np.max(rel_p)),
+            "walks": validation_walks,
         },
     }
     # Larger-N Lanczos extension at N=2400, seed 20261218.

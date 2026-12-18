@@ -24,7 +24,7 @@
     {
       "id": "H-010",
       "title": "2D causal sets have spectral dimension 2 on a stable intermediate window for simple order-based walks",
-      "statement": "For 2D Poisson causal sets with N up to 1500, at least one of the comparability-graph or Hasse-diagram normalised-Laplacian walks has a stable intermediate-scale plateau with local d_s in [1.8, 2.2].",
+      "statement": "For 2D Poisson causal sets with N in {150, 300, 600, 1200, 1500} and seeds 20261218, 20261219, 20261220, at least one of the comparability-graph or Hasse-diagram normalised-Laplacian walks has a stable intermediate-scale plateau with local d_s in [1.8, 2.2].",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-008. Needs finite-size scaling over N and seeds, two walk definitions and non-geometric controls."
     }
