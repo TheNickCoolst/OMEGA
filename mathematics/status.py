@@ -45,17 +45,21 @@ def canonical_json(obj: Any) -> str:
 
 
 def stable_for_hash(obj: Any) -> Any:
-    """Canonicalize floats to 12 significant digits for cross-platform hashes.
+    """Canonicalize floats to 6 significant digits for cross-platform hashes.
 
-    Numeric evidence can differ in the last bits across CPUs, BLAS builds or
-    library patch versions. Rounding to 12 significant digits keeps hashes
+    Numeric evidence can differ in the last bits across CPUs, BLAS kernels or
+    library patch versions. Rounding to 6 significant digits keeps hashes
     reproducible across runners while still changing when a result changes
     meaningfully.
     """
     if isinstance(obj, float):
         if math.isnan(obj) or math.isinf(obj):
             return repr(obj)
-        rounded = float(f"{obj:.12g}")
+        # Numerical zeros (e.g. a computed eigenvalue of 1e-16) must not
+        # change the hash across CPUs or BLAS kernels.
+        if abs(obj) < 1e-13:
+            return 0.0
+        rounded = float(f"{obj:.6g}")
         return 0.0 if rounded == 0 else rounded
     if isinstance(obj, dict):
         return {str(k): stable_for_hash(v) for k, v in obj.items()}

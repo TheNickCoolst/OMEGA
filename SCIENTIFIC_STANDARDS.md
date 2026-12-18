@@ -48,8 +48,9 @@ Relevant checks are selected per claim from:
   stability, known literature limits.
 - **Reproducibility**: deterministic seeds, exact tested dependency versions in
   `constraints.txt`, SHA-256 hash over claim statement, assumptions, scope,
-  status and evidence (floating-point evidence values canonicalized to 12
-  significant digits so hashes agree across CPUs and library builds).
+  status and evidence (floating-point evidence values canonicalized to 6
+  significant digits, with magnitudes below 1e-13 snapped to zero, so hashes
+  agree across CPUs and library builds).
   `scripts/verify_all.py` re-runs every experiment and compares both status
   and reproducibility hash against memory.
 

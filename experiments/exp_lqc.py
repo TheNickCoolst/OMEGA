@@ -18,7 +18,10 @@ def _numeric_checks() -> list:
             "numeric_ode_matches_analytic_fine",
             fine["max_relative_error_vs_analytic"] < 1e-6,
             detail=f"max relative error between solve_ivp and x(tau)=(1+9 tau^2/4)^(1/3): {fine['max_relative_error_vs_analytic']:.3e}",
-            data={"fine": fine["max_relative_error_vs_analytic"], "coarse": coarse["max_relative_error_vs_analytic"]},
+            # Adaptive ODE error magnitudes vary slightly across CPU/BLAS builds;
+            # store them at the precision shown in the report so the claim hash
+            # is reproducible across runners.
+            data={"fine": float(f"{fine['max_relative_error_vs_analytic']:.3e}"), "coarse": float(f"{coarse['max_relative_error_vs_analytic']:.3e}")},
         ),
         numeric_check(
             "numeric_tolerance_convergence",
