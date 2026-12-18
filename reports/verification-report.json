@@ -71,8 +71,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "0eab19c068902f8a5eb35cc3591bfe5f27f126596b6a82170082bf96110f67b1",
-        "stored_hash": "0eab19c068902f8a5eb35cc3591bfe5f27f126596b6a82170082bf96110f67b1",
+        "fresh_hash": "3d5a52dc64efacfac8aaf61ae87f9303bbcd0c4a862e34ceb9293cd568edca29",
+        "stored_hash": "3d5a52dc64efacfac8aaf61ae87f9303bbcd0c4a862e34ceb9293cd568edca29",
         "checks": 9,
         "failed_checks": []
       },
@@ -83,8 +83,8 @@
         "stored_status": "REFUTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "5cecd11fb6bcdb40dd78ab54d60d258bd2636545239b2816e9c96deef40f219e",
-        "stored_hash": "5cecd11fb6bcdb40dd78ab54d60d258bd2636545239b2816e9c96deef40f219e",
+        "fresh_hash": "13de3f46359933416b75a875b62c6c1832fdd4d5a92fbdd31fa18c51897da006",
+        "stored_hash": "13de3f46359933416b75a875b62c6c1832fdd4d5a92fbdd31fa18c51897da006",
         "checks": 4,
         "failed_checks": []
       },
@@ -143,8 +143,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "e86729d8d601a996df518a3f482078e3b03ab2d5c4540cf0b35b83fb6ddb0984",
-        "stored_hash": "e86729d8d601a996df518a3f482078e3b03ab2d5c4540cf0b35b83fb6ddb0984",
+        "fresh_hash": "bec899d94cafc3f01b9effe413bcc3f7c40517802fa2c8ca4fa5c39dba838c82",
+        "stored_hash": "bec899d94cafc3f01b9effe413bcc3f7c40517802fa2c8ca4fa5c39dba838c82",
         "checks": 4,
         "failed_checks": []
       },
@@ -167,8 +167,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "0837d3fb05aedbfcd46651d2d94867b4327e0162c6257cf9ca876a7b707c322e",
-        "stored_hash": "0837d3fb05aedbfcd46651d2d94867b4327e0162c6257cf9ca876a7b707c322e",
+        "fresh_hash": "85af3f4192a78f0eb3195aa5aa02fc0f61721b3fd84d30b13f51b07e22823dc0",
+        "stored_hash": "85af3f4192a78f0eb3195aa5aa02fc0f61721b3fd84d30b13f51b07e22823dc0",
         "checks": 8,
         "failed_checks": []
       },
@@ -179,8 +179,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "e9c416f7570cd7e7f0e96553813aa8cb456e279b61dd9089e4173484662c2841",
-        "stored_hash": "e9c416f7570cd7e7f0e96553813aa8cb456e279b61dd9089e4173484662c2841",
+        "fresh_hash": "7f4f711040e27e17e33c328a4799cd05038e874a2598e959188e922ac4642849",
+        "stored_hash": "7f4f711040e27e17e33c328a4799cd05038e874a2598e959188e922ac4642849",
         "checks": 8,
         "failed_checks": []
       },
@@ -191,8 +191,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "6363f895bde62f73f00e8906868955eaf12d7340b972e6caa6ed5d4b8895b8cd",
-        "stored_hash": "6363f895bde62f73f00e8906868955eaf12d7340b972e6caa6ed5d4b8895b8cd",
+        "fresh_hash": "e54c427e65d80a18d2d9d876453058a912ce5b9229c0ab38e515ae60e49b0277",
+        "stored_hash": "e54c427e65d80a18d2d9d876453058a912ce5b9229c0ab38e515ae60e49b0277",
         "checks": 4,
         "failed_checks": []
       },
@@ -262,8 +262,7 @@
   },
   "git_allowlist": {
     "passed": true,
-    "errors": [],
-    "paths": []
+    "skipped": "disabled"
   },
-  "generated_at": "2026-12-18T15:22:58+00:00"
+  "generated_at": "2026-12-18T15:29:40+00:00"
 }

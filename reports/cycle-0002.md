@@ -1,9 +1,9 @@
 # Research Cycle 0002 - T-002: Dismantle the dream: can dimensionless constants come from G, hbar, c alone?
 
-- Date (UTC): 2026-12-18T15:22:16+00:00
+- Date (UTC): 2026-12-18T15:29:07+00:00
 - Task: T-002 (priority 2)
 - Status: **completed**
-- Runtime: 0.245 s
+- Runtime: 0.232 s
 - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=187, fallbacks=0
 - Report files: theory theories/T-002-no-dimensionless-constant-from-g-hbar-c-alone.md; dashboard data rebuilt separately
 - Next task: T-003 - Schwarzschild thermodynamics, Smarr relation and Bekenstein bound (executable); prompt: `prompts/generated/T-003-schwarzschild-thermodynamics-smarr-relation-and.md`
@@ -22,7 +22,7 @@ Test hypothesis H-002: the fine-structure constant alpha is derivable from G, hb
 
 | Claim | Status | Scope | Hash |
 | --- | --- | --- | --- |
-| C-CONST-1: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-l… | **REFUTED** | Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not exclu… | `5cecd11fb6bcdb40` |
+| C-CONST-1: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-l… | **REFUTED** | Refuted for monomial dimensionless expressions in G, hbar, c. A deeper theory with new structure is not exclu… | `13de3f4635993341` |
 | C-CONST-2: The only dimensionless product of G, hbar and c is 1 | **FORMALLY_VERIFIED** | Exact dimensional algebra. | `773519fef2d00d4b` |
 | C-CONST-3: The CODATA value of alpha is not 1 | **NUMERICALLY_SUPPORTED** | Numerical consistency check on published data. | `781ed8a16a25da90` |
 
@@ -45,7 +45,7 @@ Test hypothesis H-002: the fine-structure constant alpha is derivable from G, hb
 | critic_scope_not_a_no_go_theorem | critic | yes | Scope: the refutation applies to the stated hypothesis that alpha is a dimensionless power-law monomial in G, hbar, c alone. It is not a no-go theorem against deriving alpha from a deeper theory with additional fields, … |
 | critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |
 
-**Reproducibility hash:** `5cecd11fb6bcdb40dd78ab54d60d258bd2636545239b2816e9c96deef40f219e`
+**Reproducibility hash:** `13de3f46359933416b75a875b62c6c1832fdd4d5a92fbdd31fa18c51897da006`
 
 ### C-CONST-2 - The only dimensionless product of G, hbar and c is 1
 
@@ -137,8 +137,8 @@ Use the deterministic mathematics and verification engine for every result.
 
 ## Optimization profile
 
-- Runtime: 0.150 s; max RSS: 149364 KB
-- Notes: within targets: runtime 0.15s, max RSS 149364 KB
+- Runtime: 0.162 s; max RSS: 149432 KB
+- Notes: within targets: runtime 0.16s, max RSS 149432 KB
 - Suggestions: none
 
 ## Infrastructure check
@@ -158,7 +158,7 @@ Use the deterministic mathematics and verification engine for every result.
 ## Resource usage
 
 - Daily cycles: 2/12 (remaining today: 10)
-- Runtime today: 0.480 s
+- Runtime today: 0.450 s
 - LLM calls/tokens today: 2/429
 
 ## Reproduction

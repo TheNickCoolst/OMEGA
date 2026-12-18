@@ -1,9 +1,9 @@
 # Research Cycle 0005 - T-005: Spectral dimension of discrete toy geometries
 
-- Date (UTC): 2026-12-18T15:22:22+00:00
+- Date (UTC): 2026-12-18T15:29:13+00:00
 - Task: T-005 (priority 5)
 - Status: **completed**
-- Runtime: 1.540 s
+- Runtime: 1.549 s
 - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=248, fallbacks=0
 - Report files: theory theories/T-005-spectral-dimension-of-discrete-toy-geometries.md; dashboard data rebuilt separately
 - Next task: T-006 - Global Noether current and local U(1) gauge invariance (executable); prompt: `prompts/generated/T-006-global-noether-current-and-local-u-1-gauge-invar.md`
@@ -22,8 +22,8 @@ Validate the heat-kernel spectral dimension estimator on periodic lattices in d=
 
 | Claim | Status | Scope | Hash |
 | --- | --- | --- | --- |
-| C-SD-1: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 with… | **NUMERICALLY_SUPPORTED** | Toy discrete geometry; validates the estimator, not a quantum gravity model. | `e9c416f7570cd7e7` |
-| C-SD-2: An Erdos-Renyi random graph has no stable finite spectral dimension under the s… | **NUMERICALLY_SUPPORTED** | Negative control for non-geometric graphs; finite N=1200. | `6363f895bde62f73` |
+| C-SD-1: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 with… | **NUMERICALLY_SUPPORTED** | Toy discrete geometry; validates the estimator, not a quantum gravity model. | `7f4f711040e27e17` |
+| C-SD-2: An Erdos-Renyi random graph has no stable finite spectral dimension under the s… | **NUMERICALLY_SUPPORTED** | Negative control for non-geometric graphs; finite N=1200. | `e54c427e65d80a18` |
 
 ### C-SD-1 - On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement
 
@@ -48,7 +48,7 @@ Validate the heat-kernel spectral dimension estimator on periodic lattices in d=
 | critic_lattice_scope | critic | yes | Lattice results validate the estimator and show that a stable finite spectral dimension is a geometric signature. They are not evidence for any specific model of quantum gravity and do not derive spacetime. |
 | critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |
 
-**Reproducibility hash:** `e9c416f7570cd7e7f0e96553813aa8cb456e279b61dd9089e4173484662c2841`
+**Reproducibility hash:** `7f4f711040e27e17e33c328a4799cd05038e874a2598e959188e922ac4642849`
 
 ### C-SD-2 - An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator
 
@@ -69,7 +69,7 @@ Validate the heat-kernel spectral dimension estimator on periodic lattices in d=
 | critic_er_scope | critic | yes | Erdos-Renyi graphs have no manifold structure. The absence of a stable spectral dimension is a negative control: the estimator detects geometry, but this does not prove that every non-geometric discrete structure is phy… |
 | critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |
 
-**Reproducibility hash:** `6363f895bde62f73f00e8906868955eaf12d7340b972e6caa6ed5d4b8895b8cd`
+**Reproducibility hash:** `e54c427e65d80a18d2d9d876453058a912ce5b9229c0ab38e515ae60e49b0277`
 
 
 ## Critic audit
@@ -116,8 +116,8 @@ Use the deterministic mathematics and verification engine for every result.
 
 ## Optimization profile
 
-- Runtime: 1.471 s; max RSS: 187640 KB
-- Notes: within targets: runtime 1.47s, max RSS 187640 KB
+- Runtime: 1.466 s; max RSS: 186664 KB
+- Notes: within targets: runtime 1.47s, max RSS 186664 KB
 - Suggestions: none
 
 ## Infrastructure check
@@ -137,7 +137,7 @@ Use the deterministic mathematics and verification engine for every result.
 ## Resource usage
 
 - Daily cycles: 5/12 (remaining today: 7)
-- Runtime today: 2.715 s
+- Runtime today: 2.671 s
 - LLM calls/tokens today: 5/1272
 
 ## Reproduction
