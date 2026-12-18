@@ -92,17 +92,17 @@ def test_planning_cycle_generates_prompts_then_goes_idle(fresh_repo):
     assert summary["status"] == "planning"
     assert summary["cycle"] == 1
     written_ids = [p["id"] for p in summary["prompts_written"]]
-    # T-007 is executable now; proposed tasks are T-008..T-012.
-    assert written_ids == [f"T-{i:03d}" for i in range(8, 13)]
+    # T-008 is executable now; proposed tasks are T-009..T-012.
+    assert written_ids == [f"T-{i:03d}" for i in range(9, 13)]
     for p in summary["prompts_written"]:
         assert (fresh_repo / p["path"]).exists()
         assert "implementation" in (fresh_repo / p["path"]).read_text(encoding="utf-8")
     assert (fresh_repo / "reports" / "cycle-0001.md").exists()
     next_prompt = (fresh_repo / "memory" / "next_prompt.md").read_text(encoding="utf-8")
-    assert "T-008" in next_prompt
+    assert "T-009" in next_prompt
     store = MemoryStore(fresh_repo).load()
     assert store.research_state["cycle"] == 1
-    assert store.research_state["next_task_id"] == "T-008"
+    assert store.research_state["next_task_id"] == "T-009"
     assert store.verified_results["claims"] == []
 
     idle = run_cycle(fresh_repo, mode="planning")

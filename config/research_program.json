@@ -20,6 +20,13 @@
       "statement": "Requiring δQ = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-007. Needs an exact symbolic re-derivation and a critic audit of the non-equilibrium and equation-of-state assumptions."
+    },
+    {
+      "id": "H-010",
+      "title": "2D causal sets have spectral dimension 2 on a stable intermediate window for simple order-based walks",
+      "statement": "For 2D Poisson causal sets with N up to 1500, at least one of the comparability-graph or Hasse-diagram normalised-Laplacian walks has a stable intermediate-scale plateau with local d_s in [1.8, 2.2].",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-008. Needs finite-size scaling over N and seeds, two walk definitions and non-geometric controls."
     }
   ],
   "tasks": [
@@ -358,9 +365,9 @@
       "id": "T-008",
       "title": "Spectral dimension of 2D causal sets",
       "priority": 8,
-      "status": "proposed",
-      "experiment": null,
-      "hypothesis_ids": ["H-005"],
+      "status": "pending",
+      "experiment": "causal_set",
+      "hypothesis_ids": ["H-010"],
       "objective": "Extend T-005 to causal sets. Construct Poisson sprinklings of 2D Minkowski diamonds for several N, define a diffusion process on the causal order, and test whether the spectral dimension approaches 2 in an intermediate scale window.",
       "equations": [
         "Causal order: x < y iff t_y - t_x > |x_y - x_x|",
