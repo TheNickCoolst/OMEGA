@@ -309,8 +309,8 @@
       "id": "T-007",
       "title": "Thermodynamic derivation of the Einstein equations (Jacobson route)",
       "priority": 7,
-      "status": "proposed",
-      "experiment": null,
+      "status": "pending",
+      "experiment": "jacobson_thermo",
       "hypothesis_ids": ["H-009"],
       "objective": "Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.",
       "equations": [

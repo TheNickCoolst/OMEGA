@@ -4,6 +4,7 @@ from __future__ import annotations
 from experiments.exp_black_hole import run as run_black_hole
 from experiments.exp_dimensionless import run as run_dimensionless
 from experiments.exp_gauge import run as run_gauge
+from experiments.exp_jacobson import run as run_jacobson
 from experiments.exp_lqc import run as run_lqc
 from experiments.exp_planck import run as run_planck
 from experiments.exp_spectral import run as run_spectral
@@ -15,6 +16,7 @@ EXPERIMENTS = {
     "lqc_bounce": run_lqc,
     "spectral_dimension": run_spectral,
     "gauge_noether": run_gauge,
+    "jacobson_thermo": run_jacobson,
 }
 
 

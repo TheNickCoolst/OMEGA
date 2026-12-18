@@ -83,7 +83,7 @@ def checks_algebraic() -> list[Check]:
     residuals = symbolic_checks()
     checks = [
         symbolic_check("symbolic_friedmann_at_bounce", residuals["friedmann_at_bounce"], detail="H^2(rho=rho_c) = 0 exactly in the effective Friedmann equation"),
-        exact_check("exact_raychaudhuri", sp.simplify(residuals["raychaudhuri_derivation"]) == 0, detail="a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (1 - 4 rho/rho_c)"),
+        exact_check("exact_raychaudhuri", sp.simplify(residuals["raychaudhuri_derivation"]) == 0, detail="a*a''/a computed from H^2(a) with dust continuity equals (4 pi/3) rho (4 rho/rho_c - 1)"),
         symbolic_check("symbolic_bounce_acceleration", sp.simplify(residuals["bounce_acceleration"] - 4 * sp.pi * rho_c), detail="at rho=rho_c: a''/a = 4 pi rho_c > 0, so the bounce is a minimum of the scale factor"),
         symbolic_check("symbolic_gr_raychaudhuri_limit", residuals["gr_raychaudhuri_limit"] + sp.Rational(4, 3) * sp.pi * rho, detail="for rho_c -> infinity: a''/a -> -(4 pi/3) rho (GR dust deceleration)"),
         symbolic_check("symbolic_acceleration_sign_change", sp.simplify(residuals["raychaudhuri_derivation"]), detail="a''/a = (4 pi/3) rho (4 rho/rho_c - 1): deceleration in GR limit, acceleration near the bounce, zero at rho = rho_c/4"),
