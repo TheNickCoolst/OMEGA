@@ -296,11 +296,11 @@
         "experiment": "envariance",
         "claim_id": "C-ENV-1",
         "fresh_status": "FORMALLY_VERIFIED",
-        "stored_status": null,
+        "stored_status": "FORMALLY_VERIFIED",
         "match": true,
         "hash_match": true,
         "fresh_hash": "ffb291ca86a6effb746e3469381c3c252b3d0ac456b85d5f75765db5f58cc03c",
-        "stored_hash": null,
+        "stored_hash": "ffb291ca86a6effb746e3469381c3c252b3d0ac456b85d5f75765db5f58cc03c",
         "checks": 8,
         "failed_checks": []
       },
@@ -308,11 +308,11 @@
         "experiment": "envariance",
         "claim_id": "C-ENV-2",
         "fresh_status": "FORMALLY_VERIFIED",
-        "stored_status": null,
+        "stored_status": "FORMALLY_VERIFIED",
         "match": true,
         "hash_match": true,
         "fresh_hash": "1b0b7c1084d8835e62be8e840379b1efe7579a8ebaf0a23ac3cb5d4950f7091e",
-        "stored_hash": null,
+        "stored_hash": "1b0b7c1084d8835e62be8e840379b1efe7579a8ebaf0a23ac3cb5d4950f7091e",
         "checks": 6,
         "failed_checks": []
       },
@@ -320,17 +320,17 @@
         "experiment": "envariance",
         "claim_id": "C-ENV-3",
         "fresh_status": "NUMERICALLY_SUPPORTED",
-        "stored_status": null,
+        "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
         "fresh_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
-        "stored_hash": null,
+        "stored_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
         "checks": 9,
         "failed_checks": []
       }
     ],
     "errors": [],
-    "stored_claim_count": 21
+    "stored_claim_count": 24
   },
   "workflows": {
     "passed": true,
@@ -358,7 +358,8 @@
   },
   "git_allowlist": {
     "passed": true,
-    "skipped": "disabled"
+    "errors": [],
+    "paths": []
   },
-  "generated_at": "2026-12-19T11:58:38+00:00"
+  "generated_at": "2026-12-19T12:00:31+00:00"
 }

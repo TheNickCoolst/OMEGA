@@ -13,7 +13,7 @@
 | experiment re-verification | pass (24 claims) |
 | workflow validation | pass (7 workflows) |
 | Lean 4 proofs | passed |
-| artifact allowlist | skipped |
+| artifact allowlist | pass |
 
 ## Experiment re-verification (stored memory vs fresh run)
 
@@ -44,9 +44,9 @@ statements or evidence fail even if the status is unchanged.
 | entanglement | C-ENT-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 | entanglement | C-ENT-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
 | entanglement | C-ENT-3 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 6 |
-| envariance | C-ENV-1 | - | FORMALLY_VERIFIED | yes | yes | 8 |
-| envariance | C-ENV-2 | - | FORMALLY_VERIFIED | yes | yes | 6 |
-| envariance | C-ENV-3 | - | NUMERICALLY_SUPPORTED | yes | yes | 9 |
+| envariance | C-ENV-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 8 |
+| envariance | C-ENV-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 6 |
+| envariance | C-ENV-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 9 |
 
 ## Workflow validation errors
 
