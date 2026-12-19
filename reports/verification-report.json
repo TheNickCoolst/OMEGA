@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "overall_passed": true,
   "failures": [],
   "pytest": {
     "passed": true,
     "returncode": 0,
     "tail": [
-      "........................................................................ [ 65%]",
-      "......................................                                   [100%]"
+      "........................................................................ [ 63%]",
+      "..........................................                               [100%]"
     ],
     "stderr_tail": []
   },
@@ -291,6 +291,42 @@
         "stored_hash": "414bc60cefcdf0374ebf77f43c57ba2151f720e7861ffeaa5727c107512d1bef",
         "checks": 6,
         "failed_checks": []
+      },
+      {
+        "experiment": "envariance",
+        "claim_id": "C-ENV-1",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": null,
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "ffb291ca86a6effb746e3469381c3c252b3d0ac456b85d5f75765db5f58cc03c",
+        "stored_hash": null,
+        "checks": 8,
+        "failed_checks": []
+      },
+      {
+        "experiment": "envariance",
+        "claim_id": "C-ENV-2",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": null,
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "1b0b7c1084d8835e62be8e840379b1efe7579a8ebaf0a23ac3cb5d4950f7091e",
+        "stored_hash": null,
+        "checks": 6,
+        "failed_checks": []
+      },
+      {
+        "experiment": "envariance",
+        "claim_id": "C-ENV-3",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": null,
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
+        "stored_hash": null,
+        "checks": 9,
+        "failed_checks": []
       }
     ],
     "errors": [],
@@ -322,8 +358,7 @@
   },
   "git_allowlist": {
     "passed": true,
-    "errors": [],
-    "paths": []
+    "skipped": "disabled"
   },
-  "generated_at": "2026-12-18T17:08:57+00:00"
+  "generated_at": "2026-12-19T11:58:38+00:00"
 }

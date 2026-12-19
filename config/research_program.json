@@ -34,6 +34,13 @@
       "statement": "For canonical thermal states of finite-dimensional bipartite toy systems with full-rank reduced state, small state perturbations satisfy Delta S_A = Delta <K_A> + O(eps^2) with remainder -S(rho_A'||rho_A) <= 0, and the linear relation fails at finite perturbation amplitude.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-009. Toy quantum system only; no gravity or holography claim."
+    },
+    {
+      "id": "H-012",
+      "title": "Envariance plus additivity and continuity singles out the Born rule as the quantum probability assignment",
+      "statement": "For finite-dimensional quantum measurements, envariant invariance of outcome probabilities (P2), additivity over orthogonal refinements (P1) and continuity in the amplitudes single out p_i = |c_i|^2 as the unique probability assignment.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-010. P1 and P2 are interpretational assumptions, not theorems of unitary quantum mechanics; the algebraic envariance criterion and the conditional rational counting step are formalized in C-ENV-1/C-ENV-2."
     }
   ],
   "tasks": [
@@ -464,9 +471,9 @@
       "id": "T-010",
       "title": "Origin of quantum probabilities: envariance and the Born rule",
       "priority": 10,
-      "status": "proposed",
-      "experiment": null,
-      "hypothesis_ids": ["H-008"],
+      "status": "pending",
+      "experiment": "envariance",
+      "hypothesis_ids": ["H-012"],
       "objective": "Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.",
       "equations": [
         "A state |psi> = sum_i c_i |s_i> |e_i>",

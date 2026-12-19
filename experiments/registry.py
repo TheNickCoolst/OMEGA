@@ -5,6 +5,7 @@ from experiments.exp_black_hole import run as run_black_hole
 from experiments.exp_causal_set import run as run_causal_set
 from experiments.exp_dimensionless import run as run_dimensionless
 from experiments.exp_entanglement import run as run_entanglement
+from experiments.exp_envariance import run as run_envariance
 from experiments.exp_gauge import run as run_gauge
 from experiments.exp_jacobson import run as run_jacobson
 from experiments.exp_lqc import run as run_lqc
@@ -21,6 +22,7 @@ EXPERIMENTS = {
     "jacobson_thermo": run_jacobson,
     "causal_set": run_causal_set,
     "entanglement": run_entanglement,
+    "envariance": run_envariance,
 }
 
 

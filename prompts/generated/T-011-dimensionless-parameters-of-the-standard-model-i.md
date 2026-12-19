@@ -1,6 +1,6 @@
 # OMEGA FOLLOW-UP TASK PROMPT - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin
 
-Generated: 2026-12-18 (UTC) | Target cycle: 13 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-19 (UTC) | Target cycle: 15 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
@@ -10,10 +10,10 @@ T-011 (implementation; priority 11; status proposed)
 This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.
 
 ## Current Research State
-- Completed cycles before this task: 11; planning for cycle 13.
-- Current focus: Implement T-010: Origin of quantum probabilities: envariance and the Born rule.
-- Last cycle: completed (task T-009).
-- Verified claims in memory: 21; failed approaches: 2.
+- Completed cycles before this task: 13; planning for cycle 15.
+- Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.
+- Last cycle: completed (task T-010).
+- Verified claims in memory: 24; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations

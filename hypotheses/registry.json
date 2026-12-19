@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T17:05:43+00:00",
+  "updated_at": "2026-12-19T11:58:43+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -132,6 +132,18 @@
       "notes": "Numerically supported for 2x2 and 2x3 toy systems and six perturbation curves; exact symbolic remainder identity and diagonal 2x2 thermal derivative identity are FORMALLY_VERIFIED in C-ENT-3. No gravity or holography claim; H-008 remains HYPOTHESIS.",
       "reproducibility_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
       "updated_at": "2026-12-18T17:05:43+00:00"
+    },
+    {
+      "id": "H-012",
+      "title": "Envariance plus additivity and continuity singles out the Born rule as the quantum probability assignment",
+      "statement": "For finite-dimensional quantum measurements, envariant invariance of outcome probabilities (P2), additivity over orthogonal refinements (P1) and continuity in the amplitudes single out p_i = |c_i|^2 as the unique probability assignment.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 13,
+      "notes": "Proposed by T-010 and kept HYPOTHESIS: the algebraic envariance criterion is FORMALLY_VERIFIED in C-ENV-1 and the rational counting step conditional on P1/P2 is FORMALLY_VERIFIED in C-ENV-2, but P1, P2, the physical probability interpretation and the continuity extension are interpretational assumptions, not theorems of unitary quantum mechanics.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-19T11:58:43+00:00"
     }
   ]
 }

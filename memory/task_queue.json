@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T17:06:17+00:00",
+  "updated_at": "2026-12-19T11:58:50+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -626,10 +626,10 @@
       "id": "T-010",
       "title": "Origin of quantum probabilities: envariance and the Born rule",
       "priority": 10,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "envariance",
       "hypothesis_ids": [
-        "H-008"
+        "H-012"
       ],
       "objective": "Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.",
       "equations": [
@@ -677,7 +677,16 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-010-origin-of-quantum-probabilities-envariance-and-t.md",
-      "prompt_kind": "implementation"
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-19T11:58:43+00:00",
+      "completed_at": "2026-12-19T11:58:43+00:00",
+      "completed_cycle": 13,
+      "claim_ids": [
+        "C-ENV-1",
+        "C-ENV-2",
+        "C-ENV-3"
+      ],
+      "summary": "C-ENV-1=FORMALLY_VERIFIED, C-ENV-2=FORMALLY_VERIFIED, C-ENV-3=NUMERICALLY_SUPPORTED"
     },
     {
       "id": "T-011",

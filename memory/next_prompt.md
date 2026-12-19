@@ -1,66 +1,58 @@
-# OMEGA FOLLOW-UP TASK PROMPT - T-010: Origin of quantum probabilities: envariance and the Born rule
+# OMEGA FOLLOW-UP TASK PROMPT - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin
 
-Generated: 2026-12-18 (UTC) | Target cycle: 13 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-19 (UTC) | Target cycle: 15 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
-T-010 (implementation; priority 10; status proposed)
+T-011 (implementation; priority 11; status proposed)
 
 ## Scientific Goal
-This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.
+This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.
 
 ## Current Research State
-- Completed cycles before this task: 11; planning for cycle 13.
-- Current focus: Implement T-010: Origin of quantum probabilities: envariance and the Born rule.
-- Last cycle: completed (task T-009).
-- Verified claims in memory: 21; failed approaches: 2.
+- Completed cycles before this task: 13; planning for cycle 15.
+- Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.
+- Last cycle: completed (task T-010).
+- Verified claims in memory: 24; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
-- A state |psi> = sum_i c_i |s_i> |e_i>
-- Unitary swap U_E |e_i> = |e_j>, U_S |s_i> = |s_j>
-- Envariance: U_S |psi> = |psi> up to phase after tracing out the environment
-- Born rule: p_i = |c_i|^2
+- alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3
+- m_e/m_p = 1/1836.152673426(32)
+- alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4
 
 ## Known Results
-- C-GAUGE-1 [FORMALLY_VERIFIED]: The free complex scalar field has a conserved U(1) Noether current on-shell (task T-006, cycle 6)
-- C-GAUGE-2 [FORMALLY_VERIFIED]: Local U(1) phase invariance requires a gauge connection; the minimal gauged scalar Lagrangian is locally invariant (task T-006, cycle 6)
-- C-JAC-1 [FORMALLY_VERIFIED]: Horizon thermodynamics fixes the Einstein coupling 8 pi G / c^4 under stated equilibrium assumptions (task T-007, cycle 7)
-- C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)
-- C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)
-- C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)
-- C-PLANCK-2 [FORMALLY_VERIFIED]: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c) (task T-001, cycle 1)
-- C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)
-- C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)
-- C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)
+- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c (task T-002, cycle 2)
+- C-CONST-2 [FORMALLY_VERIFIED]: The only dimensionless product of G, hbar and c is 1 (task T-002, cycle 2)
+- C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)
 
 ## Failed Approaches
 - F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.
 - F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.
 
 ## Concrete Next Steps
-- Implement finite-dimensional envariance algebra symbolically
-- Check exact swap invariance for equal-amplitude states
-- Identify the minimal extra postulate needed for unequal amplitudes
-- Classify the result as NUMERICALLY_SUPPORTED, HYPOTHESIS or CONJECTURE with reasons
+- Retrieve and record CODATA/PDG values with sources
+- Classify each parameter by type (gauge coupling, mass ratio, mixing angle, phase, cosmological term)
+- For each class list candidate deeper origins (compactification moduli, fixed points, landscape statistics, anthropic selection) as hypotheses
+- Do not present candidate origins as established results
 
 ## Affected Files
-- physics/envariance.py
-- experiments/exp_envariance.py
-- experiments/registry.py
-- tests/test_envariance.py
+- datasets/sm_parameters.json
+- research/sm_parameters.md
+- hypotheses/registry.json
 
 ## Expected Scientific Results
-- A precise map of which parts are algebraic identities and which parts are interpretational assumptions
+- A sourced inventory document
+- REFUTED remains for deriving these numbers from G, hbar, c alone
+- HYPOTHESIS entries for candidate deeper origins
 
 ## Mandatory Verification Methods
-- Exact symbolic checks of the swap symmetry of entangled states with equal coefficients
-- Proof that the symmetry does not extend to unequal coefficients without additional assumptions
-- Critic audit: subjective probability interpretation, decision-theoretic assumptions, circularity risk
+- Source check against Particle Data Group / CODATA; record retrieval date and exact table
+- Dimensional analysis showing each parameter is dimensionless and independent of G, hbar, c
+- Critic audit: no fabricated values, no claim that the list is derived from first principles
 
 ## Abort Criteria
-- The argument silently assumes the Born rule in a swap invariance step
-- No formal distinction between theorem and interpretation can be stated
+- A value cannot be traced to a checked public source; omit it instead of guessing
 - Runtime exceeds 300 seconds
 
 ## Resource Limits
@@ -68,7 +60,8 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.
 
 ## Commit Requirements
-- No claim that the Born rule is derived without assumptions
+- Every value has a source URL and retrieval date
+- Status is HYPOTHESIS unless a derivation is actually proved
 - All tests pass
 
 ## Agent Role Assignments
