@@ -1,7 +1,9 @@
 {
   "date": "2026-12-20",
-  "overall_passed": true,
-  "failures": [],
+  "overall_passed": false,
+  "failures": [
+    "experiment re-verification errors"
+  ],
   "pytest": {
     "passed": true,
     "returncode": 0,
@@ -9,7 +11,12 @@
       "........................................................................ [ 57%]",
       ".....................................................                    [100%]"
     ],
-    "stderr_tail": []
+    "stderr_tail": [
+      "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/pytest_asyncio/plugin.py:299: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.",
+      "The event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"",
+      "",
+      "  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    ]
   },
   "property_checks": {
     "checks": [
@@ -262,8 +269,8 @@
         "fresh_status": "NUMERICALLY_SUPPORTED",
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
-        "hash_match": true,
-        "fresh_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+        "hash_match": false,
+        "fresh_hash": "8490034b5eb819b02749dd09110d3771b01b082a40b62972db37b42362b6fb95",
         "stored_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
         "checks": 6,
         "failed_checks": []
@@ -322,8 +329,8 @@
         "fresh_status": "NUMERICALLY_SUPPORTED",
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
-        "hash_match": true,
-        "fresh_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
+        "hash_match": false,
+        "fresh_hash": "61566cd6d1d4bcffcfaa38bfefc9b02131f9cfd0cc353b732b9ce17da6c04fe9",
         "stored_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
         "checks": 9,
         "failed_checks": []
@@ -358,8 +365,8 @@
         "fresh_status": "NUMERICALLY_SUPPORTED",
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
-        "hash_match": true,
-        "fresh_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+        "hash_match": false,
+        "fresh_hash": "701a19cf058061fd8c14b5c65b2fa907eb90d32a5f9151bf3f119a13f4c745b5",
         "stored_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
         "checks": 7,
         "failed_checks": []
@@ -370,8 +377,8 @@
         "fresh_status": "NUMERICALLY_SUPPORTED",
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
-        "hash_match": true,
-        "fresh_hash": "689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b",
+        "hash_match": false,
+        "fresh_hash": "2df326d8d5683907b777a7d13e3b131d4c45dd37b810631d021844f17caa678d",
         "stored_hash": "689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b",
         "checks": 6,
         "failed_checks": []
@@ -382,8 +389,8 @@
         "fresh_status": "NUMERICALLY_SUPPORTED",
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
-        "hash_match": true,
-        "fresh_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
+        "hash_match": false,
+        "fresh_hash": "aab9187d6669a499b7622dc650a35f1051691ed145053c9b9b15967f25dbb8e9",
         "stored_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
         "checks": 8,
         "failed_checks": []
@@ -394,14 +401,21 @@
         "fresh_status": "NUMERICALLY_SUPPORTED",
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
-        "hash_match": true,
-        "fresh_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
+        "hash_match": false,
+        "fresh_hash": "2a3042a8cf1b642e422b62a3352a32600ca14476edf364971794b88e0be47691",
         "stored_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
         "checks": 6,
         "failed_checks": []
       }
     ],
-    "errors": [],
+    "errors": [
+      "C-ENT-1: stored reproducibility hash daa8ec112d91c9c4... does not match fresh deterministic re-run 8490034b5eb819b0... (statement, assumptions, scope or evidence differs)",
+      "C-ENV-3: stored reproducibility hash eb3fad95bc243faf... does not match fresh deterministic re-run 61566cd6d1d4bcff... (statement, assumptions, scope or evidence differs)",
+      "C-PAGE-1: stored reproducibility hash 55bb1cdfac5b3309... does not match fresh deterministic re-run 701a19cf058061fd... (statement, assumptions, scope or evidence differs)",
+      "C-PAGE-2: stored reproducibility hash 689935c7d32f407a... does not match fresh deterministic re-run 2df326d8d5683907... (statement, assumptions, scope or evidence differs)",
+      "C-PAGE-3: stored reproducibility hash 75bef3dd98f2f270... does not match fresh deterministic re-run aab9187d6669a499... (statement, assumptions, scope or evidence differs)",
+      "C-PAGE-4: stored reproducibility hash c5c7dc577ea4cd75... does not match fresh deterministic re-run 2a3042a8cf1b642e... (statement, assumptions, scope or evidence differs)"
+    ],
     "stored_claim_count": 30
   },
   "workflows": {
@@ -422,7 +436,7 @@
     "toolchain_tested": "Lean 4.37.1 (stable, x86_64-linux)",
     "files": [
       {
-        "path": "/workspace/chats/c1c84f36a327ceec6367ba48/proofs/lean/Omega.lean",
+        "path": "/Users/nick/Desktop/blender-ai/OMEGA/proofs/lean/Omega.lean",
         "passed": true,
         "detail": "compiled"
       }
@@ -433,5 +447,5 @@
     "errors": [],
     "paths": []
   },
-  "generated_at": "2026-12-20T14:18:16+00:00"
+  "generated_at": "2026-12-20T22:33:21+00:00"
 }

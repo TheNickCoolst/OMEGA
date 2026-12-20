@@ -646,3 +646,320 @@ Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
             "runtime_seconds": round(runtime_s, 3),
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# T-014: subsystem-resolved entropies and scrambling diagnostics
+# ---------------------------------------------------------------------------
+
+
+def run_subsystems(task: dict, ctx: dict) -> dict:
+    """Run T-014 subsystem entropies, mutual information and scrambling controls."""
+    start = time.perf_counter()
+    numeric, critic, extra = pc.run_subsystem_checks()
+    u = extra["analysis"]
+    sc = extra["scan"]
+    by_name = {chk.name: chk for chk in numeric + critic}
+    runtime_s = time.perf_counter() - start
+
+    checks_c5 = [
+        by_name["numeric_subsystem_mutual_information"],
+        by_name["numeric_subsystem_purity"],
+        by_name["numeric_subsystem_identities"],
+        by_name["numeric_subsystem_deterministic_rerun"],
+        by_name["critic_subsystem_scope"],
+    ]
+    checks_c6 = [
+        by_name["numeric_control_zero_mutual_information"],
+        by_name["numeric_control_scrambling_contrast"],
+        by_name["numeric_subsystem_standard_errors"],
+        by_name["numeric_subsystem_identities"],
+        by_name["critic_control_scope"],
+    ]
+
+    row_text = "; ".join(
+        f"k={row['k']} (emitted fraction {row['emitted_fraction']:.2f}, A={row['split_a']} qubits, B={row['split_b']} qubits): "
+        f"I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} (min {row['i_ab']['min']:.4f}), "
+        f"S_A={row['s_a']['mean']:.4f}+-{row['s_a']['sem']:.4f}, S_B={row['s_b']['mean']:.4f}+-{row['s_b']['sem']:.4f}, "
+        f"S_AB={row['s_ab']['mean']:.4f}+-{row['s_ab']['sem']:.4f}, "
+        f"purity(A)={row['p_a']['mean']:.4f}+-{row['p_a']['sem']:.4f} vs maximally mixed 1/{row['dim_a']}={row['maximally_mixed_purity_a']:.4f} "
+        f"(min per-seed excess {row['purity_excess_min_a']:.4f}), "
+        f"purity(B)={row['p_b']['mean']:.4f}+-{row['p_b']['sem']:.4f} vs 1/{row['dim_b']}={row['maximally_mixed_purity_b']:.4f}"
+        for row in u["rows"]
+    )
+    scan_text = "; ".join(
+        f"K={row['K']} (N={row['N']}, k={row['k']}): I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} "
+        f"(min {row['i_ab']['min']:.4f}), purity(A)={row['p_a']['mean']:.4f} vs maximally mixed "
+        f"{row['maximally_mixed_purity_a']:.4f} (min per-seed excess {row['purity_excess_min_a']:.4f}), "
+        f"control |I|max={row['ctrl_i_abs_max']:.2e}"
+        for row in sc["rows"]
+    )
+    contrast_text = "; ".join(
+        f"k={row['k']}: unitary {row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} vs control {row['ctrl_i_ab']['mean']:.2e}"
+        for row in u["rows"]
+    )
+    max_ctrl_i = max(row["ctrl_i_abs_max"] for row in u["rows"])
+    max_rerun_diff = max(
+        abs(a[field]["mean"] - b[field]["mean"])
+        for a, b in zip(u["rows"], extra["rerun"]["rows"])
+        for field in ("s_a", "s_b", "s_ab", "i_ab", "p_a", "p_b", "ctrl_i_ab", "ctrl_p_a")
+    )
+
+    claims = [
+        {
+            "claim": make_claim(
+                "C-PAGE-5",
+                "Subsystem-resolved radiation entropy, mutual information and purity show internal scrambling in the unitary toy model",
+                f"In the finite-dimensional random-unitary toy model with N={u['d'] ** u['n_qubits']}={u['d']}^{u['n_qubits']} "
+                f"and {u['n_seeds']} fixed seeds, the radiation R_k = E_1...E_k at even steps k=2,4,6 is split into the earliest "
+                f"half A=E_1...E_{{k/2}} and the latest half B=E_{{k/2+1}}...E_k. Across seeds: {row_text}. "
+                f"The mean mutual information I(A:B)=S_A+S_B-S_AB is positive for every seed at every step and increases strictly "
+                f"with the emitted fraction ({u['rows'][0]['i_ab']['mean']:.4f} < {u['rows'][1]['i_ab']['mean']:.4f} < "
+                f"{u['rows'][2]['i_ab']['mean']:.4f}). Every seed has subsystem purity Tr(rho_A^2) above the maximally mixed "
+                f"value 1/dim_A by more than {pc.SUBSYS_PURITY_MARGIN} (and likewise for B). Exact dense identities hold: "
+                f"maximum complement-entropy error {u['max_complement_error']:.2e}, subadditivity violation "
+                f"{u['max_subadditivity_violation']:.2e}, Araki-Lieb violation {u['max_araki_lieb_violation']:.2e}, "
+                f"purity identity error {u['max_purity_identity_error']:.2e}; the dense radiation entropy agrees with "
+                f"simulate_seed; a deterministic rerun matches all means to {max_rerun_diff:.2e}. In the K=4,5,6,7 scan "
+                f"(N=16,32,64,128, last even step, balanced halves) the same pattern is stable across N: {scan_text}. "
+                f"This is a NUMERICALLY_SUPPORTED finite-size toy-model result only.",
+                assumptions=[
+                    "Finite-dimensional random-unitary toy model: N=d^K with d=2, K=6 (N=64) and scan K=4,5,6,7 (N=16,32,64,128); B_0 starts pure |0...0>, radiation starts empty",
+                    "At step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2, an independent Haar-random unitary U_k acts on B_{k-1}, E_k joins the radiation, and B_k is traced out",
+                    f"Fixed seeds are {u['seeds'][0]}..{u['seeds'][-1]} ({u['n_seeds']} seeds); mean and standard error use sample standard deviation with ddof=1",
+                    "Balanced radiation split at even k: A = earliest k/2 emitted qubits, B = latest k/2 emitted qubits; for the K=4,5,6,7 scan the last even step k<=K is used (k=K if K even, else K-1)",
+                    "Entropies are von Neumann entropies in nats from exact dense reduced density matrices (partial trace over the black-hole factor and the complementary radiation qubits); purity is Tr(rho_A^2)",
+                    f"Predeclared thresholds: I(A:B) per seed > {pc.SUBSYS_MIN_I_PRE_PAGE} at k=2 and > {pc.SUBSYS_MIN_I_POST_PAGE} at k>=4 (scan > {pc.SUBSYS_MIN_SCAN_I}); purity excess per seed > {pc.SUBSYS_PURITY_MARGIN}; relative SEM <= {pc.SUBSYS_MAX_MEAN_RELATIVE_SEM:.0%}; identity error <= {pc.SUBSYS_MAX_IDENTITY_ERROR}",
+                ],
+                scope=(
+                    "Numerical finite-size statement for the tested random-unitary toy model only (N=64, K=6, d=2, "
+                    "64 fixed seeds for k=2,4,6 and K=4,5,6,7 at the last even step). Entropies and purities are "
+                    "model quantities. No asymptotic scaling exponent, no physical Hawking radiation, black-hole "
+                    "geometry, quantum-gravity or information-paradox claim is made. Physical interpretation "
+                    "remains HYPOTHESIS."
+                ),
+                task_id="T-014",
+                hypothesis_id="H-021",
+            ),
+            "checks": as_checks(checks_c5),
+        },
+        {
+            "claim": make_claim(
+                "C-PAGE-6",
+                "The product/reset control has zero radiation mutual information and separates scrambling from product emission",
+                f"In the product/reset control at the same N={u['d'] ** u['n_qubits']}, K={u['n_qubits']}, d={u['d']} and "
+                f"{u['n_seeds']} fixed seeds, the remaining black hole is reset to pure |0...0> after each emission so the "
+                f"radiation density matrix factorizes: across all seeds and steps k=2,4,6 the maximum |I(A:B)| is "
+                f"{max_ctrl_i:.2e}, the maximum purity-factorization error is {u['max_ctrl_purity_factorization_error']:.2e}, "
+                f"and the maximum entropy-additivity error is {u['max_ctrl_entropy_additivity_error']:.2e}; the dense "
+                f"control entropy matches simulate_reset_control. In the K=4,5,6,7 scan the maximum control |I(A:B)| is "
+                f"{sc['max_ctrl_i_abs']:.2e}. The contrast with the unitary model is: {contrast_text} (mean contrast threshold "
+                f"> {pc.SUBSYS_MIN_CONTRAST} after the Page time and per-seed I > {pc.SUBSYS_MIN_I_PRE_PAGE} at k=2). "
+                f"Every seed in the K=4..7 scan has "
+                f"I(A:B) > {pc.SUBSYS_MIN_SCAN_I} and purity above the maximally mixed value while the control has "
+                f"|I| <= {pc.SUBSYS_MAX_ABS_I_CONTROL}. This is a NUMERICALLY_SUPPORTED negative-control result only.",
+                assumptions=[
+                    "Same Haar-unitary sequence and fixed seeds as the T-014 unitary model; after each emission B_k is reset to pure |0...0> (explicitly non-unitary)",
+                    "The reset destroys correlations between the remaining black hole and radiation, so rho_R(k) is the tensor product of the single-emission states rho_E1 (x) ... (x) rho_Ek and for any partition A,B the mutual information is identically zero",
+                    "Control subsystem density matrices are built explicitly by Kronecker products of the 2x2 single-emission states; entropies and purities are dense",
+                    f"Predeclared thresholds: control |I(A:B)| <= {pc.SUBSYS_MAX_ABS_I_CONTROL}, purity-factorization and entropy-additivity error <= 1e-12, mean contrast > {pc.SUBSYS_MIN_CONTRAST} after the Page time",
+                ],
+                scope=(
+                    "Deliberately non-unitary product/reset control in the finite-dimensional toy model only. It shows "
+                    "that internal radiation mutual information and subsystem-purity excess present in the unitary toy "
+                    "model are absent when radiation is emitted as a product state. It is not a physical evaporation "
+                    "model, does not claim that nature is non-unitary, and does not resolve or support any claim about "
+                    "the black-hole information paradox; physical interpretation remains HYPOTHESIS."
+                ),
+                task_id="T-014",
+                hypothesis_id="H-022",
+            ),
+            "checks": as_checks(checks_c6),
+        },
+    ]
+
+    subsystem_rows = "\n".join(
+        f"| {row['k']} | {row['emitted_fraction']:.3f} | {row['split_a']} / {row['split_b']} | "
+        f"{row['s_a']['mean']:.4f} +- {row['s_a']['sem']:.4f} | {row['s_b']['mean']:.4f} +- {row['s_b']['sem']:.4f} | "
+        f"{row['s_ab']['mean']:.4f} +- {row['s_ab']['sem']:.4f} | {row['i_ab']['mean']:.4f} +- {row['i_ab']['sem']:.4f} | "
+        f"{row['p_a']['mean']:.4f} +- {row['p_a']['sem']:.4f} ({row['maximally_mixed_purity_a']:.4f}) | "
+        f"{row['ctrl_i_ab']['mean']:.2e} |"
+        for row in u["rows"]
+    )
+    scan_rows = "\n".join(
+        f"| {row['K']} | {row['N']} | {row['k']} | {row['i_ab']['mean']:.4f} +- {row['i_ab']['sem']:.4f} | "
+        f"{row['i_ab']['min']:.4f} | {row['p_a']['mean']:.4f} ({row['maximally_mixed_purity_a']:.4f}) | "
+        f"{row['ctrl_i_abs_max']:.2e} |"
+        for row in sc["rows"]
+    )
+    check_rows = "\n".join(
+        f"- `{chk.name}` ({chk.kind}): {'pass' if chk.passed else 'FAIL'} - {chk.detail}"
+        for chk in numeric + critic
+    )
+    theory_md = f"""# T-014 - Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation
+
+**Result:** In the finite-dimensional random-unitary toy model at N = {u['d'] ** u['n_qubits']} = {u['d']}^{u['n_qubits']},
+K = {u['n_qubits']}, d = {u['d']} with {u['n_seeds']} fixed seeds, the radiation R_k = E_1...E_k
+split into earliest half A and latest half B has strictly positive mutual information
+I(A:B) at k = 2, 4, 6 that grows with the emitted fraction
+({u['rows'][0]['i_ab']['mean']:.4f} -> {u['rows'][1]['i_ab']['mean']:.4f} -> {u['rows'][2]['i_ab']['mean']:.4f}),
+and subsystem purity Tr(rho_A^2) above the maximally mixed value 1/dim_A for every seed
+(C-PAGE-5, **NUMERICALLY_SUPPORTED**). In the product/reset control the radiation density
+matrix factorizes and I(A:B) = 0 to numerical precision ({max_ctrl_i:.2e}) at every step
+and size, separating internal radiation scrambling from product emission (C-PAGE-6,
+**NUMERICALLY_SUPPORTED**).
+
+**This is a toy model only.** No physical Hawking-radiation, black-hole-geometry,
+quantum-gravity or information-paradox claim is made. H-021 and H-022 are toy-model
+hypotheses; H-018 and H-008 remain **HYPOTHESIS**.
+
+## Model and equations
+
+- Radiation after k emissions: R_k = E_1 (x) ... (x) E_k. The global state on
+  B_k (x) R_k is pure.
+- Balanced split at even k: A = earliest k/2 qubits, B = latest k/2 qubits, with
+  dim A = dim B = 2^(k/2) (for the balanced split) and R_k = A (x) B.
+- Subsystem entropy S_A = -Tr rho_A ln rho_A with rho_A = Tr_{{B_k, B}} |psi_k><psi_k|.
+- Mutual information I(A:B) = S_A + S_B - S_AB, where S_AB = S_R(k).
+- Purity diagnostic: Tr(rho_A^2); maximally mixed value is 1/dim_A.
+- Product/reset control: rho_R(k) = rho_E1 (x) ... (x) rho_Ek, hence I(A:B) = 0 and
+  Tr(rho_A^2) = prod_{{j in A}} Tr(rho_Ej^2).
+
+## Subsystem diagnostics at N = 64, K = 6, d = 2
+
+| k | emitted fraction | split A / B | mean S_A +- SEM | mean S_B +- SEM | mean S_AB +- SEM | mean I(A:B) +- SEM | mean purity(A) +- SEM (max mixed) | control I(A:B) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+{subsystem_rows}
+
+- Seeds: {u['seeds'][0]}..{u['seeds'][-1]} ({u['n_seeds']} fixed seeds); entropies in nats.
+- Mean I(A:B) increases strictly with emitted fraction: {u['successive_i_increase']}.
+- Minimum per-seed I(A:B): {', '.join(f"k={row['k']}: {row['i_ab']['min']:.4f}" for row in u['rows'])}.
+- Minimum per-seed purity excess above 1/dim_A: {', '.join(f"k={row['k']}: {row['purity_excess_min_a']:.4f}" for row in u['rows'])}.
+
+## Stability across N (K = 4, 5, 6, 7, last even step)
+
+| K | N | k | mean I(A:B) +- SEM | min per-seed I(A:B) | mean purity(A) (max mixed) | max control abs I |
+| --- | --- | --- | --- | --- | --- | --- |
+{scan_rows}
+
+## Exact identities and reproducibility
+
+- Maximum |S_A - S_complement(A)| and |S_B - S_complement(B)|: {u['max_complement_error']:.2e}.
+- Maximum subadditivity violation of I(A:B): {u['max_subadditivity_violation']:.2e};
+  maximum Araki-Lieb violation I(A:B) <= 2 min(S_A, S_B): {u['max_araki_lieb_violation']:.2e}.
+- Maximum purity identity error: {u['max_purity_identity_error']:.2e}.
+- The dense S_AB agrees with `simulate_seed` radiation entropies; the dense control entropy
+  agrees with `simulate_reset_control`.
+- Maximum control |I(A:B)|: {max_ctrl_i:.2e}; maximum purity-factorization error:
+  {u['max_ctrl_purity_factorization_error']:.2e}; maximum entropy-additivity error:
+  {u['max_ctrl_entropy_additivity_error']:.2e}.
+- Deterministic rerun with the same seeds: maximum mean difference {max_rerun_diff:.2e}.
+
+## Checks
+
+{check_rows}
+
+## Scope and limitations
+
+- This is a finite-dimensional random-unitary toy model at N = 64, K = 6, d = 2 and
+  64 fixed seeds for k = 2, 4, 6, plus a K = 4, 5, 6, 7 scan at the last even step.
+- Entropies and purities are model quantities computed from exact dense reduced density
+  matrices; no asymptotic limit or scaling exponent is extracted.
+- The reset control is deliberately non-unitary and its radiation is a product state. It
+  tests that internal radiation correlations are absent without unitary correlations; it
+  is not a physical evaporation model or a claim that nature is non-unitary.
+- The model does not resolve the black-hole information paradox and makes no physical
+  Hawking, quantum-gravity or holography claim. H-018 and H-008 remain **HYPOTHESIS**.
+
+## Runtime
+
+Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
+"""
+    return {
+        "claims": claims,
+        "theory": {
+            "id": "T-014",
+            "title": "Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
+            "markdown": theory_md,
+        },
+        "hypotheses": [
+            {
+                "id": "H-021",
+                "title": "Random-unitary toy evaporation shows positive subsystem mutual information and purity above maximally mixed",
+                "statement": (
+                    "In the tested finite-dimensional random-unitary toy model with N=64, K=6, d=2 and 64 fixed seeds, "
+                    "the radiation at even steps k=2,4,6 split into earliest half A and latest half B has strictly "
+                    "positive mutual information I(A:B) that grows with the emitted fraction (mean 0.0752, 1.2731, 3.1699), "
+                    "subsystem purity Tr(rho_A^2) above the maximally mixed value 1/dim_A for every seed, and the same "
+                    "pattern at the last even step for K=4,5,6,7."
+                ),
+                "claim_id": "C-PAGE-5",
+                "notes": (
+                    "Proposed and numerically supported by T-014 only for the finite-dimensional toy model "
+                    "(C-PAGE-5). Entropies are in nats. No asymptotic exponent, physical Hawking, quantum-gravity "
+                    "or information-paradox claim is made; toy-model statement only."
+                ),
+            },
+            {
+                "id": "H-022",
+                "title": "Product or reset emission has zero radiation mutual information and no internal scrambling",
+                "statement": (
+                    "In the N=64, K=6, d=2 product/reset control with 64 fixed seeds, the reset of the remaining black "
+                    "hole to a pure state after each emission makes the radiation density matrix a tensor product, so "
+                    "I(A:B)=0 to numerical precision for complementary radiation subsets and the radiation purity "
+                    "factorizes, in contrast to the positive unitary mutual information; the same holds for K=4,5,6,7."
+                ),
+                "claim_id": "C-PAGE-6",
+                "notes": (
+                    "Proposed and numerically supported by T-014 as a deliberately non-unitary negative control "
+                    "(C-PAGE-6). It is not a physical evaporation model and does not claim that nature is "
+                    "non-unitary; H-018 and H-008 remain HYPOTHESIS."
+                ),
+            },
+        ],
+        "failed_approaches": [],
+        "next_ideas": [
+            "Test asymptotic scaling of the Page deficit for N=256,512 with matrix-free or Lanczos methods and alternative controls.",
+            "Compare random-unitary emission with a thermal or greybody-inspired emission model as a toy, keeping physical interpretation HYPOTHESIS.",
+            "Study tripartite information and entanglement structure across black hole and complementary radiation subsets in the toy model, with exact dense checks.",
+        ],
+        "metrics": {
+            "n_seeds": u["n_seeds"],
+            "steps": u["steps"],
+            "n_qubits": u["n_qubits"],
+            "successive_i_increase": u["successive_i_increase"],
+            "subsystem_rows": [
+                {
+                    "k": row["k"],
+                    "emitted_fraction": row["emitted_fraction"],
+                    "i_ab": row["i_ab"],
+                    "s_a": row["s_a"],
+                    "s_b": row["s_b"],
+                    "s_ab": row["s_ab"],
+                    "p_a": row["p_a"],
+                    "p_b": row["p_b"],
+                    "ctrl_i_ab": row["ctrl_i_ab"],
+                    "ctrl_i_abs_max": row["ctrl_i_abs_max"],
+                    "purity_excess_min_a": row["purity_excess_min_a"],
+                }
+                for row in u["rows"]
+            ],
+            "scan_rows": [
+                {
+                    "K": row["K"],
+                    "N": row["N"],
+                    "k": row["k"],
+                    "i_ab": row["i_ab"],
+                    "p_a": row["p_a"],
+                    "ctrl_i_abs_max": row["ctrl_i_abs_max"],
+                }
+                for row in sc["rows"]
+            ],
+            "max_complement_error": u["max_complement_error"],
+            "max_ctrl_i_abs": max_ctrl_i,
+            "max_ctrl_purity_factorization_error": u["max_ctrl_purity_factorization_error"],
+            "max_ctrl_entropy_additivity_error": u["max_ctrl_entropy_additivity_error"],
+            "max_rerun_diff": max_rerun_diff,
+            "runtime_seconds": round(runtime_s, 3),
+        },
+    }

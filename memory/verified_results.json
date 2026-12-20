@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T14:15:10+00:00",
+  "updated_at": "2026-12-20T22:44:17+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -2857,6 +2857,569 @@
       "cycle": 17,
       "updated_at": "2026-12-20T14:15:10+00:00",
       "reproducibility_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-5",
+      "title": "Subsystem-resolved radiation entropy, mutual information and purity show internal scrambling in the unitary toy model",
+      "statement": "In the finite-dimensional random-unitary toy model with N=64=2^6 and 64 fixed seeds, the radiation R_k = E_1...E_k at even steps k=2,4,6 is split into the earliest half A=E_1...E_{k/2} and the latest half B=E_{k/2+1}...E_k. Across seeds: k=2 (emitted fraction 0.33, A=1 qubits, B=1 qubits): I(A:B)=0.0752+-0.0038 (min 0.0186), S_A=0.6703+-0.0025, S_B=0.6684+-0.0021, S_AB=1.2635+-0.0051, purity(A)=0.5225+-0.0024 vs maximally mixed 1/2=0.5000 (min per-seed excess 0.0012), purity(B)=0.5245+-0.0020 vs 1/2=0.5000; k=4 (emitted fraction 0.67, A=2 qubits, B=2 qubits): I(A:B)=1.2731+-0.0084 (min 1.0520), S_A=1.2635+-0.0051, S_B=1.2705+-0.0053, S_AB=1.2609+-0.0057, purity(A)=0.3103+-0.0027 vs maximally mixed 1/4=0.2500 (min per-seed excess 0.0229), purity(B)=0.3074+-0.0028 vs 1/4=0.2500; k=6 (emitted fraction 1.00, A=3 qubits, B=3 qubits): I(A:B)=3.1699+-0.0144 (min 2.9238), S_A=1.5850+-0.0072, S_B=1.5850+-0.0072, S_AB=0.0000+-0.0000, purity(A)=0.2466+-0.0022 vs maximally mixed 1/8=0.1250 (min per-seed excess 0.0894), purity(B)=0.2466+-0.0022 vs 1/8=0.1250. The mean mutual information I(A:B)=S_A+S_B-S_AB is positive for every seed at every step and increases strictly with the emitted fraction (0.0752 < 1.2731 < 3.1699). Every seed has subsystem purity Tr(rho_A^2) above the maximally mixed value 1/dim_A by more than 0.0001 (and likewise for B). Exact dense identities hold: maximum complement-entropy error 6.66e-16, subadditivity violation 0.00e+00, Araki-Lieb violation 0.00e+00, purity identity error 5.55e-16; the dense radiation entropy agrees with simulate_seed; a deterministic rerun matches all means to 0.00e+00. In the K=4,5,6,7 scan (N=16,32,64,128, last even step, balanced halves) the same pattern is stable across N: K=4 (N=16, k=4): I(A:B)=1.8095+-0.0306 (min 0.9586), purity(A)=0.4826 vs maximally mixed 0.2500 (min per-seed excess 0.1073), control |I|max=8.88e-16; K=5 (N=32, k=4): I(A:B)=1.6616+-0.0141 (min 1.3003), purity(A)=0.3602 vs maximally mixed 0.2500 (min per-seed excess 0.0628), control |I|max=1.33e-15; K=6 (N=64, k=6): I(A:B)=3.1699+-0.0144 (min 2.9238), purity(A)=0.2466 vs maximally mixed 0.1250 (min per-seed excess 0.0894), control |I|max=1.33e-15; K=7 (N=128, k=6): I(A:B)=2.9788+-0.0082 (min 2.8305), purity(A)=0.1879 vs maximally mixed 0.1250 (min per-seed excess 0.0432), control |I|max=1.33e-15. This is a NUMERICALLY_SUPPORTED finite-size toy-model result only.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite-dimensional random-unitary toy model: N=d^K with d=2, K=6 (N=64) and scan K=4,5,6,7 (N=16,32,64,128); B_0 starts pure |0...0>, radiation starts empty",
+        "At step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2, an independent Haar-random unitary U_k acts on B_{k-1}, E_k joins the radiation, and B_k is traced out",
+        "Fixed seeds are 20261220..20261283 (64 seeds); mean and standard error use sample standard deviation with ddof=1",
+        "Balanced radiation split at even k: A = earliest k/2 emitted qubits, B = latest k/2 emitted qubits; for the K=4,5,6,7 scan the last even step k<=K is used (k=K if K even, else K-1)",
+        "Entropies are von Neumann entropies in nats from exact dense reduced density matrices (partial trace over the black-hole factor and the complementary radiation qubits); purity is Tr(rho_A^2)",
+        "Predeclared thresholds: I(A:B) per seed > 0.001 at k=2 and > 0.5 at k>=4 (scan > 0.5); purity excess per seed > 0.0001; relative SEM <= 10%; identity error <= 1e-10"
+      ],
+      "scope": "Numerical finite-size statement for the tested random-unitary toy model only (N=64, K=6, d=2, 64 fixed seeds for k=2,4,6 and K=4,5,6,7 at the last even step). Entropies and purities are model quantities. No asymptotic scaling exponent, no physical Hawking radiation, black-hole geometry, quantum-gravity or information-paradox claim is made. Physical interpretation remains HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_subsystem_mutual_information",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Unitary random-unitary model at N=64, K=6, d=2 with 64 fixed seeds and balanced radiation splits A=earliest half, B=latest half: k=2 (emitted fraction 0.33, A=1 qubits, B=1 qubits): S_A=0.6703+-0.0025, S_B=0.6684+-0.0021, S_AB=1.2635+-0.0051, I(A:B)=0.0752+-0.0038 (min 0.0186), purity(A)=0.5225+-0.0024 (maximally mixed 0.5000, min excess 0.0012); k=4 (emitted fraction 0.67, A=2 qubits, B=2 qubits): S_A=1.2635+-0.0051, S_B=1.2705+-0.0053, S_AB=1.2609+-0.0057, I(A:B)=1.2731+-0.0084 (min 1.0520), purity(A)=0.3103+-0.0027 (maximally mixed 0.2500, min excess 0.0229); k=6 (emitted fraction 1.00, A=3 qubits, B=3 qubits): S_A=1.5850+-0.0072, S_B=1.5850+-0.0072, S_AB=0.0000+-0.0000, I(A:B)=3.1699+-0.0144 (min 2.9238), purity(A)=0.2466+-0.0022 (maximally mixed 0.1250, min excess 0.0894). Mean I(A:B) increases strictly with emitted fraction (successive_i_increase=True); every seed is positive at all steps (threshold per seed > 0.001 at k=2 and > 0.5 at k>=4); relative SEM <= 10%.",
+          "data": {
+            "rows": [
+              {
+                "k": 2,
+                "emitted_fraction": 0.3333333333333333,
+                "i_ab": {
+                  "mean": 0.07522027535475262,
+                  "sem": 0.003831200925630685,
+                  "min": 0.01855340145952855,
+                  "max": 0.1461881060262764,
+                  "relative_sem": 0.05093308828719435
+                },
+                "s_a": {
+                  "mean": 0.6703452753137582,
+                  "sem": 0.0024875829315212034,
+                  "min": 0.6175692190742768,
+                  "max": 0.691939465541614,
+                  "relative_sem": 0.0037108979851567967
+                },
+                "s_b": {
+                  "mean": 0.6683810166163868,
+                  "sem": 0.0020766699587876783,
+                  "min": 0.6094788683785284,
+                  "max": 0.6922161423154121,
+                  "relative_sem": 0.0031070151712276565
+                },
+                "s_ab": {
+                  "mean": 1.2635060165753924,
+                  "sem": 0.005137445061279225,
+                  "min": 1.152349227190244,
+                  "max": 1.3390596377900252,
+                  "relative_sem": 0.00406602342520201
+                }
+              },
+              {
+                "k": 4,
+                "emitted_fraction": 0.6666666666666666,
+                "i_ab": {
+                  "mean": 1.273107911840762,
+                  "sem": 0.008426902084535821,
+                  "min": 1.0520007706609273,
+                  "max": 1.3974163262585328,
+                  "relative_sem": 0.006619157736873638
+                },
+                "s_a": {
+                  "mean": 1.2635060165753924,
+                  "sem": 0.0051374450612792265,
+                  "min": 1.152349227190244,
+                  "max": 1.3390596377900252,
+                  "relative_sem": 0.004066023425202012
+                },
+                "s_b": {
+                  "mean": 1.2705224141464362,
+                  "sem": 0.00532842539071256,
+                  "min": 1.1265934652141505,
+                  "max": 1.3311626755614645,
+                  "relative_sem": 0.004193885390280429
+                },
+                "s_ab": {
+                  "mean": 1.2609205188810666,
+                  "sem": 0.005739297492575572,
+                  "min": 1.1054251707327925,
+                  "max": 1.3476468749629138,
+                  "relative_sem": 0.004551672692001706
+                }
+              },
+              {
+                "k": 6,
+                "emitted_fraction": 1.0,
+                "i_ab": {
+                  "mean": 3.169940629568686,
+                  "sem": 0.014375319947831273,
+                  "min": 2.923786321210293,
+                  "max": 3.4442528236162575,
+                  "relative_sem": 0.004534886178542477
+                },
+                "s_a": {
+                  "mean": 1.5849703147843441,
+                  "sem": 0.007187659973915631,
+                  "min": 1.4618931606051473,
+                  "max": 1.7221264118081296,
+                  "relative_sem": 0.004534886178542471
+                },
+                "s_b": {
+                  "mean": 1.5849703147843441,
+                  "sem": 0.007187659973915636,
+                  "min": 1.4618931606051473,
+                  "max": 1.72212641180813,
+                  "relative_sem": 0.004534886178542474
+                },
+                "s_ab": {
+                  "mean": 2.265548859625707e-15,
+                  "sem": 2.7167666091694864e-17,
+                  "min": 1.8873791418627645e-15,
+                  "max": 2.997602166487918e-15,
+                  "relative_sem": 0.01199164872400203
+                }
+              }
+            ],
+            "successive_i_increase": true,
+            "n_seeds": 64
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_subsystem_purity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Subsystem purity Tr(rho_A^2) exceeds the maximally mixed value 1/dim_A for every seed at every step (margin > 0.0001): k=2: mean purity(A)=0.5225+-0.0024 vs 1/2=0.5000 (min per-seed excess 0.0012), mean purity(B)=0.5245+-0.0020 vs 1/2=0.5000 (min excess 0.0009); k=4: mean purity(A)=0.3103+-0.0027 vs 1/4=0.2500 (min per-seed excess 0.0229), mean purity(B)=0.3074+-0.0028 vs 1/4=0.2500 (min excess 0.0259); k=6: mean purity(A)=0.2466+-0.0022 vs 1/8=0.1250 (min per-seed excess 0.0894), mean purity(B)=0.2466+-0.0022 vs 1/8=0.1250 (min excess 0.0894). Maximum purity identity error 5.55e-16 and purity-bound violation 0.00e+00.",
+          "data": {
+            "rows": [
+              {
+                "k": 2,
+                "p_a": {
+                  "mean": 0.5224964868093938,
+                  "sem": 0.0024315602778715354,
+                  "min": 0.5012072287481287,
+                  "max": 0.5736538487813441,
+                  "relative_sem": 0.004653735171923876
+                },
+                "p_b": {
+                  "mean": 0.5244692907549902,
+                  "sem": 0.002029406611492824,
+                  "min": 0.5009307492645729,
+                  "max": 0.5813074326815241,
+                  "relative_sem": 0.003869447930061699
+                },
+                "dim_a": 2,
+                "dim_b": 2,
+                "purity_excess_min_a": 0.0012072287481287303,
+                "purity_excess_min_b": 0.0009307492645729276
+              },
+              {
+                "k": 4,
+                "p_a": {
+                  "mean": 0.31029173004320265,
+                  "sem": 0.002653037505479048,
+                  "min": 0.27293691259109903,
+                  "max": 0.36252701751770117,
+                  "relative_sem": 0.008550139267680964
+                },
+                "p_b": {
+                  "mean": 0.30738092297651,
+                  "sem": 0.002755341740860646,
+                  "min": 0.2759246039156263,
+                  "max": 0.3787775335379749,
+                  "relative_sem": 0.0089639321600684
+                },
+                "dim_a": 4,
+                "dim_b": 4,
+                "purity_excess_min_a": 0.022936912591099035,
+                "purity_excess_min_b": 0.025924603915626288
+              },
+              {
+                "k": 6,
+                "p_a": {
+                  "mean": 0.24658053387306483,
+                  "sem": 0.0022088075309906773,
+                  "min": 0.21442766643403602,
+                  "max": 0.29091428946327724,
+                  "relative_sem": 0.008957753056564195
+                },
+                "p_b": {
+                  "mean": 0.24658053387306483,
+                  "sem": 0.002208807530990677,
+                  "min": 0.21442766643403605,
+                  "max": 0.29091428946327724,
+                  "relative_sem": 0.008957753056564193
+                },
+                "dim_a": 8,
+                "dim_b": 8,
+                "purity_excess_min_a": 0.08942766643403602,
+                "purity_excess_min_b": 0.08942766643403605
+              }
+            ],
+            "max_purity_identity_error": 5.551115123125783e-16,
+            "max_purity_bound_violation": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_subsystem_identities",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Exact identities checked with dense reduced density matrices: maximum |S_A - S_complement(A)| and |S_B - S_complement(B)| = 6.66e-16 (threshold 1e-10); maximum subadditivity violation of I(A:B) = 0.00e+00; maximum Araki-Lieb violation I(A:B) <= 2 min(S_A,S_B) = 0.00e+00; maximum difference between the S_AB from the subsystem routine and the dense radiation entropy of simulate_seed = 4.44e-16 (and 4.44e-16 in the K=4..7 scan); maximum complement-identity error in the scan = 8.88e-16. Cross-check against simulate_reset_control: 0.00e+00 and 0.00e+00.",
+          "data": {
+            "max_complement_error": 6.661338147750939e-16,
+            "scan_max_complement_error": 8.881784197001252e-16,
+            "max_subadditivity_violation": 0.0,
+            "max_araki_lieb_violation": 0.0,
+            "dense_model_error": 4.440892098500626e-16,
+            "scan_dense_model_error": 4.4408920985006183e-16,
+            "dense_control_error": 0.0,
+            "scan_dense_control_error": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_subsystem_deterministic_rerun",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "A second deterministic run with the same 64 seeds reproduces all subsystem mean values (I(A:B), S_A, S_B, S_AB, purity(A), purity(B)) and control means to maximum difference 0.00e+00 (threshold 1e-12).",
+          "data": {
+            "max_rerun_diff": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_subsystem_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Subsystem diagnostics are computed only in the finite-dimensional random-unitary toy model (N=64, K=6, d=2, 64 fixed seeds, balanced earliest/latest radiation splits at even steps k=2,4,6, plus the last even step for K=4,5,6,7). Entropies are in nats and computed from exact dense reduced density matrices. No asymptotic limit, no physical Hawking radiation, geometry, quantum-gravity or information-paradox claim is made; any physical interpretation remains HYPOTHESIS.",
+          "data": {
+            "n_qubits": 6,
+            "steps": [
+              2,
+              4,
+              6
+            ],
+            "scan_k": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "n_seeds": 64
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-014",
+      "hypothesis_id": "H-021",
+      "cycle": 18,
+      "updated_at": "2026-12-20T22:44:17+00:00",
+      "reproducibility_hash": "a7baa5b5c92e0ec89ca4ddf8ca61dccc1a6621e6ebf2910eff79be278dbf658d",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-6",
+      "title": "The product/reset control has zero radiation mutual information and separates scrambling from product emission",
+      "statement": "In the product/reset control at the same N=64, K=6, d=2 and 64 fixed seeds, the remaining black hole is reset to pure |0...0> after each emission so the radiation density matrix factorizes: across all seeds and steps k=2,4,6 the maximum |I(A:B)| is 1.33e-15, the maximum purity-factorization error is 2.22e-16, and the maximum entropy-additivity error is 1.05e-15; the dense control entropy matches simulate_reset_control. In the K=4,5,6,7 scan the maximum control |I(A:B)| is 1.33e-15. The contrast with the unitary model is: k=2: unitary 0.0752+-0.0038 vs control 4.86e-17; k=4: unitary 1.2731+-0.0084 vs control -4.16e-17; k=6: unitary 3.1699+-0.0144 vs control 4.86e-16 (mean contrast threshold > 0.5 after the Page time and per-seed I > 0.001 at k=2). Every seed in the K=4..7 scan has I(A:B) > 0.5 and purity above the maximally mixed value while the control has |I| <= 1e-12. This is a NUMERICALLY_SUPPORTED negative-control result only.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Same Haar-unitary sequence and fixed seeds as the T-014 unitary model; after each emission B_k is reset to pure |0...0> (explicitly non-unitary)",
+        "The reset destroys correlations between the remaining black hole and radiation, so rho_R(k) is the tensor product of the single-emission states rho_E1 (x) ... (x) rho_Ek and for any partition A,B the mutual information is identically zero",
+        "Control subsystem density matrices are built explicitly by Kronecker products of the 2x2 single-emission states; entropies and purities are dense",
+        "Predeclared thresholds: control |I(A:B)| <= 1e-12, purity-factorization and entropy-additivity error <= 1e-12, mean contrast > 0.5 after the Page time"
+      ],
+      "scope": "Deliberately non-unitary product/reset control in the finite-dimensional toy model only. It shows that internal radiation mutual information and subsystem-purity excess present in the unitary toy model are absent when radiation is emitted as a product state. It is not a physical evaporation model, does not claim that nature is non-unitary, and does not resolve or support any claim about the black-hole information paradox; physical interpretation remains HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_control_zero_mutual_information",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Product/reset control at the same seeds and steps: maximum |I(A:B)| across all seeds and steps is 1.33e-15 (threshold 1e-12) and 1.33e-15 in the K=4..7 scan; maximum purity-factorization error 2.22e-16; maximum entropy-additivity error 1.05e-15; dense cross-check against simulate_reset_control 0.00e+00 and 0.00e+00.",
+          "data": {
+            "ctrl_i_abs_max": 1.3322676295501878e-15,
+            "scan_ctrl_i_abs_max": 1.3322676295501878e-15,
+            "ctrl_purity_factorization_error": 2.220446049250313e-16,
+            "ctrl_entropy_additivity_error": 1.0547118733938987e-15,
+            "dense_control_error": 0.0,
+            "scan_dense_control_error": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_control_scrambling_contrast",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Unitary vs product/reset control: mean I(A:B) at k=2,4,6 is 0.0752+-0.0038 vs control 4.86e-17, 1.2731+-0.0084 vs control -4.16e-17, 3.1699+-0.0144 vs control 4.86e-16 (contrast threshold > 0.5 after the Page time and per-seed > 0.001 at k=2). Across N and K in the scan every seed has I(A:B) > 0.5 and purity above the maximally mixed value while the control has |I| <= 1e-12: K=4 (N=16, k=4): I(A:B)=1.8095+-0.0306 (min 0.9586), purity(A)=0.4826 (maximally mixed 0.2500), control I=5.38e-17, control |I|max=8.88e-16; K=5 (N=32, k=4): I(A:B)=1.6616+-0.0141 (min 1.3003), purity(A)=0.3602 (maximally mixed 0.2500), control I=-3.47e-18, control |I|max=1.33e-15; K=6 (N=64, k=6): I(A:B)=3.1699+-0.0144 (min 2.9238), purity(A)=0.2466 (maximally mixed 0.1250), control I=4.86e-16, control |I|max=1.33e-15; K=7 (N=128, k=6): I(A:B)=2.9788+-0.0082 (min 2.8305), purity(A)=0.1879 (maximally mixed 0.1250), control I=8.33e-17, control |I|max=1.33e-15.",
+          "data": {
+            "rows": [
+              {
+                "k": 2,
+                "i_ab": {
+                  "mean": 0.07522027535475262,
+                  "sem": 0.003831200925630685,
+                  "min": 0.01855340145952855,
+                  "max": 0.1461881060262764,
+                  "relative_sem": 0.05093308828719435
+                },
+                "ctrl_i_ab": {
+                  "mean": 4.85722573273506e-17,
+                  "sem": 1.8810938689641e-17,
+                  "min": -2.220446049250313e-16,
+                  "max": 4.440892098500626e-16,
+                  "relative_sem": 0.38727742387728664
+                },
+                "ctrl_i_abs_max": 4.440892098500626e-16
+              },
+              {
+                "k": 4,
+                "i_ab": {
+                  "mean": 1.273107911840762,
+                  "sem": 0.008426902084535821,
+                  "min": 1.0520007706609273,
+                  "max": 1.3974163262585328,
+                  "relative_sem": 0.006619157736873638
+                },
+                "ctrl_i_ab": {
+                  "mean": -4.163336342344337e-17,
+                  "sem": 3.385833533502598e-17,
+                  "min": -4.440892098500626e-16,
+                  "max": 4.440892098500626e-16,
+                  "relative_sem": null
+                },
+                "ctrl_i_abs_max": 4.440892098500626e-16
+              },
+              {
+                "k": 6,
+                "i_ab": {
+                  "mean": 3.169940629568686,
+                  "sem": 0.014375319947831273,
+                  "min": 2.923786321210293,
+                  "max": 3.4442528236162575,
+                  "relative_sem": 0.004534886178542477
+                },
+                "ctrl_i_ab": {
+                  "mean": 4.85722573273506e-16,
+                  "sem": 4.917430265175294e-17,
+                  "min": -4.440892098500626e-16,
+                  "max": 1.3322676295501878e-15,
+                  "relative_sem": 0.10123948393080619
+                },
+                "ctrl_i_abs_max": 1.3322676295501878e-15
+              }
+            ],
+            "scan_rows": [
+              {
+                "K": 4,
+                "N": 16,
+                "k": 4,
+                "i_ab": {
+                  "mean": 1.8094877094720028,
+                  "sem": 0.030593373472372405,
+                  "min": 0.9586045721178121,
+                  "max": 2.331731461867661,
+                  "relative_sem": 0.016907201586519403
+                },
+                "ctrl_i_ab": {
+                  "mean": 5.377642775528102e-17,
+                  "sem": 4.040305853673533e-17,
+                  "min": -7.771561172376096e-16,
+                  "max": 8.881784197001252e-16,
+                  "relative_sem": 0.7513154038530873
+                },
+                "ctrl_i_abs_max": 8.881784197001252e-16,
+                "p_a": {
+                  "mean": 0.48264960699919845,
+                  "sem": 0.009491851506690336,
+                  "min": 0.3573460842532413,
+                  "max": 0.7635569473671061,
+                  "relative_sem": 0.019666133296377262
+                },
+                "purity_excess_min_a": 0.10734608425324133,
+                "all_seed_i_above_threshold": true,
+                "all_seed_purity_above_mm": true
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "k": 4,
+                "i_ab": {
+                  "mean": 1.6616135128511231,
+                  "sem": 0.014077190938738826,
+                  "min": 1.3003004586832152,
+                  "max": 1.8490882684120598,
+                  "relative_sem": 0.00847200075701365
+                },
+                "ctrl_i_ab": {
+                  "mean": -3.469446951953614e-18,
+                  "sem": 5.627516088789243e-17,
+                  "min": -8.881784197001252e-16,
+                  "max": 1.3322676295501878e-15,
+                  "relative_sem": null
+                },
+                "ctrl_i_abs_max": 1.3322676295501878e-15,
+                "p_a": {
+                  "mean": 0.3602296516529306,
+                  "sem": 0.004314999778150331,
+                  "min": 0.312780531619933,
+                  "max": 0.47225573337983956,
+                  "relative_sem": 0.011978469174735487
+                },
+                "purity_excess_min_a": 0.06278053161993302,
+                "all_seed_i_above_threshold": true,
+                "all_seed_purity_above_mm": true
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "k": 6,
+                "i_ab": {
+                  "mean": 3.169940629568686,
+                  "sem": 0.014375319947831273,
+                  "min": 2.923786321210293,
+                  "max": 3.4442528236162575,
+                  "relative_sem": 0.004534886178542477
+                },
+                "ctrl_i_ab": {
+                  "mean": 4.85722573273506e-16,
+                  "sem": 4.917430265175294e-17,
+                  "min": -4.440892098500626e-16,
+                  "max": 1.3322676295501878e-15,
+                  "relative_sem": 0.10123948393080619
+                },
+                "ctrl_i_abs_max": 1.3322676295501878e-15,
+                "p_a": {
+                  "mean": 0.24658053387306483,
+                  "sem": 0.0022088075309906773,
+                  "min": 0.21442766643403602,
+                  "max": 0.29091428946327724,
+                  "relative_sem": 0.008957753056564195
+                },
+                "purity_excess_min_a": 0.08942766643403602,
+                "all_seed_i_above_threshold": true,
+                "all_seed_purity_above_mm": true
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "k": 6,
+                "i_ab": {
+                  "mean": 2.9788163850179172,
+                  "sem": 0.008196697617418867,
+                  "min": 2.830539130843068,
+                  "max": 3.1131721640786676,
+                  "relative_sem": 0.0027516625927816512
+                },
+                "ctrl_i_ab": {
+                  "mean": 8.326672684688674e-17,
+                  "sem": 5.314788097156787e-17,
+                  "min": -8.881784197001252e-16,
+                  "max": 1.3322676295501878e-15,
+                  "relative_sem": 0.6382847385042254
+                },
+                "ctrl_i_abs_max": 1.3322676295501878e-15,
+                "p_a": {
+                  "mean": 0.1878611278641608,
+                  "sem": 0.001212156150281692,
+                  "min": 0.16818997064195498,
+                  "max": 0.21041105788502348,
+                  "relative_sem": 0.006452405370195487
+                },
+                "purity_excess_min_a": 0.04318997064195498,
+                "all_seed_i_above_threshold": true,
+                "all_seed_purity_above_mm": true
+              }
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_subsystem_standard_errors",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "All standard errors over 64 fixed seeds are finite and non-negative for unit and control entropies, mutual information and purities at all steps and scan sizes; relative SEM of I(A:B) is below the 10% threshold at all steps and scan sizes.",
+          "data": {
+            "n_seeds": 64,
+            "unit_i_relative_sem": [
+              0.05093308828719435,
+              0.006619157736873638,
+              0.004534886178542477
+            ],
+            "scan_i_relative_sem": [
+              0.016907201586519403,
+              0.00847200075701365,
+              0.004534886178542477,
+              0.0027516625927816512
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_subsystem_identities",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Exact identities checked with dense reduced density matrices: maximum |S_A - S_complement(A)| and |S_B - S_complement(B)| = 6.66e-16 (threshold 1e-10); maximum subadditivity violation of I(A:B) = 0.00e+00; maximum Araki-Lieb violation I(A:B) <= 2 min(S_A,S_B) = 0.00e+00; maximum difference between the S_AB from the subsystem routine and the dense radiation entropy of simulate_seed = 4.44e-16 (and 4.44e-16 in the K=4..7 scan); maximum complement-identity error in the scan = 8.88e-16. Cross-check against simulate_reset_control: 0.00e+00 and 0.00e+00.",
+          "data": {
+            "max_complement_error": 6.661338147750939e-16,
+            "scan_max_complement_error": 8.881784197001252e-16,
+            "max_subadditivity_violation": 0.0,
+            "max_araki_lieb_violation": 0.0,
+            "dense_model_error": 4.440892098500626e-16,
+            "scan_dense_model_error": 4.4408920985006183e-16,
+            "dense_control_error": 0.0,
+            "scan_dense_control_error": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_control_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The product/reset control is deliberately non-unitary: after each emission the remaining black hole is reset to a pure state, so the radiation density matrix factorizes into single-emission states and I(A:B) is identically zero. It separates internal radiation correlations (scrambling diagnostics) from product emission in the toy model only; it is not a physical evaporation model and does not claim that nature is non-unitary or that the information paradox is resolved.",
+          "data": {
+            "control": "non-unitary reset with product radiation density matrix",
+            "n_qubits": 6
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-014",
+      "hypothesis_id": "H-022",
+      "cycle": 18,
+      "updated_at": "2026-12-20T22:44:17+00:00",
+      "reproducibility_hash": "257e51fc352b917f9dc4ec848e961b44e871ed6aaa2ee77e326818cb38167cdc",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {

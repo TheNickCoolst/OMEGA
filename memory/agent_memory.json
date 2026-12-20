@@ -3,10 +3,8 @@
   "agents": {
     "director": {
       "role": "director",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 12: selected no executable task (planning/idle)",
-        "cycle 12: planning cycle: 3 prompts; next T-010",
         "cycle 13: selected T-010 (Origin of quantum probabilities: envariance and the Born rule)",
         "cycle 13: next task T-011 (implementation)",
         "cycle 14: selected no executable task (planning/idle)",
@@ -16,18 +14,19 @@
         "cycle 16: selected T-012 (Toy Page curve from random-unitary black-hole evaporation)",
         "cycle 16: next task T-013 (implementation)",
         "cycle 17: selected T-013 (Finite-size scaling and negative controls for the random-unitary Page curve)",
-        "cycle 17: next task T-014 (implementation)"
+        "cycle 17: next task T-014 (implementation)",
+        "cycle 18: selected T-014 (Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation)",
+        "cycle 18: next task T-015 (implementation)"
       ],
       "stats": {
-        "decisions": 17
+        "decisions": 18
       },
-      "updated_at": "2026-12-20T14:15:10+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     },
     "mathematics": {
       "role": "mathematics",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: T-002: 3 equations, 4 methods, issues=0",
         "cycle 3: T-003: 5 equations, 5 methods, issues=0",
         "cycle 4: T-004: 4 equations, 5 methods, issues=0",
         "cycle 5: T-005: 3 equations, 5 methods, issues=0",
@@ -38,18 +37,18 @@
         "cycle 13: T-010: 4 equations, 3 methods, issues=0",
         "cycle 15: T-011: 3 equations, 3 methods, issues=0",
         "cycle 16: T-012: 4 equations, 4 methods, issues=0",
-        "cycle 17: T-013: 4 equations, 4 methods, issues=0"
+        "cycle 17: T-013: 4 equations, 4 methods, issues=0",
+        "cycle 18: T-014: 3 equations, 4 methods, issues=0"
       ],
       "stats": {
-        "formulations": 13
+        "formulations": 14
       },
-      "updated_at": "2026-12-20T14:15:06+00:00"
+      "updated_at": "2026-12-20T22:44:15+00:00"
     },
     "theoretical_physics": {
       "role": "theoretical_physics",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: T-002: reviewed 3 claims, issues=0",
         "cycle 3: T-003: reviewed 3 claims, issues=0",
         "cycle 4: T-004: reviewed 2 claims, issues=0",
         "cycle 5: T-005: reviewed 2 claims, issues=0",
@@ -60,18 +59,18 @@
         "cycle 13: T-010: reviewed 3 claims, issues=3",
         "cycle 15: T-011: reviewed 2 claims, issues=0",
         "cycle 16: T-012: reviewed 2 claims, issues=0",
-        "cycle 17: T-013: reviewed 2 claims, issues=0"
+        "cycle 17: T-013: reviewed 2 claims, issues=0",
+        "cycle 18: T-014: reviewed 2 claims, issues=0"
       ],
       "stats": {
-        "reviews": 13
+        "reviews": 14
       },
-      "updated_at": "2026-12-20T14:15:09+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     },
     "discovery": {
       "role": "discovery",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: T-002: draft backend=deterministic, model=rule-based-scaffold, tokens=187",
         "cycle 3: T-003: draft backend=deterministic, model=rule-based-scaffold, tokens=296",
         "cycle 4: T-004: draft backend=deterministic, model=rule-based-scaffold, tokens=299",
         "cycle 5: T-005: draft backend=deterministic, model=rule-based-scaffold, tokens=248",
@@ -82,18 +81,18 @@
         "cycle 13: T-010: draft backend=deterministic, model=rule-based-scaffold, tokens=346",
         "cycle 15: T-011: draft backend=deterministic, model=rule-based-scaffold, tokens=371",
         "cycle 16: T-012: draft backend=deterministic, model=rule-based-scaffold, tokens=374",
-        "cycle 17: T-013: draft backend=deterministic, model=rule-based-scaffold, tokens=387"
+        "cycle 17: T-013: draft backend=deterministic, model=rule-based-scaffold, tokens=387",
+        "cycle 18: T-014: draft backend=deterministic, model=rule-based-scaffold, tokens=441"
       ],
       "stats": {
-        "drafts": 13
+        "drafts": 14
       },
-      "updated_at": "2026-12-20T14:15:06+00:00"
+      "updated_at": "2026-12-20T22:44:15+00:00"
     },
     "simulation": {
       "role": "simulation",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: T-002: executed dimensionless_constants in 0.02s, max RSS 149432 KB",
         "cycle 3: T-003: executed black_hole_thermo in 0.10s, max RSS 123708 KB",
         "cycle 4: T-004: executed lqc_bounce in 0.15s, max RSS 124688 KB",
         "cycle 5: T-005: executed spectral_dimension in 1.33s, max RSS 186664 KB",
@@ -104,18 +103,18 @@
         "cycle 13: T-010: executed envariance in 0.23s, max RSS 137984 KB",
         "cycle 15: T-011: executed sm_parameters in 0.05s, max RSS 137308 KB",
         "cycle 16: T-012: executed page_curve in 0.11s, max RSS 138044 KB",
-        "cycle 17: T-013: executed page_curve_scaling in 3.08s, max RSS 139520 KB"
+        "cycle 17: T-013: executed page_curve_scaling in 3.08s, max RSS 139520 KB",
+        "cycle 18: T-014: executed page_curve_subsystems in 1.79s, max RSS 140296192 KB"
       ],
       "stats": {
-        "runs": 13
+        "runs": 14
       },
-      "updated_at": "2026-12-20T14:15:09+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     },
     "verification": {
       "role": "verification",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: evaluated 3 claims; property checks passed=True",
         "cycle 3: evaluated 3 claims; property checks passed=True",
         "cycle 4: evaluated 2 claims; property checks passed=True",
         "cycle 5: evaluated 2 claims; property checks passed=True",
@@ -126,18 +125,18 @@
         "cycle 13: evaluated 3 claims; property checks passed=True",
         "cycle 15: evaluated 2 claims; property checks passed=True",
         "cycle 16: evaluated 2 claims; property checks passed=True",
-        "cycle 17: evaluated 2 claims; property checks passed=True"
+        "cycle 17: evaluated 2 claims; property checks passed=True",
+        "cycle 18: evaluated 2 claims; property checks passed=True"
       ],
       "stats": {
-        "claims_evaluated": 30
+        "claims_evaluated": 32
       },
-      "updated_at": "2026-12-20T14:15:10+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     },
     "critic": {
       "role": "critic",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: T-002: audited 3 claims, issues=0, refuted=['C-CONST-1']",
         "cycle 3: T-003: audited 3 claims, issues=0, refuted=[]",
         "cycle 4: T-004: audited 2 claims, issues=0, refuted=[]",
         "cycle 5: T-005: audited 2 claims, issues=0, refuted=[]",
@@ -148,18 +147,18 @@
         "cycle 13: T-010: audited 3 claims, issues=0, refuted=[]",
         "cycle 15: T-011: audited 2 claims, issues=0, refuted=[]",
         "cycle 16: T-012: audited 2 claims, issues=0, refuted=[]",
-        "cycle 17: T-013: audited 2 claims, issues=0, refuted=[]"
+        "cycle 17: T-013: audited 2 claims, issues=0, refuted=[]",
+        "cycle 18: T-014: audited 2 claims, issues=0, refuted=[]"
       ],
       "stats": {
-        "audits": 13
+        "audits": 14
       },
-      "updated_at": "2026-12-20T14:15:10+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     },
     "optimization": {
       "role": "optimization",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: T-002: within targets: runtime 0.16s, max RSS 149432 KB",
         "cycle 3: T-003: within targets: runtime 0.25s, max RSS 123708 KB",
         "cycle 4: T-004: within targets: runtime 0.30s, max RSS 124688 KB",
         "cycle 5: T-005: within targets: runtime 1.47s, max RSS 186664 KB",
@@ -170,18 +169,18 @@
         "cycle 13: T-010: within targets: runtime 0.33s, max RSS 137984 KB",
         "cycle 15: T-011: within targets: runtime 0.15s, max RSS 137308 KB",
         "cycle 16: T-012: within targets: runtime 0.26s, max RSS 138044 KB",
-        "cycle 17: T-013: within targets: runtime 3.23s, max RSS 139520 KB"
+        "cycle 17: T-013: within targets: runtime 3.23s, max RSS 139520 KB",
+        "cycle 18: T-014: max RSS 140296192 KB exceeds 1.5 GB"
       ],
       "stats": {
-        "profiles": 13
+        "profiles": 14
       },
-      "updated_at": "2026-12-20T14:15:10+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     },
     "infrastructure": {
       "role": "infrastructure",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 2: checked 7 workflows; issues=0",
         "cycle 3: checked 7 workflows; issues=0",
         "cycle 4: checked 7 workflows; issues=0",
         "cycle 5: checked 7 workflows; issues=0",
@@ -192,18 +191,18 @@
         "cycle 13: checked 7 workflows; issues=0",
         "cycle 15: checked 7 workflows; issues=0",
         "cycle 16: checked 7 workflows; issues=0",
-        "cycle 17: checked 7 workflows; issues=0"
+        "cycle 17: checked 7 workflows; issues=0",
+        "cycle 18: checked 7 workflows; issues=0"
       ],
       "stats": {
-        "checks": 13
+        "checks": 14
       },
-      "updated_at": "2026-12-20T14:15:10+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     },
     "archivist": {
       "role": "archivist",
-      "last_cycle": 17,
+      "last_cycle": 18,
       "notes": [
-        "cycle 6: archived cycle 6 task T-006: 2 claims; next T-007",
         "cycle 7: archived cycle 7 task T-007: 1 claims; next T-008",
         "cycle 8: planning cycle 8: wrote 5 prompts",
         "cycle 9: archived cycle 9 task T-008: 2 claims; next T-009",
@@ -214,14 +213,15 @@
         "cycle 14: planning cycle 14: wrote 2 prompts",
         "cycle 15: archived cycle 15 task T-011: 2 claims; next T-012",
         "cycle 16: archived cycle 16 task T-012: 2 claims; next T-013",
-        "cycle 17: archived cycle 17 task T-013: 2 claims; next T-014"
+        "cycle 17: archived cycle 17 task T-013: 2 claims; next T-014",
+        "cycle 18: archived cycle 18 task T-014: 2 claims; next T-015"
       ],
       "stats": {
-        "reports": 13,
-        "last_archived_cycle": 17,
+        "reports": 14,
+        "last_archived_cycle": 18,
         "planning_cycles": 4
       },
-      "updated_at": "2026-12-20T14:15:10+00:00"
+      "updated_at": "2026-12-20T22:44:17+00:00"
     }
   }
 }

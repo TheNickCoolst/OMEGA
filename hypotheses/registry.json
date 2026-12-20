@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T14:15:10+00:00",
+  "updated_at": "2026-12-20T22:44:17+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -240,6 +240,30 @@
       "notes": "Proposed and numerically supported by T-013 as a deliberately non-unitary negative control at N=64 (C-PAGE-4). It is not a physical evaporation model and does not claim that nature is non-unitary; no claim about resolving the information paradox is made. H-018 and H-008 remain HYPOTHESIS.",
       "reproducibility_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
       "updated_at": "2026-12-20T14:15:10+00:00"
+    },
+    {
+      "id": "H-021",
+      "title": "Random-unitary toy evaporation shows positive subsystem mutual information and purity above maximally mixed",
+      "statement": "In the tested finite-dimensional random-unitary toy model with N=64, K=6, d=2 and 64 fixed seeds, the radiation at even steps k=2,4,6 split into earliest half A and latest half B has strictly positive mutual information I(A:B) that grows with the emitted fraction (mean 0.0752, 1.2731, 3.1699), subsystem purity Tr(rho_A^2) above the maximally mixed value 1/dim_A for every seed, and the same pattern at the last even step for K=4,5,6,7.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-5",
+      "task_id": "T-014",
+      "cycle": 18,
+      "notes": "Proposed and numerically supported by T-014 only for the finite-dimensional toy model (C-PAGE-5). Entropies are in nats. No asymptotic exponent, physical Hawking, quantum-gravity or information-paradox claim is made; toy-model statement only.",
+      "reproducibility_hash": "a7baa5b5c92e0ec89ca4ddf8ca61dccc1a6621e6ebf2910eff79be278dbf658d",
+      "updated_at": "2026-12-20T22:44:17+00:00"
+    },
+    {
+      "id": "H-022",
+      "title": "Product or reset emission has zero radiation mutual information and no internal scrambling",
+      "statement": "In the N=64, K=6, d=2 product/reset control with 64 fixed seeds, the reset of the remaining black hole to a pure state after each emission makes the radiation density matrix a tensor product, so I(A:B)=0 to numerical precision for complementary radiation subsets and the radiation purity factorizes, in contrast to the positive unitary mutual information; the same holds for K=4,5,6,7.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-6",
+      "task_id": "T-014",
+      "cycle": 18,
+      "notes": "Proposed and numerically supported by T-014 as a deliberately non-unitary negative control (C-PAGE-6). It is not a physical evaporation model and does not claim that nature is non-unitary; H-018 and H-008 remain HYPOTHESIS.",
+      "reproducibility_hash": "257e51fc352b917f9dc4ec848e961b44e871ed6aaa2ee77e326818cb38167cdc",
+      "updated_at": "2026-12-20T22:44:17+00:00"
     }
   ]
 }

@@ -1,11 +1,11 @@
-"""Tests for T-012/T-013: random-unitary toy Page curve, scaling and controls."""
+"""Tests for T-012/T-013/T-014: random-unitary toy Page curve, scaling, controls and subsystems."""
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
 from agents.critic import CriticAgent
-from experiments.exp_page_curve import run, run_scaling
+from experiments.exp_page_curve import run, run_scaling, run_subsystems
 from experiments.registry import EXPERIMENTS
 from mathematics.status import Check
 from simulations import page_curve as pc
@@ -212,4 +212,112 @@ def test_t013_experiment_registered_and_claims_evaluated():
     assert "does not resolve" in markdown
     assert "hypothesis" in markdown
     assert "page" in markdown
+    assert "reset" in markdown
+
+
+def test_t014_subsystem_seed_identities_and_control():
+    seed = pc.SUBSYS_SEEDS[0]
+    ref = pc.simulate_seed(seed, 6, 2)
+    ref_ctrl = pc.simulate_reset_control(seed, 6, 2)
+    sub = pc.simulate_subsystem_seed(seed, 6, 2, steps=(2, 4, 6))
+    assert sub["steps"] == [2, 4, 6]
+    for row in sub["rows"]:
+        k = row["k"]
+        assert abs(row["s_ab"] - ref["radiation_entropies"][k]) < 1e-10
+        assert abs(row["ctrl_s_ab"] - ref_ctrl["radiation_entropies"][k]) < 1e-10
+        assert row["complement_error"] < 1e-10
+        assert row["purity_identity_error"] < 1e-12
+        assert row["purity_bound_violation"] < 1e-12
+        assert row["subadditivity_violation"] < 1e-10
+        assert row["araki_lieb_violation"] < 1e-10
+        assert abs(row["i_ab"] - (row["s_a"] + row["s_b"] - row["s_ab"])) < 1e-12
+        assert abs(row["ctrl_i_ab"]) < 1e-12
+        assert row["ctrl_purity_factorization_error"] < 1e-12
+        assert row["ctrl_entropy_additivity_error"] < 1e-12
+        assert row["p_a"] > row["maximally_mixed_purity_a"]
+        assert row["p_b"] > row["maximally_mixed_purity_b"]
+        assert row["dim_a"] == row["dim_b"] == 2 ** (k // 2)
+    # Deterministic replay.
+    sub2 = pc.simulate_subsystem_seed(seed, 6, 2, steps=(2, 4, 6))
+    assert sub["rows"] == sub2["rows"]
+    with pytest.raises(ValueError):
+        pc.simulate_subsystem_seed(seed, 6, 2, steps=(3,))
+
+
+def test_t014_subsystem_analysis_and_scan():
+    a = pc.run_subsystem_analysis()
+    assert a["n_seeds"] == 64
+    assert a["steps"] == [2, 4, 6]
+    assert [row["k"] for row in a["rows"]] == [2, 4, 6]
+    assert [row["dim_a"] for row in a["rows"]] == [2, 4, 8]
+    assert a["successive_i_increase"] is True
+    for row in a["rows"]:
+        threshold = pc.SUBSYS_MIN_I_PRE_PAGE if row["k"] == 2 else pc.SUBSYS_MIN_I_POST_PAGE
+        assert row["i_ab"]["min"] > threshold
+        assert row["i_ab"]["sem"] > 0.0
+        assert row["i_ab"]["relative_sem"] <= pc.SUBSYS_MAX_MEAN_RELATIVE_SEM
+        assert row["all_seed_i_positive"] is True
+        assert row["all_seed_purity_above_mm"] is True
+        assert row["purity_excess_min_a"] >= pc.SUBSYS_PURITY_MARGIN
+        assert row["purity_excess_min_b"] >= pc.SUBSYS_PURITY_MARGIN
+        assert row["ctrl_i_abs_max"] <= pc.SUBSYS_MAX_ABS_I_CONTROL
+    assert a["max_complement_error"] < 1e-10
+    assert a["max_purity_identity_error"] < 1e-12
+    assert a["max_ctrl_purity_factorization_error"] < 1e-12
+    assert a["max_ctrl_entropy_additivity_error"] < 1e-12
+    assert a["rows"][0]["i_ab"]["mean"] < a["rows"][1]["i_ab"]["mean"] < a["rows"][2]["i_ab"]["mean"]
+
+    sc = pc.run_subsystem_scan_analysis()
+    assert sc["k_values"] == [4, 5, 6, 7]
+    assert [row["N"] for row in sc["rows"]] == [16, 32, 64, 128]
+    assert [row["k"] for row in sc["rows"]] == [4, 4, 6, 6]
+    assert sc["max_ctrl_i_abs"] <= pc.SUBSYS_MAX_ABS_I_CONTROL
+    assert sc["max_complement_error"] < 1e-10
+    for row in sc["rows"]:
+        assert row["all_seed_i_above_threshold"] is True
+        assert row["all_seed_purity_above_mm"] is True
+        assert row["ctrl_i_abs_max"] <= pc.SUBSYS_MAX_ABS_I_CONTROL
+        assert row["i_ab"]["relative_sem"] <= pc.SUBSYS_MAX_MEAN_RELATIVE_SEM
+
+
+def test_t014_experiment_registered_and_claims_evaluated():
+    assert EXPERIMENTS.get("page_curve_subsystems") is run_subsystems
+    out = run_subsystems({"id": "T-014"}, {"cycle": 18})
+    assert {item["claim"].id for item in out["claims"]} == {"C-PAGE-5", "C-PAGE-6"}
+    engine = VerificationEngine(18)
+    critic = CriticAgent(None, {})
+    evaluated = []
+    for item in out["claims"]:
+        claim = engine.evaluate(item["claim"], item["checks"])
+        issues = critic._audit(claim)
+        audit = Check(
+            name="critic_agent_audit",
+            kind="critic",
+            passed=not issues,
+            essential=True,
+            detail=(
+                "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                if not issues
+                else "Critic audit found issues: " + "; ".join(issues)
+            ),
+            data={"issues": issues, "status_before": claim.status},
+        )
+        claim = engine.evaluate(claim, [Check.from_dict(e) for e in claim.evidence] + [audit])
+        evaluated.append(claim)
+    by_id = {c.id: c for c in evaluated}
+    assert by_id["C-PAGE-5"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-5"].notes
+    assert by_id["C-PAGE-6"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-6"].notes
+    assert all(e["passed"] for c in evaluated for e in c.evidence), [
+        (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
+    ]
+
+    hyps = {h["id"]: h for h in out["hypotheses"]}
+    assert set(hyps) == {"H-021", "H-022"}
+    assert hyps["H-021"]["claim_id"] == "C-PAGE-5"
+    assert hyps["H-022"]["claim_id"] == "C-PAGE-6"
+    markdown = out["theory"]["markdown"].lower()
+    assert "toy model only" in markdown
+    assert "does not resolve" in markdown
+    assert "hypothesis" in markdown
+    assert "mutual information" in markdown
     assert "reset" in markdown

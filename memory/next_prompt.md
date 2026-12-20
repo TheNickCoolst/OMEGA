@@ -1,40 +1,43 @@
-# OMEGA FOLLOW-UP TASK PROMPT - T-014: Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation
+# OMEGA FOLLOW-UP TASK PROMPT - T-015: Asymptotic Page-deficit scaling and alternative emission controls
 
-Generated: 2026-12-20 (UTC) | Target cycle: 18 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-20 (UTC) | Target cycle: 19 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
-T-014 (implementation; priority 14; status proposed)
+T-015 (implementation; priority 15; status proposed)
 
 ## Scientific Goal
-This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Extend the random-unitary evaporation toy model to subsystem-resolved radiation entropies and scrambling diagnostics (for example mutual information between complementary radiation subsets and subsystem purity) and compare with a product/reset control, while stating clearly that no physical Hawking or quantum-gravity claim is made.
+This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Extend the random-unitary Page-curve program toward larger Hilbert-space dimensions N=256,512 with matrix-free or Lanczos entropy methods and compare additional emission controls (for example thermal/greybody-inspired or fixed-partition toy emission), while keeping every claim strictly within the toy model and zero-cost limits.
 
 ## Current Research State
-- Completed cycles before this task: 17; planning for cycle 18.
-- Current focus: Implement T-014: Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation.
-- Last cycle: completed (task T-013).
-- Verified claims in memory: 30; failed approaches: 2.
+- Completed cycles before this task: 18; planning for cycle 19.
+- Current focus: Implement T-015: Asymptotic Page-deficit scaling and alternative emission controls.
+- Last cycle: completed (task T-014).
+- Verified claims in memory: 32; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
-- Radiation R_k = E_1 ... E_k; for a subset A of emitted qubits, S_A = -Tr rho_A ln rho_A
-- Mutual information I(A:B) = S_A + S_B - S_{AB} for complementary radiation subsets
-- Scrambling diagnostic: subsystem purity Tr(rho_A^2) and its deviation from the maximally mixed value
+- N = d^K with d=2 and K=8,9 (N=256,512); Page time k_P = K/2
+- S_R(k) = -Tr rho_R ln rho_R; Schmidt spectrum from singular values of psi_k (B_k x R_k)
+- Peak deficit Delta(K) = min(k,K-k) ln d - mean S_R(k) at k=K/2
+- Control: fixed-partition or thermal/greybody-inspired toy emission with explicit assumptions
 
 ## Known Results
 - C-PAGE-1 [NUMERICALLY_SUPPORTED]: Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover (task T-012, cycle 16)
 - C-PAGE-2 [NUMERICALLY_SUPPORTED]: The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step (task T-012, cycle 16)
 - C-PAGE-3 [NUMERICALLY_SUPPORTED]: Finite-size scaling of the random-unitary Page curve matches the exact Page average within the tested model (task T-013, cycle 17)
-- C-PAGE-4 [NUMERICALLY_SUPPORTED]: A non-unitary reset control removes the toy Page turnover and fails to recover global purity (task T-013, cycle 17)
+- C-PAGE-5 [NUMERICALLY_SUPPORTED]: Subsystem-resolved radiation entropy, mutual information and purity show internal scrambling in the unitary toy model (task T-014, cycle 18)
+- C-PAGE-6 [NUMERICALLY_SUPPORTED]: The product/reset control has zero radiation mutual information and separates scrambling from product emission (task T-014, cycle 18)
 
 ## Failed Approaches
 - F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.
 - F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.
 
 ## Concrete Next Steps
-- Define radiation subsets and compute subsystem entropies and mutual information in the T-012/T-013 model
-- Measure how subsystem entropies and mutual information scale with emitted fraction and N
-- Implement a product or reset control without scrambling
+- Implement matrix-free or Lanczos-based Schmidt entropy for K=8,9 (N=256,512)
+- Cross-check the new entropy method against exact dense spectra at N=16..128
+- Measure the Page deficit and its seed standard error at larger N
+- Implement an alternative toy emission control and separate it from the random-unitary and reset controls
 - Report toy-model results and keep physical interpretation HYPOTHESIS
 
 ## Affected Files
@@ -44,18 +47,18 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - tests/test_page_curve.py
 
 ## Expected Scientific Results
-- NUMERICALLY_SUPPORTED or REFUTED: whether subsystem entropies and mutual information show scrambling in the tested toy model
-- NUMERICALLY_SUPPORTED: a control separates scrambling from product or reset emission
+- NUMERICALLY_SUPPORTED or REFUTED: whether the finite-size Page-deficit trend persists at N=256,512 within the tested model
+- NUMERICALLY_SUPPORTED: an alternative control separates emission assumptions
 - HYPOTHESIS remains for any physical interpretation
 
 ## Mandatory Verification Methods
-- Fixed seeds and standard errors for subsystem entropies, mutual information and purities
-- Check purity, complement and mutual-information identities with exact dense entropies for small N
-- Negative control: product or reset emission with no scrambling
-- Critic audit: toy model only, finite-size effects, no physical Hawking or paradox claim
+- Deterministic seeds and standard errors; deterministic rerun check
+- Cross-check dense (small N) and matrix-free/Lanczos (large N) entropies on overlapping N
+- At least one alternative control; Critic audit of scope and numerical convergence
+- No physical Hawking, quantum-gravity or information-paradox claim
 
 ## Abort Criteria
-- A claimed scrambling or subsystem trend is not stable across seeds or N
+- The claimed scaling trend is not stable across seeds, N or method (dense vs matrix-free)
 - Runtime exceeds 600 seconds
 - Any physical interpretation is stated without explicit toy-model scope
 

@@ -97,6 +97,20 @@
       "statement": "In the N=64, K=6, d=2 random-unitary toy model with 64 fixed seeds, replacing unitary evolution by a non-unitary reset of the remaining black hole to a pure state after each emission removes the entropy turnover and leaves the radiation mixed (final mean purity < 0.2, maximum purity error > 0.5), while individual Haar unitaries remain unitary.",
       "status": "HYPOTHESIS",
       "notes": "Tested by T-013 as a deliberately non-unitary negative control. Not a physical evaporation model; does not claim nature is non-unitary or resolve the information paradox."
+    },
+    {
+      "id": "H-021",
+      "title": "Random-unitary toy evaporation shows positive subsystem mutual information and purity above maximally mixed",
+      "statement": "In the tested finite-dimensional random-unitary toy model with N=64, K=6, d=2 and 64 fixed seeds, the radiation at even steps k=2,4,6 split into earliest half A and latest half B has strictly positive mutual information I(A:B) that grows with the emitted fraction, subsystem purity Tr(rho_A^2) above the maximally mixed value 1/dim_A for every seed, and the same pattern at the last even step for K=4,5,6,7.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed and numerically supported by T-014 (C-PAGE-5). Entropies in nats; toy model only; no asymptotic exponent or physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-022",
+      "title": "Product or reset emission has zero radiation mutual information and no internal scrambling",
+      "statement": "In the N=64, K=6, d=2 product/reset control with 64 fixed seeds, the reset of the remaining black hole to a pure state after each emission makes the radiation density matrix a tensor product, so I(A:B)=0 to numerical precision for complementary radiation subsets and the radiation purity factorizes, in contrast to the positive unitary mutual information; the same holds for K=4,5,6,7.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed and numerically supported by T-014 as a deliberately non-unitary negative control (C-PAGE-6). Not a physical evaporation model; does not claim nature is non-unitary."
     }
   ],
   "tasks": [
@@ -706,9 +720,9 @@
       "id": "T-014",
       "title": "Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
       "priority": 14,
-      "status": "proposed",
-      "experiment": null,
-      "hypothesis_ids": ["H-017", "H-018", "H-019", "H-020"],
+      "status": "pending",
+      "experiment": "page_curve_subsystems",
+      "hypothesis_ids": ["H-017", "H-018", "H-019", "H-020", "H-021", "H-022"],
       "objective": "Extend the random-unitary evaporation toy model to subsystem-resolved radiation entropies and scrambling diagnostics (for example mutual information between complementary radiation subsets and subsystem purity) and compare with a product/reset control, while stating clearly that no physical Hawking or quantum-gravity claim is made.",
       "equations": [
         "Radiation R_k = E_1 ... E_k; for a subset A of emitted qubits, S_A = -Tr rho_A ln rho_A",
@@ -746,6 +760,54 @@
       ],
       "hypothesis_seed": [
         "Random-unitary evaporation produces subsystem-resolved scrambling and mutual-information patterns in the toy model that are absent in a product or reset control."
+      ]
+    },
+    {
+      "id": "T-015",
+      "title": "Asymptotic Page-deficit scaling and alternative emission controls",
+      "priority": 15,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": ["H-017", "H-018", "H-019", "H-021", "H-022"],
+      "objective": "Extend the random-unitary Page-curve program toward larger Hilbert-space dimensions N=256,512 with matrix-free or Lanczos entropy methods and compare additional emission controls (for example thermal/greybody-inspired or fixed-partition toy emission), while keeping every claim strictly within the toy model and zero-cost limits.",
+      "equations": [
+        "N = d^K with d=2 and K=8,9 (N=256,512); Page time k_P = K/2",
+        "S_R(k) = -Tr rho_R ln rho_R; Schmidt spectrum from singular values of psi_k (B_k x R_k)",
+        "Peak deficit Delta(K) = min(k,K-k) ln d - mean S_R(k) at k=K/2",
+        "Control: fixed-partition or thermal/greybody-inspired toy emission with explicit assumptions"
+      ],
+      "affected_files": ["simulations/page_curve.py", "experiments/exp_page_curve.py", "experiments/registry.py", "tests/test_page_curve.py"],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense (small N) and matrix-free/Lanczos (large N) entropies on overlapping N",
+        "At least one alternative control; Critic audit of scope and numerical convergence",
+        "No physical Hawking, quantum-gravity or information-paradox claim"
+      ],
+      "abort_criteria": [
+        "The claimed scaling trend is not stable across seeds, N or method (dense vs matrix-free)",
+        "Runtime exceeds 600 seconds",
+        "Any physical interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {"max_runtime_seconds": 600, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free or Lanczos-based Schmidt entropy for K=8,9 (N=256,512)",
+        "Cross-check the new entropy method against exact dense spectra at N=16..128",
+        "Measure the Page deficit and its seed standard error at larger N",
+        "Implement an alternative toy emission control and separate it from the random-unitary and reset controls",
+        "Report toy-model results and keep physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the finite-size Page-deficit trend persists at N=256,512 within the tested model",
+        "NUMERICALLY_SUPPORTED: an alternative control separates emission assumptions",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "The random-unitary toy Page deficit remains stable at larger N and alternative emission controls can be distinguished within the toy model."
       ]
     }
   ]

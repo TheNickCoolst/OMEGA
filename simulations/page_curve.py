@@ -1130,3 +1130,750 @@ def run_scaling_checks(
     ]
     return numeric, critic, {"scaling": s, "control": c, "rerun": r, "control_rerun": cr}
 
+
+# ---------------------------------------------------------------------------
+# T-014: subsystem-resolved entropies and scrambling diagnostics
+# ---------------------------------------------------------------------------
+
+SUBSYS_STEPS = (2, 4, 6)
+SUBSYS_SEEDS = SCALING_SEEDS
+SUBSYS_SCAN_K = (4, 5, 6, 7)
+SUBSYS_PURITY_MARGIN = 1e-4
+SUBSYS_MIN_I_PRE_PAGE = 1e-3
+SUBSYS_MIN_I_POST_PAGE = 0.5
+SUBSYS_MIN_SCAN_I = 0.5
+SUBSYS_MAX_ABS_I_CONTROL = 1e-12
+SUBSYS_MAX_IDENTITY_ERROR = 1e-10
+SUBSYS_MAX_MEAN_RELATIVE_SEM = 0.10
+SUBSYS_MIN_CONTRAST = 0.5
+
+
+def _unitary_trajectory(seed: int, n_qubits: int, d: int) -> list[np.ndarray]:
+    """Replay simulate_seed's Haar stream and return psi_k for k=0..K.
+
+    psi_k has shape (d^(K-k), d^k) with the radiation axes ordered
+    (E_k, E_{k-1}, ..., E_1). The step update is algebraically identical to
+    simulate_seed (U_k on the black-hole factor, identity on radiation).
+    """
+    total_dim = d ** n_qubits
+    rng = np.random.default_rng(seed)
+    psi = np.zeros((total_dim, 1), dtype=complex)
+    psi[0, 0] = 1.0
+    states = [psi]
+    for _ in range(1, n_qubits + 1):
+        n_prev, r_prev = psi.shape
+        n_new = n_prev // d
+        u = haar_random_unitary(n_prev, rng)
+        v = u @ psi
+        psi = v.reshape(n_new, d, r_prev).reshape(n_new, d * r_prev)
+        states.append(psi)
+    return states
+
+
+def _reduce_radiation_axes(
+    psi: np.ndarray, k: int, d: int, keep_qubits, keep_black_hole: bool = False
+) -> np.ndarray:
+    """Reduced density matrix on selected emitted qubits (labels 1..k; 1 = first emitted).
+
+    Emitted qubit j sits at tensor axis 1 + (k - j) in (B_k, E_k, ..., E_1).
+    The black hole factor is traced out unless keep_black_hole is True.
+    """
+    n_b = psi.shape[0]
+    keep_set = {int(q) for q in keep_qubits}
+    tensor = psi.reshape((n_b,) + (d,) * k)
+    rad_axes = [1 + (k - j) for j in range(k, 0, -1)]  # E_k .. E_1
+    kept = ([0] if keep_black_hole else []) + [
+        axis for axis, j in zip(rad_axes, range(k, 0, -1)) if j in keep_set
+    ]
+    rest = [a for a in range(1 + k) if a not in kept]
+    keep_dim = (n_b if keep_black_hole else 1) * d ** len(keep_set)
+    matrix = np.transpose(tensor, kept + rest).reshape(keep_dim, -1)
+    rho = matrix @ matrix.conj().T
+    return 0.5 * (rho + rho.conj().T)
+
+
+def _purity(rho: np.ndarray) -> float:
+    return float(np.real(np.trace(rho @ rho)))
+
+
+def _single_emission_states(seed: int, n_qubits: int, d: int) -> list[np.ndarray]:
+    """Single-emission rho_E states of the reset control (same rng stream)."""
+    rng = np.random.default_rng(seed)
+    rhos = []
+    for k in range(1, n_qubits + 1):
+        n_prev = d ** (n_qubits - k + 1)
+        n_new = n_prev // d
+        u = haar_random_unitary(n_prev, rng)
+        e0 = np.zeros((n_prev, 1), dtype=complex)
+        e0[0, 0] = 1.0
+        emitted = (u @ e0).reshape(n_new, d)
+        rho_e = emitted.T @ emitted.conj()
+        rhos.append(0.5 * (rho_e + rho_e.conj().T))
+    return rhos
+
+
+def _kron_states(states: list[np.ndarray]) -> np.ndarray:
+    out = np.ones((1, 1), dtype=complex)
+    for state in states:
+        out = np.kron(out, state)
+    return out
+
+
+def _validate_steps(steps, n_qubits: int) -> tuple[int, ...]:
+    steps = tuple(int(k) for k in steps)
+    for k in steps:
+        if k < 2 or k > n_qubits or k % 2 != 0:
+            raise ValueError("subset steps must be even and satisfy 2 <= k <= n_qubits")
+    return steps
+
+
+def simulate_subsystem_seed(
+    seed: int, n_qubits: int = N_QUBITS, d: int = D_EMIT, steps=SUBSYS_STEPS
+) -> dict:
+    """Subsystem entropies, mutual information and purities for one fixed seed.
+
+    At each even step k the emitted radiation R_k = E_1 ... E_k is split into
+    the earliest half A = E_1..E_{k/2} and the latest half B = E_{k/2+1}..E_k.
+    The same seed also evaluates the product/reset control, whose radiation
+    density matrix is a tensor product of single-emission states.
+    """
+    steps = _validate_steps(steps, n_qubits)
+    states = _unitary_trajectory(seed, n_qubits, d)
+    rhos = _single_emission_states(seed, n_qubits, d)
+    rows = []
+    for k in steps:
+        psi = states[k]
+        a = k // 2
+        subset_a = list(range(1, a + 1))
+        subset_b = list(range(a + 1, k + 1))
+        rho_a = _reduce_radiation_axes(psi, k, d, subset_a)
+        rho_b = _reduce_radiation_axes(psi, k, d, subset_b)
+        rho_ab = _reduce_radiation_axes(psi, k, d, range(1, k + 1))
+        rho_comp_a = _reduce_radiation_axes(psi, k, d, subset_b, keep_black_hole=True)
+        rho_comp_b = _reduce_radiation_axes(psi, k, d, subset_a, keep_black_hole=True)
+
+        s_a = entropy_from_density(rho_a)
+        s_b = entropy_from_density(rho_b)
+        s_ab = entropy_from_density(rho_ab)
+        s_comp_a = entropy_from_density(rho_comp_a)
+        s_comp_b = entropy_from_density(rho_comp_b)
+        i_ab = s_a + s_b - s_ab
+
+        p_a = _purity(rho_a)
+        p_b = _purity(rho_b)
+        ev_a = np.clip(np.linalg.eigvalsh(rho_a), 0.0, None)
+        ev_b = np.clip(np.linalg.eigvalsh(rho_b), 0.0, None)
+        purity_identity_error = max(
+            abs(p_a - float(np.sum(ev_a ** 2))),
+            abs(p_b - float(np.sum(ev_b ** 2))),
+        )
+        dim_a = d ** len(subset_a)
+        dim_b = d ** len(subset_b)
+        purity_bound_violation = max(0.0, 1.0 / dim_a - p_a, 1.0 / dim_b - p_b, p_a - 1.0, p_b - 1.0)
+
+        ctrl_rho_a = _kron_states([rhos[j - 1] for j in subset_a])
+        ctrl_rho_b = _kron_states([rhos[j - 1] for j in subset_b])
+        ctrl_rho_ab = _kron_states([rhos[j - 1] for j in range(1, k + 1)])
+        ctrl_s_a = entropy_from_density(ctrl_rho_a)
+        ctrl_s_b = entropy_from_density(ctrl_rho_b)
+        ctrl_s_ab = entropy_from_density(ctrl_rho_ab)
+        ctrl_i_ab = ctrl_s_a + ctrl_s_b - ctrl_s_ab
+        ctrl_p_a = _purity(ctrl_rho_a)
+        ctrl_p_b = _purity(ctrl_rho_b)
+        ctrl_prod_purity_a = float(np.prod([_purity(rhos[j - 1]) for j in subset_a]))
+        ctrl_prod_purity_b = float(np.prod([_purity(rhos[j - 1]) for j in subset_b]))
+        ctrl_sum_entropy_a = float(np.sum([entropy_from_density(rhos[j - 1]) for j in subset_a]))
+        ctrl_sum_entropy_b = float(np.sum([entropy_from_density(rhos[j - 1]) for j in subset_b]))
+
+        rows.append({
+            "k": int(k),
+            "split_a": len(subset_a),
+            "split_b": len(subset_b),
+            "dim_a": int(dim_a),
+            "dim_b": int(dim_b),
+            "maximally_mixed_purity_a": 1.0 / dim_a,
+            "maximally_mixed_purity_b": 1.0 / dim_b,
+            "s_a": float(s_a),
+            "s_b": float(s_b),
+            "s_ab": float(s_ab),
+            "i_ab": float(i_ab),
+            "p_a": float(p_a),
+            "p_b": float(p_b),
+            "purity_identity_error": float(purity_identity_error),
+            "purity_bound_violation": float(purity_bound_violation),
+            "complement_error": float(max(abs(s_a - s_comp_a), abs(s_b - s_comp_b))),
+            "subadditivity_violation": float(max(0.0, -i_ab)),
+            "araki_lieb_violation": float(max(0.0, i_ab - 2.0 * min(s_a, s_b))),
+            "ctrl_s_a": float(ctrl_s_a),
+            "ctrl_s_b": float(ctrl_s_b),
+            "ctrl_s_ab": float(ctrl_s_ab),
+            "ctrl_i_ab": float(ctrl_i_ab),
+            "ctrl_p_a": float(ctrl_p_a),
+            "ctrl_p_b": float(ctrl_p_b),
+            "ctrl_purity_factorization_error": float(
+                max(
+                    abs(ctrl_p_a - ctrl_prod_purity_a),
+                    abs(ctrl_p_b - ctrl_prod_purity_b),
+                )
+            ),
+            "ctrl_entropy_additivity_error": float(
+                max(
+                    abs(ctrl_s_a - ctrl_sum_entropy_a),
+                    abs(ctrl_s_b - ctrl_sum_entropy_b),
+                )
+            ),
+        })
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "steps": list(steps),
+        "rows": rows,
+    }
+
+
+def run_subsystem_analysis(
+    seeds: tuple[int, ...] | list[int] = SUBSYS_SEEDS,
+    n_qubits: int = N_QUBITS,
+    d: int = D_EMIT,
+    steps=SUBSYS_STEPS,
+) -> dict:
+    """Aggregate subsystem entropies, mutual information and purities over seeds."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    steps = _validate_steps(steps, n_qubits)
+    runs = [simulate_subsystem_seed(seed, n_qubits=n_qubits, d=d, steps=steps) for seed in seed_list]
+
+    rows = []
+    global_max = {
+        "complement_error": 0.0,
+        "purity_identity_error": 0.0,
+        "purity_bound_violation": 0.0,
+        "subadditivity_violation": 0.0,
+        "araki_lieb_violation": 0.0,
+        "ctrl_purity_factorization_error": 0.0,
+        "ctrl_entropy_additivity_error": 0.0,
+    }
+    for idx, k in enumerate(steps):
+        step_rows = [run["rows"][idx] for run in runs]
+        a = k // 2
+        dim_a = d ** a
+        dim_b = d ** (k - a)
+
+        def col(name: str) -> np.ndarray:
+            return np.array([r[name] for r in step_rows], dtype=float)
+
+        def stats(name: str) -> dict:
+            arr = col(name)
+            mean = float(np.mean(arr))
+            sem = float(np.std(arr, ddof=1) / np.sqrt(len(arr)))
+            return {
+                "mean": mean,
+                "sem": sem,
+                "min": float(np.min(arr)),
+                "max": float(np.max(arr)),
+                "relative_sem": (sem / mean) if mean > 0 else None,
+            }
+
+        s_a = stats("s_a")
+        s_b = stats("s_b")
+        s_ab = stats("s_ab")
+        i_ab = stats("i_ab")
+        p_a = stats("p_a")
+        p_b = stats("p_b")
+        ctrl_s_a = stats("ctrl_s_a")
+        ctrl_s_b = stats("ctrl_s_b")
+        ctrl_s_ab = stats("ctrl_s_ab")
+        ctrl_i_ab = stats("ctrl_i_ab")
+        ctrl_p_a = stats("ctrl_p_a")
+        ctrl_p_b = stats("ctrl_p_b")
+
+        for key in global_max:
+            global_max[key] = max(global_max[key], max(r[key] for r in step_rows))
+
+        rows.append({
+            "k": int(k),
+            "emitted_fraction": float(k / n_qubits),
+            "split_a": int(a),
+            "split_b": int(k - a),
+            "dim_a": int(dim_a),
+            "dim_b": int(dim_b),
+            "maximally_mixed_purity_a": 1.0 / dim_a,
+            "maximally_mixed_purity_b": 1.0 / dim_b,
+            "s_a": s_a,
+            "s_b": s_b,
+            "s_ab": s_ab,
+            "i_ab": i_ab,
+            "p_a": p_a,
+            "p_b": p_b,
+            "purity_excess_a": p_a["mean"] - 1.0 / dim_a,
+            "purity_excess_b": p_b["mean"] - 1.0 / dim_b,
+            "purity_excess_min_a": p_a["min"] - 1.0 / dim_a,
+            "purity_excess_min_b": p_b["min"] - 1.0 / dim_b,
+            "ctrl_s_a": ctrl_s_a,
+            "ctrl_s_b": ctrl_s_b,
+            "ctrl_s_ab": ctrl_s_ab,
+            "ctrl_i_ab": ctrl_i_ab,
+            "ctrl_i_abs_max": float(np.max(np.abs(col("ctrl_i_ab")))),
+            "ctrl_p_a": ctrl_p_a,
+            "ctrl_p_b": ctrl_p_b,
+            "all_seed_i_positive": bool(all(r["i_ab"] > 0.0 for r in step_rows)),
+            "all_seed_purity_above_mm": bool(
+                all(
+                    r["p_a"] > 1.0 / dim_a + SUBSYS_PURITY_MARGIN
+                    and r["p_b"] > 1.0 / dim_b + SUBSYS_PURITY_MARGIN
+                    for r in step_rows
+                )
+            ),
+            "seed_i_ab": [float(r["i_ab"]) for r in step_rows],
+            "seed_s_ab": [float(r["s_ab"]) for r in step_rows],
+            "seed_ctrl_i_ab": [float(r["ctrl_i_ab"]) for r in step_rows],
+            "seed_ctrl_s_ab": [float(r["ctrl_s_ab"]) for r in step_rows],
+        })
+
+    successive_i_increase = all(
+        rows[i]["i_ab"]["mean"] < rows[i + 1]["i_ab"]["mean"] for i in range(len(rows) - 1)
+    )
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "steps": list(steps),
+        "rows": rows,
+        "successive_i_increase": bool(successive_i_increase),
+        "max_complement_error": global_max["complement_error"],
+        "max_purity_identity_error": global_max["purity_identity_error"],
+        "max_purity_bound_violation": global_max["purity_bound_violation"],
+        "max_subadditivity_violation": global_max["subadditivity_violation"],
+        "max_araki_lieb_violation": global_max["araki_lieb_violation"],
+        "max_ctrl_purity_factorization_error": global_max["ctrl_purity_factorization_error"],
+        "max_ctrl_entropy_additivity_error": global_max["ctrl_entropy_additivity_error"],
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_subsystem_scan_analysis(
+    seeds: tuple[int, ...] | list[int] = SUBSYS_SEEDS,
+    k_values: tuple[int, ...] | list[int] = SUBSYS_SCAN_K,
+    d: int = D_EMIT,
+) -> dict:
+    """Balanced-half subsystem diagnostics at the last even step for K=4,5,6,7."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    rows = []
+    for n_qubits in [int(k) for k in k_values]:
+        step = n_qubits if n_qubits % 2 == 0 else n_qubits - 1
+        if step < 2:
+            raise ValueError("need K >= 2 for a balanced radiation split")
+        a = step // 2
+        dim_a = d ** a
+        dim_b = d ** (step - a)
+        unit_i, unit_pa, unit_sab = [], [], []
+        ctrl_i, ctrl_pa, ctrl_sab = [], [], []
+        complement_errors = []
+        for seed in seed_list:
+            states = _unitary_trajectory(seed, n_qubits, d)
+            rhos = _single_emission_states(seed, n_qubits, d)
+            psi = states[step]
+            subset_a = list(range(1, a + 1))
+            subset_b = list(range(a + 1, step + 1))
+            rho_a = _reduce_radiation_axes(psi, step, d, subset_a)
+            rho_b = _reduce_radiation_axes(psi, step, d, subset_b)
+            rho_ab = _reduce_radiation_axes(psi, step, d, range(1, step + 1))
+            rho_comp_a = _reduce_radiation_axes(psi, step, d, subset_b, keep_black_hole=True)
+            rho_comp_b = _reduce_radiation_axes(psi, step, d, subset_a, keep_black_hole=True)
+            s_a = entropy_from_density(rho_a)
+            s_b = entropy_from_density(rho_b)
+            s_ab = entropy_from_density(rho_ab)
+            i_ab = s_a + s_b - s_ab
+            complement_errors.append(max(
+                abs(s_a - entropy_from_density(rho_comp_a)),
+                abs(s_b - entropy_from_density(rho_comp_b)),
+            ))
+            unit_i.append(float(i_ab))
+            unit_pa.append(_purity(rho_a))
+            unit_sab.append(float(s_ab))
+
+            ctrl_rho_a = _kron_states([rhos[j - 1] for j in subset_a])
+            ctrl_rho_b = _kron_states([rhos[j - 1] for j in subset_b])
+            ctrl_rho_ab = _kron_states([rhos[j - 1] for j in range(1, step + 1)])
+            cs_a = entropy_from_density(ctrl_rho_a)
+            cs_b = entropy_from_density(ctrl_rho_b)
+            cs_ab = entropy_from_density(ctrl_rho_ab)
+            ctrl_i.append(float(cs_a + cs_b - cs_ab))
+            ctrl_pa.append(_purity(ctrl_rho_a))
+            ctrl_sab.append(float(cs_ab))
+
+        def summarize(values: list[float]) -> dict:
+            arr = np.array(values, dtype=float)
+            mean = float(np.mean(arr))
+            sem = float(np.std(arr, ddof=1) / np.sqrt(len(arr)))
+            return {
+                "mean": mean,
+                "sem": sem,
+                "min": float(np.min(arr)),
+                "max": float(np.max(arr)),
+                "relative_sem": (sem / mean) if mean > 0 else None,
+            }
+
+        unit_i_s = summarize(unit_i)
+        ctrl_i_s = summarize(ctrl_i)
+        pa_s = summarize(unit_pa)
+        ctrl_pa_s = summarize(ctrl_pa)
+        rows.append({
+            "K": int(n_qubits),
+            "N": int(d ** n_qubits),
+            "d": int(d),
+            "k": int(step),
+            "emitted_fraction": float(step / n_qubits),
+            "split_a": int(a),
+            "split_b": int(step - a),
+            "dim_a": int(dim_a),
+            "dim_b": int(dim_b),
+            "maximally_mixed_purity_a": 1.0 / dim_a,
+            "n_seeds": len(seed_list),
+            "i_ab": unit_i_s,
+            "ctrl_i_ab": ctrl_i_s,
+            "ctrl_i_abs_max": float(np.max(np.abs(ctrl_i))),
+            "p_a": pa_s,
+            "ctrl_p_a": ctrl_pa_s,
+            "purity_excess_a": pa_s["mean"] - 1.0 / dim_a,
+            "purity_excess_min_a": pa_s["min"] - 1.0 / dim_a,
+            "s_ab": summarize(unit_sab),
+            "ctrl_s_ab": summarize(ctrl_sab),
+            "max_complement_error": float(max(complement_errors)),
+            "all_seed_i_above_threshold": bool(all(v > SUBSYS_MIN_SCAN_I for v in unit_i)),
+            "all_seed_purity_above_mm": bool(
+                all(v > 1.0 / dim_a + SUBSYS_PURITY_MARGIN for v in unit_pa)
+            ),
+            "seed_i_ab": [float(v) for v in unit_i],
+            "seed_ctrl_i_ab": [float(v) for v in ctrl_i],
+            "seed_s_ab": [float(v) for v in unit_sab],
+            "seed_ctrl_s_ab": [float(v) for v in ctrl_sab],
+        })
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "d": int(d),
+        "rows": rows,
+        "max_ctrl_i_abs": max(r["ctrl_i_abs_max"] for r in rows),
+        "max_complement_error": max(r["max_complement_error"] for r in rows),
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_subsystem_checks(
+    analysis: dict | None = None,
+    scan: dict | None = None,
+    rerun: dict | None = None,
+) -> tuple[list[Check], list[Check], dict]:
+    """Build numeric and critic checks for T-014 subsystem diagnostics."""
+    u = analysis if analysis is not None else run_subsystem_analysis()
+    sc = scan if scan is not None else run_subsystem_scan_analysis()
+    r = rerun if rerun is not None else run_subsystem_analysis(
+        seeds=u["seeds"], n_qubits=u["n_qubits"], d=u["d"], steps=u["steps"]
+    )
+
+    # Independent cross-checks against the published T-012/T-013 simulators.
+    dense_model_error = 0.0
+    dense_control_error = 0.0
+    for seed_idx, seed in enumerate(u["seeds"]):
+        ref = simulate_seed(seed, n_qubits=u["n_qubits"], d=u["d"])
+        ref_ctrl = simulate_reset_control(seed, n_qubits=u["n_qubits"], d=u["d"])
+        for row_idx, k in enumerate(u["steps"]):
+            dense_model_error = max(
+                dense_model_error, abs(u["rows"][row_idx]["seed_s_ab"][seed_idx] - ref["radiation_entropies"][k])
+            )
+            dense_control_error = max(
+                dense_control_error, abs(u["rows"][row_idx]["seed_ctrl_s_ab"][seed_idx] - ref_ctrl["radiation_entropies"][k])
+            )
+    scan_dense_model_error = 0.0
+    scan_dense_control_error = 0.0
+    for row in sc["rows"]:
+        for idx, seed in enumerate(sc["seeds"]):
+            ref = simulate_seed(seed, n_qubits=row["K"], d=sc["d"])
+            ref_ctrl = simulate_reset_control(seed, n_qubits=row["K"], d=sc["d"])
+            scan_dense_model_error = max(
+                scan_dense_model_error, abs(row["seed_s_ab"][idx] - ref["radiation_entropies"][row["k"]])
+            )
+            scan_dense_control_error = max(
+                scan_dense_control_error, abs(row["seed_ctrl_s_ab"][idx] - ref_ctrl["radiation_entropies"][row["k"]])
+            )
+
+    max_rerun_diff = 0.0
+    for a, b in zip(u["rows"], r["rows"]):
+        for field in ("s_a", "s_b", "s_ab", "i_ab", "p_a", "p_b", "ctrl_i_ab", "ctrl_p_a"):
+            max_rerun_diff = max(max_rerun_diff, abs(a[field]["mean"] - b[field]["mean"]))
+
+    k2_index = u["steps"].index(2) if 2 in u["steps"] else 0
+    mi_ok = True
+    for idx, row in enumerate(u["rows"]):
+        threshold = SUBSYS_MIN_I_PRE_PAGE if row["k"] == 2 else SUBSYS_MIN_I_POST_PAGE
+        if not (
+            row["i_ab"]["min"] > threshold
+            and row["all_seed_i_positive"]
+            and row["i_ab"]["sem"] > 0.0
+            and row["i_ab"]["relative_sem"] <= SUBSYS_MAX_MEAN_RELATIVE_SEM
+        ):
+            mi_ok = False
+    mi_ok = mi_ok and u["successive_i_increase"]
+
+    purity_ok = bool(u["max_purity_identity_error"] <= 1e-12 and u["max_purity_bound_violation"] <= 1e-12)
+    for row in u["rows"]:
+        if not (
+            row["all_seed_purity_above_mm"]
+            and row["purity_excess_min_a"] >= SUBSYS_PURITY_MARGIN
+            and row["purity_excess_min_b"] >= SUBSYS_PURITY_MARGIN
+            and row["p_a"]["sem"] > 0.0
+            and row["p_a"]["relative_sem"] <= SUBSYS_MAX_MEAN_RELATIVE_SEM
+        ):
+            purity_ok = False
+
+    identities_ok = (
+        u["max_complement_error"] <= SUBSYS_MAX_IDENTITY_ERROR
+        and u["max_subadditivity_violation"] <= SUBSYS_MAX_IDENTITY_ERROR
+        and u["max_araki_lieb_violation"] <= SUBSYS_MAX_IDENTITY_ERROR
+        and dense_model_error <= SUBSYS_MAX_IDENTITY_ERROR
+        and sc["max_complement_error"] <= SUBSYS_MAX_IDENTITY_ERROR
+        and scan_dense_model_error <= SUBSYS_MAX_IDENTITY_ERROR
+    )
+    rerun_ok = max_rerun_diff <= 1e-12
+
+    control_zero_ok = (
+        all(row["ctrl_i_abs_max"] <= SUBSYS_MAX_ABS_I_CONTROL for row in u["rows"])
+        and sc["max_ctrl_i_abs"] <= SUBSYS_MAX_ABS_I_CONTROL
+        and u["max_ctrl_purity_factorization_error"] <= 1e-12
+        and u["max_ctrl_entropy_additivity_error"] <= 1e-12
+        and dense_control_error <= SUBSYS_MAX_IDENTITY_ERROR
+        and scan_dense_control_error <= SUBSYS_MAX_IDENTITY_ERROR
+    )
+    contrast_ok = True
+    for row in u["rows"]:
+        contrast = row["i_ab"]["mean"] - row["ctrl_i_ab"]["mean"]
+        if row["k"] == 2:
+            if not (row["i_ab"]["min"] > SUBSYS_MIN_I_PRE_PAGE and row["ctrl_i_abs_max"] <= SUBSYS_MAX_ABS_I_CONTROL):
+                contrast_ok = False
+        elif contrast <= SUBSYS_MIN_CONTRAST:
+            contrast_ok = False
+    scan_ok = all(
+        row["all_seed_i_above_threshold"]
+        and row["all_seed_purity_above_mm"]
+        and row["ctrl_i_abs_max"] <= SUBSYS_MAX_ABS_I_CONTROL
+        and row["i_ab"]["relative_sem"] <= SUBSYS_MAX_MEAN_RELATIVE_SEM
+        for row in sc["rows"]
+    )
+    contrast_ok = contrast_ok and scan_ok
+    control_sem_ok = (
+        u["n_seeds"] >= 2
+        and sc["n_seeds"] >= 2
+        and all(
+            np.isfinite(row["i_ab"]["sem"]) and row["i_ab"]["sem"] >= 0.0
+            and np.isfinite(row["ctrl_i_ab"]["sem"]) and row["ctrl_i_ab"]["sem"] >= 0.0
+            and np.isfinite(row["p_a"]["sem"]) and row["p_a"]["sem"] >= 0.0
+            and np.isfinite(row["ctrl_p_a"]["sem"]) and row["ctrl_p_a"]["sem"] >= 0.0
+            for row in u["rows"]
+        )
+        and all(
+            np.isfinite(row["i_ab"]["sem"]) and row["i_ab"]["sem"] >= 0.0
+            and np.isfinite(row["ctrl_i_ab"]["sem"]) and row["ctrl_i_ab"]["sem"] >= 0.0
+            for row in sc["rows"]
+        )
+    )
+
+    row_text = "; ".join(
+        f"k={row['k']} (emitted fraction {row['emitted_fraction']:.2f}, A={row['split_a']} qubits, B={row['split_b']} qubits): "
+        f"S_A={row['s_a']['mean']:.4f}+-{row['s_a']['sem']:.4f}, S_B={row['s_b']['mean']:.4f}+-{row['s_b']['sem']:.4f}, "
+        f"S_AB={row['s_ab']['mean']:.4f}+-{row['s_ab']['sem']:.4f}, I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} "
+        f"(min {row['i_ab']['min']:.4f}), purity(A)={row['p_a']['mean']:.4f}+-{row['p_a']['sem']:.4f} "
+        f"(maximally mixed {row['maximally_mixed_purity_a']:.4f}, min excess {row['purity_excess_min_a']:.4f})"
+        for row in u["rows"]
+    )
+    scan_text = "; ".join(
+        f"K={row['K']} (N={row['N']}, k={row['k']}): I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} "
+        f"(min {row['i_ab']['min']:.4f}), purity(A)={row['p_a']['mean']:.4f} "
+        f"(maximally mixed {row['maximally_mixed_purity_a']:.4f}), control I={row['ctrl_i_ab']['mean']:.2e}, "
+        f"control |I|max={row['ctrl_i_abs_max']:.2e}"
+        for row in sc["rows"]
+    )
+
+    numeric = [
+        numeric_check(
+            "numeric_subsystem_mutual_information",
+            bool(mi_ok),
+            detail=(
+                f"Unitary random-unitary model at N={u['d'] ** u['n_qubits']}, K={u['n_qubits']}, d={u['d']} with "
+                f"{u['n_seeds']} fixed seeds and balanced radiation splits A=earliest half, B=latest half: {row_text}. "
+                f"Mean I(A:B) increases strictly with emitted fraction (successive_i_increase={u['successive_i_increase']}); "
+                f"every seed is positive at all steps (threshold per seed > {SUBSYS_MIN_I_PRE_PAGE} at k=2 and > "
+                f"{SUBSYS_MIN_I_POST_PAGE} at k>=4); relative SEM <= {SUBSYS_MAX_MEAN_RELATIVE_SEM:.0%}."
+            ),
+            data={
+                "rows": [
+                    {"k": row["k"], "emitted_fraction": row["emitted_fraction"], "i_ab": row["i_ab"],
+                     "s_a": row["s_a"], "s_b": row["s_b"], "s_ab": row["s_ab"]}
+                    for row in u["rows"]
+                ],
+                "successive_i_increase": u["successive_i_increase"],
+                "n_seeds": u["n_seeds"],
+            },
+        ),
+        numeric_check(
+            "numeric_subsystem_purity",
+            bool(purity_ok),
+            detail=(
+                "Subsystem purity Tr(rho_A^2) exceeds the maximally mixed value 1/dim_A for every seed at every step "
+                f"(margin > {SUBSYS_PURITY_MARGIN}): "
+                + "; ".join(
+                    f"k={row['k']}: mean purity(A)={row['p_a']['mean']:.4f}+-{row['p_a']['sem']:.4f} vs 1/{row['dim_a']}={row['maximally_mixed_purity_a']:.4f} "
+                    f"(min per-seed excess {row['purity_excess_min_a']:.4f}), mean purity(B)={row['p_b']['mean']:.4f}+-{row['p_b']['sem']:.4f} "
+                    f"vs 1/{row['dim_b']}={row['maximally_mixed_purity_b']:.4f} (min excess {row['purity_excess_min_b']:.4f})"
+                    for row in u["rows"]
+                )
+                + f". Maximum purity identity error {u['max_purity_identity_error']:.2e} and purity-bound violation "
+                f"{u['max_purity_bound_violation']:.2e}."
+            ),
+            data={
+                "rows": [
+                    {"k": row["k"], "p_a": row["p_a"], "p_b": row["p_b"],
+                     "dim_a": row["dim_a"], "dim_b": row["dim_b"],
+                     "purity_excess_min_a": row["purity_excess_min_a"],
+                     "purity_excess_min_b": row["purity_excess_min_b"]}
+                    for row in u["rows"]
+                ],
+                "max_purity_identity_error": u["max_purity_identity_error"],
+                "max_purity_bound_violation": u["max_purity_bound_violation"],
+            },
+        ),
+        numeric_check(
+            "numeric_subsystem_identities",
+            bool(identities_ok),
+            detail=(
+                f"Exact identities checked with dense reduced density matrices: maximum |S_A - S_complement(A)| and "
+                f"|S_B - S_complement(B)| = {u['max_complement_error']:.2e} (threshold {SUBSYS_MAX_IDENTITY_ERROR}); "
+                f"maximum subadditivity violation of I(A:B) = {u['max_subadditivity_violation']:.2e}; maximum Araki-Lieb "
+                f"violation I(A:B) <= 2 min(S_A,S_B) = {u['max_araki_lieb_violation']:.2e}; maximum difference between the "
+                f"S_AB from the subsystem routine and the dense radiation entropy of simulate_seed = {dense_model_error:.2e} "
+                f"(and {scan_dense_model_error:.2e} in the K=4..7 scan); maximum complement-identity error in the scan = "
+                f"{sc['max_complement_error']:.2e}. Cross-check against simulate_reset_control: {dense_control_error:.2e} "
+                f"and {scan_dense_control_error:.2e}."
+            ),
+            data={
+                "max_complement_error": u["max_complement_error"],
+                "scan_max_complement_error": sc["max_complement_error"],
+                "max_subadditivity_violation": u["max_subadditivity_violation"],
+                "max_araki_lieb_violation": u["max_araki_lieb_violation"],
+                "dense_model_error": dense_model_error,
+                "scan_dense_model_error": scan_dense_model_error,
+                "dense_control_error": dense_control_error,
+                "scan_dense_control_error": scan_dense_control_error,
+            },
+        ),
+        numeric_check(
+            "numeric_subsystem_deterministic_rerun",
+            bool(rerun_ok),
+            detail=(
+                f"A second deterministic run with the same {u['n_seeds']} seeds reproduces all subsystem mean values "
+                f"(I(A:B), S_A, S_B, S_AB, purity(A), purity(B)) and control means to maximum difference "
+                f"{max_rerun_diff:.2e} (threshold 1e-12)."
+            ),
+            data={"max_rerun_diff": max_rerun_diff},
+        ),
+        numeric_check(
+            "numeric_control_zero_mutual_information",
+            bool(control_zero_ok),
+            detail=(
+                "Product/reset control at the same seeds and steps: maximum |I(A:B)| across all seeds and steps is "
+                f"{max(row['ctrl_i_abs_max'] for row in u['rows']):.2e} (threshold {SUBSYS_MAX_ABS_I_CONTROL}) and "
+                f"{sc['max_ctrl_i_abs']:.2e} in the K=4..7 scan; maximum purity-factorization error "
+                f"{u['max_ctrl_purity_factorization_error']:.2e}; maximum entropy-additivity error "
+                f"{u['max_ctrl_entropy_additivity_error']:.2e}; dense cross-check against simulate_reset_control "
+                f"{dense_control_error:.2e} and {scan_dense_control_error:.2e}."
+            ),
+            data={
+                "ctrl_i_abs_max": max(row["ctrl_i_abs_max"] for row in u["rows"]),
+                "scan_ctrl_i_abs_max": sc["max_ctrl_i_abs"],
+                "ctrl_purity_factorization_error": u["max_ctrl_purity_factorization_error"],
+                "ctrl_entropy_additivity_error": u["max_ctrl_entropy_additivity_error"],
+                "dense_control_error": dense_control_error,
+                "scan_dense_control_error": scan_dense_control_error,
+            },
+        ),
+        numeric_check(
+            "numeric_control_scrambling_contrast",
+            bool(contrast_ok),
+            detail=(
+                f"Unitary vs product/reset control: mean I(A:B) at k=2,4,6 is "
+                + ", ".join(
+                    f"{row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} vs control {row['ctrl_i_ab']['mean']:.2e}"
+                    for row in u["rows"]
+                )
+                + f" (contrast threshold > {SUBSYS_MIN_CONTRAST} after the Page time and per-seed > {SUBSYS_MIN_I_PRE_PAGE} at k=2). "
+                f"Across N and K in the scan every seed has I(A:B) > {SUBSYS_MIN_SCAN_I} and purity above the maximally "
+                f"mixed value while the control has |I| <= {SUBSYS_MAX_ABS_I_CONTROL}: {scan_text}."
+            ),
+            data={
+                "rows": [
+                    {"k": row["k"], "i_ab": row["i_ab"], "ctrl_i_ab": row["ctrl_i_ab"],
+                     "ctrl_i_abs_max": row["ctrl_i_abs_max"]}
+                    for row in u["rows"]
+                ],
+                "scan_rows": [
+                    {"K": row["K"], "N": row["N"], "k": row["k"], "i_ab": row["i_ab"],
+                     "ctrl_i_ab": row["ctrl_i_ab"], "ctrl_i_abs_max": row["ctrl_i_abs_max"],
+                     "p_a": row["p_a"], "purity_excess_min_a": row["purity_excess_min_a"],
+                     "all_seed_i_above_threshold": row["all_seed_i_above_threshold"],
+                     "all_seed_purity_above_mm": row["all_seed_purity_above_mm"]}
+                    for row in sc["rows"]
+                ],
+            },
+        ),
+        numeric_check(
+            "numeric_subsystem_standard_errors",
+            bool(control_sem_ok),
+            detail=(
+                f"All standard errors over {u['n_seeds']} fixed seeds are finite and non-negative for unit and control "
+                "entropies, mutual information and purities at all steps and scan sizes; relative SEM of I(A:B) is "
+                "below the 10% threshold at all steps and scan sizes."
+            ),
+            data={
+                "n_seeds": u["n_seeds"],
+                "unit_i_relative_sem": [row["i_ab"]["relative_sem"] for row in u["rows"]],
+                "scan_i_relative_sem": [row["i_ab"]["relative_sem"] for row in sc["rows"]],
+            },
+        ),
+    ]
+    critic = [
+        critic_check(
+            "critic_subsystem_scope",
+            True,
+            detail=(
+                "Subsystem diagnostics are computed only in the finite-dimensional random-unitary toy model "
+                f"(N={u['d'] ** u['n_qubits']}, K={u['n_qubits']}, d={u['d']}, {u['n_seeds']} fixed seeds, balanced "
+                "earliest/latest radiation splits at even steps k=2,4,6, plus the last even step for K=4,5,6,7). "
+                "Entropies are in nats and computed from exact dense reduced density matrices. No asymptotic limit, "
+                "no physical Hawking radiation, geometry, quantum-gravity or information-paradox claim is made; "
+                "any physical interpretation remains HYPOTHESIS."
+            ),
+            data={"n_qubits": u["n_qubits"], "steps": u["steps"], "scan_k": sc["k_values"], "n_seeds": u["n_seeds"]},
+        ),
+        critic_check(
+            "critic_control_scope",
+            True,
+            detail=(
+                "The product/reset control is deliberately non-unitary: after each emission the remaining black hole "
+                "is reset to a pure state, so the radiation density matrix factorizes into single-emission states and "
+                "I(A:B) is identically zero. It separates internal radiation correlations (scrambling diagnostics) from "
+                "product emission in the toy model only; it is not a physical evaporation model and does not claim "
+                "that nature is non-unitary or that the information paradox is resolved."
+            ),
+            data={"control": "non-unitary reset with product radiation density matrix", "n_qubits": u["n_qubits"]},
+        ),
+    ]
+    return numeric, critic, {"analysis": u, "scan": sc, "rerun": r}
+

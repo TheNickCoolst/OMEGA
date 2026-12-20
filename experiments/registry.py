@@ -11,6 +11,7 @@ from experiments.exp_jacobson import run as run_jacobson
 from experiments.exp_lqc import run as run_lqc
 from experiments.exp_page_curve import run as run_page_curve
 from experiments.exp_page_curve import run_scaling as run_page_curve_scaling
+from experiments.exp_page_curve import run_subsystems as run_page_curve_subsystems
 from experiments.exp_planck import run as run_planck
 from experiments.exp_sm_parameters import run as run_sm_parameters
 from experiments.exp_spectral import run as run_spectral
@@ -29,6 +30,7 @@ EXPERIMENTS = {
     "sm_parameters": run_sm_parameters,
     "page_curve": run_page_curve,
     "page_curve_scaling": run_page_curve_scaling,
+    "page_curve_subsystems": run_page_curve_subsystems,
 }
 
 
