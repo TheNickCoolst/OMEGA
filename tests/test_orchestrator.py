@@ -60,7 +60,10 @@ def test_first_cycle_completes_planck_units(fresh_repo):
     assert "A passed check is not a physical theory" in text
     theory_files = list((fresh_repo / "theories").glob("T-001-*.md"))
     assert len(theory_files) == 1
-    assert (fresh_repo / "memory" / "next_prompt.md").read_text(encoding="utf-8").startswith("# OMEGA FOLLOW-UP TASK PROMPT - T-002")
+    next_prompt_text = (fresh_repo / "memory" / "next_prompt.md").read_text(encoding="utf-8")
+    assert next_prompt_text.startswith("# OMEGA FOLLOW-UP TASK PROMPT - T-002")
+    assert "Completed cycles before this task: 1" in next_prompt_text
+    assert "Last cycle: completed (task T-001)" in next_prompt_text
 
     agents = store.agent_memory["agents"]
     assert len(agents) == 10
@@ -92,17 +95,17 @@ def test_planning_cycle_generates_prompts_then_goes_idle(fresh_repo):
     assert summary["status"] == "planning"
     assert summary["cycle"] == 1
     written_ids = [p["id"] for p in summary["prompts_written"]]
-    # T-011 is executable now; the only proposed task is T-012.
-    assert written_ids == ["T-012"]
+    # T-012 is executable now; the only proposed task is T-013.
+    assert written_ids == ["T-013"]
     for p in summary["prompts_written"]:
         assert (fresh_repo / p["path"]).exists()
         assert "implementation" in (fresh_repo / p["path"]).read_text(encoding="utf-8")
     assert (fresh_repo / "reports" / "cycle-0001.md").exists()
     next_prompt = (fresh_repo / "memory" / "next_prompt.md").read_text(encoding="utf-8")
-    assert "T-012" in next_prompt
+    assert "T-013" in next_prompt
     store = MemoryStore(fresh_repo).load()
     assert store.research_state["cycle"] == 1
-    assert store.research_state["next_task_id"] == "T-012"
+    assert store.research_state["next_task_id"] == "T-013"
     assert store.verified_results["claims"] == []
 
     idle = run_cycle(fresh_repo, mode="planning")

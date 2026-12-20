@@ -9,6 +9,7 @@ from experiments.exp_envariance import run as run_envariance
 from experiments.exp_gauge import run as run_gauge
 from experiments.exp_jacobson import run as run_jacobson
 from experiments.exp_lqc import run as run_lqc
+from experiments.exp_page_curve import run as run_page_curve
 from experiments.exp_planck import run as run_planck
 from experiments.exp_sm_parameters import run as run_sm_parameters
 from experiments.exp_spectral import run as run_spectral
@@ -25,6 +26,7 @@ EXPERIMENTS = {
     "entanglement": run_entanglement,
     "envariance": run_envariance,
     "sm_parameters": run_sm_parameters,
+    "page_curve": run_page_curve,
 }
 
 

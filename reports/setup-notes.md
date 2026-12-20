@@ -48,7 +48,7 @@ has only been tested with local simulations and unit tests, not on GitHub.
      no PR checkout, confirms head SHA) -> `main` -> dispatches `verification`
      and `dashboard`.
    - With the current queue the next automatic cycle is a planning/idle cycle
-     until T-012 is implemented; that is expected and creates no commit.
+     until T-013 is implemented; that is expected and creates no commit.
 
 ## Automatic main integration design
 

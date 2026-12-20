@@ -245,8 +245,7 @@ class ArchivistAgent(BaseAgent):
         budget.record(ctx.cycle, task["id"], "completed", runtime_s, llm_stats)
 
         director = DirectorAgent(self.store, ctx.config)
-        next_task, next_kind, next_prompt_path = director.generate_next_prompt(ctx, planning_cycle=ctx.cycle + 1)
-        next_prompt_rel = _rel(ctx.root, Path(next_prompt_path)) if next_prompt_path else None
+        next_task, next_kind = director.next_task()
 
         report_path = self._report_path(ctx)
         report_rel = _rel(ctx.root, report_path)
@@ -276,8 +275,11 @@ class ArchivistAgent(BaseAgent):
         ideas = list(result.get("next_ideas", []))
         proposed = [f"Implement and run {t['id']}: {t['title']}" for t in self.store.task_queue.get("tasks", []) if t.get("status") == "proposed"]
         self._refresh_open_questions(state, ideas, proposed)
-        state["next_prompt_path"] = next_prompt_rel
         state["last_discovery_backend"] = discovery.get("backend")
+
+        next_task, next_kind, next_prompt_path = director.generate_next_prompt(ctx, planning_cycle=ctx.cycle + 1)
+        next_prompt_rel = _rel(ctx.root, Path(next_prompt_path)) if next_prompt_path else None
+        state["next_prompt_path"] = next_prompt_rel
 
         self.store.checkpoint = build_checkpoint(
             self.store,

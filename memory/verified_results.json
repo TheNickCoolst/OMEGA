@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T11:17:27+00:00",
+  "updated_at": "2026-12-20T13:27:58+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -2183,6 +2183,284 @@
       "cycle": 4,
       "updated_at": "2026-12-18T15:29:10+00:00",
       "reproducibility_hash": "85af3f4192a78f0eb3195aa5aa02fc0f61721b3fd84d30b13f51b07e22823dc0",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-1",
+      "title": "Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover",
+      "statement": "In the finite-dimensional toy model with N=64=2^6 and 24 fixed seeds, the radiation entanglement entropy S_R(k) averaged over seeds rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3 and falls to 2.90e-15 at complete evaporation k=6. The mean curve for k=0..6 is [0.0000 +- 0.0000, 0.6694 +- 0.0041, 1.2604 +- 0.0090, 1.5874 +- 0.0104, 1.2650 +- 0.0073, 0.6680 +- 0.0033, 0.0000 +- 0.0000]. Every one of the 24 seeds has its maximum at k=3 and turns over, rising monotonically before and falling monotonically after the peak. At the Page time k=3 the remaining black-hole dimension equals the radiation dimension, 8=8=sqrt(N), at emitted fraction 0.5. Each curve obeys the Schmidt bound 0 <= S_R(k) <= min(k,K-k) ln 2 with maximum violation 3.22e-15. This is a NUMERICALLY_SUPPORTED toy-model result only.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite-dimensional toy Hilbert space: N=64=2^6; black hole B_0 has dimension N and starts in the pure state |0...0>, radiation starts empty (a pure product spectator register of dimension N would not change any entropy)",
+        "At step k=1..6 the current black-hole factor is split as B_{k-1}=B_k (x) E_k with dim E_k=2 and dim B_k=2^{6-k}; an independent Haar-random unitary U_k acts on B_{k-1}; E_k is appended to the radiation and B_k is traced out to form rho_R(k)",
+        "Haar unitaries are generated from the QR decomposition of complex Ginibre matrices with diagonal phase removal; fixed seeds are 20261220..20261243 (24 seeds)",
+        "Von Neumann entropies use exact dense diagonalization of the reduced density matrices (Schmidt spectra) for N<=64; no Lanczos approximation is needed at this dimension",
+        "Mean and standard error are computed over the 24 fixed seeds with sample standard deviation and ddof=1"
+      ],
+      "scope": "Numerical statement for one finite-dimensional random-unitary toy model at N=64, K=6 qubits and 24 fixed seeds. It shows that unitary Haar-random emission with a shrinking black-hole factor yields a Page-like entropy turnover and recovery to zero. It does not model a physical black hole, metric, horizon, Hawking temperature, greybody factors or semiclassical radiation, does not derive the Page curve from quantum gravity, and does not resolve the black-hole information paradox. H-018 and H-008 remain HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_page_curve_turnover",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Over 24 fixed seeds the mean radiation entropy S_R(k) rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3, then falls to 2.90e-15 at k=6; all 24/24 seeds have their maximum at k=3 and turn over, with monotone rise before and monotone fall after the peak.",
+          "data": {
+            "n_seeds": 24,
+            "mean_curve": [
+              0.0,
+              0.6694481036577439,
+              1.260374437714233,
+              1.5873630281058368,
+              1.264975795460477,
+              0.6679680041887338,
+              2.895831722563946e-15
+            ],
+            "sem_curve": [
+              0.0,
+              0.004093204842293391,
+              0.009011481877069752,
+              0.010392996152740488,
+              0.0073213621617656014,
+              0.0032595921344500283,
+              4.625929269271472e-17
+            ],
+            "peak_indices": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "peak_index_mean": 3,
+            "peak_mean_entropy": 1.5873630281058368,
+            "peak_sem": 0.010392996152740488,
+            "final_mean_entropy": 2.895831722563946e-15,
+            "all_peak_at_page_time": true,
+            "all_turn_over": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_page_time_dimension_match",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "At the mean peak k=3 the remaining black-hole dimension is 8 and the radiation dimension is 8; both equal sqrt(N)=8 for N=64=2^6 at emitted fraction 0.5.",
+          "data": {
+            "page_k": 3,
+            "page_dim_b": 8,
+            "page_dim_r": 8,
+            "total_dim": 64,
+            "emitted_fraction": 0.5,
+            "peak_index_mean": 3
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_seed_average_standard_error",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Mean and standard error over 24 fixed seeds: peak entropy 1.5874 +- 0.0104 (relative SEM 0.65%, threshold <= 10%); all standard errors are finite and non-negative.",
+          "data": {
+            "n_seeds": 24,
+            "peak_mean_entropy": 1.5873630281058368,
+            "peak_sem": 0.010392996152740488,
+            "peak_relative_sem": 0.006547334143936947,
+            "sem_curve": [
+              0.0,
+              0.004093204842293391,
+              0.009011481877069752,
+              0.010392996152740488,
+              0.0073213621617656014,
+              0.0032595921344500283,
+              4.625929269271472e-17
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_entropy_schmidt_bound",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Every seed and step satisfies 0 <= S_R(k) <= min(k,K-k) ln 2 within tolerance: maximum bound violation 3.22e-15; dense eigenvalue and SVD Schmidt entropies agree within 3.22e-15.",
+          "data": {
+            "ideal_bound": [
+              0.0,
+              0.6931471805599453,
+              1.3862943611198906,
+              2.0794415416798357,
+              1.3862943611198906,
+              0.6931471805599453,
+              0.0
+            ],
+            "max_schmidt_bound_violation": 3.219646771412949e-15,
+            "max_schmidt_entropy_error": 3.219646771412949e-15
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_toy_model_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Toy-model assumptions: finite-dimensional Hilbert space N=64 split sequentially into six emitted qubits; each step applies an independent Haar-random unitary on the remaining black-hole factor and traces out the remaining black hole to obtain rho_R. Radiation starts empty, the global state is pure, and entropies use exact dense diagonalization (N <= 64). The model contains no metric, horizon, temperature, greybody factors or semiclassical Hawking calculation; the curve is the entanglement entropy of a random-unitary toy model.",
+          "data": {
+            "model": "finite-dimensional random-unitary toy",
+            "n_dim": 64,
+            "n_qubits": 6
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_no_information_paradox_resolution",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The toy model shows only that unitary random emission with a shrinking black-hole factor produces a Page-like entropy turnover and recovery to zero. It does not prove that physical black-hole evaporation is unitary, does not derive the Page curve from quantum gravity or semiclassical gravity, and does not resolve the black-hole information paradox. H-018 (physical relevance) and H-008 (entanglement geometry) remain HYPOTHESIS.",
+          "data": {
+            "claim_status_cap": "NUMERICALLY_SUPPORTED",
+            "physical_claim": "HYPOTHESIS"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-012",
+      "hypothesis_id": "H-017",
+      "cycle": 16,
+      "updated_at": "2026-12-20T13:27:58+00:00",
+      "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-2",
+      "title": "The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step",
+      "statement": "Across 24 seeds and 6 emission steps (144 random unitaries), the maximum deviation ||U_k^dag U_k - I||_max is 1.55e-15 and the global operator G_k=U_k (x) I_R deviates from unitarity by at most 1.33e-15. The pure global state keeps norm error <= 5.55e-16, total density-matrix trace error <= 1.11e-15, and purity error |Tr(rho_tot^2)-1| <= 2.11e-15, well below the 1e-10 abort threshold. The reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy |S_R(k)-S_B(k)| <= 3.22e-15 at every step, as required for a pure bipartite state.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Same finite-dimensional random-unitary toy model, fixed seeds and Haar ensemble as C-PAGE-1",
+        "Double-precision dense linear algebra: QR Haar unitaries, explicit global operators G_k=U_k (x) I_R, outer-product total density matrix rho_tot=|psi><psi|, and symmetric reduced density matrices",
+        "Predeclared tolerances: unitary error <= 1e-12, state norm and trace error <= 1e-12, global purity error <= 1e-10, entropy complement identity <= 1e-10"
+      ],
+      "scope": "Numerical verification of unitarity, norm preservation, global purity and the Schmidt complement identity in the finite-dimensional toy Hilbert space only. It is not a proof of unitarity of physical black-hole evaporation, not a continuum or quantum-gravity result, and not evidence that the information paradox is resolved.",
+      "evidence": [
+        {
+          "name": "numeric_unitarity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Across 144 Haar-random unitaries, max ||U_k^dag U_k - I|| = 1.55e-15 and max ||G_k^dag G_k - I|| = 1.33e-15 for G_k = U_k (x) I_R; maximum state-norm deviation 5.55e-16.",
+          "data": {
+            "max_unitarity_error": 1.5543160646071775e-15,
+            "max_global_unitarity_error": 1.3322717922461334e-15,
+            "max_norm_error": 5.551115123125783e-16,
+            "n_random_unitaries": 144
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_global_purity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Global pure-state density matrix rho_tot = |psi><psi| stays normalized: maximum |Tr(rho_tot^2) - 1| = 2.11e-15 (abort threshold 1e-10) and maximum |Tr(rho_tot) - 1| = 1.11e-15.",
+          "data": {
+            "max_purity_error": 2.1094237467877974e-15,
+            "max_total_trace_error": 1.1102230246251565e-15,
+            "purity_threshold": 1e-10
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_complement_entropy_and_reduced_states",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy max |S_R - S_B| = 3.22e-15 at every step.",
+          "data": {
+            "max_entropy_complement_error": 3.219646771412949e-15,
+            "max_reduced_trace_error": 1.1102230246251565e-15,
+            "max_hermiticity_error": 0.0,
+            "min_eigenvalue": -4.993859799339833e-16
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_toy_model_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Toy-model assumptions: finite-dimensional Hilbert space N=64 split sequentially into six emitted qubits; each step applies an independent Haar-random unitary on the remaining black-hole factor and traces out the remaining black hole to obtain rho_R. Radiation starts empty, the global state is pure, and entropies use exact dense diagonalization (N <= 64). The model contains no metric, horizon, temperature, greybody factors or semiclassical Hawking calculation; the curve is the entanglement entropy of a random-unitary toy model.",
+          "data": {
+            "model": "finite-dimensional random-unitary toy",
+            "n_dim": 64,
+            "n_qubits": 6
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_no_information_paradox_resolution",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The toy model shows only that unitary random emission with a shrinking black-hole factor produces a Page-like entropy turnover and recovery to zero. It does not prove that physical black-hole evaporation is unitary, does not derive the Page curve from quantum gravity or semiclassical gravity, and does not resolve the black-hole information paradox. H-018 (physical relevance) and H-008 (entanglement geometry) remain HYPOTHESIS.",
+          "data": {
+            "claim_status_cap": "NUMERICALLY_SUPPORTED",
+            "physical_claim": "HYPOTHESIS"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-012",
+      "hypothesis_id": "H-017",
+      "cycle": 16,
+      "updated_at": "2026-12-20T13:27:58+00:00",
+      "reproducibility_hash": "689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {

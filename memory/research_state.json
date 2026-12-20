@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "project": "PROJECT OMEGA",
-  "cycle": 15,
+  "cycle": 16,
   "status": "active",
-  "current_focus": "Implement T-012: Toy Page curve from random-unitary black-hole evaporation",
-  "next_task_id": "T-012",
+  "current_focus": "Implement T-013: Finite-size scaling and negative controls for the random-unitary Page curve",
+  "next_task_id": "T-013",
   "open_questions": [
     "Unification of quantum mechanics and gravity",
     "Origin of spacetime, constants and interactions",
@@ -20,21 +20,21 @@
     "Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions."
   ],
   "last_cycle": {
-    "cycle": 15,
-    "task_id": "T-011",
-    "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
+    "cycle": 16,
+    "task_id": "T-012",
+    "title": "Toy Page curve from random-unitary black-hole evaporation",
     "status": "completed",
-    "completed_at": "2026-12-20T11:17:27+00:00",
-    "report": "reports/cycle-0015.md",
+    "completed_at": "2026-12-20T13:27:58+00:00",
+    "report": "reports/cycle-0016.md",
     "claims": {
-      "C-SM-1": "FORMALLY_VERIFIED",
-      "C-SM-2": "NUMERICALLY_SUPPORTED"
+      "C-PAGE-1": "NUMERICALLY_SUPPORTED",
+      "C-PAGE-2": "NUMERICALLY_SUPPORTED"
     },
-    "runtime_seconds": 0.224,
-    "next_task_id": "T-012"
+    "runtime_seconds": 0.32,
+    "next_task_id": "T-013"
   },
-  "last_successful_verification": "2026-12-20T11:17:27+00:00",
-  "next_prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
-  "updated_at": "2026-12-20T11:17:27+00:00",
+  "last_successful_verification": "2026-12-20T13:27:58+00:00",
+  "next_prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
+  "updated_at": "2026-12-20T13:27:58+00:00",
   "last_discovery_backend": "deterministic"
 }

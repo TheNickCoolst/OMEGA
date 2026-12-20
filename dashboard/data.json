@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-20T11:17:27+00:00",
+  "generated_at": "2026-12-20T13:38:28+00:00",
   "project": "PROJECT OMEGA",
   "source": "https://github.com/TheNickCoolst/OMEGA",
   "state": {
     "schema_version": 1,
     "project": "PROJECT OMEGA",
-    "cycle": 15,
+    "cycle": 16,
     "status": "active",
-    "current_focus": "Implement T-012: Toy Page curve from random-unitary black-hole evaporation",
-    "next_task_id": "T-012",
+    "current_focus": "Implement T-013: Finite-size scaling and negative controls for the random-unitary Page curve",
+    "next_task_id": "T-013",
     "open_questions": [
       "Unification of quantum mechanics and gravity",
       "Origin of spacetime, constants and interactions",
@@ -24,78 +24,78 @@
       "Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions."
     ],
     "last_cycle": {
-      "cycle": 15,
-      "task_id": "T-011",
-      "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "cycle": 16,
+      "task_id": "T-012",
+      "title": "Toy Page curve from random-unitary black-hole evaporation",
       "status": "completed",
-      "completed_at": "2026-12-20T11:17:27+00:00",
-      "report": "reports/cycle-0015.md",
+      "completed_at": "2026-12-20T13:27:58+00:00",
+      "report": "reports/cycle-0016.md",
       "claims": {
-        "C-SM-1": "FORMALLY_VERIFIED",
-        "C-SM-2": "NUMERICALLY_SUPPORTED"
+        "C-PAGE-1": "NUMERICALLY_SUPPORTED",
+        "C-PAGE-2": "NUMERICALLY_SUPPORTED"
       },
-      "runtime_seconds": 0.224,
-      "next_task_id": "T-012"
+      "runtime_seconds": 0.32,
+      "next_task_id": "T-013"
     },
-    "last_successful_verification": "2026-12-20T11:17:27+00:00",
-    "next_prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
-    "updated_at": "2026-12-20T11:17:27+00:00",
+    "last_successful_verification": "2026-12-20T13:27:58+00:00",
+    "next_prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
+    "updated_at": "2026-12-20T13:27:58+00:00",
     "last_discovery_backend": "deterministic"
   },
   "checkpoint": {
     "schema_version": 1,
-    "cycle": 15,
+    "cycle": 16,
     "status": "completed",
-    "task_id": "T-011",
-    "next_task_id": "T-012",
-    "next_task_title": "Toy Page curve from random-unitary black-hole evaporation",
-    "next_prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+    "task_id": "T-012",
+    "next_task_id": "T-013",
+    "next_task_title": "Finite-size scaling and negative controls for the random-unitary Page curve",
+    "next_prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
     "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-    "last_report": "reports/cycle-0015.md",
-    "state_hash": "7983a75492b90e49de78390ede6113279cdb10a38d339e18f3b6bf846b4a6ed1",
+    "last_report": "reports/cycle-0016.md",
+    "state_hash": "aec998d4b74a6668e2d3f7f7b64633b5c81e392f48d88b4f37e75e0870f5a5c3",
     "pending_changes": [],
-    "updated_at": "2026-12-20T11:17:27+00:00",
-    "budget_remaining_today": 11,
+    "updated_at": "2026-12-20T13:27:58+00:00",
+    "budget_remaining_today": 10,
     "claims": {
-      "C-SM-1": "FORMALLY_VERIFIED",
-      "C-SM-2": "NUMERICALLY_SUPPORTED"
+      "C-PAGE-1": "NUMERICALLY_SUPPORTED",
+      "C-PAGE-2": "NUMERICALLY_SUPPORTED"
     },
-    "theory_note": "theories/T-011-dimensionless-parameters-of-the-standard-model-i.md",
-    "runtime_seconds": 0.224,
+    "theory_note": "theories/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+    "runtime_seconds": 0.32,
     "discovery_backend": "deterministic",
     "infrastructure_issues": []
   },
   "stats": {
-    "cycles_completed": 15,
-    "claims_total": 26,
+    "cycles_completed": 16,
+    "claims_total": 28,
     "claims_by_status": {
       "UNVERIFIED": 0,
       "HYPOTHESIS": 0,
       "CONJECTURE": 0,
-      "NUMERICALLY_SUPPORTED": 11,
+      "NUMERICALLY_SUPPORTED": 13,
       "FORMALLY_VERIFIED": 13,
       "EMPIRICALLY_SUPPORTED": 0,
       "REFUTED": 2
     },
-    "verified_count": 24,
-    "hypotheses_total": 16,
+    "verified_count": 26,
+    "hypotheses_total": 18,
     "hypotheses_by_status": {
       "UNVERIFIED": 0,
-      "HYPOTHESIS": 7,
+      "HYPOTHESIS": 8,
       "CONJECTURE": 0,
-      "NUMERICALLY_SUPPORTED": 4,
+      "NUMERICALLY_SUPPORTED": 5,
       "FORMALLY_VERIFIED": 3,
       "EMPIRICALLY_SUPPORTED": 0,
       "REFUTED": 2
     },
-    "active_hypotheses": 7,
+    "active_hypotheses": 8,
     "refuted_claims": 2,
     "failed_approaches": 2,
     "pending_tasks": 0,
     "proposed_tasks": 1,
-    "completed_tasks": 11,
+    "completed_tasks": 12,
     "blocked_tasks": 0,
-    "last_successful_verification": "2026-12-20T11:17:27+00:00"
+    "last_successful_verification": "2026-12-20T13:27:58+00:00"
   },
   "claims": [
     {
@@ -3669,6 +3669,284 @@
       "updated_at": "2026-12-20T11:17:27+00:00",
       "reproducibility_hash": "b70d4deca501914d78b63ec89b962a158ab28d38c738553b4353c24b0701180b",
       "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-1",
+      "title": "Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover",
+      "statement": "In the finite-dimensional toy model with N=64=2^6 and 24 fixed seeds, the radiation entanglement entropy S_R(k) averaged over seeds rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3 and falls to 2.90e-15 at complete evaporation k=6. The mean curve for k=0..6 is [0.0000 +- 0.0000, 0.6694 +- 0.0041, 1.2604 +- 0.0090, 1.5874 +- 0.0104, 1.2650 +- 0.0073, 0.6680 +- 0.0033, 0.0000 +- 0.0000]. Every one of the 24 seeds has its maximum at k=3 and turns over, rising monotonically before and falling monotonically after the peak. At the Page time k=3 the remaining black-hole dimension equals the radiation dimension, 8=8=sqrt(N), at emitted fraction 0.5. Each curve obeys the Schmidt bound 0 <= S_R(k) <= min(k,K-k) ln 2 with maximum violation 3.22e-15. This is a NUMERICALLY_SUPPORTED toy-model result only.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite-dimensional toy Hilbert space: N=64=2^6; black hole B_0 has dimension N and starts in the pure state |0...0>, radiation starts empty (a pure product spectator register of dimension N would not change any entropy)",
+        "At step k=1..6 the current black-hole factor is split as B_{k-1}=B_k (x) E_k with dim E_k=2 and dim B_k=2^{6-k}; an independent Haar-random unitary U_k acts on B_{k-1}; E_k is appended to the radiation and B_k is traced out to form rho_R(k)",
+        "Haar unitaries are generated from the QR decomposition of complex Ginibre matrices with diagonal phase removal; fixed seeds are 20261220..20261243 (24 seeds)",
+        "Von Neumann entropies use exact dense diagonalization of the reduced density matrices (Schmidt spectra) for N<=64; no Lanczos approximation is needed at this dimension",
+        "Mean and standard error are computed over the 24 fixed seeds with sample standard deviation and ddof=1"
+      ],
+      "scope": "Numerical statement for one finite-dimensional random-unitary toy model at N=64, K=6 qubits and 24 fixed seeds. It shows that unitary Haar-random emission with a shrinking black-hole factor yields a Page-like entropy turnover and recovery to zero. It does not model a physical black hole, metric, horizon, Hawking temperature, greybody factors or semiclassical radiation, does not derive the Page curve from quantum gravity, and does not resolve the black-hole information paradox. H-018 and H-008 remain HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_page_curve_turnover",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Over 24 fixed seeds the mean radiation entropy S_R(k) rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3, then falls to 2.90e-15 at k=6; all 24/24 seeds have their maximum at k=3 and turn over, with monotone rise before and monotone fall after the peak.",
+          "data": {
+            "n_seeds": 24,
+            "mean_curve": [
+              0.0,
+              0.6694481036577439,
+              1.260374437714233,
+              1.5873630281058368,
+              1.264975795460477,
+              0.6679680041887338,
+              2.895831722563946e-15
+            ],
+            "sem_curve": [
+              0.0,
+              0.004093204842293391,
+              0.009011481877069752,
+              0.010392996152740488,
+              0.0073213621617656014,
+              0.0032595921344500283,
+              4.625929269271472e-17
+            ],
+            "peak_indices": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "peak_index_mean": 3,
+            "peak_mean_entropy": 1.5873630281058368,
+            "peak_sem": 0.010392996152740488,
+            "final_mean_entropy": 2.895831722563946e-15,
+            "all_peak_at_page_time": true,
+            "all_turn_over": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_page_time_dimension_match",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "At the mean peak k=3 the remaining black-hole dimension is 8 and the radiation dimension is 8; both equal sqrt(N)=8 for N=64=2^6 at emitted fraction 0.5.",
+          "data": {
+            "page_k": 3,
+            "page_dim_b": 8,
+            "page_dim_r": 8,
+            "total_dim": 64,
+            "emitted_fraction": 0.5,
+            "peak_index_mean": 3
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_seed_average_standard_error",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Mean and standard error over 24 fixed seeds: peak entropy 1.5874 +- 0.0104 (relative SEM 0.65%, threshold <= 10%); all standard errors are finite and non-negative.",
+          "data": {
+            "n_seeds": 24,
+            "peak_mean_entropy": 1.5873630281058368,
+            "peak_sem": 0.010392996152740488,
+            "peak_relative_sem": 0.006547334143936947,
+            "sem_curve": [
+              0.0,
+              0.004093204842293391,
+              0.009011481877069752,
+              0.010392996152740488,
+              0.0073213621617656014,
+              0.0032595921344500283,
+              4.625929269271472e-17
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_entropy_schmidt_bound",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Every seed and step satisfies 0 <= S_R(k) <= min(k,K-k) ln 2 within tolerance: maximum bound violation 3.22e-15; dense eigenvalue and SVD Schmidt entropies agree within 3.22e-15.",
+          "data": {
+            "ideal_bound": [
+              0.0,
+              0.6931471805599453,
+              1.3862943611198906,
+              2.0794415416798357,
+              1.3862943611198906,
+              0.6931471805599453,
+              0.0
+            ],
+            "max_schmidt_bound_violation": 3.219646771412949e-15,
+            "max_schmidt_entropy_error": 3.219646771412949e-15
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_toy_model_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Toy-model assumptions: finite-dimensional Hilbert space N=64 split sequentially into six emitted qubits; each step applies an independent Haar-random unitary on the remaining black-hole factor and traces out the remaining black hole to obtain rho_R. Radiation starts empty, the global state is pure, and entropies use exact dense diagonalization (N <= 64). The model contains no metric, horizon, temperature, greybody factors or semiclassical Hawking calculation; the curve is the entanglement entropy of a random-unitary toy model.",
+          "data": {
+            "model": "finite-dimensional random-unitary toy",
+            "n_dim": 64,
+            "n_qubits": 6
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_no_information_paradox_resolution",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The toy model shows only that unitary random emission with a shrinking black-hole factor produces a Page-like entropy turnover and recovery to zero. It does not prove that physical black-hole evaporation is unitary, does not derive the Page curve from quantum gravity or semiclassical gravity, and does not resolve the black-hole information paradox. H-018 (physical relevance) and H-008 (entanglement geometry) remain HYPOTHESIS.",
+          "data": {
+            "claim_status_cap": "NUMERICALLY_SUPPORTED",
+            "physical_claim": "HYPOTHESIS"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-012",
+      "hypothesis_id": "H-017",
+      "cycle": 16,
+      "updated_at": "2026-12-20T13:27:58+00:00",
+      "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-2",
+      "title": "The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step",
+      "statement": "Across 24 seeds and 6 emission steps (144 random unitaries), the maximum deviation ||U_k^dag U_k - I||_max is 1.55e-15 and the global operator G_k=U_k (x) I_R deviates from unitarity by at most 1.33e-15. The pure global state keeps norm error <= 5.55e-16, total density-matrix trace error <= 1.11e-15, and purity error |Tr(rho_tot^2)-1| <= 2.11e-15, well below the 1e-10 abort threshold. The reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy |S_R(k)-S_B(k)| <= 3.22e-15 at every step, as required for a pure bipartite state.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Same finite-dimensional random-unitary toy model, fixed seeds and Haar ensemble as C-PAGE-1",
+        "Double-precision dense linear algebra: QR Haar unitaries, explicit global operators G_k=U_k (x) I_R, outer-product total density matrix rho_tot=|psi><psi|, and symmetric reduced density matrices",
+        "Predeclared tolerances: unitary error <= 1e-12, state norm and trace error <= 1e-12, global purity error <= 1e-10, entropy complement identity <= 1e-10"
+      ],
+      "scope": "Numerical verification of unitarity, norm preservation, global purity and the Schmidt complement identity in the finite-dimensional toy Hilbert space only. It is not a proof of unitarity of physical black-hole evaporation, not a continuum or quantum-gravity result, and not evidence that the information paradox is resolved.",
+      "evidence": [
+        {
+          "name": "numeric_unitarity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Across 144 Haar-random unitaries, max ||U_k^dag U_k - I|| = 1.55e-15 and max ||G_k^dag G_k - I|| = 1.33e-15 for G_k = U_k (x) I_R; maximum state-norm deviation 5.55e-16.",
+          "data": {
+            "max_unitarity_error": 1.5543160646071775e-15,
+            "max_global_unitarity_error": 1.3322717922461334e-15,
+            "max_norm_error": 5.551115123125783e-16,
+            "n_random_unitaries": 144
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_global_purity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Global pure-state density matrix rho_tot = |psi><psi| stays normalized: maximum |Tr(rho_tot^2) - 1| = 2.11e-15 (abort threshold 1e-10) and maximum |Tr(rho_tot) - 1| = 1.11e-15.",
+          "data": {
+            "max_purity_error": 2.1094237467877974e-15,
+            "max_total_trace_error": 1.1102230246251565e-15,
+            "purity_threshold": 1e-10
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_complement_entropy_and_reduced_states",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy max |S_R - S_B| = 3.22e-15 at every step.",
+          "data": {
+            "max_entropy_complement_error": 3.219646771412949e-15,
+            "max_reduced_trace_error": 1.1102230246251565e-15,
+            "max_hermiticity_error": 0.0,
+            "min_eigenvalue": -4.993859799339833e-16
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_toy_model_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Toy-model assumptions: finite-dimensional Hilbert space N=64 split sequentially into six emitted qubits; each step applies an independent Haar-random unitary on the remaining black-hole factor and traces out the remaining black hole to obtain rho_R. Radiation starts empty, the global state is pure, and entropies use exact dense diagonalization (N <= 64). The model contains no metric, horizon, temperature, greybody factors or semiclassical Hawking calculation; the curve is the entanglement entropy of a random-unitary toy model.",
+          "data": {
+            "model": "finite-dimensional random-unitary toy",
+            "n_dim": 64,
+            "n_qubits": 6
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_no_information_paradox_resolution",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The toy model shows only that unitary random emission with a shrinking black-hole factor produces a Page-like entropy turnover and recovery to zero. It does not prove that physical black-hole evaporation is unitary, does not derive the Page curve from quantum gravity or semiclassical gravity, and does not resolve the black-hole information paradox. H-018 (physical relevance) and H-008 (entanglement geometry) remain HYPOTHESIS.",
+          "data": {
+            "claim_status_cap": "NUMERICALLY_SUPPORTED",
+            "physical_claim": "HYPOTHESIS"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-012",
+      "hypothesis_id": "H-017",
+      "cycle": 16,
+      "updated_at": "2026-12-20T13:27:58+00:00",
+      "reproducibility_hash": "689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b",
+      "notes": "engine: numeric evidence with at least two independent checks"
     }
   ],
   "hypotheses": [
@@ -3862,6 +4140,30 @@
       "notes": "Proposed by T-011 as a candidate origin for the cosmological term. No measure, prior or dynamical model is constructed; remains HYPOTHESIS.",
       "reproducibility_hash": null,
       "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-017",
+      "title": "Random-unitary toy black-hole evaporation produces a Page-like radiation entropy curve",
+      "statement": "In the tested finite-dimensional toy model with N=64=2^6, d=2, K=6 and 24 fixed seeds, where a pure black-hole state emits six qubits through independent Haar-random unitaries on the remaining black-hole factor, the seed-averaged radiation entanglement entropy rises from 0, peaks at k=3 where dim B_k=dim R_k=8, and returns to zero at complete evaporation, with global unitarity and purity preserved to numerical precision.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-1",
+      "task_id": "T-012",
+      "cycle": 16,
+      "notes": "Proposed and numerically supported by T-012 only for N=64, K=6, d=2 and 24 fixed seeds (C-PAGE-1 and C-PAGE-2). Finite-size scaling beyond N=64 is proposed as T-013 and is not claimed. Toy-model statement only; no claim about physical black holes, semiclassical Hawking radiation or resolving the information paradox.",
+      "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+      "updated_at": "2026-12-20T13:27:58+00:00"
+    },
+    {
+      "id": "H-018",
+      "title": "Page-like entanglement recovery is a qualitative feature of unitary black-hole evaporation",
+      "statement": "If black-hole evaporation is described by unitary quantum evolution of a finite-dimensional black hole into radiation, then the radiation entanglement entropy qualitatively follows a Page-like turnover; the random-unitary toy model captures this kinematic pattern but not the semiclassical geometry, greybody factors or a derivation of unitarity in quantum gravity.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 16,
+      "notes": "Proposed by T-012 as HYPOTHESIS. The numerical toy-model result does not prove that physical black-hole evaporation is unitary and does not resolve the information paradox. No quantum-gravity construction is supplied; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T13:27:58+00:00"
     }
   ],
   "tasks": [
@@ -4099,32 +4401,56 @@
       "id": "T-012",
       "title": "Toy Page curve from random-unitary black-hole evaporation",
       "priority": 12,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "page_curve",
       "objective": "Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.",
       "hypothesis_ids": [
-        "H-008"
+        "H-008",
+        "H-017",
+        "H-018"
+      ],
+      "claim_ids": [
+        "C-PAGE-1",
+        "C-PAGE-2"
+      ],
+      "summary": "C-PAGE-1=NUMERICALLY_SUPPORTED, C-PAGE-2=NUMERICALLY_SUPPORTED",
+      "completed_cycle": 16,
+      "prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+      "attempts": null,
+      "last_error": null
+    },
+    {
+      "id": "T-013",
+      "title": "Finite-size scaling and negative controls for the random-unitary Page curve",
+      "priority": 13,
+      "status": "proposed",
+      "experiment": null,
+      "objective": "Extend T-012 by measuring how the random-unitary Page curve and its peak entropy deficit scale with Hilbert-space dimension N=16,32,64,128, and compare against a monotonic non-unitary emission control to identify which toy assumptions produce the turnover.",
+      "hypothesis_ids": [
+        "H-017",
+        "H-018"
       ],
       "claim_ids": null,
       "summary": null,
       "completed_cycle": null,
-      "prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+      "prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
       "attempts": null,
       "last_error": null
     }
   ],
   "upcoming_tasks": [
     {
-      "id": "T-012",
-      "title": "Toy Page curve from random-unitary black-hole evaporation",
-      "priority": 12,
+      "id": "T-013",
+      "title": "Finite-size scaling and negative controls for the random-unitary Page curve",
+      "priority": 13,
       "status": "proposed",
       "experiment": null,
-      "objective": "Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.",
+      "objective": "Extend T-012 by measuring how the random-unitary Page curve and its peak entropy deficit scale with Hilbert-space dimension N=16,32,64,128, and compare against a monotonic non-unitary emission control to identify which toy assumptions produce the turnover.",
       "hypothesis_ids": [
-        "H-008"
+        "H-017",
+        "H-018"
       ],
-      "prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md"
+      "prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md"
     }
   ],
   "completed_tasks": [
@@ -4241,9 +4567,27 @@
         "C-SM-1",
         "C-SM-2"
       ]
+    },
+    {
+      "id": "T-012",
+      "title": "Toy Page curve from random-unitary black-hole evaporation",
+      "completed_cycle": 16,
+      "summary": "C-PAGE-1=NUMERICALLY_SUPPORTED, C-PAGE-2=NUMERICALLY_SUPPORTED",
+      "claim_ids": [
+        "C-PAGE-1",
+        "C-PAGE-2"
+      ]
     }
   ],
   "reports": [
+    {
+      "file": "cycle-0016.md",
+      "cycle": 16,
+      "title": "Research Cycle 0016 - T-012: Toy Page curve from random-unitary black-hole evaporation",
+      "date": "2026-12-20T13:27:58+00:00",
+      "excerpt": "- Date (UTC): 2026-12-20T13:27:58+00:00 - Task: T-012 (priority 12) - Status: completed - Runtime: 0.320 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=374, fallbacks=0 - Report files: theory theories/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md; dashboard data rebuilt separately - Next task: T-013 - Finite-size scaling and negative controls for the random-unitary Page curve (imp",
+      "content": "# Research Cycle 0016 - T-012: Toy Page curve from random-unitary black-hole evaporation\n\n- Date (UTC): 2026-12-20T13:27:58+00:00\n- Task: T-012 (priority 12)\n- Status: **completed**\n- Runtime: 0.320 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=374, fallbacks=0\n- Report files: theory theories/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md; dashboard data rebuilt separately\n- Next task: T-013 - Finite-size scaling and negative controls for the random-unitary Page curve (implementation); prompt: `prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md`\n\n## Objective\n\nSimulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.\n\n## Equations\n\n- Initial state on B x R with dim B = dim R = N\n- Random unitary U on B x R, trace out B at each step\n- S(radiation) = -Tr rho_R ln rho_R\n- Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-PAGE-1: Radiation entanglement entropy in the random-unitary toy model follows a Page-l… | **NUMERICALLY_SUPPORTED** | Numerical statement for one finite-dimensional random-unitary toy model at N=64, K=6 qubits and 24 fixed seed… | `55bb1cdfac5b3309` |\n| C-PAGE-2: The global toy evolution remains unitary and pure, and radiation and black-hole… | **NUMERICALLY_SUPPORTED** | Numerical verification of unitarity, norm preservation, global purity and the Schmidt complement identity in … | `689935c7d32f407a` |\n\n### C-PAGE-1 - Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** In the finite-dimensional toy model with N=64=2^6 and 24 fixed seeds, the radiation entanglement entropy S_R(k) averaged over seeds rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3 and falls to 2.90e-15 at complete evaporation k=6. The mean curve for k=0..6 is [0.0000 +- 0.0000, 0.6694 +- 0.0041, 1.2604 +- 0.0090, 1.5874 +- 0.0104, 1.2650 +- 0.0073, 0.6680 +- 0.0033, 0.0000 +- 0.0000]. Every one of the 24 seeds has its maximum at k=3 and turns over, rising monotonically before and falling monotonically after the peak. At the Page time k=3 the remaining black-hole dimension equals the radiation dimension, 8=8=sqrt(N), at emitted fraction 0.5. Each curve obeys the Schmidt bound 0 <= S_R(k) <= min(k,K-k) ln 2 with maximum violation 3.22e-15. This is a NUMERICALLY_SUPPORTED toy-model result only.\n\n**Assumptions:** Finite-dimensional toy Hilbert space: N=64=2^6; black hole B_0 has dimension N and starts in the pure state |0...0>, radiation starts empty (a pure product spectator register of dimension N would not change any entropy); At step k=1..6 the current black-hole factor is split as B_{k-1}=B_k (x) E_k with dim E_k=2 and dim B_k=2^{6-k}; an independent Haar-random unitary U_k acts on B_{k-1}; E_k is appended to the radiation and B_k is traced out to form rho_R(k); Haar unitaries are generated from the QR decomposition of complex Ginibre matrices with diagonal phase removal; fixed seeds are 20261220..20261243 (24 seeds); Von Neumann entropies use exact dense diagonalization of the reduced density matrices (Schmidt spectra) for N<=64; no Lanczos approximation is needed at this dimension; Mean and standard error are computed over the 24 fixed seeds with sample standard deviation and ddof=1\n\n**Scope:** Numerical statement for one finite-dimensional random-unitary toy model at N=64, K=6 qubits and 24 fixed seeds. It shows that unitary Haar-random emission with a shrinking black-hole factor yields a Page-like entropy turnover and recovery to zero. It does not model a physical black hole, metric, horizon, Hawking temperature, greybody factors or semiclassical radiation, does not derive the Page curve from quantum gravity, and does not resolve the black-hole information paradox. H-018 and H-008 remain HYPOTHESIS.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_page_curve_turnover | numeric | yes | Over 24 fixed seeds the mean radiation entropy S_R(k) rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3, then falls to 2.90e-15 at k=6; all 24/24 seeds have their maximum at k=3 and turn over, with monotone ri… |\n| numeric_page_time_dimension_match | numeric | yes | At the mean peak k=3 the remaining black-hole dimension is 8 and the radiation dimension is 8; both equal sqrt(N)=8 for N=64=2^6 at emitted fraction 0.5. |\n| numeric_seed_average_standard_error | numeric | yes | Mean and standard error over 24 fixed seeds: peak entropy 1.5874 +- 0.0104 (relative SEM 0.65%, threshold <= 10%); all standard errors are finite and non-negative. |\n| numeric_entropy_schmidt_bound | numeric | yes | Every seed and step satisfies 0 <= S_R(k) <= min(k,K-k) ln 2 within tolerance: maximum bound violation 3.22e-15; dense eigenvalue and SVD Schmidt entropies agree within 3.22e-15. |\n| critic_toy_model_scope | critic | yes | Toy-model assumptions: finite-dimensional Hilbert space N=64 split sequentially into six emitted qubits; each step applies an independent Haar-random unitary on the remaining black-hole factor and traces out the remaini… |\n| critic_no_information_paradox_resolution | critic | yes | The toy model shows only that unitary random emission with a shrinking black-hole factor produces a Page-like entropy turnover and recovery to zero. It does not prove that physical black-hole evaporation is unitary, doe… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156`\n\n### C-PAGE-2 - The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** Across 24 seeds and 6 emission steps (144 random unitaries), the maximum deviation ||U_k^dag U_k - I||_max is 1.55e-15 and the global operator G_k=U_k (x) I_R deviates from unitarity by at most 1.33e-15. The pure global state keeps norm error <= 5.55e-16, total density-matrix trace error <= 1.11e-15, and purity error |Tr(rho_tot^2)-1| <= 2.11e-15, well below the 1e-10 abort threshold. The reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy |S_R(k)-S_B(k)| <= 3.22e-15 at every step, as required for a pure bipartite state.\n\n**Assumptions:** Same finite-dimensional random-unitary toy model, fixed seeds and Haar ensemble as C-PAGE-1; Double-precision dense linear algebra: QR Haar unitaries, explicit global operators G_k=U_k (x) I_R, outer-product total density matrix rho_tot=|psi><psi|, and symmetric reduced density matrices; Predeclared tolerances: unitary error <= 1e-12, state norm and trace error <= 1e-12, global purity error <= 1e-10, entropy complement identity <= 1e-10\n\n**Scope:** Numerical verification of unitarity, norm preservation, global purity and the Schmidt complement identity in the finite-dimensional toy Hilbert space only. It is not a proof of unitarity of physical black-hole evaporation, not a continuum or quantum-gravity result, and not evidence that the information paradox is resolved.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_unitarity | numeric | yes | Across 144 Haar-random unitaries, max \\|\\|U_k^dag U_k - I\\|\\| = 1.55e-15 and max \\|\\|G_k^dag G_k - I\\|\\| = 1.33e-15 for G_k = U_k (x) I_R; maximum state-norm deviation 5.55e-16. |\n| numeric_global_purity | numeric | yes | Global pure-state density matrix rho_tot = \\|psi><psi\\| stays normalized: maximum \\|Tr(rho_tot^2) - 1\\| = 2.11e-15 (abort threshold 1e-10) and maximum \\|Tr(rho_tot) - 1\\| = 1.11e-15. |\n| numeric_complement_entropy_and_reduced_states | numeric | yes | Reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy max \\|S_R - S_B\\| = 3.22e-15 at every st… |\n| critic_toy_model_scope | critic | yes | Toy-model assumptions: finite-dimensional Hilbert space N=64 split sequentially into six emitted qubits; each step applies an independent Haar-random unitary on the remaining black-hole factor and traces out the remaini… |\n| critic_no_information_paradox_resolution | critic | yes | The toy model shows only that unitary random emission with a shrinking black-hole factor produces a Page-like entropy turnover and recovery to zero. It does not prove that physical black-hole evaporation is unitary, doe… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: none\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-PAGE-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n| C-PAGE-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 374\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- Initial state on B x R with dim B = dim R = N\n- Random unitary U on B x R, trace out B at each step\n- S(radiation) = -Tr rho_R ln rho_R\n- Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0\n- Unitary evaporation of a finite-dimensional black hole produces a Page curve for the radiation entanglement entropy.\n- Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 4\n- Verification methods: 4\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 2\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 0.256 s; max RSS: 138044 KB\n- Notes: within targets: runtime 0.26s, max RSS 138044 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- None in this cycle.\n\n## Next ideas and open questions\n\n- Test finite-size scaling of the random-unitary Page curve and the peak entropy deficit for N=16,32,64,128 with fixed seeds and standard errors.\n- Compare unitary random-unitary evaporation with a non-unitary or fixed-partition monotonic emission control to identify which assumptions produce the turnover.\n- Study subsystem-resolved entropies and scrambling diagnostics in the toy model without claiming physical Hawking radiation.\n\n## Resource usage\n\n- Daily cycles: 2/12 (remaining today: 10)\n- Runtime today: 0.544 s\n- LLM calls/tokens today: 2/745\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-012\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    },
     {
       "file": "cycle-0015.md",
       "cycle": 15,
@@ -4437,6 +4781,12 @@
       "title": "T-011 - Dimensionless parameters of the Standard Model: inventory and structural origin",
       "excerpt": "Cycle: 15 Task: T-011 Claims: C-SM-1=FORMALLYVERIFIED, C-SM-2=NUMERICALLYSUPPORTED Result: The inventory of 16 direct dimensionless entries (15 measured values plus the thetaQCD bound) and 2 derived cosmological ratios is sourced from 7 official CODATA 2022 an",
       "content": "<!-- Generated by PROJECT OMEGA cycle 15 on 2026-12-20T11:17:27+00:00. Status reflects the claims below. -->\n# T-011 - Dimensionless parameters of the Standard Model: inventory and structural origin\n\nCycle: 15 | Task: T-011 | Claims: C-SM-1=FORMALLY_VERIFIED, C-SM-2=NUMERICALLY_SUPPORTED\n\n**Result:** The inventory of 16 direct dimensionless entries\n(15 measured values plus the theta_QCD bound) and 2 derived\ncosmological ratios is sourced from 7 official CODATA 2022\nand PDG 2026 documents with retrieval date 2026-12-20 (C-SM-2,\n**NUMERICALLY_SUPPORTED** for provenance and internal consistency). The exact\ndimension matrix of (G, hbar, c) has determinant 2 and trivial null space, so\nthe only dimensionless monomial in G, hbar and c is 1; every listed measured\nentry has a published interval excluding 1 and the QCD angle obeys\n|theta_QCD| <~ 1e-10 < 1 (C-SM-1, **FORMALLY_VERIFIED**). Therefore none of\nthese numbers follows from G, hbar, c dimensional analysis alone. H-002 remains\n**REFUTED**.\n\n**The inventory is not a derivation from first principles.** It does not\nexplain any value. Candidate deeper origins are recorded only as hypotheses\n**H-013..H-016** with status **HYPOTHESIS**.\n\n## Scope and classes\n\n- Gauge couplings: alpha (Q^2 = 0), alpha_s(M_Z) (MS-bar, n_f = 5),\n  sin^2 hat(theta)(M_Z) (MS-bar).\n- Mass ratios: m_e/m_p, m_e/m_mu, m_e/m_tau.\n- CKM mixing angles and CP phase: sin theta_12, sin theta_13, sin theta_23,\n  delta (unit radians).\n- PMNS mixing parameters and Dirac phase: sin^2 theta_12, sin^2 theta_23,\n  sin^2 theta_13, delta_CP (normal ordering; PDG Table 14.7 column with\n  SK-ATM & IC24 data, Ref. [193]).\n- CP phase bound: theta_QCD, order-of-magnitude upper bound |theta| <~ 1e-10.\n- Cosmological term: Omega_Lambda directly from PDG Table 2.1; derived\n  Lambda l_P^2 = Lambda hbar G/c^3 and rho_Lambda/rho_Pl = Lambda l_P^2/(8 pi).\n\nQuark Yukawa couplings at a fixed scheme and scale, the Higgs quartic\ncoupling, absolute neutrino masses and Majorana phases are not listed as\ndirect entries; the inventory is an explicit representative set, not a claim\nto enumerate every parameter of the Standard Model.\n\n## Sourced inventory\n\n| ID | Class | Published value | Scheme / scale | Source / exact locator |\n| --- | --- | --- | --- | --- |\n| `alpha_em` | gauge_coupling | 0.00729735 +- 1.1e-12 | Q^2 = 0 (Thomson limit); Q^2 = 0 | CODATA2022-ALPHA: NIST CODATA value page: fine-structure constant alpha |\n| `alpha_s_MZ` | gauge_coupling | 0.118 +- 0.0009 | MS-bar, n_f = 5; M_Z | PDG2026-PHYS: Table 1.1, row strong coupling constant alpha_s(m_Z) |\n| `sin2_theta_W_MS_MZ` | gauge_coupling | 0.23122 +- 6e-05 | MS-bar, effective angle; M_Z | PDG2026-PHYS: Table 1.1, row weak-mixing angle sin^2 hat(theta)(M_Z) (MS) |\n| `m_e_over_m_p` | mass_ratio | 0.000544617 +- 9.4e-15 | mass ratio; low energy | CODATA2022-MASS-RATIOS: Extensive Listing, row electron-proton mass ratio |\n| `m_e_over_m_mu` | mass_ratio | 0.00483633 +- 1.1e-10 | mass ratio; low energy | CODATA2022-MASS-RATIOS: Extensive Listing, row electron-muon mass ratio |\n| `m_e_over_m_tau` | mass_ratio | 0.000287585 +- 1.9e-08 | mass ratio; low energy | CODATA2022-MASS-RATIOS: Extensive Listing, row electron-tau mass ratio |\n| `ckm_sin_theta12` | mixing_angle | 0.22517 +- 0.00068 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), sin theta_12; equivalent to Wolfenstein lambda in Eq. (12.26) |\n| `ckm_sin_theta13` | mixing_angle | 0.003763 +8.8e-05/-8.3e-05 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), sin theta_13 |\n| `ckm_sin_theta23` | mixing_angle | 0.04189 +0.00081/-0.00069 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), sin theta_23 |\n| `ckm_delta_cp` | cp_phase | 1.154 +- 0.025 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), delta |\n| `pmns_sin2_theta12` | mixing_angle | 0.308 +0.012/-0.011 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row sin^2 theta_12 / 10^-1 |\n| `pmns_sin2_theta23` | mixing_angle | 0.47 +0.017/-0.013 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row sin^2 theta_23 / 10^-1 |\n| `pmns_sin2_theta13` | mixing_angle | 0.02215 +0.00056/-0.00058 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row sin^2 theta_13 / 10^-2 |\n| `pmns_delta_cp` | cp_phase | 3.7001 +0.45/-0.72 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row delta_CP |\n| `theta_qcd` | cp_phase | |theta_QCD| <~ 1e-10 | CP-violating theta term theta alpha_s/(8 pi) F Ftilde; low energy (EDM limits) | PDG2026-QCD: Section 9.1, opening paragraph: EDM limits constrain |theta| <~ 10^-10 |\n| `omega_lambda` | cosmological_term | 0.685 +- 0.007 | flat 6-parameter LambdaCDM fit, Planck 2018 TT+TE+EE+lowE+lensing; present cosmological epoch | PDG2026-ASTRO: Table 2.1, row dark energy density parameter Omega_Lambda = 0.685(7) |\n| `lambda_planck_units` | cosmological_term | 2.842161e-122 +- 7.84e-124 | derived: `Lambda * (h/(2*pi)) * G / c^3` | PDG2026-ASTRO, PDG2026-PHYS: PDG 2026 Table 2.1 (Lambda) and Table 1.1 (G, h, c) |\n| `rho_lambda_over_rho_planck` | cosmological_term | 1.130860e-123 +- 3.12e-125 | derived: `Lambda * (h/(2*pi)) * G / (8 * pi * c^3) = (Lambda * l_P^2) / (8*pi)` | PDG2026-ASTRO, PDG2026-PHYS: PDG 2026 Table 2.1 (Lambda) and Table 1.1 (G, h, c) |\n\n## Sources checked on 2026-12-20\n\n| ID | Citation | Table / section | URL | Retrieved |\n| --- | --- | --- | --- | --- |\n| `CODATA2022-ALPHA` | P. J. Mohr, D. B. Newell, B. N. Taylor and E. Tiesinga, CODATA recommended values of the fundamental physical constants: 2022, Rev. Mod. Phys. 97, 025002 (2025). NIST CODATA 2022 value page. | NIST CODATA value page: fine-structure constant alpha | https://physics.nist.gov/cgi-bin/cuu/Value?alph | 2026-12-20 |\n| `CODATA2022-MASS-RATIOS` | P. J. Mohr, D. B. Newell, B. N. Taylor and E. Tiesinga, CODATA recommended values of the fundamental physical constants: 2022, NIST SP 961 (2024); Fundamental Physical Constants - Extensive Listing. | Extensive Listing (2022 CODATA adjustment), rows electron-muon, electron-tau and electron-proton mass ratio | https://physics.nist.gov/cuu/pdf/all.pdf | 2026-12-20 |\n| `PDG2026-PHYS` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 1. Physical Constants. | 1. Physical Constants, Table 1.1 (revised May 2026), p. 1 | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-phys-constants.pdf | 2026-12-20 |\n| `PDG2026-CKM` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 12. CKM Quark-Mixing Matrix (revised March 2026). | Section 12.4, Eqs. (12.26)-(12.28), global fit with three-generation unitarity | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-ckm-matrix.pdf | 2026-12-20 |\n| `PDG2026-NEUTRINO` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 14. Neutrino Masses, Mixing, and Oscillations (revised March 2026). | Table 14.7, column Ref. [193] w SK-ATM & IC24, normal ordering (NO) | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-neutrino-mixing.pdf | 2026-12-20 |\n| `PDG2026-QCD` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 9. Quantum Chromodynamics (revised August 2025). | Section 9.1, opening paragraph on the CP-violating theta term and EDM limits | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-qcd.pdf | 2026-12-20 |\n| `PDG2026-ASTRO` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 2. Astrophysical Constants and Parameters, Table 2.1, derived from Planck 2018 TT+TE+EE+lowE+lensing in a 6-parameter LambdaCDM fit. | Table 2.1, rows dark energy density parameter Omega_Lambda and cosmological constant Lambda | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-astrophysical-constants.pdf | 2026-12-20 |\n\n## C-SM-1 - Dimensional no-go (FORMALLY_VERIFIED)\n\nThe 3x3 dimension matrix of (G, hbar, c) has determinant 2. Its null space is\ntrivial: G^a hbar^b c^d is dimensionless iff a = b = d = 0, so the only\ndimensionless monomial is 1. All 15 measured direct entries have uncertainty\nintervals that exclude 1; the closest is pmns_delta_cp at a conservative\n3.77 sigma (interval\n[2.98451, 4.15388] rad). The QCD angle is\nbounded by 1e-10 < 1. This extends the T-002 result from alpha to the listed\ninventory; H-002 (deriving alpha as a monomial in G, hbar, c) stays REFUTED.\n\nThe no-go is limited to monomial dimensional analysis. It does not forbid a\ndeeper theory with additional dimensionless structure and does not derive any\nnumber.\n\n## C-SM-2 - Provenance and internal consistency (NUMERICALLY_SUPPORTED)\n\n- Maximum CKM/PMNS unitarity residual: 2.22e-16;\n  |det V_CKM| = 1.000000000000; |det U_PMNS| = 1.000000000000.\n- |alpha * alpha^-1 - 1| = 4.31e-12;\n  relative deviation of (m_e/m_p)^-1 from m_p/m_e = 1.49e-13.\n- Lambda l_P^2 = 2.8421609707246609233e-122 +- 7.8368435150633538246e-124\n  (relative error of stored value 2.70e-17); the\n  factor 8 pi between Lambda l_P^2 and rho_Lambda/rho_Pl agrees to\n  5.94e-17.\n- Source metadata: 7 NIST/PDG sources, all entries carry URL,\n  retrieval date and exact locator; theta_QCD has no invented central value.\n\n## Candidate structural origins (all HYPOTHESIS, not derived)\n\n| Class | Candidate deeper origin (speculative) | Hypothesis |\n| --- | --- | --- |\n| Gauge couplings | UV fixed point, unification boundary condition, compactification moduli or discrete symmetry | H-013 |\n| Mass ratios and CKM/PMNS parameters | Compactification moduli, flavor symmetries, landscape statistics or vacuum selection (possibly with anthropic selection) | H-014 |\n| theta_QCD | Peccei-Quinn symmetry (axion) or another UV/CP-conserving boundary condition | H-015 |\n| Cosmological term | Landscape statistics with anthropic selection or dynamical relaxation/sequestering | H-016 |\n\nThese are candidate structural origins only. No working model is constructed,\nno parameter is fitted, and none of these statements is evidence for a\nspecific deeper theory. H-013..H-016 remain **HYPOTHESIS** with no claim link.\n\n## Check results\n\n- `exact_dimension_matrix_det` (exact): pass - Dimension matrix of (G, hbar, c) in (M,L,T) row order has determinant 2; null-space dimension 0. The only dimensionless monomial G^a hbar^b c^d is 1 (a = b = d = 0).\n- `symbolic_dimension_matrix_residual` (symbolic): pass - SymPy: det(M) - 2 = 0 and linsolve(M, 0) gives only the trivial exponent vector (0,0,0).\n- `interval_all_direct_entries_exclude_one` (interval): pass - All 15 measured direct entries have uncertainty intervals excluding 1; theta_QCD has the upper bound |theta| <~ 1e-10 < 1. Closest measured interval to 1: pmns_delta_cp at conservative distance 3.77 sigma (interval [2.98451, 4.15388] rad).\n- `numeric_inventory_counts` (numeric): pass - Dataset has 16 direct entries (15 measured + 1 bound), 2 derived entries and 7 sources; class counts {'gauge_coupling': 3, 'mass_ratio': 3, 'mixing_angle': 6, 'cp_phase': 3, 'cosmological_term': 3}.\n- `numeric_source_metadata_complete` (numeric): pass - All 16 direct and 2 derived entries have a source URL, retrieval date 2026-12-20, exact locator, class and dimensionless unit; 7 sources are official NIST CODATA 2022 or PDG 2026 documents.\n- `numeric_ckm_pmns_unitarity` (numeric): pass - Central CKM and PMNS parameter sets define unitary 3x3 matrices: max |V^dag V - I| = 2.22e-16 (CKM), 1.11e-16 (PMNS); |det V| = 1.000000000000, |det U| = 1.000000000000.\n- `numeric_inverse_relations` (numeric): pass - Published inverse pairs agree within rounding: |alpha * alpha^-1 - 1| = 4.31e-12; relative deviation of (m_e/m_p)^-1 from m_p/m_e = 1.49e-13.\n- `numeric_derived_cosmological_ratios` (numeric): pass - 60-digit recomputation from stored PDG/CODATA inputs: Lambda l_P^2 = 2.8421609707246609233e-122 and rho_Lambda/rho_Pl = 1.1308599188842235367e-123; stored-value relative errors 2.70e-17 and 3.24e-17, uncertainty relative errors 2.24e-17 and 9.18e-17.\n- `numeric_theta_qcd_bound_recorded` (numeric): pass - theta_QCD is stored as an order-of-magnitude upper bound |theta| <~ 1e-10 with no central value; no measurement precision is invented.\n- `critic_monomial_scope` (critic): pass - Scope: the no-go covers dimensionless monomials in G, hbar and c under classical M,L,T dimensional analysis. It does not exclude a deeper theory with new fields, charges, boundary conditions, moduli, fixed points or selection mechanisms, and it does not derive any number.\n- `critic_source_verification_audit` (critic): pass - Source audit on 2026-12-20: CODATA 2022 (NIST alpha page and Extensive Listing PDF) and PDG 2026 reviews were checked directly. Table locations: Physical Constants Table 1.1; CKM review Eqs. (12.26)-(12.28); Neutrino review Table 14.7 column Ref. [193] w SK-ATM & IC24 (NO); QCD review Sec. 9.1 opening; Astrophysical Constants Table 2.1. No value is entered without a checked public source.\n- `critic_scheme_scale_and_model_scope` (critic): pass - alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are MS-bar, scale-dependent quantities at M_Z; CKM parameters come from a unitarity-constrained global fit; PMNS parameters assume three-neutrino mixing with normal ordering and depend on the data set (Table 14.7 column); theta_QCD is an order-of-magnitude bound; Omega_Lambda and Lambda depend on the flat 6-parameter LambdaCDM fit to Planck 2018 data. The inventory is not exhaustive: quark Yukawa couplings at a scheme/scale, the Higgs quartic coupling, absolute neutrino masses and Majorana phases are not listed as direct entries.\n- `critic_inventory_not_first_principles` (critic): pass - The inventory is sourced empirical input plus internal consistency checks. No parameter is derived from G, hbar, c or from a deeper theory. Candidate origins are recorded only as HYPOTHESIS entries H-013..H-016. H-002 remains REFUTED for power-law monomials in G, hbar, c.\n\n## Scope and critic audit\n\n- No fabricated values: every number traces to a checked NIST CODATA 2022 page\n  or PDF or a PDG 2026 review table/equation, with retrieval date 2026-12-20.\n- Scheme and scale matter: alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are MS-bar\n  values at M_Z; PMNS values assume normal ordering; theta_QCD is a bound;\n  Omega_Lambda and Lambda depend on the flat LambdaCDM fit to Planck 2018 data.\n- The derived Planck-unit ratios are computed from rounded PDG values and\n  CODATA constants; they are not measurements with independent precision.\n- A passed consistency check is not a physical theory and not a derivation of\n  any constant. Runtime for this experiment: 0.047 s."
+    },
+    {
+      "file": "T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+      "title": "T-012 - Toy Page curve from random-unitary black-hole evaporation",
+      "excerpt": "Cycle: 16 Task: T-012 Claims: C-PAGE-1=NUMERICALLYSUPPORTED, C-PAGE-2=NUMERICALLYSUPPORTED Result: In the finite-dimensional random-unitary toy model with N = 64 = 2^6 and 24 fixed seeds, the mean radiation entanglement entropy rises from 0 to a peak of 1.5874",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 16 on 2026-12-20T13:27:58+00:00. Status reflects the claims below. -->\n# T-012 - Toy Page curve from random-unitary black-hole evaporation\n\nCycle: 16 | Task: T-012 | Claims: C-PAGE-1=NUMERICALLY_SUPPORTED, C-PAGE-2=NUMERICALLY_SUPPORTED\n\n**Result:** In the finite-dimensional random-unitary toy model with\nN = 64 = 2^6 and 24 fixed seeds, the mean\nradiation entanglement entropy rises from 0 to a peak of\n1.5874 +- 0.0104 at k=3,\nwhere dim B_k = dim R_k = 8, and falls to\n2.90e-15 at complete evaporation (C-PAGE-1,\n**NUMERICALLY_SUPPORTED**). Every seed turns over at k=3.\nGlobal unitarity, purity and the complement-entropy identity hold to\ndouble-precision accuracy (C-PAGE-2, **NUMERICALLY_SUPPORTED**).\n\n**This is a toy model only.** It does not resolve the black-hole information\nparadox, does not model semiclassical Hawking radiation, and makes no\nquantum-gravity claim. The toy-model statement is hypothesis H-017; physical\nrelevance is H-018, which remains **HYPOTHESIS**. H-008 also remains\n**HYPOTHESIS**.\n\n## Model and equations\n\n- Initial state: pure |0...0> on black hole B_0 with dimension\n  N = 64; radiation starts empty. At step k = 1..6,\n  B_{k-1} = B_k (x) E_k with dim E_k = 2 and\n  dim B_k = 2^{6-k}.\n- At each step an independent Haar-random unitary U_k acts on B_{k-1},\n  E_k joins the radiation, and B_k is traced out:\n  rho_R(k) = Tr_{B_k} |psi_k><psi_k|, S_R(k) = -Tr rho_R(k) ln rho_R(k).\n- The global state stays pure, so S_R(k) = S_{B_k}(k). At k = 6\n  the black-hole factor has dimension 1 and S_R(6) = 0.\n- Page time: S_R peaks when dim B_k ~ dim R_k, here at k = 3\n  where dim B_k = dim R_k = sqrt(N) = 8.\n- Exact dense diagonalization of the Schmidt spectrum is used; N <= 64 is\n  small enough that no Lanczos approximation is required.\n\n**Note on initial radiation dimension:** the task statement lists dim B =\ndim R = N for the initial state. In the evaporating realization B_0 has\ndimension N and radiation starts empty. A pure product spectator register of\ndimension N would not change any reduced entropy; the Page equality\ndim B_k = dim R_k = sqrt(N) = 8 occurs at k = 3.\n\n## Ensemble mean curve\n\n| k | emitted fraction | dim B_k | dim R_k | mean S_R(k) +- SEM | Schmidt bound min(k,K-k) ln d |\n| --- | --- | --- | --- | --- | --- |\n| 0 | 0.000 | 64 | 1 | 0.0000 +- 0.0000 | 0.0000 |\n| 1 | 0.167 | 32 | 2 | 0.6694 +- 0.0041 | 0.6931 |\n| 2 | 0.333 | 16 | 4 | 1.2604 +- 0.0090 | 1.3863 |\n| 3 | 0.500 | 8 | 8 | 1.5874 +- 0.0104 | 2.0794 |\n| 4 | 0.667 | 4 | 16 | 1.2650 +- 0.0073 | 1.3863 |\n| 5 | 0.833 | 2 | 32 | 0.6680 +- 0.0033 | 0.6931 |\n| 6 | 1.000 | 1 | 64 | 0.0000 +- 0.0000 | 0.0000 |\n\n- Seeds: 20261220..20261243 (24 fixed seeds).\n- Peak: k = 3, mean 1.5874 +- 0.0104\n  (relative SEM 0.65%); Schmidt-bound deficit at the peak\n  0.4921.\n- Every seed has its maximum at k = 3, rises monotonically before the\n  peak and falls monotonically after it; the final entropy is at most\n  3.22e-15.\n- Unitarity: max ||U_k^dag U_k - I|| = 1.55e-15;\n  max ||G_k^dag G_k - I|| = 1.33e-15;\n  max norm error = 5.55e-16.\n- Purity: max |Tr(rho_tot^2) - 1| = 2.11e-15;\n  max total trace error = 1.11e-15.\n- Reduced states: max |S_R - S_B| = 3.22e-15;\n  max reduced trace error = 1.11e-15;\n  minimum eigenvalue = -4.99e-16.\n\n## Checks\n\n- `numeric_page_curve_turnover` (numeric): pass - Over 24 fixed seeds the mean radiation entropy S_R(k) rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3, then falls to 2.90e-15 at k=6; all 24/24 seeds have their maximum at k=3 and turn over, with monotone rise before and monotone fall after the peak.\n- `numeric_page_time_dimension_match` (numeric): pass - At the mean peak k=3 the remaining black-hole dimension is 8 and the radiation dimension is 8; both equal sqrt(N)=8 for N=64=2^6 at emitted fraction 0.5.\n- `numeric_seed_average_standard_error` (numeric): pass - Mean and standard error over 24 fixed seeds: peak entropy 1.5874 +- 0.0104 (relative SEM 0.65%, threshold <= 10%); all standard errors are finite and non-negative.\n- `numeric_entropy_schmidt_bound` (numeric): pass - Every seed and step satisfies 0 <= S_R(k) <= min(k,K-k) ln 2 within tolerance: maximum bound violation 3.22e-15; dense eigenvalue and SVD Schmidt entropies agree within 3.22e-15.\n- `numeric_unitarity` (numeric): pass - Across 144 Haar-random unitaries, max ||U_k^dag U_k - I|| = 1.55e-15 and max ||G_k^dag G_k - I|| = 1.33e-15 for G_k = U_k (x) I_R; maximum state-norm deviation 5.55e-16.\n- `numeric_global_purity` (numeric): pass - Global pure-state density matrix rho_tot = |psi><psi| stays normalized: maximum |Tr(rho_tot^2) - 1| = 2.11e-15 (abort threshold 1e-10) and maximum |Tr(rho_tot) - 1| = 1.11e-15.\n- `numeric_complement_entropy_and_reduced_states` (numeric): pass - Reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy max |S_R - S_B| = 3.22e-15 at every step.\n- `critic_toy_model_scope` (critic): pass - Toy-model assumptions: finite-dimensional Hilbert space N=64 split sequentially into six emitted qubits; each step applies an independent Haar-random unitary on the remaining black-hole factor and traces out the remaining black hole to obtain rho_R. Radiation starts empty, the global state is pure, and entropies use exact dense diagonalization (N <= 64). The model contains no metric, horizon, temperature, greybody factors or semiclassical Hawking calculation; the curve is the entanglement entropy of a random-unitary toy model.\n- `critic_no_information_paradox_resolution` (critic): pass - The toy model shows only that unitary random emission with a shrinking black-hole factor produces a Page-like entropy turnover and recovery to zero. It does not prove that physical black-hole evaporation is unitary, does not derive the Page curve from quantum gravity or semiclassical gravity, and does not resolve the black-hole information paradox. H-018 (physical relevance) and H-008 (entanglement geometry) remain HYPOTHESIS.\n\n## What the toy model does and does not say\n\nDoes:\n\n- It shows that unitary Haar-random interactions plus a shrinking black-hole\n  factor produce a Page-like radiation entropy curve: entropy grows while the\n  radiation Hilbert-space dimension is smaller than the remaining black-hole\n  dimension, peaks when the dimensions are equal, then falls to zero at\n  complete evaporation.\n- It verifies numerically that global purity and unitarity are compatible with\n  this turnover and with recovery of a pure radiation state at the end.\n- It provides a reproducible, seed-averaged baseline for future finite-size\n  scaling and negative-control studies.\n\nDoes not:\n\n- It contains no geometry, metric, horizon, Hawking temperature, greybody\n  factors or semiclassical field calculation. It is not a derivation of\n  Hawking radiation or of the Page curve in general relativity.\n- It does not prove that physical black-hole evaporation is unitary or that\n  nature realizes Haar-random unitaries on black-hole Hilbert space.\n- It does not resolve the black-hole information paradox; the Page turnover is\n  a kinematic consequence of random unitaries and a pure global state in this\n  finite-dimensional toy model.\n- It makes no claim about quantum gravity or spacetime emergence. H-018\n  (physical relevance) and H-008 (entanglement geometry) remain **HYPOTHESIS**.\n\n## Scope and runtime\n\nToy quantum model only; no holographic, gravitational or semiclassical claim.\nRuntime for this experiment: 0.112 s."
     }
   ],
   "failed_approaches": [
@@ -4467,10 +4817,10 @@
     "daily": [
       {
         "date": "2026-12-20",
-        "cycles": 1,
-        "runtime_seconds": 0.224,
-        "llm_calls": 1,
-        "llm_tokens": 371
+        "cycles": 2,
+        "runtime_seconds": 0.544,
+        "llm_calls": 2,
+        "llm_tokens": 745
       },
       {
         "date": "2026-12-19",
@@ -4488,10 +4838,10 @@
       }
     ],
     "totals": {
-      "cycles": 15,
-      "runtime_seconds": 20.399,
-      "llm_calls": 11,
-      "llm_tokens": 3325
+      "cycles": 16,
+      "runtime_seconds": 20.719,
+      "llm_calls": 12,
+      "llm_tokens": 3699
     },
     "limits": {
       "max_cycles_per_day": 12,
@@ -4502,6 +4852,19 @@
       "artifact_max_bytes": 8000000
     },
     "history": [
+      {
+        "date": "2026-12-20",
+        "cycle": 16,
+        "task_id": "T-012",
+        "status": "completed",
+        "runtime_seconds": 0.32,
+        "llm_calls": 1,
+        "llm_tokens": 374,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-20T13:27:58+00:00"
+      },
       {
         "date": "2026-12-20",
         "cycle": 15,
@@ -4644,22 +5007,9 @@
         "llm_model": "rule-based-scaffold",
         "llm_fallbacks": 0,
         "timestamp": "2026-12-18T15:29:13+00:00"
-      },
-      {
-        "date": "2026-12-18",
-        "cycle": 4,
-        "task_id": "T-004",
-        "status": "completed",
-        "runtime_seconds": 0.365,
-        "llm_calls": 1,
-        "llm_tokens": 299,
-        "llm_backend": "deterministic",
-        "llm_model": "rule-based-scaffold",
-        "llm_fallbacks": 0,
-        "timestamp": "2026-12-18T15:29:10+00:00"
       }
     ],
-    "updated_at": "2026-12-20T11:17:27+00:00"
+    "updated_at": "2026-12-20T13:27:58+00:00"
   },
   "models": {
     "tested_environment": {
@@ -4787,15 +5137,15 @@
       {
         "backend": "deterministic",
         "model": "rule-based-scaffold",
-        "cycles": 15,
-        "llm_calls": 11,
-        "llm_tokens": 3325
+        "cycles": 16,
+        "llm_calls": 12,
+        "llm_tokens": 3699
       }
     ]
   },
   "next_prompt": {
-    "path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
-    "content": "# OMEGA FOLLOW-UP TASK PROMPT - T-012: Toy Page curve from random-unitary black-hole evaporation\n\nGenerated: 2026-12-20 (UTC) | Target cycle: 16 | Prompt kind: implementation | Repository: PROJECT OMEGA\nBinding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.\n\n## Task ID\nT-012 (implementation; priority 12; status proposed)\n\n## Scientific Goal\nThis task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.\n\n## Current Research State\n- Completed cycles before this task: 14; planning for cycle 16.\n- Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.\n- Last cycle: planning (task None).\n- Verified claims in memory: 26; failed approaches: 2.\n- Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.\n\n## Relevant Equations\n- Initial state on B x R with dim B = dim R = N\n- Random unitary U on B x R, trace out B at each step\n- S(radiation) = -Tr rho_R ln rho_R\n- Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0\n\n## Known Results\n- C-JAC-1 [FORMALLY_VERIFIED]: Horizon thermodynamics fixes the Einstein coupling 8 pi G / c^4 under stated equilibrium assumptions (task T-007, cycle 7)\n- C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)\n- C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)\n- C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)\n- C-PLANCK-2 [FORMALLY_VERIFIED]: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c) (task T-001, cycle 1)\n- C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)\n- C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)\n- C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)\n- C-SM-1 [FORMALLY_VERIFIED]: Listed Standard Model and cosmological dimensionless parameters cannot be fixed by G, hbar and c dimensional analysis (task T-011, cycle 15)\n- C-SM-2 [NUMERICALLY_SUPPORTED]: Sourced dimensionless-parameter inventory is traceable and internally consistent (task T-011, cycle 15)\n\n## Failed Approaches\n- F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\n- F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.\n\n## Concrete Next Steps\n- Implement a discrete evaporation toy model with random unitaries\n- Compute radiation entropy versus emitted fraction\n- Verify a Page-like turnover and global purity\n- State the limitations relative to semiclassical Hawking radiation and quantum gravity\n\n## Affected Files\n- simulations/page_curve.py\n- experiments/exp_page_curve.py\n- experiments/registry.py\n- tests/test_page_curve.py\n\n## Expected Scientific Results\n- NUMERICALLY_SUPPORTED: Page-like curve in the toy model\n- HYPOTHESIS: relevance to the physical information paradox\n\n## Mandatory Verification Methods\n- Exact or Lanczos-based entropy computation for small N (<= 64)\n- Average over fixed random seeds and report standard error\n- Check unitarity of the global evolution and purity of the total state\n- Critic audit: toy model assumptions, no claim of resolving the paradox\n\n## Abort Criteria\n- Global state purity deviates from 1 by more than 1e-10\n- Entropy curve is monotone or fails to turn over for all seeds\n- Runtime exceeds 600 seconds\n\n## Resource Limits\n- max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).\n- Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.\n\n## Commit Requirements\n- Toy-model scope and assumptions documented\n- All tests pass\n\n## Agent Role Assignments\n- **Director**: Confirm priority, keep this prompt authoritative, update memory at the end.\n- **Mathematics Agent**: Check the stated equations, exact algebra and proof obligations; add symbolic or formal checks where needed.\n- **Theoretical Physics Agent**: Audit physical assumptions, units, limits and the scope of every interpretation.\n- **Discovery Agent**: Propose at most one falsifiable hypothesis variant; mark it HYPOTHESIS until checked. Do not assert results.\n- **Simulation Agent**: Implement bounded deterministic numerics with fixed seeds; record runtime and memory.\n- **Verification Agent**: Run all mandatory checks through VerificationEngine; attach a reproducibility hash.\n- **Critic Agent**: Try to refute the claim: edge cases, hidden assumptions, counterexamples, numerical instability, scope overreach.\n- **Optimization Agent**: Profile runtime and memory; keep experiments inside the resource limits; suggest bounded improvements.\n- **Infrastructure Agent**: Check memory schema, budget, workflow validation and that the publication split is intact.\n- **Archivist**: Write the report, update verified_results, hypotheses, failures, checkpoint and the next prompt.\n\n## Handoff\n1. Read memory/research_state.json, memory/checkpoint.json, memory/task_queue.json, memory/verified_results.json, memory/failed_approaches.json.\n2. Check the daily budget in memory/resource_usage.json.\n3. Implement or execute only this task, then run the cycle; the Archivist updates memory and generates the next prompt.\n4. Push verified work; autonomous cycles use research branch -> PR -> verification -> auto-merge.\n5. A passed test is not a physical theory. State assumptions and scope in every claim.\n"
+    "path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
+    "content": "# OMEGA FOLLOW-UP TASK PROMPT - T-013: Finite-size scaling and negative controls for the random-unitary Page curve\n\nGenerated: 2026-12-20 (UTC) | Target cycle: 17 | Prompt kind: implementation | Repository: PROJECT OMEGA\nBinding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.\n\n## Task ID\nT-013 (implementation; priority 13; status proposed)\n\n## Scientific Goal\nThis task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Extend T-012 by measuring how the random-unitary Page curve and its peak entropy deficit scale with Hilbert-space dimension N=16,32,64,128, and compare against a monotonic non-unitary emission control to identify which toy assumptions produce the turnover.\n\n## Current Research State\n- Completed cycles before this task: 16; planning for cycle 17.\n- Current focus: Implement T-013: Finite-size scaling and negative controls for the random-unitary Page curve.\n- Last cycle: completed (task T-012).\n- Verified claims in memory: 28; failed approaches: 2.\n- Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.\n\n## Relevant Equations\n- N = d^K with d=2 and K=4,5,6,7 (N=16,32,64,128)\n- Page time k_P = K/2 with dim B_k = dim R_k = sqrt(N)\n- S_R(k) = -Tr rho_R ln rho_R; mean and standard error over fixed seeds\n- Peak deficit Delta(K) = min(k,K-k) ln d - mean S_R(k) at k=K/2\n\n## Known Results\n- C-PAGE-1 [NUMERICALLY_SUPPORTED]: Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover (task T-012, cycle 16)\n- C-PAGE-2 [NUMERICALLY_SUPPORTED]: The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step (task T-012, cycle 16)\n\n## Failed Approaches\n- F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\n- F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.\n\n## Concrete Next Steps\n- Extend the T-012 simulation to N=16,32,64,128 with the same Haar-unitary emission model\n- Estimate the peak entropy deficit and its seed standard error as a function of N\n- Implement at least one control that fails to turn over or does not recover purity\n- Report finite-size results and limits without claiming a physical Page curve derivation\n\n## Affected Files\n- simulations/page_curve.py\n- experiments/exp_page_curve.py\n- experiments/registry.py\n- tests/test_page_curve.py\n\n## Expected Scientific Results\n- NUMERICALLY_SUPPORTED or REFUTED: whether the peak entropy deficit approaches the expected Page correction as N grows under the tested model\n- NUMERICALLY_SUPPORTED: a control separates unitary turnover from monotonic emission\n- HYPOTHESIS remains for any physical interpretation\n\n## Mandatory Verification Methods\n- Fixed seeds and standard errors for each N; deterministic re-run check\n- Compare exact dense entropies with the Schmidt bound and check scaling of the peak deficit\n- Negative control: non-unitary or fixed-partition emission that removes the turnover\n- Critic audit: finite-size effects, seed count, no physical Hawking or paradox claim\n\n## Abort Criteria\n- A claimed scaling exponent or deficit trend is not stable across seeds or N\n- Runtime exceeds 600 seconds\n- Any control or scaling claim is stated without explicit toy-model scope\n\n## Resource Limits\n- max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).\n- Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.\n\n## Commit Requirements\n- All random seeds fixed; parameters bounded\n- Toy-model scope documented\n- All tests pass\n\n## Agent Role Assignments\n- **Director**: Confirm priority, keep this prompt authoritative, update memory at the end.\n- **Mathematics Agent**: Check the stated equations, exact algebra and proof obligations; add symbolic or formal checks where needed.\n- **Theoretical Physics Agent**: Audit physical assumptions, units, limits and the scope of every interpretation.\n- **Discovery Agent**: Propose at most one falsifiable hypothesis variant; mark it HYPOTHESIS until checked. Do not assert results.\n- **Simulation Agent**: Implement bounded deterministic numerics with fixed seeds; record runtime and memory.\n- **Verification Agent**: Run all mandatory checks through VerificationEngine; attach a reproducibility hash.\n- **Critic Agent**: Try to refute the claim: edge cases, hidden assumptions, counterexamples, numerical instability, scope overreach.\n- **Optimization Agent**: Profile runtime and memory; keep experiments inside the resource limits; suggest bounded improvements.\n- **Infrastructure Agent**: Check memory schema, budget, workflow validation and that the publication split is intact.\n- **Archivist**: Write the report, update verified_results, hypotheses, failures, checkpoint and the next prompt.\n\n## Handoff\n1. Read memory/research_state.json, memory/checkpoint.json, memory/task_queue.json, memory/verified_results.json, memory/failed_approaches.json.\n2. Check the daily budget in memory/resource_usage.json.\n3. Implement or execute only this task, then run the cycle; the Archivist updates memory and generates the next prompt.\n4. Push verified work; autonomous cycles use research branch -> PR -> verification -> auto-merge.\n5. A passed test is not a physical theory. State assumptions and scope in every claim.\n"
   },
   "workflows": [
     "auto-merge.yml",

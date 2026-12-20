@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 15,
+  "cycle": 16,
   "status": "completed",
-  "task_id": "T-011",
-  "next_task_id": "T-012",
-  "next_task_title": "Toy Page curve from random-unitary black-hole evaporation",
-  "next_prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+  "task_id": "T-012",
+  "next_task_id": "T-013",
+  "next_task_title": "Finite-size scaling and negative controls for the random-unitary Page curve",
+  "next_prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0015.md",
-  "state_hash": "7983a75492b90e49de78390ede6113279cdb10a38d339e18f3b6bf846b4a6ed1",
+  "last_report": "reports/cycle-0016.md",
+  "state_hash": "aec998d4b74a6668e2d3f7f7b64633b5c81e392f48d88b4f37e75e0870f5a5c3",
   "pending_changes": [],
-  "updated_at": "2026-12-20T11:17:27+00:00",
-  "budget_remaining_today": 11,
+  "updated_at": "2026-12-20T13:27:58+00:00",
+  "budget_remaining_today": 10,
   "claims": {
-    "C-SM-1": "FORMALLY_VERIFIED",
-    "C-SM-2": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-1": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-2": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-011-dimensionless-parameters-of-the-standard-model-i.md",
-  "runtime_seconds": 0.224,
+  "theory_note": "theories/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+  "runtime_seconds": 0.32,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

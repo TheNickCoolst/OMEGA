@@ -14,8 +14,8 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-011 executed and verified (26 claims: 13
-  FORMALLY_VERIFIED, 11 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
+- Research: T-001..T-012 executed and verified (28 claims: 13
+  FORMALLY_VERIFIED, 13 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
   T-008 (spectral dimension of 2D causal sets) is a negative result: simple
   graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
   [failures/](failures/). T-009 (entanglement first law in a finite-dimensional
@@ -30,7 +30,15 @@ epistemic statuses. Nothing is called a discovery without proof.
   dimensional check confirms that none of the listed parameters follows from
   G, hbar and c alone (C-SM-1, H-002 remains REFUTED), while provenance and
   internal consistency are checked numerically (C-SM-2). Candidate deeper
-  origins remain HYPOTHESIS H-013..H-016. T-012 is proposed with a complete
+  origins remain HYPOTHESIS H-013..H-016. T-012 (toy Page curve from random-unitary
+  black-hole evaporation) simulates N=64 with 24 fixed seeds: the mean radiation
+  entanglement entropy rises from 0 to 1.5874 +- 0.0104 at k=3, where the remaining
+  black-hole and radiation dimensions both equal 8, then falls to 2.9e-15 at complete
+  evaporation; unitarity and global purity hold to 1e-15 (C-PAGE-1 and C-PAGE-2,
+  NUMERICALLY_SUPPORTED). The result is a toy-model statement only: H-017 is the
+  toy-model hypothesis, while physical relevance H-018 and H-008 remain HYPOTHESIS;
+  the model does not derive Hawking radiation or resolve the information paradox.
+  T-013 (finite-size scaling and negative controls) is proposed with a complete
   implementation prompt in [prompts/generated/](prompts/generated/). See
   [reports/](reports/) and [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
@@ -146,4 +154,4 @@ notes and the exact status of what was verified on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-012).
+  agent session implements the next generated prompt (currently T-013).

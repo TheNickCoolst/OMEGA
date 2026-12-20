@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T11:17:27+00:00",
+  "updated_at": "2026-12-20T13:27:58+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -192,6 +192,30 @@
       "notes": "Proposed by T-011 as a candidate origin for the cosmological term. No measure, prior or dynamical model is constructed; remains HYPOTHESIS.",
       "reproducibility_hash": null,
       "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-017",
+      "title": "Random-unitary toy black-hole evaporation produces a Page-like radiation entropy curve",
+      "statement": "In the tested finite-dimensional toy model with N=64=2^6, d=2, K=6 and 24 fixed seeds, where a pure black-hole state emits six qubits through independent Haar-random unitaries on the remaining black-hole factor, the seed-averaged radiation entanglement entropy rises from 0, peaks at k=3 where dim B_k=dim R_k=8, and returns to zero at complete evaporation, with global unitarity and purity preserved to numerical precision.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-1",
+      "task_id": "T-012",
+      "cycle": 16,
+      "notes": "Proposed and numerically supported by T-012 only for N=64, K=6, d=2 and 24 fixed seeds (C-PAGE-1 and C-PAGE-2). Finite-size scaling beyond N=64 is proposed as T-013 and is not claimed. Toy-model statement only; no claim about physical black holes, semiclassical Hawking radiation or resolving the information paradox.",
+      "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+      "updated_at": "2026-12-20T13:27:58+00:00"
+    },
+    {
+      "id": "H-018",
+      "title": "Page-like entanglement recovery is a qualitative feature of unitary black-hole evaporation",
+      "statement": "If black-hole evaporation is described by unitary quantum evolution of a finite-dimensional black hole into radiation, then the radiation entanglement entropy qualitatively follows a Page-like turnover; the random-unitary toy model captures this kinematic pattern but not the semiclassical geometry, greybody factors or a derivation of unitarity in quantum gravity.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 16,
+      "notes": "Proposed by T-012 as HYPOTHESIS. The numerical toy-model result does not prove that physical black-hole evaporation is unitary and does not resolve the information paradox. No quantum-gravity construction is supplied; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T13:27:58+00:00"
     }
   ]
 }

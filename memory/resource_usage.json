@@ -14,17 +14,17 @@
       "llm_tokens": 346
     },
     "2026-12-20": {
-      "cycles": 1,
-      "runtime_seconds": 0.224,
-      "llm_calls": 1,
-      "llm_tokens": 371
+      "cycles": 2,
+      "runtime_seconds": 0.544,
+      "llm_calls": 2,
+      "llm_tokens": 745
     }
   },
   "totals": {
-    "cycles": 15,
-    "runtime_seconds": 20.399,
-    "llm_calls": 11,
-    "llm_tokens": 3325
+    "cycles": 16,
+    "runtime_seconds": 20.719,
+    "llm_calls": 12,
+    "llm_tokens": 3699
   },
   "history": [
     {
@@ -221,6 +221,19 @@
       "llm_model": "rule-based-scaffold",
       "llm_fallbacks": 0,
       "timestamp": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": 16,
+      "task_id": "T-012",
+      "status": "completed",
+      "runtime_seconds": 0.32,
+      "llm_calls": 1,
+      "llm_tokens": 374,
+      "llm_backend": "deterministic",
+      "llm_model": "rule-based-scaffold",
+      "llm_fallbacks": 0,
+      "timestamp": "2026-12-20T13:27:58+00:00"
     }
   ],
   "limits": {
@@ -231,5 +244,5 @@
     "workflow_timeout_minutes": 25,
     "artifact_max_bytes": 8000000
   },
-  "updated_at": "2026-12-20T11:17:27+00:00"
+  "updated_at": "2026-12-20T13:27:58+00:00"
 }

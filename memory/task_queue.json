@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T11:17:27+00:00",
+  "updated_at": "2026-12-20T13:27:58+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -765,10 +765,12 @@
       "id": "T-012",
       "title": "Toy Page curve from random-unitary black-hole evaporation",
       "priority": 12,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "page_curve",
       "hypothesis_ids": [
-        "H-008"
+        "H-008",
+        "H-017",
+        "H-018"
       ],
       "objective": "Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.",
       "equations": [
@@ -818,6 +820,76 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-20T13:27:58+00:00",
+      "completed_at": "2026-12-20T13:27:58+00:00",
+      "completed_cycle": 16,
+      "claim_ids": [
+        "C-PAGE-1",
+        "C-PAGE-2"
+      ],
+      "summary": "C-PAGE-1=NUMERICALLY_SUPPORTED, C-PAGE-2=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-013",
+      "title": "Finite-size scaling and negative controls for the random-unitary Page curve",
+      "priority": 13,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018"
+      ],
+      "objective": "Extend T-012 by measuring how the random-unitary Page curve and its peak entropy deficit scale with Hilbert-space dimension N=16,32,64,128, and compare against a monotonic non-unitary emission control to identify which toy assumptions produce the turnover.",
+      "equations": [
+        "N = d^K with d=2 and K=4,5,6,7 (N=16,32,64,128)",
+        "Page time k_P = K/2 with dim B_k = dim R_k = sqrt(N)",
+        "S_R(k) = -Tr rho_R ln rho_R; mean and standard error over fixed seeds",
+        "Peak deficit Delta(K) = min(k,K-k) ln d - mean S_R(k) at k=K/2"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Fixed seeds and standard errors for each N; deterministic re-run check",
+        "Compare exact dense entropies with the Schmidt bound and check scaling of the peak deficit",
+        "Negative control: non-unitary or fixed-partition emission that removes the turnover",
+        "Critic audit: finite-size effects, seed count, no physical Hawking or paradox claim"
+      ],
+      "abort_criteria": [
+        "A claimed scaling exponent or deficit trend is not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any control or scaling claim is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Extend the T-012 simulation to N=16,32,64,128 with the same Haar-unitary emission model",
+        "Estimate the peak entropy deficit and its seed standard error as a function of N",
+        "Implement at least one control that fails to turn over or does not recover purity",
+        "Report finite-size results and limits without claiming a physical Page curve derivation"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the peak entropy deficit approaches the expected Page correction as N grows under the tested model",
+        "NUMERICALLY_SUPPORTED: a control separates unitary turnover from monotonic emission",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "The random-unitary toy Page curve and its peak entropy deficit approach stable large-N scaling, while non-unitary or fixed-partition emission fails to reproduce the turnover."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
       "prompt_kind": "implementation"
     }
   ]

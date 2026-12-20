@@ -1,48 +1,40 @@
-# OMEGA FOLLOW-UP TASK PROMPT - T-012: Toy Page curve from random-unitary black-hole evaporation
+# OMEGA FOLLOW-UP TASK PROMPT - T-013: Finite-size scaling and negative controls for the random-unitary Page curve
 
-Generated: 2026-12-20 (UTC) | Target cycle: 16 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-20 (UTC) | Target cycle: 17 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
-T-012 (implementation; priority 12; status proposed)
+T-013 (implementation; priority 13; status proposed)
 
 ## Scientific Goal
-This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.
+This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Extend T-012 by measuring how the random-unitary Page curve and its peak entropy deficit scale with Hilbert-space dimension N=16,32,64,128, and compare against a monotonic non-unitary emission control to identify which toy assumptions produce the turnover.
 
 ## Current Research State
-- Completed cycles before this task: 14; planning for cycle 16.
-- Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.
-- Last cycle: planning (task None).
-- Verified claims in memory: 26; failed approaches: 2.
+- Completed cycles before this task: 16; planning for cycle 17.
+- Current focus: Implement T-013: Finite-size scaling and negative controls for the random-unitary Page curve.
+- Last cycle: completed (task T-012).
+- Verified claims in memory: 28; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
-- Initial state on B x R with dim B = dim R = N
-- Random unitary U on B x R, trace out B at each step
-- S(radiation) = -Tr rho_R ln rho_R
-- Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0
+- N = d^K with d=2 and K=4,5,6,7 (N=16,32,64,128)
+- Page time k_P = K/2 with dim B_k = dim R_k = sqrt(N)
+- S_R(k) = -Tr rho_R ln rho_R; mean and standard error over fixed seeds
+- Peak deficit Delta(K) = min(k,K-k) ln d - mean S_R(k) at k=K/2
 
 ## Known Results
-- C-JAC-1 [FORMALLY_VERIFIED]: Horizon thermodynamics fixes the Einstein coupling 8 pi G / c^4 under stated equilibrium assumptions (task T-007, cycle 7)
-- C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)
-- C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)
-- C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)
-- C-PLANCK-2 [FORMALLY_VERIFIED]: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c) (task T-001, cycle 1)
-- C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)
-- C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)
-- C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)
-- C-SM-1 [FORMALLY_VERIFIED]: Listed Standard Model and cosmological dimensionless parameters cannot be fixed by G, hbar and c dimensional analysis (task T-011, cycle 15)
-- C-SM-2 [NUMERICALLY_SUPPORTED]: Sourced dimensionless-parameter inventory is traceable and internally consistent (task T-011, cycle 15)
+- C-PAGE-1 [NUMERICALLY_SUPPORTED]: Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover (task T-012, cycle 16)
+- C-PAGE-2 [NUMERICALLY_SUPPORTED]: The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step (task T-012, cycle 16)
 
 ## Failed Approaches
 - F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.
 - F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.
 
 ## Concrete Next Steps
-- Implement a discrete evaporation toy model with random unitaries
-- Compute radiation entropy versus emitted fraction
-- Verify a Page-like turnover and global purity
-- State the limitations relative to semiclassical Hawking radiation and quantum gravity
+- Extend the T-012 simulation to N=16,32,64,128 with the same Haar-unitary emission model
+- Estimate the peak entropy deficit and its seed standard error as a function of N
+- Implement at least one control that fails to turn over or does not recover purity
+- Report finite-size results and limits without claiming a physical Page curve derivation
 
 ## Affected Files
 - simulations/page_curve.py
@@ -51,26 +43,28 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - tests/test_page_curve.py
 
 ## Expected Scientific Results
-- NUMERICALLY_SUPPORTED: Page-like curve in the toy model
-- HYPOTHESIS: relevance to the physical information paradox
+- NUMERICALLY_SUPPORTED or REFUTED: whether the peak entropy deficit approaches the expected Page correction as N grows under the tested model
+- NUMERICALLY_SUPPORTED: a control separates unitary turnover from monotonic emission
+- HYPOTHESIS remains for any physical interpretation
 
 ## Mandatory Verification Methods
-- Exact or Lanczos-based entropy computation for small N (<= 64)
-- Average over fixed random seeds and report standard error
-- Check unitarity of the global evolution and purity of the total state
-- Critic audit: toy model assumptions, no claim of resolving the paradox
+- Fixed seeds and standard errors for each N; deterministic re-run check
+- Compare exact dense entropies with the Schmidt bound and check scaling of the peak deficit
+- Negative control: non-unitary or fixed-partition emission that removes the turnover
+- Critic audit: finite-size effects, seed count, no physical Hawking or paradox claim
 
 ## Abort Criteria
-- Global state purity deviates from 1 by more than 1e-10
-- Entropy curve is monotone or fails to turn over for all seeds
+- A claimed scaling exponent or deficit trend is not stable across seeds or N
 - Runtime exceeds 600 seconds
+- Any control or scaling claim is stated without explicit toy-model scope
 
 ## Resource Limits
 - max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).
 - Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.
 
 ## Commit Requirements
-- Toy-model scope and assumptions documented
+- All random seeds fixed; parameters bounded
+- Toy-model scope documented
 - All tests pass
 
 ## Agent Role Assignments
