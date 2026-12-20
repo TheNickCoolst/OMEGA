@@ -1,6 +1,6 @@
 # OMEGA FOLLOW-UP TASK PROMPT - T-012: Toy Page curve from random-unitary black-hole evaporation
 
-Generated: 2026-12-19 (UTC) | Target cycle: 15 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-20 (UTC) | Target cycle: 16 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
@@ -10,10 +10,10 @@ T-012 (implementation; priority 12; status proposed)
 This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.
 
 ## Current Research State
-- Completed cycles before this task: 13; planning for cycle 15.
+- Completed cycles before this task: 14; planning for cycle 16.
 - Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.
-- Last cycle: completed (task T-010).
-- Verified claims in memory: 24; failed approaches: 2.
+- Last cycle: planning (task None).
+- Verified claims in memory: 26; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
@@ -23,8 +23,6 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0
 
 ## Known Results
-- C-GAUGE-1 [FORMALLY_VERIFIED]: The free complex scalar field has a conserved U(1) Noether current on-shell (task T-006, cycle 6)
-- C-GAUGE-2 [FORMALLY_VERIFIED]: Local U(1) phase invariance requires a gauge connection; the minimal gauged scalar Lagrangian is locally invariant (task T-006, cycle 6)
 - C-JAC-1 [FORMALLY_VERIFIED]: Horizon thermodynamics fixes the Einstein coupling 8 pi G / c^4 under stated equilibrium assumptions (task T-007, cycle 7)
 - C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)
 - C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)
@@ -33,6 +31,8 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)
 - C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)
 - C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)
+- C-SM-1 [FORMALLY_VERIFIED]: Listed Standard Model and cosmological dimensionless parameters cannot be fixed by G, hbar and c dimensional analysis (task T-011, cycle 15)
+- C-SM-2 [NUMERICALLY_SUPPORTED]: Sourced dimensionless-parameter inventory is traceable and internally consistent (task T-011, cycle 15)
 
 ## Failed Approaches
 - F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T11:58:43+00:00",
+  "updated_at": "2026-12-20T11:17:27+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -144,6 +144,54 @@
       "notes": "Proposed by T-010 and kept HYPOTHESIS: the algebraic envariance criterion is FORMALLY_VERIFIED in C-ENV-1 and the rational counting step conditional on P1/P2 is FORMALLY_VERIFIED in C-ENV-2, but P1, P2, the physical probability interpretation and the continuity extension are interpretational assumptions, not theorems of unitary quantum mechanics.",
       "reproducibility_hash": null,
       "updated_at": "2026-12-19T11:58:43+00:00"
+    },
+    {
+      "id": "H-013",
+      "title": "Gauge couplings may be fixed by UV fixed points, unification or moduli",
+      "statement": "The measured gauge couplings alpha, alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are low-energy images of fixed points of a renormalization-group flow, unification boundary conditions, compactification moduli or discrete symmetries in a deeper theory.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate deeper origin. No flow, unification group, modulus or symmetry is constructed and no value is derived; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-014",
+      "title": "Flavor parameters may arise from compactification moduli, flavor symmetries or landscape selection",
+      "statement": "The charged-fermion mass ratios and the CKM and PMNS mixing angles and CP phases are functions of compactification moduli, discrete flavor symmetries, or vacuum statistics and selection in a landscape.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate deeper origin covering mass ratios and quark/lepton mixing. No fit or derivation is performed; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-015",
+      "title": "The bound on theta_QCD is explained by a symmetry or UV boundary condition",
+      "statement": "The small QCD vacuum angle |theta_QCD| <~ 1e-10 follows from a symmetry such as Peccei-Quinn or from a CP-conserving UV boundary condition in a deeper theory.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate origin for the strong CP bound. No axion model or UV construction is tested; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-016",
+      "title": "The cosmological-term ratios are explained by landscape selection or dynamical relaxation",
+      "statement": "The small dimensionless cosmological ratios Omega_Lambda ~ 0.685 (measured density fraction) and Lambda l_P^2 ~ 2.84e-122 (derived from rounded PDG inputs) follow from landscape statistics with anthropic selection, or from a dynamical relaxation/sequestering mechanism.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate origin for the cosmological term. No measure, prior or dynamical model is constructed; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
     }
   ]
 }

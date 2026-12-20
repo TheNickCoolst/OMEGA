@@ -1,19 +1,18 @@
 {
-  "generated_at": "2026-12-19T11:59:18+00:00",
+  "generated_at": "2026-12-20T11:17:27+00:00",
   "project": "PROJECT OMEGA",
   "source": "https://github.com/TheNickCoolst/OMEGA",
   "state": {
     "schema_version": 1,
     "project": "PROJECT OMEGA",
-    "cycle": 14,
+    "cycle": 15,
     "status": "active",
-    "current_focus": "Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin",
-    "next_task_id": "T-011",
+    "current_focus": "Implement T-012: Toy Page curve from random-unitary black-hole evaporation",
+    "next_task_id": "T-012",
     "open_questions": [
       "Unification of quantum mechanics and gravity",
       "Origin of spacetime, constants and interactions",
       "Singularity resolution and black hole information",
-      "List dimensionless parameters of the Standard Model and identify which new structure could generate them (T-011, proposed).",
       "Do not repeat power-law derivations of alpha from G, hbar, c.",
       "Test the nonlocal Benincasa-Dowker causal-set d'Alembertian heat kernel on 2D causal sets (new task; different operator).",
       "Test order-weighted or directed diffusion definitions on 2D causal sets and compare with the graph-Laplacian null result.",
@@ -21,75 +20,82 @@
       "Keep the connection to H-008 (entanglement geometry) as a hypothesis; no gravitational claim without a separate construction.",
       "Compare envariance-based probability arguments with decision-theoretic derivations (Deutsch-Wallace) under explicit assumption lists.",
       "Extend finite-dimensional envariance checks to mixed states and POVM elements as a separate task.",
-      "Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin"
+      "Construct and test a concrete renormalization-group fixed-point or unification model for gauge couplings as a separate task.",
+      "Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions."
     ],
     "last_cycle": {
-      "cycle": 14,
-      "task_id": null,
-      "title": "Planning: implementation prompts for proposed tasks",
-      "status": "planning",
-      "completed_at": "2026-12-19T11:58:50+00:00",
-      "report": "reports/cycle-0014.md",
-      "claims": {},
-      "runtime_seconds": 0.001,
-      "next_task_id": "T-011"
+      "cycle": 15,
+      "task_id": "T-011",
+      "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "status": "completed",
+      "completed_at": "2026-12-20T11:17:27+00:00",
+      "report": "reports/cycle-0015.md",
+      "claims": {
+        "C-SM-1": "FORMALLY_VERIFIED",
+        "C-SM-2": "NUMERICALLY_SUPPORTED"
+      },
+      "runtime_seconds": 0.224,
+      "next_task_id": "T-012"
     },
-    "last_successful_verification": "2026-12-19T11:58:43+00:00",
-    "next_prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
-    "updated_at": "2026-12-19T11:58:50+00:00",
+    "last_successful_verification": "2026-12-20T11:17:27+00:00",
+    "next_prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+    "updated_at": "2026-12-20T11:17:27+00:00",
     "last_discovery_backend": "deterministic"
   },
   "checkpoint": {
     "schema_version": 1,
-    "cycle": 14,
-    "status": "planning",
-    "task_id": null,
-    "next_task_id": "T-011",
-    "next_task_title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
-    "next_prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
+    "cycle": 15,
+    "status": "completed",
+    "task_id": "T-011",
+    "next_task_id": "T-012",
+    "next_task_title": "Toy Page curve from random-unitary black-hole evaporation",
+    "next_prompt_path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
     "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-    "last_report": "reports/cycle-0014.md",
-    "state_hash": "c1d3297ab27bfdc1f83534d496e1e56ea320ee70a64b6e39fc7a88acc4a00e5e",
+    "last_report": "reports/cycle-0015.md",
+    "state_hash": "7983a75492b90e49de78390ede6113279cdb10a38d339e18f3b6bf846b4a6ed1",
     "pending_changes": [],
-    "updated_at": "2026-12-19T11:58:50+00:00",
-    "budget_remaining_today": 10,
-    "prompts_written": [
-      "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
-      "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md"
-    ],
-    "runtime_seconds": 0.001
+    "updated_at": "2026-12-20T11:17:27+00:00",
+    "budget_remaining_today": 11,
+    "claims": {
+      "C-SM-1": "FORMALLY_VERIFIED",
+      "C-SM-2": "NUMERICALLY_SUPPORTED"
+    },
+    "theory_note": "theories/T-011-dimensionless-parameters-of-the-standard-model-i.md",
+    "runtime_seconds": 0.224,
+    "discovery_backend": "deterministic",
+    "infrastructure_issues": []
   },
   "stats": {
-    "cycles_completed": 14,
-    "claims_total": 24,
+    "cycles_completed": 15,
+    "claims_total": 26,
     "claims_by_status": {
       "UNVERIFIED": 0,
       "HYPOTHESIS": 0,
       "CONJECTURE": 0,
-      "NUMERICALLY_SUPPORTED": 10,
-      "FORMALLY_VERIFIED": 12,
+      "NUMERICALLY_SUPPORTED": 11,
+      "FORMALLY_VERIFIED": 13,
       "EMPIRICALLY_SUPPORTED": 0,
       "REFUTED": 2
     },
-    "verified_count": 22,
-    "hypotheses_total": 12,
+    "verified_count": 24,
+    "hypotheses_total": 16,
     "hypotheses_by_status": {
       "UNVERIFIED": 0,
-      "HYPOTHESIS": 3,
+      "HYPOTHESIS": 7,
       "CONJECTURE": 0,
       "NUMERICALLY_SUPPORTED": 4,
       "FORMALLY_VERIFIED": 3,
       "EMPIRICALLY_SUPPORTED": 0,
       "REFUTED": 2
     },
-    "active_hypotheses": 3,
+    "active_hypotheses": 7,
     "refuted_claims": 2,
     "failed_approaches": 2,
     "pending_tasks": 0,
-    "proposed_tasks": 2,
-    "completed_tasks": 10,
+    "proposed_tasks": 1,
+    "completed_tasks": 11,
     "blocked_tasks": 0,
-    "last_successful_verification": "2026-12-19T11:58:43+00:00"
+    "last_successful_verification": "2026-12-20T11:17:27+00:00"
   },
   "claims": [
     {
@@ -3246,6 +3252,423 @@
       "updated_at": "2026-12-19T11:58:43+00:00",
       "reproducibility_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
       "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-SM-1",
+      "title": "Listed Standard Model and cosmological dimensionless parameters cannot be fixed by G, hbar and c dimensional analysis",
+      "statement": "The dimension matrix of (G, hbar, c) in (M,L,T) row order has determinant 2 and trivial null space, so the only dimensionless monomial G^a hbar^b c^d is 1. For all 15 measured direct entries in datasets/sm_parameters.json the published uncertainty interval excludes 1, and the QCD vacuum angle obeys the published bound |theta_QCD| <~ 1e-10 < 1. The closest measured interval to 1 is pmns_delta_cp at a conservative 3.77 sigma from 1 (interval [2.98451, 4.15388] rad). Hence none of the listed dimensionless parameters follows from G, hbar, c dimensional analysis alone; the T-002 no-go (H-002 REFUTED) remains in force for this extended inventory.",
+      "status": "FORMALLY_VERIFIED",
+      "assumptions": [
+        "Classical dimensional analysis with independent base dimensions M, L, T",
+        "Only G, hbar and c are admitted to construct dimensionless monomials; rational exponents",
+        "Published CODATA 2022 and PDG 2026 central values and standard uncertainties as stored in datasets/sm_parameters.json",
+        "theta_QCD is treated as an order-of-magnitude upper bound |theta| <~ 1e-10 from EDM limits, not as a measured central value"
+      ],
+      "scope": "Exact no-go for dimensionless monomials in G, hbar, c, combined with sourced intervals showing that the listed parameters are not 1. The empirical intervals are published inputs, not derived here. The result does not exclude deeper theories with new fields, charges, moduli, fixed points or landscape/anthropic selection, and it does not derive any parameter value.",
+      "evidence": [
+        {
+          "name": "exact_dimension_matrix_det",
+          "kind": "exact",
+          "passed": true,
+          "detail": "Dimension matrix of (G, hbar, c) in (M,L,T) row order has determinant 2; null-space dimension 0. The only dimensionless monomial G^a hbar^b c^d is 1 (a = b = d = 0).",
+          "data": {
+            "determinant": "2",
+            "nullspace": []
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "symbolic_dimension_matrix_residual",
+          "kind": "symbolic",
+          "passed": true,
+          "detail": "SymPy: det(M) - 2 = 0 and linsolve(M, 0) gives only the trivial exponent vector (0,0,0).",
+          "data": {
+            "residual": "0",
+            "solution": [
+              "0",
+              "0",
+              "0"
+            ],
+            "determinant": 2
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "interval_all_direct_entries_exclude_one",
+          "kind": "interval",
+          "passed": true,
+          "detail": "All 15 measured direct entries have uncertainty intervals excluding 1; theta_QCD has the upper bound |theta| <~ 1e-10 < 1. Closest measured interval to 1: pmns_delta_cp at conservative distance 3.77 sigma (interval [2.98451, 4.15388] rad).",
+          "data": {
+            "excluded_count": 16,
+            "bound_count": 1,
+            "closest": {
+              "id": "pmns_delta_cp",
+              "low": 2.9845130209103035,
+              "high": 4.153883619746504,
+              "contains_one": false,
+              "sigma_distance_to_one": 3.773273670412626,
+              "unit": "rad",
+              "is_bound": false
+            },
+            "rows": [
+              {
+                "id": "alpha_em",
+                "low": 0.0072973525632,
+                "high": 0.0072973525654,
+                "contains_one": false,
+                "sigma_distance_to_one": 902456952214.2727,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "alpha_s_MZ",
+                "low": 0.1171,
+                "high": 0.1189,
+                "contains_one": false,
+                "sigma_distance_to_one": 980.0,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "sin2_theta_W_MS_MZ",
+                "low": 0.23116,
+                "high": 0.23128,
+                "contains_one": false,
+                "sigma_distance_to_one": 12813.0,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "m_e_over_m_p",
+                "low": 0.0005446170214795,
+                "high": 0.0005446170214983,
+                "contains_one": false,
+                "sigma_distance_to_one": 106325040742394.8,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "m_e_over_m_mu",
+                "low": 0.00483633159,
+                "high": 0.00483633181,
+                "contains_one": false,
+                "sigma_distance_to_one": 9046942439.09091,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "m_e_over_m_tau",
+                "low": 0.000287566,
+                "high": 0.000287604,
+                "contains_one": false,
+                "sigma_distance_to_one": 52616442.89473684,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "ckm_sin_theta12",
+                "low": 0.22449,
+                "high": 0.22585,
+                "contains_one": false,
+                "sigma_distance_to_one": 1139.4558823529412,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "ckm_sin_theta13",
+                "low": 0.00368,
+                "high": 0.003851,
+                "contains_one": false,
+                "sigma_distance_to_one": 11320.875,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "ckm_sin_theta23",
+                "low": 0.0412,
+                "high": 0.0427,
+                "contains_one": false,
+                "sigma_distance_to_one": 1182.851851851852,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "ckm_delta_cp",
+                "low": 1.129,
+                "high": 1.179,
+                "contains_one": false,
+                "sigma_distance_to_one": 6.16,
+                "unit": "rad",
+                "is_bound": false
+              },
+              {
+                "id": "pmns_sin2_theta12",
+                "low": 0.297,
+                "high": 0.32,
+                "contains_one": false,
+                "sigma_distance_to_one": 57.666666666666664,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "pmns_sin2_theta23",
+                "low": 0.457,
+                "high": 0.487,
+                "contains_one": false,
+                "sigma_distance_to_one": 31.176470588235293,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "pmns_sin2_theta13",
+                "low": 0.02157,
+                "high": 0.02271,
+                "contains_one": false,
+                "sigma_distance_to_one": 1685.948275862069,
+                "unit": "1",
+                "is_bound": false
+              },
+              {
+                "id": "pmns_delta_cp",
+                "low": 2.9845130209103035,
+                "high": 4.153883619746504,
+                "contains_one": false,
+                "sigma_distance_to_one": 3.773273670412626,
+                "unit": "rad",
+                "is_bound": false
+              },
+              {
+                "id": "theta_qcd",
+                "low": -1e-10,
+                "high": 1e-10,
+                "contains_one": false,
+                "sigma_distance_to_one": null,
+                "unit": "1",
+                "is_bound": true
+              },
+              {
+                "id": "omega_lambda",
+                "low": 0.678,
+                "high": 0.692,
+                "contains_one": false,
+                "sigma_distance_to_one": 45.0,
+                "unit": "1",
+                "is_bound": false
+              }
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_monomial_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Scope: the no-go covers dimensionless monomials in G, hbar and c under classical M,L,T dimensional analysis. It does not exclude a deeper theory with new fields, charges, boundary conditions, moduli, fixed points or selection mechanisms, and it does not derive any number.",
+          "data": {
+            "only_monomial_no_go": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_source_verification_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Source audit on 2026-12-20: CODATA 2022 (NIST alpha page and Extensive Listing PDF) and PDG 2026 reviews were checked directly. Table locations: Physical Constants Table 1.1; CKM review Eqs. (12.26)-(12.28); Neutrino review Table 14.7 column Ref. [193] w SK-ATM & IC24 (NO); QCD review Sec. 9.1 opening; Astrophysical Constants Table 2.1. No value is entered without a checked public source.",
+          "data": {
+            "metadata_issues": [],
+            "retrieved_at": "2026-12-20"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_inventory_not_first_principles",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The inventory is sourced empirical input plus internal consistency checks. No parameter is derived from G, hbar, c or from a deeper theory. Candidate origins are recorded only as HYPOTHESIS entries H-013..H-016. H-002 remains REFUTED for power-law monomials in G, hbar, c.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "FORMALLY_VERIFIED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-011",
+      "hypothesis_id": "H-002",
+      "cycle": 15,
+      "updated_at": "2026-12-20T11:17:27+00:00",
+      "reproducibility_hash": "59865e86fa0d4f0ad2eed6c2f3d8e837efce61511df5fa9208434b3c2ef09442",
+      "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
+    },
+    {
+      "id": "C-SM-2",
+      "title": "Sourced dimensionless-parameter inventory is traceable and internally consistent",
+      "statement": "The inventory records 16 direct entries (15 measured values and 1 bound), 2 derived entries and 7 official NIST/PDG sources with retrieval date 2026-12-20, exact table/section locators and allowed dimensionless units. Its central CKM and PMNS parameter sets form unitary 3x3 mixing matrices with maximum unitarity residual 2.22e-16. The published inverse pairs agree: |alpha * alpha^-1 - 1| = 4.31e-12 and the relative deviation of (m_e/m_p)^-1 from m_p/m_e is 1.49e-13. Recomputation from the stored PDG/CODATA inputs gives Lambda l_P^2 = 2.8421609707246609233e-122 and rho_Lambda/rho_Pl = 1.1308599188842235367e-123, matching the stored values to 3.24e-17 relative. This is provenance and arithmetic consistency only; no parameter is derived from first principles.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Published values are taken from CODATA 2022 and PDG 2026 (Table 1.1; CKM Eqs. 12.26-12.28; Neutrino Table 14.7 column Ref. [193] w SK-ATM & IC24, NO; QCD Sec. 9.1; Astrophysical Table 2.1)",
+        "CKM and PMNS central values are interpreted in the standard 3x3 unitary parameterization with three angles and one Dirac phase",
+        "PMNS values assume three-neutrino mixing with normal ordering; theta_QCD is a bound, not a central value",
+        "Derived cosmological ratios use rounded PDG Lambda and G, h, c with first-order uncertainty propagation; h and c are exact"
+      ],
+      "scope": "Data provenance, source metadata and arithmetic consistency of the published inventory only. The check does not re-measure any quantity and does not derive any parameter or origin. Scheme/scale dependence, model dependence and omitted sectors (Yukawa couplings, Higgs quartic, absolute neutrino masses, Majorana phases) are stated explicitly.",
+      "evidence": [
+        {
+          "name": "numeric_inventory_counts",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Dataset has 16 direct entries (15 measured + 1 bound), 2 derived entries and 7 sources; class counts {'gauge_coupling': 3, 'mass_ratio': 3, 'mixing_angle': 6, 'cp_phase': 3, 'cosmological_term': 3}.",
+          "data": {
+            "parameter_count": 16,
+            "derived_count": 2,
+            "source_count": 7,
+            "class_counts": {
+              "gauge_coupling": 3,
+              "mass_ratio": 3,
+              "mixing_angle": 6,
+              "cp_phase": 3,
+              "cosmological_term": 3
+            }
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_source_metadata_complete",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "All 16 direct and 2 derived entries have a source URL, retrieval date 2026-12-20, exact locator, class and dimensionless unit; 7 sources are official NIST CODATA 2022 or PDG 2026 documents.",
+          "data": {
+            "issues": [],
+            "retrieved_at": "2026-12-20",
+            "source_count": 7
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_ckm_pmns_unitarity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Central CKM and PMNS parameter sets define unitary 3x3 matrices: max |V^dag V - I| = 2.22e-16 (CKM), 1.11e-16 (PMNS); |det V| = 1.000000000000, |det U| = 1.000000000000.",
+          "data": {
+            "ckm_unitarity_error": 2.220446049250313e-16,
+            "pmns_unitarity_error": 1.1102230246251565e-16,
+            "max_mixing_unitarity_error": 2.220446049250313e-16,
+            "ckm_abs_det": 1.0000000000000002,
+            "pmns_abs_det": 0.9999999999999998
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_inverse_relations",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Published inverse pairs agree within rounding: |alpha * alpha^-1 - 1| = 4.31e-12; relative deviation of (m_e/m_p)^-1 from m_p/m_e = 1.49e-13.",
+          "data": {
+            "alpha_inverse_consistency_error": 4.3063604189e-12,
+            "mass_ratio_inverse_relative_error": 1.490259839713778e-13,
+            "computed_mp_over_me": 1836.1526734257263
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_derived_cosmological_ratios",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "60-digit recomputation from stored PDG/CODATA inputs: Lambda l_P^2 = 2.8421609707246609233e-122 and rho_Lambda/rho_Pl = 1.1308599188842235367e-123; stored-value relative errors 2.70e-17 and 3.24e-17, uncertainty relative errors 2.24e-17 and 9.18e-17.",
+          "data": {
+            "computed_lambda_lp2": "2.8421609707246609233e-122",
+            "computed_lambda_lp2_uncertainty": "7.8368435150633538246e-124",
+            "computed_rho_ratio": "1.1308599188842235367e-123",
+            "computed_rho_ratio_uncertainty": "3.1181809591499927138e-125",
+            "lambda_lp2_relative_error": 2.6974674047292235e-17,
+            "lambda_lp2_uncertainty_relative_error": 2.2385234670762045e-17,
+            "rho_ratio_relative_error": 3.2412173717952356e-17,
+            "rho_ratio_uncertainty_relative_error": 9.17816495493889e-17,
+            "eight_pi_factor_relative_error": 5.93868477652446e-17
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_theta_qcd_bound_recorded",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "theta_QCD is stored as an order-of-magnitude upper bound |theta| <~ 1e-10 with no central value; no measurement precision is invented.",
+          "data": {
+            "value": null,
+            "upper_bound": 1e-10,
+            "bound_type": "order_of_magnitude_upper_bound"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_source_verification_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Source audit on 2026-12-20: CODATA 2022 (NIST alpha page and Extensive Listing PDF) and PDG 2026 reviews were checked directly. Table locations: Physical Constants Table 1.1; CKM review Eqs. (12.26)-(12.28); Neutrino review Table 14.7 column Ref. [193] w SK-ATM & IC24 (NO); QCD review Sec. 9.1 opening; Astrophysical Constants Table 2.1. No value is entered without a checked public source.",
+          "data": {
+            "metadata_issues": [],
+            "retrieved_at": "2026-12-20"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_scheme_scale_and_model_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are MS-bar, scale-dependent quantities at M_Z; CKM parameters come from a unitarity-constrained global fit; PMNS parameters assume three-neutrino mixing with normal ordering and depend on the data set (Table 14.7 column); theta_QCD is an order-of-magnitude bound; Omega_Lambda and Lambda depend on the flat 6-parameter LambdaCDM fit to Planck 2018 data. The inventory is not exhaustive: quark Yukawa couplings at a scheme/scale, the Higgs quartic coupling, absolute neutrino masses and Majorana phases are not listed as direct entries.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_inventory_not_first_principles",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The inventory is sourced empirical input plus internal consistency checks. No parameter is derived from G, hbar, c or from a deeper theory. Candidate origins are recorded only as HYPOTHESIS entries H-013..H-016. H-002 remains REFUTED for power-law monomials in G, hbar, c.",
+          "data": {},
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-011",
+      "hypothesis_id": "H-002",
+      "cycle": 15,
+      "updated_at": "2026-12-20T11:17:27+00:00",
+      "reproducibility_hash": "b70d4deca501914d78b63ec89b962a158ab28d38c738553b4353c24b0701180b",
+      "notes": "engine: numeric evidence with at least two independent checks"
     }
   ],
   "hypotheses": [
@@ -3391,6 +3814,54 @@
       "notes": "Proposed by T-010 and kept HYPOTHESIS: the algebraic envariance criterion is FORMALLY_VERIFIED in C-ENV-1 and the rational counting step conditional on P1/P2 is FORMALLY_VERIFIED in C-ENV-2, but P1, P2, the physical probability interpretation and the continuity extension are interpretational assumptions, not theorems of unitary quantum mechanics.",
       "reproducibility_hash": null,
       "updated_at": "2026-12-19T11:58:43+00:00"
+    },
+    {
+      "id": "H-013",
+      "title": "Gauge couplings may be fixed by UV fixed points, unification or moduli",
+      "statement": "The measured gauge couplings alpha, alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are low-energy images of fixed points of a renormalization-group flow, unification boundary conditions, compactification moduli or discrete symmetries in a deeper theory.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate deeper origin. No flow, unification group, modulus or symmetry is constructed and no value is derived; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-014",
+      "title": "Flavor parameters may arise from compactification moduli, flavor symmetries or landscape selection",
+      "statement": "The charged-fermion mass ratios and the CKM and PMNS mixing angles and CP phases are functions of compactification moduli, discrete flavor symmetries, or vacuum statistics and selection in a landscape.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate deeper origin covering mass ratios and quark/lepton mixing. No fit or derivation is performed; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-015",
+      "title": "The bound on theta_QCD is explained by a symmetry or UV boundary condition",
+      "statement": "The small QCD vacuum angle |theta_QCD| <~ 1e-10 follows from a symmetry such as Peccei-Quinn or from a CP-conserving UV boundary condition in a deeper theory.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate origin for the strong CP bound. No axion model or UV construction is tested; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
+    },
+    {
+      "id": "H-016",
+      "title": "The cosmological-term ratios are explained by landscape selection or dynamical relaxation",
+      "statement": "The small dimensionless cosmological ratios Omega_Lambda ~ 0.685 (measured density fraction) and Lambda l_P^2 ~ 2.84e-122 (derived from rounded PDG inputs) follow from landscape statistics with anthropic selection, or from a dynamical relaxation/sequestering mechanism.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 15,
+      "notes": "Proposed by T-011 as a candidate origin for the cosmological term. No measure, prior or dynamical model is constructed; remains HYPOTHESIS.",
+      "reproducibility_hash": null,
+      "updated_at": "2026-12-20T11:17:27+00:00"
     }
   ],
   "tasks": [
@@ -3604,15 +4075,22 @@
       "id": "T-011",
       "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
       "priority": 11,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "sm_parameters",
       "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
       "hypothesis_ids": [
-        "H-002"
+        "H-002",
+        "H-013",
+        "H-014",
+        "H-015",
+        "H-016"
       ],
-      "claim_ids": null,
-      "summary": null,
-      "completed_cycle": null,
+      "claim_ids": [
+        "C-SM-1",
+        "C-SM-2"
+      ],
+      "summary": "C-SM-1=FORMALLY_VERIFIED, C-SM-2=NUMERICALLY_SUPPORTED",
+      "completed_cycle": 15,
       "prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
       "attempts": null,
       "last_error": null
@@ -3636,18 +4114,6 @@
     }
   ],
   "upcoming_tasks": [
-    {
-      "id": "T-011",
-      "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
-      "priority": 11,
-      "status": "proposed",
-      "experiment": null,
-      "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
-      "hypothesis_ids": [
-        "H-002"
-      ],
-      "prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md"
-    },
     {
       "id": "T-012",
       "title": "Toy Page curve from random-unitary black-hole evaporation",
@@ -3765,9 +4231,27 @@
         "C-ENV-2",
         "C-ENV-3"
       ]
+    },
+    {
+      "id": "T-011",
+      "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "completed_cycle": 15,
+      "summary": "C-SM-1=FORMALLY_VERIFIED, C-SM-2=NUMERICALLY_SUPPORTED",
+      "claim_ids": [
+        "C-SM-1",
+        "C-SM-2"
+      ]
     }
   ],
   "reports": [
+    {
+      "file": "cycle-0015.md",
+      "cycle": 15,
+      "title": "Research Cycle 0015 - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "date": "2026-12-20T11:17:27+00:00",
+      "excerpt": "- Date (UTC): 2026-12-20T11:17:27+00:00 - Task: T-011 (priority 11) - Status: completed - Runtime: 0.224 s - Model backend: deterministic (rule-based-scaffold); calls=1, tokens=371, fallbacks=0 - Report files: theory theories/T-011-dimensionless-parameters-of-the-standard-model-i.md; dashboard data rebuilt separately - Next task: T-012 - Toy Page curve from random-unitary black-hole evaporation (implementation); prom",
+      "content": "# Research Cycle 0015 - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin\n\n- Date (UTC): 2026-12-20T11:17:27+00:00\n- Task: T-011 (priority 11)\n- Status: **completed**\n- Runtime: 0.224 s\n- Model backend: deterministic (rule-based-scaffold); calls=1, tokens=371, fallbacks=0\n- Report files: theory theories/T-011-dimensionless-parameters-of-the-standard-model-i.md; dashboard data rebuilt separately\n- Next task: T-012 - Toy Page curve from random-unitary black-hole evaporation (implementation); prompt: `prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md`\n\n## Objective\n\nBuild a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.\n\n## Equations\n\n- alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3\n- m_e/m_p = 1/1836.152673426(32)\n- alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4\n\n## Claims and verification evidence\n\n| Claim | Status | Scope | Hash |\n| --- | --- | --- | --- |\n| C-SM-1: Listed Standard Model and cosmological dimensionless parameters cannot be fixed… | **FORMALLY_VERIFIED** | Exact no-go for dimensionless monomials in G, hbar, c, combined with sourced intervals showing that the liste… | `59865e86fa0d4f0a` |\n| C-SM-2: Sourced dimensionless-parameter inventory is traceable and internally consistent | **NUMERICALLY_SUPPORTED** | Data provenance, source metadata and arithmetic consistency of the published inventory only. The check does n… | `b70d4deca501914d` |\n\n### C-SM-1 - Listed Standard Model and cosmological dimensionless parameters cannot be fixed by G, hbar and c dimensional analysis\n\n**Status:** FORMALLY_VERIFIED\n\n**Statement:** The dimension matrix of (G, hbar, c) in (M,L,T) row order has determinant 2 and trivial null space, so the only dimensionless monomial G^a hbar^b c^d is 1. For all 15 measured direct entries in datasets/sm_parameters.json the published uncertainty interval excludes 1, and the QCD vacuum angle obeys the published bound |theta_QCD| <~ 1e-10 < 1. The closest measured interval to 1 is pmns_delta_cp at a conservative 3.77 sigma from 1 (interval [2.98451, 4.15388] rad). Hence none of the listed dimensionless parameters follows from G, hbar, c dimensional analysis alone; the T-002 no-go (H-002 REFUTED) remains in force for this extended inventory.\n\n**Assumptions:** Classical dimensional analysis with independent base dimensions M, L, T; Only G, hbar and c are admitted to construct dimensionless monomials; rational exponents; Published CODATA 2022 and PDG 2026 central values and standard uncertainties as stored in datasets/sm_parameters.json; theta_QCD is treated as an order-of-magnitude upper bound |theta| <~ 1e-10 from EDM limits, not as a measured central value\n\n**Scope:** Exact no-go for dimensionless monomials in G, hbar, c, combined with sourced intervals showing that the listed parameters are not 1. The empirical intervals are published inputs, not derived here. The result does not exclude deeper theories with new fields, charges, moduli, fixed points or landscape/anthropic selection, and it does not derive any parameter value.\n\n**Engine reason:** engine: exact symbolic derivation with independent exact/interval confirmation\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| exact_dimension_matrix_det | exact | yes | Dimension matrix of (G, hbar, c) in (M,L,T) row order has determinant 2; null-space dimension 0. The only dimensionless monomial G^a hbar^b c^d is 1 (a = b = d = 0). |\n| symbolic_dimension_matrix_residual | symbolic | yes | SymPy: det(M) - 2 = 0 and linsolve(M, 0) gives only the trivial exponent vector (0,0,0). |\n| interval_all_direct_entries_exclude_one | interval | yes | All 15 measured direct entries have uncertainty intervals excluding 1; theta_QCD has the upper bound \\|theta\\| <~ 1e-10 < 1. Closest measured interval to 1: pmns_delta_cp at conservative distance 3.77 sigma (interval [2… |\n| critic_monomial_scope | critic | yes | Scope: the no-go covers dimensionless monomials in G, hbar and c under classical M,L,T dimensional analysis. It does not exclude a deeper theory with new fields, charges, boundary conditions, moduli, fixed points or sel… |\n| critic_source_verification_audit | critic | yes | Source audit on 2026-12-20: CODATA 2022 (NIST alpha page and Extensive Listing PDF) and PDG 2026 reviews were checked directly. Table locations: Physical Constants Table 1.1; CKM review Eqs. (12.26)-(12.28); Neutrino re… |\n| critic_inventory_not_first_principles | critic | yes | The inventory is sourced empirical input plus internal consistency checks. No parameter is derived from G, hbar, c or from a deeper theory. Candidate origins are recorded only as HYPOTHESIS entries H-013..H-016. H-002 r… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `59865e86fa0d4f0ad2eed6c2f3d8e837efce61511df5fa9208434b3c2ef09442`\n\n### C-SM-2 - Sourced dimensionless-parameter inventory is traceable and internally consistent\n\n**Status:** NUMERICALLY_SUPPORTED\n\n**Statement:** The inventory records 16 direct entries (15 measured values and 1 bound), 2 derived entries and 7 official NIST/PDG sources with retrieval date 2026-12-20, exact table/section locators and allowed dimensionless units. Its central CKM and PMNS parameter sets form unitary 3x3 mixing matrices with maximum unitarity residual 2.22e-16. The published inverse pairs agree: |alpha * alpha^-1 - 1| = 4.31e-12 and the relative deviation of (m_e/m_p)^-1 from m_p/m_e is 1.49e-13. Recomputation from the stored PDG/CODATA inputs gives Lambda l_P^2 = 2.8421609707246609233e-122 and rho_Lambda/rho_Pl = 1.1308599188842235367e-123, matching the stored values to 3.24e-17 relative. This is provenance and arithmetic consistency only; no parameter is derived from first principles.\n\n**Assumptions:** Published values are taken from CODATA 2022 and PDG 2026 (Table 1.1; CKM Eqs. 12.26-12.28; Neutrino Table 14.7 column Ref. [193] w SK-ATM & IC24, NO; QCD Sec. 9.1; Astrophysical Table 2.1); CKM and PMNS central values are interpreted in the standard 3x3 unitary parameterization with three angles and one Dirac phase; PMNS values assume three-neutrino mixing with normal ordering; theta_QCD is a bound, not a central value; Derived cosmological ratios use rounded PDG Lambda and G, h, c with first-order uncertainty propagation; h and c are exact\n\n**Scope:** Data provenance, source metadata and arithmetic consistency of the published inventory only. The check does not re-measure any quantity and does not derive any parameter or origin. Scheme/scale dependence, model dependence and omitted sectors (Yukawa couplings, Higgs quartic, absolute neutrino masses, Majorana phases) are stated explicitly.\n\n**Engine reason:** engine: numeric evidence with at least two independent checks\n\n| Check | Kind | Passed | Detail |\n| --- | --- | --- | --- |\n| numeric_inventory_counts | numeric | yes | Dataset has 16 direct entries (15 measured + 1 bound), 2 derived entries and 7 sources; class counts {'gauge_coupling': 3, 'mass_ratio': 3, 'mixing_angle': 6, 'cp_phase': 3, 'cosmological_term': 3}. |\n| numeric_source_metadata_complete | numeric | yes | All 16 direct and 2 derived entries have a source URL, retrieval date 2026-12-20, exact locator, class and dimensionless unit; 7 sources are official NIST CODATA 2022 or PDG 2026 documents. |\n| numeric_ckm_pmns_unitarity | numeric | yes | Central CKM and PMNS parameter sets define unitary 3x3 matrices: max \\|V^dag V - I\\| = 2.22e-16 (CKM), 1.11e-16 (PMNS); \\|det V\\| = 1.000000000000, \\|det U\\| = 1.000000000000. |\n| numeric_inverse_relations | numeric | yes | Published inverse pairs agree within rounding: \\|alpha * alpha^-1 - 1\\| = 4.31e-12; relative deviation of (m_e/m_p)^-1 from m_p/m_e = 1.49e-13. |\n| numeric_derived_cosmological_ratios | numeric | yes | 60-digit recomputation from stored PDG/CODATA inputs: Lambda l_P^2 = 2.8421609707246609233e-122 and rho_Lambda/rho_Pl = 1.1308599188842235367e-123; stored-value relative errors 2.70e-17 and 3.24e-17, uncertainty relativ… |\n| numeric_theta_qcd_bound_recorded | numeric | yes | theta_QCD is stored as an order-of-magnitude upper bound \\|theta\\| <~ 1e-10 with no central value; no measurement precision is invented. |\n| critic_source_verification_audit | critic | yes | Source audit on 2026-12-20: CODATA 2022 (NIST alpha page and Extensive Listing PDF) and PDG 2026 reviews were checked directly. Table locations: Physical Constants Table 1.1; CKM review Eqs. (12.26)-(12.28); Neutrino re… |\n| critic_scheme_scale_and_model_scope | critic | yes | alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are MS-bar, scale-dependent quantities at M_Z; CKM parameters come from a unitarity-constrained global fit; PMNS parameters assume three-neutrino mixing with normal ordering and de… |\n| critic_inventory_not_first_principles | critic | yes | The inventory is sourced empirical input plus internal consistency checks. No parameter is derived from G, hbar, c or from a deeper theory. Candidate origins are recorded only as HYPOTHESIS entries H-013..H-016. H-002 r… |\n| critic_agent_audit | critic | yes | Critic audit passed: status, evidence kinds, assumptions and scope are consistent. |\n\n**Reproducibility hash:** `b70d4deca501914d78b63ec89b962a158ab28d38c738553b4353c24b0701180b`\n\n\n## Critic audit\n\n- Total issues: 0\n- Refuted claims: none\n\n| Claim | Status before | Status after | Issues |\n| --- | --- | --- | --- |\n| C-SM-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | none |\n| C-SM-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | none |\n\n## Discovery Agent draft (UNVERIFIED - not evidence)\n\n- Backend: deterministic | Model: rule-based-scaffold | Latency: 0.000 s | Tokens: 371\n- Status: not a scientific claim; drafts only.\n\n```text\nDeterministic scaffold (no neural model). This text is a structural echo of the request, not free-form reasoning and not evidence for any claim.\nSections seen: none.\nFirst listed items:\n- alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3\n- m_e/m_p = 1/1836.152673426(32)\n- alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4\n- Dimensionless constants require new dimensionless structure beyond G, hbar and c.\n- Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\n- Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.\nUse the deterministic mathematics and verification engine for every result.\n```\n\n## Mathematics formulation review\n\n- Equations: 3\n- Verification methods: 3\n- Issues: none\n\n## Theoretical Physics review\n\n- Claims checked: 2\n- Issues: none\n\n## Property-based checks (engine core)\n\n- Passed: True\n\n## Optimization profile\n\n- Runtime: 0.151 s; max RSS: 137308 KB\n- Notes: within targets: runtime 0.15s, max RSS 137308 KB\n- Suggestions: none\n\n## Infrastructure check\n\n- Workflows present: auto-merge.yml, dashboard.yml, formal-proofs.yml, recovery.yml, research-cycle.yml, simulation.yml, verification.yml\n- Issues: none\n\n## Failed approaches recorded in this cycle\n\n- None in this cycle.\n\n## Next ideas and open questions\n\n- Construct and test a concrete renormalization-group fixed-point or unification model for gauge couplings as a separate task.\n- Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions.\n- Compare landscape/anthropic measures for the cosmological constant with explicit priors; no derivation claim.\n- Extend the dimensionless inventory to scale-dependent Yukawa couplings, the Higgs quartic coupling and neutrino mass parameters with scheme/scale metadata.\n\n## Resource usage\n\n- Daily cycles: 1/12 (remaining today: 11)\n- Runtime today: 0.224 s\n- LLM calls/tokens today: 1/371\n\n## Reproduction\n\n```bash\npython -m pytest\npython scripts/verify_all.py\npython scripts/run_cycle.py --task-id T-011\n```\n\nA passed check is not a physical theory. Read assumptions and scope of each claim.\n"
+    },
     {
       "file": "cycle-0014.md",
       "cycle": 14,
@@ -3947,6 +4431,12 @@
       "title": "T-010 - Origin of quantum probabilities: envariance and the Born rule",
       "excerpt": "Cycle: 13 Task: T-010 Claims: C-ENV-1=FORMALLYVERIFIED, C-ENV-2=FORMALLYVERIFIED, C-ENV-3=NUMERICALLYSUPPORTED Result: In a finite-dimensional toy model, swap envariance of a pure entangled state psi = sumi ci siei holds iff the swapped amplitudes have equal m",
       "content": "<!-- Generated by PROJECT OMEGA cycle 13 on 2026-12-19T11:58:43+00:00. Status reflects the claims below. -->\n# T-010 - Origin of quantum probabilities: envariance and the Born rule\n\nCycle: 13 | Task: T-010 | Claims: C-ENV-1=FORMALLY_VERIFIED, C-ENV-2=FORMALLY_VERIFIED, C-ENV-3=NUMERICALLY_SUPPORTED\n\n**Result:** In a finite-dimensional toy model, swap envariance of a pure\nentangled state |psi> = sum_i c_i |s_i>|e_i> holds iff the swapped amplitudes\nhave equal magnitude; only then is the reduced system state invariant under\nthe system swap (C-ENV-1, **FORMALLY_VERIFIED**). Given two explicit\nprobability postulates - additivity over orthogonal refinements (P1) and\nenvariant invariance of outcome probabilities (P2) - equal-amplitude\nenvariance plus rational fine-graining fixes p_i = n_i/N = |c_i|^2 for\nrational squared amplitudes (C-ENV-2, **FORMALLY_VERIFIED**, conditional on\nP1 and P2). Numerical checks for n = 2, 3, 4 confirm the algebra and show\nthat a permutation-symmetric alternative fails additivity (C-ENV-3,\n**NUMERICALLY_SUPPORTED**).\n\n**The Born rule is not derived from unitary quantum mechanics without\nassumptions.** P1 and P2 are interpretational postulates. The physical claim\nthat envariance plus additivity plus continuity singles out the Born rule as\nthe probability rule for quantum measurements is recorded as hypothesis\n**H-012** and remains **HYPOTHESIS**.\n\n## Setup\n\n- Pure state |psi> = sum_i c_i |s_i>|e_i> with orthonormal system states\n  |s_i> and orthonormal environment states |e_i>, amplitudes c_i != 0.\n- Swap unitaries: U_S swaps |s_i> <-> |s_j>; an environment unitary U_E acts\n  on the |e_i>.\n- Envariance of the swap: there is a unitary U_E with\n  U_E U_S |psi> = |psi> up to a phase.\n- Reduced state rho_S = Tr_E |psi><psi|; in the branch basis it is\n  diagonal with entries |c_i|^2.\n\n## Results\n\n### C-ENV-1 - Algebraic theorem (FORMALLY_VERIFIED)\n\nSolving U_E U_S |psi> = lambda |psi> for a general 2x2 environment matrix\ngives a unique anti-diagonal matrix with b = lambda c_1/c_2 and\nc = lambda c_2/c_1. Unitarity requires |c_1| = |c_2| (for positive amplitudes\nc_1 = c_2). For equal magnitudes, the phase-adjusted swap\n|e_1> -> (c_2/c_1)|e_2>, |e_2> -> (c_1/c_2)|e_1> restores |psi> exactly for\narbitrary phases, and rho_S = diag(1/2, 1/2) is swap-invariant. For unequal\namplitudes the reduced state diag(|c_1|^2, |c_2|^2) changes under U_S.\n\n### C-ENV-2 - Conditional counting derivation (FORMALLY_VERIFIED)\n\nPostulates:\n\n- **P1 (additivity):** the probability of an outcome that is a union of\n  orthogonal fine-grained branches is the sum of branch probabilities.\n- **P2 (envariant invariance):** an envariant swap of the system does not\n  change outcome probabilities.\n\nWith N equal fine-grained branches, P2 makes the branch probabilities equal\nand normalisation gives 1/N each. Grouping n_i branches for outcome i with\n|c_i|^2 = n_i/N and sum_i n_i = N gives p_i = n_i/N = |c_i|^2. This is exact\nfor rational squared amplitudes. The symmetric alternative\nq_i = p_i^2 / sum_j p_j^2 satisfies equal-branch symmetry but fails grouping:\nfor (1/4, 3/4) it gives (1/10, 9/10). Thus P1 (or an equivalent refinement\npostulate) is the minimal extra probability assumption needed to pass from\nequal amplitudes to unequal magnitudes.\n\n### C-ENV-3 - Numerical checks (NUMERICALLY_SUPPORTED)\n\n- Equal amplitudes (n = 2, 3, 4; fixed phase sets; 10 swaps):\n  max ||U_E U_S psi - psi|| = 1.69e-16;\n  max reduced-state invariant error = 1.67e-16;\n  max trace error = 2.22e-16;\n  minimum eigenvalue = 2.50e-01.\n- Unequal amplitudes (n = 2 and n = 3; 4 swaps):\n  minimum reduced-state Frobenius defect = 0.099.\n- Phase independence of equal-amplitude reduced states: 5.55e-17.\n- Rational counting cases [[1, 3], [2, 3, 4], [1, 1, 2, 4]]:\n  max |n_i/N - |sqrt(n_i/N)|^2| = 1.18e-16;\n  max deviation of the symmetric alternative = 0.227.\n\n## Exact and symbolic checks\n\n- `symbolic_equal_amplitude_envariance` (symbolic): pass - For |psi> = (e^{i phi1}|s1 e1> + e^{i phi2}|s2 e2>)/sqrt(2), the phase-adjusted environment swap |e1> -> (c2/c1)|e2>, |e2> -> (c1/c2)|e1> is unitary and satisfies U_E U_S |psi> = |psi> exactly for arbitrary phases.\n- `symbolic_swap_linear_solution` (symbolic): pass - Solving U_E U_S |psi> = lambda |psi> for a general 2x2 matrix U_E and positive amplitudes c1, c2 gives a = 0, d = 0, b = lambda c1/c2, c = lambda c2/c1 exactly.\n- `symbolic_unequal_unitarity_condition` (symbolic): pass - For the solved swap, unitarity requires |b|^2 = 1 with |lambda| = 1, i.e. c1^2/c2^2 - 1 = (c1 - c2)(c1 + c2)/c2^2 = 0. For positive amplitudes this holds iff c1 = c2; unequal amplitudes admit no unitary environment swap.\n- `symbolic_reduced_state_swap_condition` (symbolic): pass - The reduced state rho_S = diag(p1, p2) changes under the system swap to diag(p2, p1); the swap residual vanishes identically when p1 = p2, i.e. for equal magnitudes.\n- `symbolic_counting_born_weights` (symbolic): pass - Conditional counting step: with probabilities p_i = n_i/N from grouping N equal branches, p1 + p2 = 1 and (sqrt(n_i/N))^2 = n_i/N = p_i hold as exact rational identities.\n- `exact_rational_swap_and_reduced_states` (exact): pass - Exact SymPy check: equal amplitudes (1/sqrt(2), 1/sqrt(2)) are restored exactly by U_E U_S with reduced state diag(1/2,1/2) invariant under the swap; unequal rational amplitudes (3/5, 4/5) have condition c1^2 - c2^2 = -7/25 != 0 and reduced state diag(9/25, 16/25) that changes under the swap. The positive solution of c1^2 = c2^2 is c1 = c2.\n- `exact_rational_counting_born_weights` (exact): pass - Exact rational checks for branch counts (1,3), (2,3,4) and (1,1,2,4): p_i = n_i/N sums to 1, equals |sqrt(n_i/N)|^2 exactly, and the permutation-symmetric alternative q_i = p_i^2 / sum_j p_j^2 differs from p_i for every tested unequal weight set. Grouping 1 + 3 of 4 equal branches gives 1/4 and 3/4 exactly.\n\n## Numeric checks\n\n- `numeric_equal_amplitude_envariance` (numeric): pass - For n in {2,3,4} equal-amplitude states with fixed phases and all 10 branch swaps, the phase-adjusted U_E is unitary, ||U_E U_S psi - psi|| <= 1.69e-16, the reduced state stays I/n and is swap-invariant (max error 1.67e-16).\n- `numeric_unequal_amplitude_defect` (numeric): pass - For unequal amplitudes in n=2 (0.6, 0.8) and n=3 (0.3, 0.4, sqrt(0.75)), the reduced state changes under every tested unequal swap: minimum Frobenius defect 0.099 over 4 swaps.\n- `numeric_phase_independence_reduced_state` (numeric): pass - Equal-amplitude states with zero phases and with the fixed nonzero phase sets in PHASE_SETS give the same reduced state I/n with maximum error 5.55e-17.\n- `numeric_rational_counting_matches_born` (numeric): pass - On rational branch-count cases [[1, 3], [2, 3, 4], [1, 1, 2, 4]], grouped weights n_i/N equal |sqrt(n_i/N)|^2 with maximum error 1.18e-16; the symmetric alternative p^2/sum(p^2) deviates by up to 0.227.\n- `numeric_numerical_stability` (numeric): pass - Numeric residuals stay below 1e-12: maximum envariance error 1.69e-16, maximum reduced-state error 1.67e-16, minimum sampled eigenvalue 2.50e-01, maximum trace error 2.22e-16.\n\n## Theorem vs interpretation map\n\n1. **Algebraic identities (theorems):** swap envariance criterion\n   |c_i| = |c_j|, reduced-state swap invariance for equal magnitudes,\n   phase independence of rho_S (C-ENV-1).\n2. **Conditional theorem:** P1 + P2 + normalisation imply p_i = |c_i|^2 on\n   rational squared amplitudes (C-ENV-2).\n3. **Interpretational assumptions (not derived):** P1 additivity, P2\n   envariant invariance of outcome probabilities, identification of these\n   probabilities with measured frequencies or subjective degrees of belief,\n   and extension from rational to arbitrary real amplitudes by continuity.\n   Decision-theoretic bridges (for example assumptions about preferences or\n   non-contextuality) are additional and are not proved here.\n\nThere is no circularity: the swap algebra never assumes p = |c|^2. The\nargument is conditional, not assumption-free.\n\n## Scope note\n\nFinite-dimensional toy model only. Pure states with orthonormal branch\nstructure, single copy, swaps up to n = 4. No mixed states, POVMs, continuum,\nfield-theory or gravity claim. The physical Born-rule claim is **HYPOTHESIS\nH-012**. Runtime for this experiment: 0.229 s."
+    },
+    {
+      "file": "T-011-dimensionless-parameters-of-the-standard-model-i.md",
+      "title": "T-011 - Dimensionless parameters of the Standard Model: inventory and structural origin",
+      "excerpt": "Cycle: 15 Task: T-011 Claims: C-SM-1=FORMALLYVERIFIED, C-SM-2=NUMERICALLYSUPPORTED Result: The inventory of 16 direct dimensionless entries (15 measured values plus the thetaQCD bound) and 2 derived cosmological ratios is sourced from 7 official CODATA 2022 an",
+      "content": "<!-- Generated by PROJECT OMEGA cycle 15 on 2026-12-20T11:17:27+00:00. Status reflects the claims below. -->\n# T-011 - Dimensionless parameters of the Standard Model: inventory and structural origin\n\nCycle: 15 | Task: T-011 | Claims: C-SM-1=FORMALLY_VERIFIED, C-SM-2=NUMERICALLY_SUPPORTED\n\n**Result:** The inventory of 16 direct dimensionless entries\n(15 measured values plus the theta_QCD bound) and 2 derived\ncosmological ratios is sourced from 7 official CODATA 2022\nand PDG 2026 documents with retrieval date 2026-12-20 (C-SM-2,\n**NUMERICALLY_SUPPORTED** for provenance and internal consistency). The exact\ndimension matrix of (G, hbar, c) has determinant 2 and trivial null space, so\nthe only dimensionless monomial in G, hbar and c is 1; every listed measured\nentry has a published interval excluding 1 and the QCD angle obeys\n|theta_QCD| <~ 1e-10 < 1 (C-SM-1, **FORMALLY_VERIFIED**). Therefore none of\nthese numbers follows from G, hbar, c dimensional analysis alone. H-002 remains\n**REFUTED**.\n\n**The inventory is not a derivation from first principles.** It does not\nexplain any value. Candidate deeper origins are recorded only as hypotheses\n**H-013..H-016** with status **HYPOTHESIS**.\n\n## Scope and classes\n\n- Gauge couplings: alpha (Q^2 = 0), alpha_s(M_Z) (MS-bar, n_f = 5),\n  sin^2 hat(theta)(M_Z) (MS-bar).\n- Mass ratios: m_e/m_p, m_e/m_mu, m_e/m_tau.\n- CKM mixing angles and CP phase: sin theta_12, sin theta_13, sin theta_23,\n  delta (unit radians).\n- PMNS mixing parameters and Dirac phase: sin^2 theta_12, sin^2 theta_23,\n  sin^2 theta_13, delta_CP (normal ordering; PDG Table 14.7 column with\n  SK-ATM & IC24 data, Ref. [193]).\n- CP phase bound: theta_QCD, order-of-magnitude upper bound |theta| <~ 1e-10.\n- Cosmological term: Omega_Lambda directly from PDG Table 2.1; derived\n  Lambda l_P^2 = Lambda hbar G/c^3 and rho_Lambda/rho_Pl = Lambda l_P^2/(8 pi).\n\nQuark Yukawa couplings at a fixed scheme and scale, the Higgs quartic\ncoupling, absolute neutrino masses and Majorana phases are not listed as\ndirect entries; the inventory is an explicit representative set, not a claim\nto enumerate every parameter of the Standard Model.\n\n## Sourced inventory\n\n| ID | Class | Published value | Scheme / scale | Source / exact locator |\n| --- | --- | --- | --- | --- |\n| `alpha_em` | gauge_coupling | 0.00729735 +- 1.1e-12 | Q^2 = 0 (Thomson limit); Q^2 = 0 | CODATA2022-ALPHA: NIST CODATA value page: fine-structure constant alpha |\n| `alpha_s_MZ` | gauge_coupling | 0.118 +- 0.0009 | MS-bar, n_f = 5; M_Z | PDG2026-PHYS: Table 1.1, row strong coupling constant alpha_s(m_Z) |\n| `sin2_theta_W_MS_MZ` | gauge_coupling | 0.23122 +- 6e-05 | MS-bar, effective angle; M_Z | PDG2026-PHYS: Table 1.1, row weak-mixing angle sin^2 hat(theta)(M_Z) (MS) |\n| `m_e_over_m_p` | mass_ratio | 0.000544617 +- 9.4e-15 | mass ratio; low energy | CODATA2022-MASS-RATIOS: Extensive Listing, row electron-proton mass ratio |\n| `m_e_over_m_mu` | mass_ratio | 0.00483633 +- 1.1e-10 | mass ratio; low energy | CODATA2022-MASS-RATIOS: Extensive Listing, row electron-muon mass ratio |\n| `m_e_over_m_tau` | mass_ratio | 0.000287585 +- 1.9e-08 | mass ratio; low energy | CODATA2022-MASS-RATIOS: Extensive Listing, row electron-tau mass ratio |\n| `ckm_sin_theta12` | mixing_angle | 0.22517 +- 0.00068 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), sin theta_12; equivalent to Wolfenstein lambda in Eq. (12.26) |\n| `ckm_sin_theta13` | mixing_angle | 0.003763 +8.8e-05/-8.3e-05 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), sin theta_13 |\n| `ckm_sin_theta23` | mixing_angle | 0.04189 +0.00081/-0.00069 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), sin theta_23 |\n| `ckm_delta_cp` | cp_phase | 1.154 +- 0.025 | standard CKM parameterization, 3-generation unitarity global fit; electroweak scale (global fit) | PDG2026-CKM: Eq. (12.28), delta |\n| `pmns_sin2_theta12` | mixing_angle | 0.308 +0.012/-0.011 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row sin^2 theta_12 / 10^-1 |\n| `pmns_sin2_theta23` | mixing_angle | 0.47 +0.017/-0.013 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row sin^2 theta_23 / 10^-1 |\n| `pmns_sin2_theta13` | mixing_angle | 0.02215 +0.00056/-0.00058 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row sin^2 theta_13 / 10^-2 |\n| `pmns_delta_cp` | cp_phase | 3.7001 +0.45/-0.72 | standard 3-neutrino mixing, normal ordering; neutrino oscillation global fit | PDG2026-NEUTRINO: Table 14.7, column Ref. [193] w SK-ATM & IC24, NO, row delta_CP |\n| `theta_qcd` | cp_phase | |theta_QCD| <~ 1e-10 | CP-violating theta term theta alpha_s/(8 pi) F Ftilde; low energy (EDM limits) | PDG2026-QCD: Section 9.1, opening paragraph: EDM limits constrain |theta| <~ 10^-10 |\n| `omega_lambda` | cosmological_term | 0.685 +- 0.007 | flat 6-parameter LambdaCDM fit, Planck 2018 TT+TE+EE+lowE+lensing; present cosmological epoch | PDG2026-ASTRO: Table 2.1, row dark energy density parameter Omega_Lambda = 0.685(7) |\n| `lambda_planck_units` | cosmological_term | 2.842161e-122 +- 7.84e-124 | derived: `Lambda * (h/(2*pi)) * G / c^3` | PDG2026-ASTRO, PDG2026-PHYS: PDG 2026 Table 2.1 (Lambda) and Table 1.1 (G, h, c) |\n| `rho_lambda_over_rho_planck` | cosmological_term | 1.130860e-123 +- 3.12e-125 | derived: `Lambda * (h/(2*pi)) * G / (8 * pi * c^3) = (Lambda * l_P^2) / (8*pi)` | PDG2026-ASTRO, PDG2026-PHYS: PDG 2026 Table 2.1 (Lambda) and Table 1.1 (G, h, c) |\n\n## Sources checked on 2026-12-20\n\n| ID | Citation | Table / section | URL | Retrieved |\n| --- | --- | --- | --- | --- |\n| `CODATA2022-ALPHA` | P. J. Mohr, D. B. Newell, B. N. Taylor and E. Tiesinga, CODATA recommended values of the fundamental physical constants: 2022, Rev. Mod. Phys. 97, 025002 (2025). NIST CODATA 2022 value page. | NIST CODATA value page: fine-structure constant alpha | https://physics.nist.gov/cgi-bin/cuu/Value?alph | 2026-12-20 |\n| `CODATA2022-MASS-RATIOS` | P. J. Mohr, D. B. Newell, B. N. Taylor and E. Tiesinga, CODATA recommended values of the fundamental physical constants: 2022, NIST SP 961 (2024); Fundamental Physical Constants - Extensive Listing. | Extensive Listing (2022 CODATA adjustment), rows electron-muon, electron-tau and electron-proton mass ratio | https://physics.nist.gov/cuu/pdf/all.pdf | 2026-12-20 |\n| `PDG2026-PHYS` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 1. Physical Constants. | 1. Physical Constants, Table 1.1 (revised May 2026), p. 1 | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-phys-constants.pdf | 2026-12-20 |\n| `PDG2026-CKM` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 12. CKM Quark-Mixing Matrix (revised March 2026). | Section 12.4, Eqs. (12.26)-(12.28), global fit with three-generation unitarity | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-ckm-matrix.pdf | 2026-12-20 |\n| `PDG2026-NEUTRINO` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 14. Neutrino Masses, Mixing, and Oscillations (revised March 2026). | Table 14.7, column Ref. [193] w SK-ATM & IC24, normal ordering (NO) | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-neutrino-mixing.pdf | 2026-12-20 |\n| `PDG2026-QCD` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 9. Quantum Chromodynamics (revised August 2025). | Section 9.1, opening paragraph on the CP-violating theta term and EDM limits | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-qcd.pdf | 2026-12-20 |\n| `PDG2026-ASTRO` | F. Takahashi et al. (Particle Data Group), Review of Particle Physics, Int. J. Mod. Phys. A 41, 2630011 (2026); 2. Astrophysical Constants and Parameters, Table 2.1, derived from Planck 2018 TT+TE+EE+lowE+lensing in a 6-parameter LambdaCDM fit. | Table 2.1, rows dark energy density parameter Omega_Lambda and cosmological constant Lambda | https://pdg.lbl.gov/2026/reviews/rpp2026-rev-astrophysical-constants.pdf | 2026-12-20 |\n\n## C-SM-1 - Dimensional no-go (FORMALLY_VERIFIED)\n\nThe 3x3 dimension matrix of (G, hbar, c) has determinant 2. Its null space is\ntrivial: G^a hbar^b c^d is dimensionless iff a = b = d = 0, so the only\ndimensionless monomial is 1. All 15 measured direct entries have uncertainty\nintervals that exclude 1; the closest is pmns_delta_cp at a conservative\n3.77 sigma (interval\n[2.98451, 4.15388] rad). The QCD angle is\nbounded by 1e-10 < 1. This extends the T-002 result from alpha to the listed\ninventory; H-002 (deriving alpha as a monomial in G, hbar, c) stays REFUTED.\n\nThe no-go is limited to monomial dimensional analysis. It does not forbid a\ndeeper theory with additional dimensionless structure and does not derive any\nnumber.\n\n## C-SM-2 - Provenance and internal consistency (NUMERICALLY_SUPPORTED)\n\n- Maximum CKM/PMNS unitarity residual: 2.22e-16;\n  |det V_CKM| = 1.000000000000; |det U_PMNS| = 1.000000000000.\n- |alpha * alpha^-1 - 1| = 4.31e-12;\n  relative deviation of (m_e/m_p)^-1 from m_p/m_e = 1.49e-13.\n- Lambda l_P^2 = 2.8421609707246609233e-122 +- 7.8368435150633538246e-124\n  (relative error of stored value 2.70e-17); the\n  factor 8 pi between Lambda l_P^2 and rho_Lambda/rho_Pl agrees to\n  5.94e-17.\n- Source metadata: 7 NIST/PDG sources, all entries carry URL,\n  retrieval date and exact locator; theta_QCD has no invented central value.\n\n## Candidate structural origins (all HYPOTHESIS, not derived)\n\n| Class | Candidate deeper origin (speculative) | Hypothesis |\n| --- | --- | --- |\n| Gauge couplings | UV fixed point, unification boundary condition, compactification moduli or discrete symmetry | H-013 |\n| Mass ratios and CKM/PMNS parameters | Compactification moduli, flavor symmetries, landscape statistics or vacuum selection (possibly with anthropic selection) | H-014 |\n| theta_QCD | Peccei-Quinn symmetry (axion) or another UV/CP-conserving boundary condition | H-015 |\n| Cosmological term | Landscape statistics with anthropic selection or dynamical relaxation/sequestering | H-016 |\n\nThese are candidate structural origins only. No working model is constructed,\nno parameter is fitted, and none of these statements is evidence for a\nspecific deeper theory. H-013..H-016 remain **HYPOTHESIS** with no claim link.\n\n## Check results\n\n- `exact_dimension_matrix_det` (exact): pass - Dimension matrix of (G, hbar, c) in (M,L,T) row order has determinant 2; null-space dimension 0. The only dimensionless monomial G^a hbar^b c^d is 1 (a = b = d = 0).\n- `symbolic_dimension_matrix_residual` (symbolic): pass - SymPy: det(M) - 2 = 0 and linsolve(M, 0) gives only the trivial exponent vector (0,0,0).\n- `interval_all_direct_entries_exclude_one` (interval): pass - All 15 measured direct entries have uncertainty intervals excluding 1; theta_QCD has the upper bound |theta| <~ 1e-10 < 1. Closest measured interval to 1: pmns_delta_cp at conservative distance 3.77 sigma (interval [2.98451, 4.15388] rad).\n- `numeric_inventory_counts` (numeric): pass - Dataset has 16 direct entries (15 measured + 1 bound), 2 derived entries and 7 sources; class counts {'gauge_coupling': 3, 'mass_ratio': 3, 'mixing_angle': 6, 'cp_phase': 3, 'cosmological_term': 3}.\n- `numeric_source_metadata_complete` (numeric): pass - All 16 direct and 2 derived entries have a source URL, retrieval date 2026-12-20, exact locator, class and dimensionless unit; 7 sources are official NIST CODATA 2022 or PDG 2026 documents.\n- `numeric_ckm_pmns_unitarity` (numeric): pass - Central CKM and PMNS parameter sets define unitary 3x3 matrices: max |V^dag V - I| = 2.22e-16 (CKM), 1.11e-16 (PMNS); |det V| = 1.000000000000, |det U| = 1.000000000000.\n- `numeric_inverse_relations` (numeric): pass - Published inverse pairs agree within rounding: |alpha * alpha^-1 - 1| = 4.31e-12; relative deviation of (m_e/m_p)^-1 from m_p/m_e = 1.49e-13.\n- `numeric_derived_cosmological_ratios` (numeric): pass - 60-digit recomputation from stored PDG/CODATA inputs: Lambda l_P^2 = 2.8421609707246609233e-122 and rho_Lambda/rho_Pl = 1.1308599188842235367e-123; stored-value relative errors 2.70e-17 and 3.24e-17, uncertainty relative errors 2.24e-17 and 9.18e-17.\n- `numeric_theta_qcd_bound_recorded` (numeric): pass - theta_QCD is stored as an order-of-magnitude upper bound |theta| <~ 1e-10 with no central value; no measurement precision is invented.\n- `critic_monomial_scope` (critic): pass - Scope: the no-go covers dimensionless monomials in G, hbar and c under classical M,L,T dimensional analysis. It does not exclude a deeper theory with new fields, charges, boundary conditions, moduli, fixed points or selection mechanisms, and it does not derive any number.\n- `critic_source_verification_audit` (critic): pass - Source audit on 2026-12-20: CODATA 2022 (NIST alpha page and Extensive Listing PDF) and PDG 2026 reviews were checked directly. Table locations: Physical Constants Table 1.1; CKM review Eqs. (12.26)-(12.28); Neutrino review Table 14.7 column Ref. [193] w SK-ATM & IC24 (NO); QCD review Sec. 9.1 opening; Astrophysical Constants Table 2.1. No value is entered without a checked public source.\n- `critic_scheme_scale_and_model_scope` (critic): pass - alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are MS-bar, scale-dependent quantities at M_Z; CKM parameters come from a unitarity-constrained global fit; PMNS parameters assume three-neutrino mixing with normal ordering and depend on the data set (Table 14.7 column); theta_QCD is an order-of-magnitude bound; Omega_Lambda and Lambda depend on the flat 6-parameter LambdaCDM fit to Planck 2018 data. The inventory is not exhaustive: quark Yukawa couplings at a scheme/scale, the Higgs quartic coupling, absolute neutrino masses and Majorana phases are not listed as direct entries.\n- `critic_inventory_not_first_principles` (critic): pass - The inventory is sourced empirical input plus internal consistency checks. No parameter is derived from G, hbar, c or from a deeper theory. Candidate origins are recorded only as HYPOTHESIS entries H-013..H-016. H-002 remains REFUTED for power-law monomials in G, hbar, c.\n\n## Scope and critic audit\n\n- No fabricated values: every number traces to a checked NIST CODATA 2022 page\n  or PDF or a PDG 2026 review table/equation, with retrieval date 2026-12-20.\n- Scheme and scale matter: alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are MS-bar\n  values at M_Z; PMNS values assume normal ordering; theta_QCD is a bound;\n  Omega_Lambda and Lambda depend on the flat LambdaCDM fit to Planck 2018 data.\n- The derived Planck-unit ratios are computed from rounded PDG values and\n  CODATA constants; they are not measurements with independent precision.\n- A passed consistency check is not a physical theory and not a derivation of\n  any constant. Runtime for this experiment: 0.047 s."
     }
   ],
   "failed_approaches": [
@@ -3976,6 +4466,13 @@
   "resource_usage": {
     "daily": [
       {
+        "date": "2026-12-20",
+        "cycles": 1,
+        "runtime_seconds": 0.224,
+        "llm_calls": 1,
+        "llm_tokens": 371
+      },
+      {
         "date": "2026-12-19",
         "cycles": 2,
         "runtime_seconds": 0.398,
@@ -3991,10 +4488,10 @@
       }
     ],
     "totals": {
-      "cycles": 14,
-      "runtime_seconds": 20.175,
-      "llm_calls": 10,
-      "llm_tokens": 2954
+      "cycles": 15,
+      "runtime_seconds": 20.399,
+      "llm_calls": 11,
+      "llm_tokens": 3325
     },
     "limits": {
       "max_cycles_per_day": 12,
@@ -4005,6 +4502,19 @@
       "artifact_max_bytes": 8000000
     },
     "history": [
+      {
+        "date": "2026-12-20",
+        "cycle": 15,
+        "task_id": "T-011",
+        "status": "completed",
+        "runtime_seconds": 0.224,
+        "llm_calls": 1,
+        "llm_tokens": 371,
+        "llm_backend": "deterministic",
+        "llm_model": "rule-based-scaffold",
+        "llm_fallbacks": 0,
+        "timestamp": "2026-12-20T11:17:27+00:00"
+      },
       {
         "date": "2026-12-19",
         "cycle": 14,
@@ -4147,22 +4657,9 @@
         "llm_model": "rule-based-scaffold",
         "llm_fallbacks": 0,
         "timestamp": "2026-12-18T15:29:10+00:00"
-      },
-      {
-        "date": "2026-12-18",
-        "cycle": 3,
-        "task_id": "T-003",
-        "status": "completed",
-        "runtime_seconds": 0.307,
-        "llm_calls": 1,
-        "llm_tokens": 296,
-        "llm_backend": "deterministic",
-        "llm_model": "rule-based-scaffold",
-        "llm_fallbacks": 0,
-        "timestamp": "2026-12-18T15:29:09+00:00"
       }
     ],
-    "updated_at": "2026-12-19T11:58:50+00:00"
+    "updated_at": "2026-12-20T11:17:27+00:00"
   },
   "models": {
     "tested_environment": {
@@ -4290,15 +4787,15 @@
       {
         "backend": "deterministic",
         "model": "rule-based-scaffold",
-        "cycles": 14,
-        "llm_calls": 10,
-        "llm_tokens": 2954
+        "cycles": 15,
+        "llm_calls": 11,
+        "llm_tokens": 3325
       }
     ]
   },
   "next_prompt": {
-    "path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
-    "content": "# OMEGA FOLLOW-UP TASK PROMPT - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin\n\nGenerated: 2026-12-19 (UTC) | Target cycle: 15 | Prompt kind: implementation | Repository: PROJECT OMEGA\nBinding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.\n\n## Task ID\nT-011 (implementation; priority 11; status proposed)\n\n## Scientific Goal\nThis task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.\n\n## Current Research State\n- Completed cycles before this task: 13; planning for cycle 15.\n- Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.\n- Last cycle: completed (task T-010).\n- Verified claims in memory: 24; failed approaches: 2.\n- Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.\n\n## Relevant Equations\n- alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3\n- m_e/m_p = 1/1836.152673426(32)\n- alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4\n\n## Known Results\n- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c (task T-002, cycle 2)\n- C-CONST-2 [FORMALLY_VERIFIED]: The only dimensionless product of G, hbar and c is 1 (task T-002, cycle 2)\n- C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)\n\n## Failed Approaches\n- F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\n- F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.\n\n## Concrete Next Steps\n- Retrieve and record CODATA/PDG values with sources\n- Classify each parameter by type (gauge coupling, mass ratio, mixing angle, phase, cosmological term)\n- For each class list candidate deeper origins (compactification moduli, fixed points, landscape statistics, anthropic selection) as hypotheses\n- Do not present candidate origins as established results\n\n## Affected Files\n- datasets/sm_parameters.json\n- research/sm_parameters.md\n- hypotheses/registry.json\n\n## Expected Scientific Results\n- A sourced inventory document\n- REFUTED remains for deriving these numbers from G, hbar, c alone\n- HYPOTHESIS entries for candidate deeper origins\n\n## Mandatory Verification Methods\n- Source check against Particle Data Group / CODATA; record retrieval date and exact table\n- Dimensional analysis showing each parameter is dimensionless and independent of G, hbar, c\n- Critic audit: no fabricated values, no claim that the list is derived from first principles\n\n## Abort Criteria\n- A value cannot be traced to a checked public source; omit it instead of guessing\n- Runtime exceeds 300 seconds\n\n## Resource Limits\n- max_runtime_seconds=300, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).\n- Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.\n\n## Commit Requirements\n- Every value has a source URL and retrieval date\n- Status is HYPOTHESIS unless a derivation is actually proved\n- All tests pass\n\n## Agent Role Assignments\n- **Director**: Confirm priority, keep this prompt authoritative, update memory at the end.\n- **Mathematics Agent**: Check the stated equations, exact algebra and proof obligations; add symbolic or formal checks where needed.\n- **Theoretical Physics Agent**: Audit physical assumptions, units, limits and the scope of every interpretation.\n- **Discovery Agent**: Propose at most one falsifiable hypothesis variant; mark it HYPOTHESIS until checked. Do not assert results.\n- **Simulation Agent**: Implement bounded deterministic numerics with fixed seeds; record runtime and memory.\n- **Verification Agent**: Run all mandatory checks through VerificationEngine; attach a reproducibility hash.\n- **Critic Agent**: Try to refute the claim: edge cases, hidden assumptions, counterexamples, numerical instability, scope overreach.\n- **Optimization Agent**: Profile runtime and memory; keep experiments inside the resource limits; suggest bounded improvements.\n- **Infrastructure Agent**: Check memory schema, budget, workflow validation and that the publication split is intact.\n- **Archivist**: Write the report, update verified_results, hypotheses, failures, checkpoint and the next prompt.\n\n## Handoff\n1. Read memory/research_state.json, memory/checkpoint.json, memory/task_queue.json, memory/verified_results.json, memory/failed_approaches.json.\n2. Check the daily budget in memory/resource_usage.json.\n3. Implement or execute only this task, then run the cycle; the Archivist updates memory and generates the next prompt.\n4. Push verified work; autonomous cycles use research branch -> PR -> verification -> auto-merge.\n5. A passed test is not a physical theory. State assumptions and scope in every claim.\n"
+    "path": "prompts/generated/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
+    "content": "# OMEGA FOLLOW-UP TASK PROMPT - T-012: Toy Page curve from random-unitary black-hole evaporation\n\nGenerated: 2026-12-20 (UTC) | Target cycle: 16 | Prompt kind: implementation | Repository: PROJECT OMEGA\nBinding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.\n\n## Task ID\nT-012 (implementation; priority 12; status proposed)\n\n## Scientific Goal\nThis task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.\n\n## Current Research State\n- Completed cycles before this task: 14; planning for cycle 16.\n- Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.\n- Last cycle: planning (task None).\n- Verified claims in memory: 26; failed approaches: 2.\n- Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.\n\n## Relevant Equations\n- Initial state on B x R with dim B = dim R = N\n- Random unitary U on B x R, trace out B at each step\n- S(radiation) = -Tr rho_R ln rho_R\n- Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0\n\n## Known Results\n- C-JAC-1 [FORMALLY_VERIFIED]: Horizon thermodynamics fixes the Einstein coupling 8 pi G / c^4 under stated equilibrium assumptions (task T-007, cycle 7)\n- C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)\n- C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)\n- C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)\n- C-PLANCK-2 [FORMALLY_VERIFIED]: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c) (task T-001, cycle 1)\n- C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)\n- C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)\n- C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)\n- C-SM-1 [FORMALLY_VERIFIED]: Listed Standard Model and cosmological dimensionless parameters cannot be fixed by G, hbar and c dimensional analysis (task T-011, cycle 15)\n- C-SM-2 [NUMERICALLY_SUPPORTED]: Sourced dimensionless-parameter inventory is traceable and internally consistent (task T-011, cycle 15)\n\n## Failed Approaches\n- F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.\n- F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.\n\n## Concrete Next Steps\n- Implement a discrete evaporation toy model with random unitaries\n- Compute radiation entropy versus emitted fraction\n- Verify a Page-like turnover and global purity\n- State the limitations relative to semiclassical Hawking radiation and quantum gravity\n\n## Affected Files\n- simulations/page_curve.py\n- experiments/exp_page_curve.py\n- experiments/registry.py\n- tests/test_page_curve.py\n\n## Expected Scientific Results\n- NUMERICALLY_SUPPORTED: Page-like curve in the toy model\n- HYPOTHESIS: relevance to the physical information paradox\n\n## Mandatory Verification Methods\n- Exact or Lanczos-based entropy computation for small N (<= 64)\n- Average over fixed random seeds and report standard error\n- Check unitarity of the global evolution and purity of the total state\n- Critic audit: toy model assumptions, no claim of resolving the paradox\n\n## Abort Criteria\n- Global state purity deviates from 1 by more than 1e-10\n- Entropy curve is monotone or fails to turn over for all seeds\n- Runtime exceeds 600 seconds\n\n## Resource Limits\n- max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).\n- Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.\n\n## Commit Requirements\n- Toy-model scope and assumptions documented\n- All tests pass\n\n## Agent Role Assignments\n- **Director**: Confirm priority, keep this prompt authoritative, update memory at the end.\n- **Mathematics Agent**: Check the stated equations, exact algebra and proof obligations; add symbolic or formal checks where needed.\n- **Theoretical Physics Agent**: Audit physical assumptions, units, limits and the scope of every interpretation.\n- **Discovery Agent**: Propose at most one falsifiable hypothesis variant; mark it HYPOTHESIS until checked. Do not assert results.\n- **Simulation Agent**: Implement bounded deterministic numerics with fixed seeds; record runtime and memory.\n- **Verification Agent**: Run all mandatory checks through VerificationEngine; attach a reproducibility hash.\n- **Critic Agent**: Try to refute the claim: edge cases, hidden assumptions, counterexamples, numerical instability, scope overreach.\n- **Optimization Agent**: Profile runtime and memory; keep experiments inside the resource limits; suggest bounded improvements.\n- **Infrastructure Agent**: Check memory schema, budget, workflow validation and that the publication split is intact.\n- **Archivist**: Write the report, update verified_results, hypotheses, failures, checkpoint and the next prompt.\n\n## Handoff\n1. Read memory/research_state.json, memory/checkpoint.json, memory/task_queue.json, memory/verified_results.json, memory/failed_approaches.json.\n2. Check the daily budget in memory/resource_usage.json.\n3. Implement or execute only this task, then run the cycle; the Archivist updates memory and generates the next prompt.\n4. Push verified work; autonomous cycles use research branch -> PR -> verification -> auto-merge.\n5. A passed test is not a physical theory. State assumptions and scope in every claim.\n"
   },
   "workflows": [
     "auto-merge.yml",

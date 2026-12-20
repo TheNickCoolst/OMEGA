@@ -14,8 +14,8 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-010 executed and verified (24 claims: 12
-  FORMALLY_VERIFIED, 10 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
+- Research: T-001..T-011 executed and verified (26 claims: 13
+  FORMALLY_VERIFIED, 11 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
   T-008 (spectral dimension of 2D causal sets) is a negative result: simple
   graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
   [failures/](failures/). T-009 (entanglement first law in a finite-dimensional
@@ -24,8 +24,14 @@ epistemic statuses. Nothing is called a discovery without proof.
   (envariance and the Born rule) verifies the equal-amplitude swap criterion
   symbolically and derives rational Born weights only conditionally on two
   explicit probability postulates; the physical Born-rule claim remains
-  HYPOTHESIS H-012. T-011..T-012 are proposed with complete implementation
-  prompts in [prompts/generated/](prompts/generated/). See
+  HYPOTHESIS H-012. T-011 (dimensionless Standard Model and cosmological
+  parameters) provides a sourced CODATA 2022 / PDG 2026 inventory
+  ([research/sm_parameters.md](research/sm_parameters.md)); its exact
+  dimensional check confirms that none of the listed parameters follows from
+  G, hbar and c alone (C-SM-1, H-002 remains REFUTED), while provenance and
+  internal consistency are checked numerically (C-SM-2). Candidate deeper
+  origins remain HYPOTHESIS H-013..H-016. T-012 is proposed with a complete
+  implementation prompt in [prompts/generated/](prompts/generated/). See
   [reports/](reports/) and [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
   quantized open-weight models (licences and numbers in
@@ -88,7 +94,7 @@ re-runs the full verification sweep on main and on pull requests.
 | `hypotheses/`, `theories/`, `proofs/` | Hypotheses, theory notes, formal proofs |
 | `failures/`, `reports/`, `research/` | Refuted approaches, cycle reports, program |
 | `benchmarks/` | Measured runtime benchmarks |
-| `datasets/` | Sourced constants (CODATA 2022, IAU 2015) |
+| `datasets/` | Sourced constants (CODATA 2022, IAU 2015) and dimensionless SM/GR parameter inventory (PDG 2026) |
 | `dashboard/` | Static public dashboard (GitHub Pages) |
 | `config/` | Budget, runtime and publication settings |
 | `scripts/` | CLI entry points for cycles, verification, publishing, recovery |
@@ -140,4 +146,4 @@ notes and the exact status of what was verified on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-011).
+  agent session implements the next generated prompt (currently T-012).

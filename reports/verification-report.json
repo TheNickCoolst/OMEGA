@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "overall_passed": true,
   "failures": [],
   "pytest": {
     "passed": true,
     "returncode": 0,
     "tail": [
-      "........................................................................ [ 63%]",
-      "..........................................                               [100%]"
+      "........................................................................ [ 60%]",
+      "...............................................                          [100%]"
     ],
     "stderr_tail": []
   },
@@ -327,10 +327,34 @@
         "stored_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
         "checks": 9,
         "failed_checks": []
+      },
+      {
+        "experiment": "sm_parameters",
+        "claim_id": "C-SM-1",
+        "fresh_status": "FORMALLY_VERIFIED",
+        "stored_status": "FORMALLY_VERIFIED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "59865e86fa0d4f0ad2eed6c2f3d8e837efce61511df5fa9208434b3c2ef09442",
+        "stored_hash": "59865e86fa0d4f0ad2eed6c2f3d8e837efce61511df5fa9208434b3c2ef09442",
+        "checks": 7,
+        "failed_checks": []
+      },
+      {
+        "experiment": "sm_parameters",
+        "claim_id": "C-SM-2",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "b70d4deca501914d78b63ec89b962a158ab28d38c738553b4353c24b0701180b",
+        "stored_hash": "b70d4deca501914d78b63ec89b962a158ab28d38c738553b4353c24b0701180b",
+        "checks": 10,
+        "failed_checks": []
       }
     ],
     "errors": [],
-    "stored_claim_count": 24
+    "stored_claim_count": 26
   },
   "workflows": {
     "passed": true,
@@ -358,8 +382,7 @@
   },
   "git_allowlist": {
     "passed": true,
-    "errors": [],
-    "paths": []
+    "skipped": "disabled"
   },
-  "generated_at": "2026-12-19T12:00:31+00:00"
+  "generated_at": "2026-12-20T11:23:59+00:00"
 }

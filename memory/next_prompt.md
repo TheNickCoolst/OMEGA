@@ -1,67 +1,76 @@
-# OMEGA FOLLOW-UP TASK PROMPT - T-011: Dimensionless parameters of the Standard Model: inventory and structural origin
+# OMEGA FOLLOW-UP TASK PROMPT - T-012: Toy Page curve from random-unitary black-hole evaporation
 
-Generated: 2026-12-19 (UTC) | Target cycle: 15 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-20 (UTC) | Target cycle: 16 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
-T-011 (implementation; priority 11; status proposed)
+T-012 (implementation; priority 12; status proposed)
 
 ## Scientific Goal
-This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.
+This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.
 
 ## Current Research State
-- Completed cycles before this task: 13; planning for cycle 15.
+- Completed cycles before this task: 14; planning for cycle 16.
 - Current focus: Implement T-011: Dimensionless parameters of the Standard Model: inventory and structural origin.
-- Last cycle: completed (task T-010).
-- Verified claims in memory: 24; failed approaches: 2.
+- Last cycle: planning (task None).
+- Verified claims in memory: 26; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
-- alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3
-- m_e/m_p = 1/1836.152673426(32)
-- alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4
+- Initial state on B x R with dim B = dim R = N
+- Random unitary U on B x R, trace out B at each step
+- S(radiation) = -Tr rho_R ln rho_R
+- Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0
 
 ## Known Results
-- C-CONST-1 [REFUTED]: Hypothesis H-002: the fine-structure constant alpha can be derived as a power-law monomial in G, hbar and c (task T-002, cycle 2)
-- C-CONST-2 [FORMALLY_VERIFIED]: The only dimensionless product of G, hbar and c is 1 (task T-002, cycle 2)
-- C-CONST-3 [NUMERICALLY_SUPPORTED]: The CODATA value of alpha is not 1 (task T-002, cycle 2)
+- C-JAC-1 [FORMALLY_VERIFIED]: Horizon thermodynamics fixes the Einstein coupling 8 pi G / c^4 under stated equilibrium assumptions (task T-007, cycle 7)
+- C-LQC-1 [FORMALLY_VERIFIED]: The effective LQC Friedmann equation for dust has a bounce at rho = rho_c with H = 0 and positive acceleration, and reduces to GR at low density (task T-004, cycle 4)
+- C-LQC-2 [NUMERICALLY_SUPPORTED]: The effective dust bounce solution is non-singular, symmetric, matches the analytic solution and approaches GR at low density (task T-004, cycle 4)
+- C-PLANCK-1 [FORMALLY_VERIFIED]: Planck scales are the unique products of G, hbar, c with length, time, mass and energy dimensions (task T-001, cycle 1)
+- C-PLANCK-2 [FORMALLY_VERIFIED]: Planck units obey E_P = m_P c^2 = hbar/t_P = k_B T_P, t_P = l_P/c and m_P = hbar/(l_P c) (task T-001, cycle 1)
+- C-PLANCK-3 [NUMERICALLY_SUPPORTED]: Planck unit values computed from CODATA 2022 constants agree with published CODATA values within rounding and propagate the uncertainty of G (task T-001, cycle 1)
+- C-SD-1 [NUMERICALLY_SUPPORTED]: On periodic lattices the spectral-dimension estimator recovers d = 2, 3, 4 within finite-size bias and converges toward d under refinement (task T-005, cycle 5)
+- C-SD-2 [NUMERICALLY_SUPPORTED]: An Erdos-Renyi random graph has no stable finite spectral dimension under the same estimator (task T-005, cycle 5)
+- C-SM-1 [FORMALLY_VERIFIED]: Listed Standard Model and cosmological dimensionless parameters cannot be fixed by G, hbar and c dimensional analysis (task T-011, cycle 15)
+- C-SM-2 [NUMERICALLY_SUPPORTED]: Sourced dimensionless-parameter inventory is traceable and internally consistent (task T-011, cycle 15)
 
 ## Failed Approaches
 - F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.
 - F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.
 
 ## Concrete Next Steps
-- Retrieve and record CODATA/PDG values with sources
-- Classify each parameter by type (gauge coupling, mass ratio, mixing angle, phase, cosmological term)
-- For each class list candidate deeper origins (compactification moduli, fixed points, landscape statistics, anthropic selection) as hypotheses
-- Do not present candidate origins as established results
+- Implement a discrete evaporation toy model with random unitaries
+- Compute radiation entropy versus emitted fraction
+- Verify a Page-like turnover and global purity
+- State the limitations relative to semiclassical Hawking radiation and quantum gravity
 
 ## Affected Files
-- datasets/sm_parameters.json
-- research/sm_parameters.md
-- hypotheses/registry.json
+- simulations/page_curve.py
+- experiments/exp_page_curve.py
+- experiments/registry.py
+- tests/test_page_curve.py
 
 ## Expected Scientific Results
-- A sourced inventory document
-- REFUTED remains for deriving these numbers from G, hbar, c alone
-- HYPOTHESIS entries for candidate deeper origins
+- NUMERICALLY_SUPPORTED: Page-like curve in the toy model
+- HYPOTHESIS: relevance to the physical information paradox
 
 ## Mandatory Verification Methods
-- Source check against Particle Data Group / CODATA; record retrieval date and exact table
-- Dimensional analysis showing each parameter is dimensionless and independent of G, hbar, c
-- Critic audit: no fabricated values, no claim that the list is derived from first principles
+- Exact or Lanczos-based entropy computation for small N (<= 64)
+- Average over fixed random seeds and report standard error
+- Check unitarity of the global evolution and purity of the total state
+- Critic audit: toy model assumptions, no claim of resolving the paradox
 
 ## Abort Criteria
-- A value cannot be traced to a checked public source; omit it instead of guessing
-- Runtime exceeds 300 seconds
+- Global state purity deviates from 1 by more than 1e-10
+- Entropy curve is monotone or fails to turn over for all seeds
+- Runtime exceeds 600 seconds
 
 ## Resource Limits
-- max_runtime_seconds=300, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).
+- max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).
 - Zero cost only: no paid API, runner, server, storage or subscription. Local deterministic engine first.
 
 ## Commit Requirements
-- Every value has a source URL and retrieval date
-- Status is HYPOTHESIS unless a derivation is actually proved
+- Toy-model scope and assumptions documented
 - All tests pass
 
 ## Agent Role Assignments

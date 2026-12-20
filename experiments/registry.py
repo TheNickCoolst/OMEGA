@@ -10,6 +10,7 @@ from experiments.exp_gauge import run as run_gauge
 from experiments.exp_jacobson import run as run_jacobson
 from experiments.exp_lqc import run as run_lqc
 from experiments.exp_planck import run as run_planck
+from experiments.exp_sm_parameters import run as run_sm_parameters
 from experiments.exp_spectral import run as run_spectral
 
 EXPERIMENTS = {
@@ -23,6 +24,7 @@ EXPERIMENTS = {
     "causal_set": run_causal_set,
     "entanglement": run_entanglement,
     "envariance": run_envariance,
+    "sm_parameters": run_sm_parameters,
 }
 
 

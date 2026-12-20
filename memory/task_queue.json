@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T11:58:50+00:00",
+  "updated_at": "2026-12-20T11:17:27+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -692,10 +692,14 @@
       "id": "T-011",
       "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
       "priority": 11,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "sm_parameters",
       "hypothesis_ids": [
-        "H-002"
+        "H-002",
+        "H-013",
+        "H-014",
+        "H-015",
+        "H-016"
       ],
       "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
       "equations": [
@@ -704,6 +708,10 @@
         "alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4"
       ],
       "affected_files": [
+        "physics/sm_parameters.py",
+        "experiments/exp_sm_parameters.py",
+        "experiments/registry.py",
+        "tests/test_sm_parameters.py",
         "datasets/sm_parameters.json",
         "research/sm_parameters.md",
         "hypotheses/registry.json"
@@ -743,7 +751,15 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-011-dimensionless-parameters-of-the-standard-model-i.md",
-      "prompt_kind": "implementation"
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-20T11:17:27+00:00",
+      "completed_at": "2026-12-20T11:17:27+00:00",
+      "completed_cycle": 15,
+      "claim_ids": [
+        "C-SM-1",
+        "C-SM-2"
+      ],
+      "summary": "C-SM-1=FORMALLY_VERIFIED, C-SM-2=NUMERICALLY_SUPPORTED"
     },
     {
       "id": "T-012",

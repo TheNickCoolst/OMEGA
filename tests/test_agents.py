@@ -74,7 +74,8 @@ def test_director_selection_rules(fresh_repo):
     assert director.select_task()["id"] == "T-001"
     assert director.select_task(mode="planning") is None
     assert director.select_task(task_id="T-010")["id"] == "T-010"
-    assert director.select_task(task_id="T-011") is None  # proposed tasks have no experiment yet
+    assert director.select_task(task_id="T-011")["id"] == "T-011"
+    assert director.select_task(task_id="T-012") is None  # proposed tasks have no experiment yet
     import pytest
 
     with pytest.raises(ValueError):

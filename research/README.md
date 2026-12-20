@@ -3,10 +3,14 @@
 The founding research program lives in [`config/research_program.json`](../config/research_program.json).
 It defines twelve tasks:
 
-- **T-001 .. T-006** - executable experiments implemented in `experiments/`.
-- **T-007 .. T-012** - proposed follow-up tasks. The Director + Archivist write
-  complete implementation prompts for them in `prompts/generated/` during a
-  planning cycle; a later agent session implements and runs them.
+- **T-001 .. T-011** - implemented and executed in `experiments/` with cycle
+  reports in `reports/`.
+- **T-012** - proposed follow-up task. The Director + Archivist write its
+  complete implementation prompt in `prompts/generated/`; a later agent session
+  implements and runs it.
+
+See [`sm_parameters.md`](sm_parameters.md) for the T-011 sourced inventory of
+dimensionless Standard Model and cosmological parameters.
 
 Cycle reports are written to `reports/cycle-NNNN.md`. Verified claims are stored
 in `memory/verified_results.json`, hypotheses in `hypotheses/registry.json`,

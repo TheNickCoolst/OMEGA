@@ -41,6 +41,34 @@
       "statement": "For finite-dimensional quantum measurements, envariant invariance of outcome probabilities (P2), additivity over orthogonal refinements (P1) and continuity in the amplitudes single out p_i = |c_i|^2 as the unique probability assignment.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-010. P1 and P2 are interpretational assumptions, not theorems of unitary quantum mechanics; the algebraic envariance criterion and the conditional rational counting step are formalized in C-ENV-1/C-ENV-2."
+    },
+    {
+      "id": "H-013",
+      "title": "Gauge couplings may be fixed by UV fixed points, unification or moduli",
+      "statement": "The measured gauge couplings alpha, alpha_s(M_Z) and sin^2 hat(theta)(M_Z) are low-energy images of fixed points of a renormalization-group flow, unification boundary conditions, compactification moduli or discrete symmetries in a deeper theory.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed by T-011 as a candidate deeper origin. No flow, unification group, modulus or symmetry is constructed and no value is derived."
+    },
+    {
+      "id": "H-014",
+      "title": "Flavor parameters may arise from compactification moduli, flavor symmetries or landscape selection",
+      "statement": "The charged-fermion mass ratios and the CKM and PMNS mixing angles and CP phases are functions of compactification moduli, discrete flavor symmetries, or vacuum statistics and selection in a landscape.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed by T-011 as a candidate deeper origin covering mass ratios and quark/lepton mixing. No fit or derivation is performed."
+    },
+    {
+      "id": "H-015",
+      "title": "The bound on theta_QCD is explained by a symmetry or UV boundary condition",
+      "statement": "The small QCD vacuum angle |theta_QCD| <~ 1e-10 follows from a symmetry such as Peccei-Quinn or from a CP-conserving UV boundary condition in a deeper theory.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed by T-011 as a candidate origin for the strong CP bound. No axion model or UV construction is tested."
+    },
+    {
+      "id": "H-016",
+      "title": "The cosmological-term ratios are explained by landscape selection or dynamical relaxation",
+      "statement": "The small dimensionless cosmological ratios Omega_Lambda ~ 0.685 and Lambda l_P^2 ~ 2.84e-122 follow from landscape statistics with anthropic selection, or from a dynamical relaxation/sequestering mechanism.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed by T-011 as a candidate origin for the cosmological term. No measure, prior or dynamical model is constructed."
     }
   ],
   "tasks": [
@@ -514,16 +542,16 @@
       "id": "T-011",
       "title": "Dimensionless parameters of the Standard Model: inventory and structural origin",
       "priority": 11,
-      "status": "proposed",
-      "experiment": null,
-      "hypothesis_ids": ["H-002"],
+      "status": "pending",
+      "experiment": "sm_parameters",
+      "hypothesis_ids": ["H-002", "H-013", "H-014", "H-015", "H-016"],
       "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
       "equations": [
         "alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3",
         "m_e/m_p = 1/1836.152673426(32)",
         "alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4"
       ],
-      "affected_files": ["datasets/sm_parameters.json", "research/sm_parameters.md", "hypotheses/registry.json"],
+      "affected_files": ["physics/sm_parameters.py", "experiments/exp_sm_parameters.py", "experiments/registry.py", "tests/test_sm_parameters.py", "datasets/sm_parameters.json", "research/sm_parameters.md", "hypotheses/registry.json"],
       "verification_methods": [
         "Source check against Particle Data Group / CODATA; record retrieval date and exact table",
         "Dimensional analysis showing each parameter is dimensionless and independent of G, hbar, c",

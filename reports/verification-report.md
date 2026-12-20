@@ -1,6 +1,6 @@
 # Verification Report
 
-- Date (UTC): 2026-12-19
+- Date (UTC): 2026-12-20
 - Overall: **PASS**
 - Failures: none
 
@@ -10,10 +10,10 @@
 | --- | --- |
 | pytest | pass |
 | property-based checks | pass |
-| experiment re-verification | pass (24 claims) |
+| experiment re-verification | pass (26 claims) |
 | workflow validation | pass (7 workflows) |
 | Lean 4 proofs | passed |
-| artifact allowlist | pass |
+| artifact allowlist | skipped |
 
 ## Experiment re-verification (stored memory vs fresh run)
 
@@ -47,6 +47,8 @@ statements or evidence fail even if the status is unchanged.
 | envariance | C-ENV-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 8 |
 | envariance | C-ENV-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 6 |
 | envariance | C-ENV-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 9 |
+| sm_parameters | C-SM-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 7 |
+| sm_parameters | C-SM-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 10 |
 
 ## Workflow validation errors
 
