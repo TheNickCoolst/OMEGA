@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "project": "PROJECT OMEGA",
-  "cycle": 16,
+  "cycle": 17,
   "status": "active",
-  "current_focus": "Implement T-013: Finite-size scaling and negative controls for the random-unitary Page curve",
-  "next_task_id": "T-013",
+  "current_focus": "Implement T-014: Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
+  "next_task_id": "T-014",
   "open_questions": [
     "Unification of quantum mechanics and gravity",
     "Origin of spacetime, constants and interactions",
@@ -20,21 +20,21 @@
     "Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions."
   ],
   "last_cycle": {
-    "cycle": 16,
-    "task_id": "T-012",
-    "title": "Toy Page curve from random-unitary black-hole evaporation",
+    "cycle": 17,
+    "task_id": "T-013",
+    "title": "Finite-size scaling and negative controls for the random-unitary Page curve",
     "status": "completed",
-    "completed_at": "2026-12-20T13:27:58+00:00",
-    "report": "reports/cycle-0016.md",
+    "completed_at": "2026-12-20T14:15:10+00:00",
+    "report": "reports/cycle-0017.md",
     "claims": {
-      "C-PAGE-1": "NUMERICALLY_SUPPORTED",
-      "C-PAGE-2": "NUMERICALLY_SUPPORTED"
+      "C-PAGE-3": "NUMERICALLY_SUPPORTED",
+      "C-PAGE-4": "NUMERICALLY_SUPPORTED"
     },
-    "runtime_seconds": 0.32,
-    "next_task_id": "T-013"
+    "runtime_seconds": 3.296,
+    "next_task_id": "T-014"
   },
-  "last_successful_verification": "2026-12-20T13:27:58+00:00",
-  "next_prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
-  "updated_at": "2026-12-20T13:27:58+00:00",
+  "last_successful_verification": "2026-12-20T14:15:10+00:00",
+  "next_prompt_path": "prompts/generated/T-014-subsystem-resolved-entropies-and-scrambling-diag.md",
+  "updated_at": "2026-12-20T14:15:10+00:00",
   "last_discovery_backend": "deterministic"
 }

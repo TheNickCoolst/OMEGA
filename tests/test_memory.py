@@ -18,7 +18,7 @@ def test_memory_initialisation_creates_required_files(fresh_repo):
     store = MemoryStore(fresh_repo).load()
     assert store.validate() == []
     assert store.research_state["cycle"] == 0
-    assert len(store.task_queue["tasks"]) == 13
+    assert len(store.task_queue["tasks"]) == 14
     assert (fresh_repo / "hypotheses" / "registry.json").exists()
 
 

@@ -1,9 +1,14 @@
-"""T-012: Toy Page curve from random-unitary black-hole evaporation.
+"""T-012/T-013: Toy Page curve from random-unitary black-hole evaporation.
+
+Includes the T-012 baseline (N=64) and the T-013 finite-size scaling and
+non-unitary reset control (N=16,32,64,128; hypotheses H-019/H-020). This is a
+toy model only.
 
 Finite-dimensional toy model
 ----------------------------
 A toy black hole starts in a pure state on a Hilbert space B_0 of dimension
-N = d**K (N = 64, d = 2, K = 6). Radiation starts empty. At each step
+N = d**K (T-012 baseline: N = 64, d = 2, K = 6; T-013 scaling: N = 16, 32,
+64, 128 with K = 4, 5, 6, 7). Radiation starts empty. At each step
 k = 1..K the current black-hole factor is split as
 
     B_{k-1} = B_k (x) E_k,    dim B_k = N / d^k,    dim E_k = d,
@@ -18,20 +23,27 @@ radiation returns to a pure state and S_R(K) = 0.
 The state after each Haar-random local unitary is Haar-random on the full
 N-dimensional space, so the mean entropy is bounded by the Schmidt/Page bound
 min(k, K-k) ln d. The Page turnover occurs at k = K/2, where
-dim B_k = dim R_k = sqrt(N) = 8 for N = 64. All entropies are computed by
-exact dense diagonalization of the reduced density matrices (Schmidt spectra)
-for N <= 64; no Lanczos approximation is needed at this size.
+dim B_k = dim R_k = sqrt(N) = 8 for N = 64 (for odd K in T-013 the two central
+steps are averaged). All entropies are computed by exact dense diagonalization
+of the reduced density matrices (Schmidt spectra) for N <= 128; no Lanczos
+approximation is needed at these sizes.
+
+T-013 adds the finite-size scaling ensemble over N=16,32,64,128, the exact
+Haar Page-average reference, and a deliberately non-unitary reset control that
+removes the remaining black hole's correlation with radiation.
 
 Scope: this is a toy model of unitary emission. It has no metric, horizon,
 temperature, greybody factors or semiclassical Hawking calculation. It does
 not resolve the black-hole information paradox and makes no quantum-gravity
-claim. H-017 records the toy-model statement; H-018 (physical relevance) and
-H-008 remain HYPOTHESIS.
+claim. H-017 records the N=64 toy-model statement; H-018 (physical relevance)
+and H-008 remain HYPOTHESIS. H-019 and H-020 record the T-013 scaling and
+control toy statements.
 """
 from __future__ import annotations
 
 import time
 
+import mpmath as mp
 import numpy as np
 
 from mathematics.status import Check
@@ -535,3 +547,586 @@ def run_checks(analysis: dict | None = None) -> tuple[list[Check], list[Check], 
         ),
     ]
     return numeric, critic, {"analysis": a}
+
+
+# ---------------------------------------------------------------------------
+# T-013: finite-size scaling and negative controls
+# ---------------------------------------------------------------------------
+
+SCALING_K = (4, 5, 6, 7)
+SCALING_SEEDS = tuple(20261220 + i for i in range(64))
+MAX_ABS_DEFICIT_RESIDUAL = 0.03
+MAX_ABS_DEFICIT_Z = 3.0
+MAX_CENTRAL_RELATIVE_SEM = 0.10
+CONTROL_MIN_FINAL_ENTROPY = 2.0
+CONTROL_MAX_FINAL_PURITY = 0.5
+CONTROL_MAX_MEAN_FINAL_PURITY = 0.2
+CONTROL_MIN_PURITY_ERROR = 0.5
+
+
+def page_average_entropy(m: int, n: int) -> float:
+    """Exact Page average entropy for a Haar-random pure state on m x n.
+
+    For m <= n (natural logarithm):
+        S_Page(m, n) = psi(m*n + 1) - psi(n + 1) - (m - 1) / (2*n),
+    where psi is the digamma function. This is the Page (1993) average over
+    Haar-random pure states of a bipartite Hilbert space.
+    """
+    m, n = sorted((int(m), int(n)))
+    if m < 1 or n < 1:
+        raise ValueError("dimensions must be positive")
+    with mp.workdps(50):
+        value = mp.digamma(m * n + 1) - mp.digamma(n + 1) - mp.mpf(m - 1) / (2 * n)
+    return float(value)
+
+
+def simulate_reset_control(seed: int, n_qubits: int = N_QUBITS, d: int = D_EMIT) -> dict:
+    """Non-unitary reset control for the random-unitary evaporation model.
+
+    The same Haar-random unitaries U_k are applied to the current black-hole
+    factor, but after each emission the remaining black hole is reset to the
+    pure state |0...0>. This deliberately non-unitary operation destroys the
+    entanglement between the remaining black hole and the radiation, so the
+    radiation entropy accumulates monotonically and the global state becomes
+    mixed. Individual U_k remain unitary; the failure is caused by the reset.
+    """
+    if n_qubits < 1 or d < 2:
+        raise ValueError("need n_qubits >= 1 and d >= 2")
+    rng = np.random.default_rng(seed)
+    rho_r = np.ones((1, 1), dtype=complex)
+    radiation_entropies = [0.0]
+    purities = [1.0]
+    max_unitarity_error = 0.0
+    max_norm_error = 0.0
+    for k in range(1, n_qubits + 1):
+        n_prev = d ** (n_qubits - k + 1)
+        n_new = n_prev // d
+        u = haar_random_unitary(n_prev, rng)
+        max_unitarity_error = max(
+            max_unitarity_error,
+            float(np.max(np.abs(u.conj().T @ u - np.eye(n_prev, dtype=complex)))),
+        )
+        psi = np.zeros((n_prev, 1), dtype=complex)
+        psi[0, 0] = 1.0
+        psi_new = (u @ psi).reshape(n_new, d)
+        max_norm_error = max(max_norm_error, abs(float(np.linalg.norm(psi_new)) - 1.0))
+        rho_e = psi_new.T @ psi_new.conj()
+        rho_e = 0.5 * (rho_e + rho_e.conj().T)
+        rho_r = np.kron(rho_r, rho_e)
+        rho_r = 0.5 * (rho_r + rho_r.conj().T)
+        radiation_entropies.append(entropy_from_density(rho_r))
+        purities.append(float(np.real(np.trace(rho_r @ rho_r))))
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "total_dim": int(d ** n_qubits),
+        "radiation_entropies": radiation_entropies,
+        "purities": purities,
+        "max_unitarity_error": max_unitarity_error,
+        "max_norm_error": max_norm_error,
+    }
+
+
+def run_scaling_analysis(
+    seeds: tuple[int, ...] | list[int] = SCALING_SEEDS,
+    k_values: tuple[int, ...] | list[int] = SCALING_K,
+    d: int = D_EMIT,
+) -> dict:
+    """Run the finite-size scaling ensemble for N=d^K, K in k_values."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    k_list = [int(k) for k in k_values]
+    rows = []
+    global_max = {
+        "max_unitarity_error": 0.0,
+        "max_global_unitarity_error": 0.0,
+        "max_norm_error": 0.0,
+        "max_total_trace_error": 0.0,
+        "max_reduced_trace_error": 0.0,
+        "max_purity_error": 0.0,
+        "max_hermiticity_error": 0.0,
+        "max_entropy_complement_error": 0.0,
+        "max_schmidt_entropy_error": 0.0,
+        "max_schmidt_bound_violation": 0.0,
+    }
+    global_min_eigenvalue = 1.0
+    for k_qubits in k_list:
+        runs = [simulate_seed(seed, n_qubits=k_qubits, d=d) for seed in seed_list]
+        curves = np.array([r["radiation_entropies"] for r in runs], dtype=float)
+        mean = np.mean(curves, axis=0)
+        sem = np.std(curves, axis=0, ddof=1) / np.sqrt(len(seed_list))
+        page_k = k_qubits // 2
+        if k_qubits % 2 == 0:
+            central_indices = [page_k]
+            central_curves = curves[:, page_k]
+            m = n = d ** page_k
+        else:
+            central_indices = [page_k, page_k + 1]
+            central_curves = curves[:, central_indices].mean(axis=1)
+            m = d ** page_k
+            n = d ** (page_k + 1)
+        central_mean = float(np.mean(central_curves))
+        central_sem = float(np.std(central_curves, ddof=1) / np.sqrt(len(seed_list)))
+        bound = float(np.log(m))
+        observed_deficit = bound - central_mean
+        page_entropy = page_average_entropy(m, n)
+        page_deficit = bound - page_entropy
+        residual = observed_deficit - page_deficit
+        z_score = residual / central_sem if central_sem > 0 else None
+        peaks = [int(np.argmax(c)) for c in curves]
+        turnovers = [
+            bool(0 < p < k_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
+            for p, c in zip(peaks, curves)
+        ]
+        rises = [
+            all(c[i] <= c[i + 1] + 1e-12 for i in range(int(np.argmax(c))))
+            for c in curves
+        ]
+        falls = [
+            all(c[i] >= c[i + 1] - 1e-12 for i in range(int(np.argmax(c)), k_qubits))
+            for c in curves
+        ]
+        peak_counts: dict[str, int] = {}
+        for p in peaks:
+            peak_counts[str(p)] = peak_counts.get(str(p), 0) + 1
+        row = {
+            "K": int(k_qubits),
+            "N": int(d ** k_qubits),
+            "d": int(d),
+            "n_seeds": len(seed_list),
+            "mean_curve": [float(x) for x in mean],
+            "sem_curve": [float(x) for x in sem],
+            "central_indices": central_indices,
+            "central_mean_entropy": central_mean,
+            "central_sem": central_sem,
+            "central_relative_sem": central_sem / central_mean if central_mean > 0 else None,
+            "schmidt_bound": bound,
+            "observed_deficit": observed_deficit,
+            "page_average_entropy": page_entropy,
+            "page_deficit": page_deficit,
+            "deficit_residual": residual,
+            "deficit_z": z_score,
+            "peak_indices": peaks,
+            "peak_index_counts": peak_counts,
+            "all_turn_over": bool(all(turnovers)),
+            "turnover_seed_count": int(sum(turnovers)),
+            "all_rise_to_peak": bool(all(rises)),
+            "all_fall_after_peak": bool(all(falls)),
+            "all_peaks_central": bool(all(p in central_indices for p in peaks)),
+            "final_mean_entropy": float(mean[-1]),
+            "max_final_entropy": float(np.max(curves[:, -1])),
+            "max_schmidt_bound_violation": max(r["max_schmidt_bound_violation"] for r in runs),
+            "max_schmidt_entropy_error": max(r["max_schmidt_entropy_error"] for r in runs),
+            "max_unitarity_error": max(r["max_unitarity_error"] for r in runs),
+            "max_global_unitarity_error": max(r["max_global_unitarity_error"] for r in runs),
+            "max_norm_error": max(r["max_norm_error"] for r in runs),
+            "max_total_trace_error": max(r["max_total_trace_error"] for r in runs),
+            "max_reduced_trace_error": max(r["max_reduced_trace_error"] for r in runs),
+            "max_purity_error": max(r["max_purity_error"] for r in runs),
+            "max_hermiticity_error": max(r["max_hermiticity_error"] for r in runs),
+            "max_entropy_complement_error": max(r["max_entropy_complement_error"] for r in runs),
+            "min_eigenvalue": min(r["min_eigenvalue"] for r in runs),
+        }
+        rows.append(row)
+        for key in global_max:
+            global_max[key] = max(global_max[key], row[key])
+        global_min_eigenvalue = min(global_min_eigenvalue, row["min_eigenvalue"])
+
+    even_rows = [r for r in rows if r["K"] % 2 == 0]
+    odd_rows = [r for r in rows if r["K"] % 2 == 1]
+    even_abs_residuals = [abs(r["deficit_residual"]) for r in even_rows]
+    odd_abs_residuals = [abs(r["deficit_residual"]) for r in odd_rows]
+    even_decreasing = (
+        len(even_abs_residuals) > 1
+        and all(even_abs_residuals[i + 1] < even_abs_residuals[i] for i in range(len(even_abs_residuals) - 1))
+    )
+    odd_decreasing = (
+        len(odd_abs_residuals) > 1
+        and all(odd_abs_residuals[i + 1] < odd_abs_residuals[i] for i in range(len(odd_abs_residuals) - 1))
+    )
+    max_abs_residual = max(abs(r["deficit_residual"]) for r in rows)
+    max_abs_z = max(abs(r["deficit_z"]) for r in rows if r["deficit_z"] is not None)
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": k_list,
+        "d": int(d),
+        "rows": rows,
+        "all_turn_over": bool(all(r["all_turn_over"] for r in rows)),
+        "all_peaks_central": bool(all(r["all_peaks_central"] for r in rows)),
+        "all_rise_to_peak": bool(all(r["all_rise_to_peak"] for r in rows)),
+        "all_fall_after_peak": bool(all(r["all_fall_after_peak"] for r in rows)),
+        "max_final_entropy": max(r["max_final_entropy"] for r in rows),
+        "even_abs_residuals": even_abs_residuals,
+        "odd_abs_residuals": odd_abs_residuals,
+        "even_residual_decreasing": bool(even_decreasing),
+        "odd_residual_decreasing": bool(odd_decreasing),
+        "max_abs_deficit_residual": max_abs_residual,
+        "max_abs_deficit_z": max_abs_z,
+        "max_schmidt_bound_violation": global_max["max_schmidt_bound_violation"],
+        "max_schmidt_entropy_error": global_max["max_schmidt_entropy_error"],
+        "max_unitarity_error": global_max["max_unitarity_error"],
+        "max_global_unitarity_error": global_max["max_global_unitarity_error"],
+        "max_norm_error": global_max["max_norm_error"],
+        "max_total_trace_error": global_max["max_total_trace_error"],
+        "max_reduced_trace_error": global_max["max_reduced_trace_error"],
+        "max_purity_error": global_max["max_purity_error"],
+        "max_hermiticity_error": global_max["max_hermiticity_error"],
+        "max_entropy_complement_error": global_max["max_entropy_complement_error"],
+        "min_eigenvalue": global_min_eigenvalue,
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_control_analysis(
+    seeds: tuple[int, ...] | list[int] = SCALING_SEEDS,
+    n_qubits: int = N_QUBITS,
+    d: int = D_EMIT,
+) -> dict:
+    """Run the non-unitary reset control ensemble and collect metrics."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    runs = [simulate_reset_control(seed, n_qubits=n_qubits, d=d) for seed in seed_list]
+    curves = np.array([r["radiation_entropies"] for r in runs], dtype=float)
+    purities = np.array([r["purities"] for r in runs], dtype=float)
+    mean = np.mean(curves, axis=0)
+    sem = np.std(curves, axis=0, ddof=1) / np.sqrt(len(seed_list))
+    purity_mean = np.mean(purities, axis=0)
+    purity_sem = np.std(purities, axis=0, ddof=1) / np.sqrt(len(seed_list))
+    peaks = [int(np.argmax(c)) for c in curves]
+    turnovers = [
+        bool(0 < p < n_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
+        for p, c in zip(peaks, curves)
+    ]
+    monotone = [all(c[i] <= c[i + 1] + 1e-12 for i in range(n_qubits)) for c in curves]
+    final_purities = purities[:, -1]
+    peak_counts: dict[str, int] = {}
+    for p in peaks:
+        peak_counts[str(p)] = peak_counts.get(str(p), 0) + 1
+    return {
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "total_dim": int(d ** n_qubits),
+        "n_seeds": len(seed_list),
+        "seeds": seed_list,
+        "mean_curve": [float(x) for x in mean],
+        "sem_curve": [float(x) for x in sem],
+        "purity_mean_curve": [float(x) for x in purity_mean],
+        "purity_sem_curve": [float(x) for x in purity_sem],
+        "peak_indices": peaks,
+        "peak_index_counts": peak_counts,
+        "all_monotone_nondecreasing": bool(all(monotone)),
+        "all_turn_over": bool(any(turnovers)),
+        "turnover_seed_count": int(sum(turnovers)),
+        "final_mean_entropy": float(mean[-1]),
+        "final_sem_entropy": float(sem[-1]),
+        "final_relative_sem": float(sem[-1] / mean[-1]) if mean[-1] > 0 else None,
+        "final_mean_purity": float(np.mean(final_purities)),
+        "final_min_purity": float(np.min(final_purities)),
+        "final_max_purity": float(np.max(final_purities)),
+        "max_purity_error": float(np.max(np.abs(purities - 1.0))),
+        "max_unitarity_error": max(r["max_unitarity_error"] for r in runs),
+        "max_norm_error": max(r["max_norm_error"] for r in runs),
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_scaling_checks(
+    scaling: dict | None = None,
+    control: dict | None = None,
+    rerun: dict | None = None,
+    control_rerun: dict | None = None,
+) -> tuple[list[Check], list[Check], dict]:
+    """Build numeric and critic checks for T-013 scaling and control results."""
+    s = scaling if scaling is not None else run_scaling_analysis()
+    c = control if control is not None else run_control_analysis()
+    r = rerun if rerun is not None else run_scaling_analysis(
+        seeds=s["seeds"], k_values=s["k_values"], d=s["d"]
+    )
+    cr = control_rerun if control_rerun is not None else run_control_analysis(
+        seeds=c["seeds"], n_qubits=c["n_qubits"], d=c["d"]
+    )
+
+    max_rerun_mean_diff = max(
+        abs(a - b)
+        for row_a, row_b in zip(s["rows"], r["rows"])
+        for a, b in zip(row_a["mean_curve"], row_b["mean_curve"])
+    )
+    max_rerun_deficit_diff = max(
+        abs(row_a["observed_deficit"] - row_b["observed_deficit"])
+        for row_a, row_b in zip(s["rows"], r["rows"])
+    )
+    max_rerun_control_entropy_diff = max(
+        abs(a - b) for a, b in zip(c["mean_curve"], cr["mean_curve"])
+    )
+    max_rerun_control_purity_diff = max(
+        abs(a - b) for a, b in zip(c["purity_mean_curve"], cr["purity_mean_curve"])
+    )
+    rerun_ok = (
+        max_rerun_mean_diff <= 1e-12
+        and max_rerun_deficit_diff <= 1e-12
+        and max_rerun_control_entropy_diff <= 1e-12
+        and max_rerun_control_purity_diff <= 1e-12
+    )
+
+    turnover_ok = (
+        s["all_turn_over"]
+        and s["all_peaks_central"]
+        and s["all_rise_to_peak"]
+        and s["all_fall_after_peak"]
+        and s["max_final_entropy"] <= ENTROPY_TOL
+        and s["max_schmidt_bound_violation"] <= ENTROPY_TOL
+    )
+    sem_ok = all(
+        row["central_sem"] > 0.0
+        and row["central_sem"] <= MAX_CENTRAL_RELATIVE_SEM * row["central_mean_entropy"]
+        and all(x >= 0.0 and np.isfinite(x) for x in row["sem_curve"])
+        for row in s["rows"]
+    )
+    prediction_ok = (
+        s["max_abs_deficit_residual"] <= MAX_ABS_DEFICIT_RESIDUAL
+        and s["max_abs_deficit_z"] <= MAX_ABS_DEFICIT_Z
+    )
+    convergence_ok = (
+        s["even_residual_decreasing"]
+        and s["odd_residual_decreasing"]
+        and s["max_abs_deficit_residual"] <= MAX_ABS_DEFICIT_RESIDUAL
+    )
+    purity_ok = (
+        s["max_unitarity_error"] <= UNITARITY_TOL
+        and s["max_global_unitarity_error"] <= UNITARITY_TOL
+        and s["max_norm_error"] <= STATE_TOL
+        and s["max_total_trace_error"] <= STATE_TOL
+        and s["max_reduced_trace_error"] <= STATE_TOL
+        and s["max_purity_error"] <= PURITY_TOL
+        and s["max_hermiticity_error"] <= STATE_TOL
+        and s["max_entropy_complement_error"] <= ENTROPY_TOL
+        and s["min_eigenvalue"] >= -STATE_TOL
+    )
+    control_turnover_ok = (
+        c["all_monotone_nondecreasing"]
+        and c["turnover_seed_count"] == 0
+        and c["final_mean_entropy"] > CONTROL_MIN_FINAL_ENTROPY
+        and c["final_mean_entropy"] > c["mean_curve"][0] + CONTROL_MIN_FINAL_ENTROPY
+    )
+    control_purity_ok = (
+        c["max_purity_error"] > CONTROL_MIN_PURITY_ERROR
+        and c["final_max_purity"] < CONTROL_MAX_FINAL_PURITY
+        and c["final_mean_purity"] < CONTROL_MAX_MEAN_FINAL_PURITY
+        and c["max_unitarity_error"] <= UNITARITY_TOL
+    )
+    control_sem_ok = (
+        c["n_seeds"] >= 2
+        and c["final_sem_entropy"] > 0.0
+        and c["final_sem_entropy"] <= MAX_CENTRAL_RELATIVE_SEM * c["final_mean_entropy"]
+        and all(x >= 0.0 and np.isfinite(x) for x in c["sem_curve"])
+    )
+
+    row_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): central S={row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f}, "
+        f"deficit={row['observed_deficit']:.4f}, Page deficit={row['page_deficit']:.4f}, "
+        f"residual={row['deficit_residual']:+.4f} (z={row['deficit_z']:+.2f})"
+        for row in s["rows"]
+    )
+    numeric = [
+        numeric_check(
+            "numeric_scaling_turnover_all_sizes",
+            bool(turnover_ok),
+            detail=(
+                f"For N in {[row['N'] for row in s['rows']]} (K={s['k_values']}) with {s['n_seeds']} fixed seeds, "
+                "every seed turns over at a central step, rises monotonically before and falls monotonically after "
+                f"the peak, and ends at entropy <= {s['max_final_entropy']:.2e}; maximum Schmidt-bound violation "
+                f"{s['max_schmidt_bound_violation']:.2e}."
+            ),
+            data={
+                "rows": [
+                    {"K": row["K"], "N": row["N"], "central_indices": row["central_indices"],
+                     "peak_index_counts": row["peak_index_counts"], "all_turn_over": row["all_turn_over"],
+                     "all_peaks_central": row["all_peaks_central"], "final_mean_entropy": row["final_mean_entropy"]}
+                    for row in s["rows"]
+                ],
+                "max_final_entropy": s["max_final_entropy"],
+                "max_schmidt_bound_violation": s["max_schmidt_bound_violation"],
+            },
+        ),
+        numeric_check(
+            "numeric_scaling_standard_errors",
+            bool(sem_ok),
+            detail=(
+                f"Mean and standard error over {s['n_seeds']} fixed seeds for each N: "
+                + "; ".join(
+                    f"N={row['N']}: {row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f} "
+                    f"(relative SEM {row['central_relative_sem']:.2%})"
+                    for row in s["rows"]
+                )
+                + f"; threshold <= {MAX_CENTRAL_RELATIVE_SEM:.0%}."
+            ),
+            data={
+                "rows": [
+                    {"K": row["K"], "N": row["N"], "central_mean_entropy": row["central_mean_entropy"],
+                     "central_sem": row["central_sem"], "central_relative_sem": row["central_relative_sem"]}
+                    for row in s["rows"]
+                ],
+                "n_seeds": s["n_seeds"],
+            },
+        ),
+        numeric_check(
+            "numeric_page_prediction_agreement",
+            bool(prediction_ok),
+            detail=(
+                "Observed central deficit vs exact Page average S_Page(m,n)=psi(mn+1)-psi(n+1)-(m-1)/(2n): "
+                + row_text
+                + f". Maximum |residual|={s['max_abs_deficit_residual']:.4f} (threshold {MAX_ABS_DEFICIT_RESIDUAL}), "
+                f"maximum |z|={s['max_abs_deficit_z']:.2f} (threshold {MAX_ABS_DEFICIT_Z})."
+            ),
+            data={
+                "rows": [
+                    {"K": row["K"], "N": row["N"], "observed_deficit": row["observed_deficit"],
+                     "page_deficit": row["page_deficit"], "deficit_residual": row["deficit_residual"],
+                     "deficit_z": row["deficit_z"]}
+                    for row in s["rows"]
+                ],
+                "max_abs_deficit_residual": s["max_abs_deficit_residual"],
+                "max_abs_deficit_z": s["max_abs_deficit_z"],
+            },
+        ),
+        numeric_check(
+            "numeric_deficit_residual_decrease",
+            bool(convergence_ok),
+            detail=(
+                f"Two-point comparison per parity: absolute deficit residual decreases along even K "
+                f"{s['even_abs_residuals']} (decreasing={s['even_residual_decreasing']}) and along odd K "
+                f"{s['odd_abs_residuals']} (decreasing={s['odd_residual_decreasing']}); maximum "
+                f"|residual|={s['max_abs_deficit_residual']:.4f}. This is a finite-size observation only; "
+                "no asymptotic trend or exponent is claimed."
+            ),
+            data={
+                "even_abs_residuals": s["even_abs_residuals"],
+                "odd_abs_residuals": s["odd_abs_residuals"],
+                "even_residual_decreasing": s["even_residual_decreasing"],
+                "odd_residual_decreasing": s["odd_residual_decreasing"],
+                "max_abs_deficit_residual": s["max_abs_deficit_residual"],
+                "comparison": "two-point per parity; no asymptotic claim",
+            },
+        ),
+        numeric_check(
+            "numeric_deterministic_rerun",
+            bool(rerun_ok),
+            detail=(
+                "A second deterministic run with the same seeds, sizes and control reproduces all scaling mean "
+                f"curves and central deficits (max differences {max_rerun_mean_diff:.2e}, "
+                f"{max_rerun_deficit_diff:.2e}) and the reset-control mean entropy/purity curves "
+                f"(max differences {max_rerun_control_entropy_diff:.2e}, {max_rerun_control_purity_diff:.2e}); "
+                "threshold 1e-12."
+            ),
+            data={
+                "max_rerun_mean_diff": max_rerun_mean_diff,
+                "max_rerun_deficit_diff": max_rerun_deficit_diff,
+                "max_rerun_control_entropy_diff": max_rerun_control_entropy_diff,
+                "max_rerun_control_purity_diff": max_rerun_control_purity_diff,
+            },
+        ),
+        numeric_check(
+            "numeric_scaling_global_purity_unitarity",
+            bool(purity_ok),
+            detail=(
+                f"Across all sizes and seeds: max ||U^dag U-I||={s['max_unitarity_error']:.2e}, "
+                f"max global unitarity error={s['max_global_unitarity_error']:.2e}, max norm error={s['max_norm_error']:.2e}, "
+                f"max purity error={s['max_purity_error']:.2e}, max |S_R-S_B|={s['max_entropy_complement_error']:.2e}, "
+                f"minimum eigenvalue={s['min_eigenvalue']:.2e}."
+            ),
+            data={
+                "max_unitarity_error": s["max_unitarity_error"],
+                "max_global_unitarity_error": s["max_global_unitarity_error"],
+                "max_norm_error": s["max_norm_error"],
+                "max_purity_error": s["max_purity_error"],
+                "max_entropy_complement_error": s["max_entropy_complement_error"],
+                "min_eigenvalue": s["min_eigenvalue"],
+            },
+        ),
+        numeric_check(
+            "numeric_control_fails_turnover",
+            bool(control_turnover_ok),
+            detail=(
+                f"Non-unitary reset control at N={c['total_dim']}, K={c['n_qubits']}, {c['n_seeds']} seeds: "
+                f"mean entropy curve {c['mean_curve']} is monotone non-decreasing for all seeds "
+                f"({c['all_monotone_nondecreasing']}), turnover seeds={c['turnover_seed_count']}/{c['n_seeds']}, "
+                f"final mean entropy={c['final_mean_entropy']:.4f}+-{c['final_sem_entropy']:.4f}."
+            ),
+            data={
+                "mean_curve": c["mean_curve"],
+                "sem_curve": c["sem_curve"],
+                "all_monotone_nondecreasing": c["all_monotone_nondecreasing"],
+                "turnover_seed_count": c["turnover_seed_count"],
+                "final_mean_entropy": c["final_mean_entropy"],
+                "final_sem_entropy": c["final_sem_entropy"],
+                "peak_index_counts": c["peak_index_counts"],
+            },
+        ),
+        numeric_check(
+            "numeric_control_fails_purity_recovery",
+            bool(control_purity_ok),
+            detail=(
+                f"Reset control final global purity: mean {c['final_mean_purity']:.4f}, minimum {c['final_min_purity']:.4f}, "
+                f"maximum {c['final_max_purity']:.4f}; maximum purity error {c['max_purity_error']:.4f} "
+                f"(threshold > 0.5). Individual Haar unitaries remain unitary to {c['max_unitarity_error']:.2e}, "
+                "so the purity loss comes from the non-unitary reset."
+            ),
+            data={
+                "final_mean_purity": c["final_mean_purity"],
+                "final_min_purity": c["final_min_purity"],
+                "final_max_purity": c["final_max_purity"],
+                "max_purity_error": c["max_purity_error"],
+                "max_unitarity_error": c["max_unitarity_error"],
+            },
+        ),
+        numeric_check(
+            "numeric_control_standard_errors",
+            bool(control_sem_ok),
+            detail=(
+                f"Reset control over {c['n_seeds']} fixed seeds: final entropy {c['final_mean_entropy']:.4f}+-"
+                f"{c['final_sem_entropy']:.4f} (relative SEM {c['final_relative_sem']:.2%}); all standard errors finite "
+                "and non-negative."
+            ),
+            data={
+                "n_seeds": c["n_seeds"],
+                "final_mean_entropy": c["final_mean_entropy"],
+                "final_sem_entropy": c["final_sem_entropy"],
+                "final_relative_sem": c["final_relative_sem"],
+                "sem_curve": c["sem_curve"],
+            },
+        ),
+    ]
+    critic = [
+        critic_check(
+            "critic_scaling_scope",
+            True,
+            detail=(
+                "Finite-size scaling is tested only for N=16,32,64,128 (d=2, K=4,5,6,7) with 64 fixed seeds "
+                "and exact dense diagonalization. For odd K the Page crossing lies between the two central "
+                "steps; the central entropy is the average of those two steps and the bound is ln(2^floor(K/2)). "
+                "The exact Page average formula is used as a finite-size reference; no asymptotic limit beyond "
+                "N=128 and no physical Hawking, quantum-gravity or information-paradox claim is made."
+            ),
+            data={"k_values": s["k_values"], "n_seeds": s["n_seeds"], "max_abs_deficit_residual": s["max_abs_deficit_residual"]},
+        ),
+        critic_check(
+            "critic_control_scope",
+            True,
+            detail=(
+                "The reset control is deliberately non-unitary: after each emission the remaining black hole "
+                "is reset to a pure state, destroying its entanglement with radiation. It tests that unitary "
+                "correlations are necessary for the toy Page turnover and purity recovery; it is not a physical "
+                "model of black-hole evaporation and does not claim that nature is non-unitary. H-018 and H-008 "
+                "remain HYPOTHESIS."
+            ),
+            data={"control": "non-unitary reset of remaining black hole", "n_qubits": c["n_qubits"]},
+        ),
+    ]
+    return numeric, critic, {"scaling": s, "control": c, "rerun": r, "control_rerun": cr}
+

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T13:27:58+00:00",
+  "updated_at": "2026-12-20T14:15:10+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -834,11 +834,13 @@
       "id": "T-013",
       "title": "Finite-size scaling and negative controls for the random-unitary Page curve",
       "priority": 13,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "page_curve_scaling",
       "hypothesis_ids": [
         "H-017",
-        "H-018"
+        "H-018",
+        "H-019",
+        "H-020"
       ],
       "objective": "Extend T-012 by measuring how the random-unitary Page curve and its peak entropy deficit scale with Hilbert-space dimension N=16,32,64,128, and compare against a monotonic non-unitary emission control to identify which toy assumptions produce the turnover.",
       "equations": [
@@ -890,6 +892,77 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-20T14:15:06+00:00",
+      "completed_at": "2026-12-20T14:15:10+00:00",
+      "completed_cycle": 17,
+      "claim_ids": [
+        "C-PAGE-3",
+        "C-PAGE-4"
+      ],
+      "summary": "C-PAGE-3=NUMERICALLY_SUPPORTED, C-PAGE-4=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-014",
+      "title": "Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
+      "priority": 14,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-019",
+        "H-020"
+      ],
+      "objective": "Extend the random-unitary evaporation toy model to subsystem-resolved radiation entropies and scrambling diagnostics (for example mutual information between complementary radiation subsets and subsystem purity) and compare with a product/reset control, while stating clearly that no physical Hawking or quantum-gravity claim is made.",
+      "equations": [
+        "Radiation R_k = E_1 ... E_k; for a subset A of emitted qubits, S_A = -Tr rho_A ln rho_A",
+        "Mutual information I(A:B) = S_A + S_B - S_{AB} for complementary radiation subsets",
+        "Scrambling diagnostic: subsystem purity Tr(rho_A^2) and its deviation from the maximally mixed value"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Fixed seeds and standard errors for subsystem entropies, mutual information and purities",
+        "Check purity, complement and mutual-information identities with exact dense entropies for small N",
+        "Negative control: product or reset emission with no scrambling",
+        "Critic audit: toy model only, finite-size effects, no physical Hawking or paradox claim"
+      ],
+      "abort_criteria": [
+        "A claimed scrambling or subsystem trend is not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Define radiation subsets and compute subsystem entropies and mutual information in the T-012/T-013 model",
+        "Measure how subsystem entropies and mutual information scale with emitted fraction and N",
+        "Implement a product or reset control without scrambling",
+        "Report toy-model results and keep physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether subsystem entropies and mutual information show scrambling in the tested toy model",
+        "NUMERICALLY_SUPPORTED: a control separates scrambling from product or reset emission",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "Random-unitary evaporation produces subsystem-resolved scrambling and mutual-information patterns in the toy model that are absent in a product or reset control."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-014-subsystem-resolved-entropies-and-scrambling-diag.md",
       "prompt_kind": "implementation"
     }
   ]

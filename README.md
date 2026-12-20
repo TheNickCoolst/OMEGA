@@ -14,8 +14,8 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-012 executed and verified (28 claims: 13
-  FORMALLY_VERIFIED, 13 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
+- Research: T-001..T-013 executed and verified (30 claims: 13
+  FORMALLY_VERIFIED, 15 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
   T-008 (spectral dimension of 2D causal sets) is a negative result: simple
   graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
   [failures/](failures/). T-009 (entanglement first law in a finite-dimensional
@@ -38,9 +38,23 @@ epistemic statuses. Nothing is called a discovery without proof.
   NUMERICALLY_SUPPORTED). The result is a toy-model statement only: H-017 is the
   toy-model hypothesis, while physical relevance H-018 and H-008 remain HYPOTHESIS;
   the model does not derive Hawking radiation or resolve the information paradox.
-  T-013 (finite-size scaling and negative controls) is proposed with a complete
-  implementation prompt in [prompts/generated/](prompts/generated/). See
-  [reports/](reports/) and [memory/verified_results.json](memory/verified_results.json).
+  T-013 (finite-size scaling and negative controls) extends the toy model to
+  N=16,32,64,128 with 64 fixed seeds. The central entropy deficit agrees with the
+  exact Haar Page-average deficit within a maximum absolute residual of 0.0177
+  (maximum |z|=1.74), and the absolute residual decreases along even K
+  (0.0177 -> 0.0036) and odd K (0.0121 -> 0.0041); every seed turns over at a
+  central step, and a deterministic rerun matches exactly (C-PAGE-3,
+  NUMERICALLY_SUPPORTED). For odd K the central entropy is the average of the two
+  central steps. A deliberately non-unitary reset control at N=64 is monotone
+  non-decreasing for all 64 seeds, ends with mean entropy 2.7822 +- 0.0254 and
+  mean global purity 0.0865 (maximum purity error 0.9576), so it removes the
+  turnover and fails purity recovery (C-PAGE-4, NUMERICALLY_SUPPORTED). No
+  asymptotic exponent beyond N=128 and no physical Page-curve derivation are
+  claimed. H-019 and H-020 are the new toy-model hypotheses; H-018 and H-008
+  remain HYPOTHESIS. T-014 (subsystem-resolved entropies and scrambling
+  diagnostics) is proposed with a complete implementation prompt in
+  [prompts/generated/](prompts/generated/). See [reports/](reports/) and
+  [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
   quantized open-weight models (licences and numbers in
   [models/registry.json](models/registry.json)). The deterministic engine is
@@ -154,4 +168,4 @@ notes and the exact status of what was verified on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-013).
+  agent session implements the next generated prompt (currently T-014).

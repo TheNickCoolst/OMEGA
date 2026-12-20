@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T13:27:58+00:00",
+  "updated_at": "2026-12-20T14:15:10+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -201,7 +201,7 @@
       "claim_id": "C-PAGE-1",
       "task_id": "T-012",
       "cycle": 16,
-      "notes": "Proposed and numerically supported by T-012 only for N=64, K=6, d=2 and 24 fixed seeds (C-PAGE-1 and C-PAGE-2). Finite-size scaling beyond N=64 is proposed as T-013 and is not claimed. Toy-model statement only; no claim about physical black holes, semiclassical Hawking radiation or resolving the information paradox.",
+      "notes": "Proposed and numerically supported by T-012 only for N=64, K=6, d=2 and 24 fixed seeds (C-PAGE-1 and C-PAGE-2). T-013 later tested finite-size scaling for N=16,32,64,128 under H-019/C-PAGE-3; H-017 remains limited to the N=64 baseline. Toy-model statement only; no claim about physical black holes, semiclassical Hawking radiation or resolving the information paradox.",
       "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
       "updated_at": "2026-12-20T13:27:58+00:00"
     },
@@ -216,6 +216,30 @@
       "notes": "Proposed by T-012 as HYPOTHESIS. The numerical toy-model result does not prove that physical black-hole evaporation is unitary and does not resolve the information paradox. No quantum-gravity construction is supplied; remains HYPOTHESIS.",
       "reproducibility_hash": null,
       "updated_at": "2026-12-20T13:27:58+00:00"
+    },
+    {
+      "id": "H-019",
+      "title": "Finite-size scaling of the random-unitary Page curve agrees with the exact Page average",
+      "statement": "In the tested finite-dimensional random-unitary toy model with N=16,32,64,128 (d=2, K=4,5,6,7) and 64 fixed seeds, the central observed entropy deficit agrees with the exact Haar Page-average deficit within a maximum absolute residual of 0.03 (maximum |z| <= 3), every seed turns over at a central step, and the absolute deficit residual decreases along even K (4->6) and odd K (5->7); for odd K the central entropy is the average of the two central steps.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-3",
+      "task_id": "T-013",
+      "cycle": 17,
+      "notes": "Proposed and numerically supported by T-013 only for N=16,32,64,128, d=2, K=4,5,6,7 and 64 fixed seeds (C-PAGE-3). Extra seeds were used for the scaling ensemble than in T-012 (64 vs 24). The residual decrease is a two-point comparison per parity, not an asymptotic trend. No asymptotic exponent beyond N=128 and no physical Hawking, quantum-gravity or information-paradox claim is made. Toy-model statement only.",
+      "reproducibility_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
+      "updated_at": "2026-12-20T14:15:10+00:00"
+    },
+    {
+      "id": "H-020",
+      "title": "Unitary correlations are necessary for the toy Page turnover and purity recovery",
+      "statement": "In the N=64, K=6, d=2 random-unitary toy model with 64 fixed seeds, replacing unitary evolution by a non-unitary reset of the remaining black hole to a pure state after each emission removes the entropy turnover and leaves the radiation mixed (final mean purity < 0.2, maximum purity error > 0.5), while individual Haar unitaries remain unitary.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-4",
+      "task_id": "T-013",
+      "cycle": 17,
+      "notes": "Proposed and numerically supported by T-013 as a deliberately non-unitary negative control at N=64 (C-PAGE-4). It is not a physical evaporation model and does not claim that nature is non-unitary; no claim about resolving the information paradox is made. H-018 and H-008 remain HYPOTHESIS.",
+      "reproducibility_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
+      "updated_at": "2026-12-20T14:15:10+00:00"
     }
   ]
 }

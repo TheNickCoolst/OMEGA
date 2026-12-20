@@ -1,11 +1,11 @@
-"""Tests for T-012: toy Page curve from random-unitary black-hole evaporation."""
+"""Tests for T-012/T-013: random-unitary toy Page curve, scaling and controls."""
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
 from agents.critic import CriticAgent
-from experiments.exp_page_curve import run
+from experiments.exp_page_curve import run, run_scaling
 from experiments.registry import EXPERIMENTS
 from mathematics.status import Check
 from simulations import page_curve as pc
@@ -123,3 +123,93 @@ def test_page_curve_experiment_registered_and_claims_evaluated():
     assert "hypothesis" in markdown
     assert "semiclassical" in markdown
     assert "page" in markdown
+
+
+def test_t013_scaling_page_prediction_and_control():
+    assert pc.page_average_entropy(4, 4) == pytest.approx(0.9223956599, abs=1e-9)
+    assert pc.page_average_entropy(4, 8) == pytest.approx(1.1531380526, abs=1e-9)
+    assert pc.page_average_entropy(8, 8) == pytest.approx(1.5885337608, abs=1e-9)
+    assert pc.page_average_entropy(8, 16) == pytest.approx(1.8336680994, abs=1e-9)
+    s = pc.run_scaling_analysis()
+    assert s["k_values"] == [4, 5, 6, 7]
+    assert s["n_seeds"] == 64
+    assert [row["N"] for row in s["rows"]] == [16, 32, 64, 128]
+    assert [row["central_indices"] for row in s["rows"]] == [[2], [2, 3], [3], [3, 4]]
+    assert s["all_turn_over"] is True
+    assert s["all_peaks_central"] is True
+    assert s["all_rise_to_peak"] is True
+    assert s["all_fall_after_peak"] is True
+    assert s["max_abs_deficit_residual"] <= pc.MAX_ABS_DEFICIT_RESIDUAL
+    assert s["max_abs_deficit_z"] <= pc.MAX_ABS_DEFICIT_Z
+    assert s["even_residual_decreasing"] is True
+    assert s["odd_residual_decreasing"] is True
+    assert s["max_schmidt_bound_violation"] < 1e-10
+    assert s["max_final_entropy"] < 1e-10
+    assert s["max_unitarity_error"] < 1e-12
+    assert s["max_global_unitarity_error"] < 1e-12
+    assert s["max_purity_error"] < 1e-10
+    assert s["max_entropy_complement_error"] < 1e-10
+    for row in s["rows"]:
+        assert row["central_sem"] > 0.0
+        assert row["central_sem"] <= 0.10 * row["central_mean_entropy"]
+
+    c = pc.run_control_analysis()
+    assert c["n_seeds"] == 64
+    assert c["total_dim"] == 64
+    assert c["all_monotone_nondecreasing"] is True
+    assert c["all_turn_over"] is False
+    assert c["turnover_seed_count"] == 0
+    assert c["final_mean_entropy"] > pc.CONTROL_MIN_FINAL_ENTROPY
+    assert c["final_max_purity"] < pc.CONTROL_MAX_FINAL_PURITY
+    assert c["max_purity_error"] > pc.CONTROL_MIN_PURITY_ERROR
+    assert c["final_mean_purity"] < pc.CONTROL_MAX_MEAN_FINAL_PURITY
+    assert c["max_unitarity_error"] < 1e-12
+    assert c["max_norm_error"] < 1e-12
+    # Deterministic control replay with the same seed.
+    c1 = pc.simulate_reset_control(pc.SEEDS[0])
+    c2 = pc.simulate_reset_control(pc.SEEDS[0])
+    assert c1["radiation_entropies"] == c2["radiation_entropies"]
+    assert c1["purities"] == c2["purities"]
+
+
+def test_t013_experiment_registered_and_claims_evaluated():
+    assert EXPERIMENTS.get("page_curve_scaling") is run_scaling
+    out = run_scaling({"id": "T-013"}, {"cycle": 17})
+    assert {item["claim"].id for item in out["claims"]} == {"C-PAGE-3", "C-PAGE-4"}
+    engine = VerificationEngine(17)
+    critic = CriticAgent(None, {})
+    evaluated = []
+    for item in out["claims"]:
+        claim = engine.evaluate(item["claim"], item["checks"])
+        issues = critic._audit(claim)
+        audit = Check(
+            name="critic_agent_audit",
+            kind="critic",
+            passed=not issues,
+            essential=True,
+            detail=(
+                "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                if not issues
+                else "Critic audit found issues: " + "; ".join(issues)
+            ),
+            data={"issues": issues, "status_before": claim.status},
+        )
+        claim = engine.evaluate(claim, [Check.from_dict(e) for e in claim.evidence] + [audit])
+        evaluated.append(claim)
+    by_id = {c.id: c for c in evaluated}
+    assert by_id["C-PAGE-3"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-3"].notes
+    assert by_id["C-PAGE-4"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-4"].notes
+    assert all(e["passed"] for c in evaluated for e in c.evidence), [
+        (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
+    ]
+
+    hyps = {h["id"]: h for h in out["hypotheses"]}
+    assert set(hyps) == {"H-019", "H-020"}
+    assert hyps["H-019"]["claim_id"] == "C-PAGE-3"
+    assert hyps["H-020"]["claim_id"] == "C-PAGE-4"
+    markdown = out["theory"]["markdown"].lower()
+    assert "toy model only" in markdown
+    assert "does not resolve" in markdown
+    assert "hypothesis" in markdown
+    assert "page" in markdown
+    assert "reset" in markdown

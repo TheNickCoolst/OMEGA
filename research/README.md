@@ -1,12 +1,12 @@
 # Research program
 
 The founding research program lives in [`config/research_program.json`](../config/research_program.json).
-It defines thirteen tasks:
+It defines fourteen tasks:
 
-- **T-001 .. T-012** - implemented and executed in `experiments/` with cycle
+- **T-001 .. T-013** - implemented and executed in `experiments/` with cycle
   reports in `reports/`.
-- **T-013** - proposed follow-up task (finite-size scaling and negative controls
-  for the random-unitary Page curve). The Director + Archivist write its
+- **T-014** - proposed follow-up task (subsystem-resolved entropies and scrambling
+  diagnostics in random-unitary evaporation). The Director + Archivist write its
   complete implementation prompt in `prompts/generated/`; a later agent session
   implements and runs it.
 

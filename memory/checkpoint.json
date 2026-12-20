@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 16,
+  "cycle": 17,
   "status": "completed",
-  "task_id": "T-012",
-  "next_task_id": "T-013",
-  "next_task_title": "Finite-size scaling and negative controls for the random-unitary Page curve",
-  "next_prompt_path": "prompts/generated/T-013-finite-size-scaling-and-negative-controls-for-th.md",
+  "task_id": "T-013",
+  "next_task_id": "T-014",
+  "next_task_title": "Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
+  "next_prompt_path": "prompts/generated/T-014-subsystem-resolved-entropies-and-scrambling-diag.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0016.md",
-  "state_hash": "aec998d4b74a6668e2d3f7f7b64633b5c81e392f48d88b4f37e75e0870f5a5c3",
+  "last_report": "reports/cycle-0017.md",
+  "state_hash": "832c6d776d556c760083f8c08b6947d13d742b4cee309a52e07dc14b59add981",
   "pending_changes": [],
-  "updated_at": "2026-12-20T13:27:58+00:00",
-  "budget_remaining_today": 10,
+  "updated_at": "2026-12-20T14:15:10+00:00",
+  "budget_remaining_today": 9,
   "claims": {
-    "C-PAGE-1": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-2": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-3": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-4": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-012-toy-page-curve-from-random-unitary-black-hole-ev.md",
-  "runtime_seconds": 0.32,
+  "theory_note": "theories/T-013-finite-size-scaling-and-negative-controls-for-th.md",
+  "runtime_seconds": 3.296,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

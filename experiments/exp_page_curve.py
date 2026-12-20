@@ -1,9 +1,10 @@
-"""T-012: Toy Page curve from random-unitary black-hole evaporation.
+"""T-012/T-013: Toy Page curve from random-unitary black-hole evaporation.
 
-Runs the deterministic ensemble in simulations/page_curve.py, builds the
-Page-curve claim, checks unitarity/purity/complement-entropy identities and
-records hypotheses H-017 (toy model) and H-018 (physical relevance, remains
-HYPOTHESIS). No claim is made that the toy model resolves the information
+T-012 runs the N=64 baseline ensemble, checks unitarity/purity/complement
+identities and records H-017 (toy model) and H-018 (physical relevance,
+HYPOTHESIS). T-013 runs the finite-size scaling ensemble N=16,32,64,128, the
+exact Haar Page-average comparison and a non-unitary reset control, recording
+H-019 and H-020. No claim is made that the toy model resolves the information
 paradox or derives Hawking radiation.
 """
 from __future__ import annotations
@@ -291,6 +292,357 @@ Runtime for this experiment: {runtime_s:.3f} s.
             "max_global_unitarity_error": analysis["max_global_unitarity_error"],
             "max_purity_error": analysis["max_purity_error"],
             "max_entropy_complement_error": analysis["max_entropy_complement_error"],
+            "runtime_seconds": round(runtime_s, 3),
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# T-013: finite-size scaling and negative controls
+# ---------------------------------------------------------------------------
+
+
+def run_scaling(task: dict, ctx: dict) -> dict:
+    """Run T-013 finite-size scaling and non-unitary reset control."""
+    start = time.perf_counter()
+    numeric, critic, extra = pc.run_scaling_checks()
+    s = extra["scaling"]
+    c = extra["control"]
+    by_name = {chk.name: chk for chk in numeric + critic}
+    runtime_s = time.perf_counter() - start
+
+    checks_c3 = [
+        by_name["numeric_scaling_turnover_all_sizes"],
+        by_name["numeric_scaling_standard_errors"],
+        by_name["numeric_page_prediction_agreement"],
+        by_name["numeric_deficit_residual_decrease"],
+        by_name["numeric_deterministic_rerun"],
+        by_name["numeric_scaling_global_purity_unitarity"],
+        by_name["critic_scaling_scope"],
+    ]
+    checks_c4 = [
+        by_name["numeric_control_fails_turnover"],
+        by_name["numeric_control_fails_purity_recovery"],
+        by_name["numeric_control_standard_errors"],
+        by_name["numeric_deterministic_rerun"],
+        by_name["critic_control_scope"],
+    ]
+
+    scaling_table = "; ".join(
+        f"K={row['K']} (N={row['N']}, central steps {row['central_indices']}): "
+        f"S={row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f}, "
+        f"bound={row['schmidt_bound']:.4f}, observed deficit={row['observed_deficit']:.4f}, "
+        f"exact Page deficit={row['page_deficit']:.4f}, residual={row['deficit_residual']:+.4f} "
+        f"(z={row['deficit_z']:+.2f})"
+        for row in s["rows"]
+    )
+    even_resid_text = "[" + ", ".join(f"{x:.4f}" for x in s["even_abs_residuals"]) + "]"
+    odd_resid_text = "[" + ", ".join(f"{x:.4f}" for x in s["odd_abs_residuals"]) + "]"
+    max_rerun_scaling_diff = max(
+        abs(a - b)
+        for ra, rb in zip(s["rows"], extra["rerun"]["rows"])
+        for a, b in zip(ra["mean_curve"], rb["mean_curve"])
+    )
+    max_rerun_control_entropy_diff = max(
+        abs(a - b) for a, b in zip(c["mean_curve"], extra["control_rerun"]["mean_curve"])
+    )
+    max_rerun_control_purity_diff = max(
+        abs(a - b)
+        for a, b in zip(c["purity_mean_curve"], extra["control_rerun"]["purity_mean_curve"])
+    )
+    claims = [
+        {
+            "claim": make_claim(
+                "C-PAGE-3",
+                "Finite-size scaling of the random-unitary Page curve matches the exact Page average within the tested model",
+                f"For N=16,32,64,128 (d=2, K=4,5,6,7) with {s['n_seeds']} fixed seeds and exact dense entropies, "
+                f"the central observed deficit agrees with the exact Haar Page-average deficit "
+                f"S_Page(m,n)=psi(mn+1)-psi(n+1)-(m-1)/(2n) for m<=n: {scaling_table}. "
+                f"The maximum absolute deficit residual is {s['max_abs_deficit_residual']:.4f} "
+                f"(threshold {pc.MAX_ABS_DEFICIT_RESIDUAL}) and the maximum |z| is {s['max_abs_deficit_z']:.2f} "
+                f"(threshold {pc.MAX_ABS_DEFICIT_Z}). The absolute residual decreases in the two-point parity "
+                f"comparisons: even K ({even_resid_text}, decreasing={s['even_residual_decreasing']}) and odd K "
+                f"({odd_resid_text}, decreasing={s['odd_residual_decreasing']}); this is a finite-size observation "
+                f"only, with no asymptotic trend claimed. Every seed turns over "
+                f"at a central step, with maximum final entropy {s['max_final_entropy']:.2e} and maximum Schmidt-bound "
+                f"violation {s['max_schmidt_bound_violation']:.2e}. A deterministic rerun matches all scaling mean "
+                f"curves, central deficits and reset-control mean curves/purities to <= 1e-12. For odd K the Page "
+                f"crossing lies between the two central steps; the central entropy is the average of those two steps "
+                f"and the bound is ln(2^floor(K/2)). This is a NUMERICALLY_SUPPORTED finite-size toy-model result only.",
+                assumptions=[
+                    "Finite-dimensional random-unitary toy model: N=d^K with d=2 and K=4,5,6,7 (N=16,32,64,128); B_0 starts pure |0...0> and radiation starts empty",
+                    "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2 and dim B_k=2^{K-k}; an independent Haar-random unitary U_k acts on B_{k-1}, E_k joins radiation, and B_k is traced out",
+                    f"Fixed seeds are {s['seeds'][0]}..{s['seeds'][-1]} ({s['n_seeds']} seeds); mean and standard error use sample standard deviation with ddof=1",
+                    "Exact dense diagonalization of Schmidt spectra is used for all N<=128; no approximation is required",
+                    "For even K the central step is k=K/2 with dim B=dim R=2^{K/2}; for odd K the two central steps k=floor(K/2) and k=ceil(K/2) are averaged and the bound is min(dim B, dim R) ln 2 = ln(2^floor(K/2))",
+                    f"Predeclared numerical thresholds: maximum |deficit residual| <= {pc.MAX_ABS_DEFICIT_RESIDUAL}, maximum |z| <= {pc.MAX_ABS_DEFICIT_Z}, relative SEM <= {pc.MAX_CENTRAL_RELATIVE_SEM:.0%}",
+                ],
+                scope=(
+                    "Numerical finite-size statement for the tested random-unitary toy model at N=16,32,64,128, "
+                    "d=2, K=4,5,6,7 and 64 fixed seeds only. The exact Page average is used as a finite-size "
+                    "reference; no asymptotic limit beyond N=128, no scaling exponent extrapolation, and no physical "
+                    "Hawking radiation, black-hole geometry, quantum-gravity or information-paradox claim is made. "
+                    "Physical relevance H-018 and H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-013",
+                hypothesis_id="H-019",
+            ),
+            "checks": as_checks(checks_c3),
+        },
+        {
+            "claim": make_claim(
+                "C-PAGE-4",
+                "A non-unitary reset control removes the toy Page turnover and fails to recover global purity",
+                f"In the non-unitary reset control at N=64, K=6, d=2 with {c['n_seeds']} fixed seeds, the same "
+                f"Haar-random unitaries act on the current black-hole factor, but after each emission the remaining "
+                f"black hole is reset to pure |0...0>. The mean radiation entropy curve is {c['mean_curve']} "
+                f"with standard errors {c['sem_curve']}: it is monotone non-decreasing for all {c['n_seeds']} seeds "
+                f"({c['all_monotone_nondecreasing']}), turnover seeds={c['turnover_seed_count']}/{c['n_seeds']}, "
+                f"and final mean entropy is {c['final_mean_entropy']:.4f} +- {c['final_sem_entropy']:.4f}. "
+                f"The final global purity has mean {c['final_mean_purity']:.4f}, minimum {c['final_min_purity']:.4f} "
+                f"and maximum {c['final_max_purity']:.4f}, with maximum purity error {c['max_purity_error']:.4f} "
+                f"(threshold > {pc.CONTROL_MIN_PURITY_ERROR}); the final mean purity is below "
+                f"{pc.CONTROL_MAX_MEAN_FINAL_PURITY} and the final maximum purity is below "
+                f"{pc.CONTROL_MAX_FINAL_PURITY}. Individual Haar unitaries remain unitary to "
+                f"{c['max_unitarity_error']:.2e}, so the loss of purity and the absence of turnover come from the "
+                f"reset, not from numerical non-unitarity of U_k. A deterministic rerun matches the control mean "
+                f"entropy and purity curves to <= 1e-12. This is a NUMERICALLY_SUPPORTED negative-control result only.",
+                assumptions=[
+                    "Same N=64, K=6, d=2 Haar-unitary sequence and 64 fixed seeds as the T-013 scaling model at K=6",
+                    "After each emission the remaining black-hole factor B_k is reset to the pure state |0...0>; this is an explicitly non-unitary operation",
+                    "Radiation density matrix is propagated as rho_R(k)=rho_R(k-1) (x) rho_E(k) because the reset destroys correlations between the remaining black hole and prior radiation",
+                    "Final global purity after reset is Tr(rho_R(K)^2); exact dense diagonalization is used",
+                    f"Predeclared control thresholds: zero turnover seeds, final mean entropy > {pc.CONTROL_MIN_FINAL_ENTROPY}, final maximum purity < {pc.CONTROL_MAX_FINAL_PURITY}, final mean purity < {pc.CONTROL_MAX_MEAN_FINAL_PURITY}, maximum purity error > {pc.CONTROL_MIN_PURITY_ERROR}",
+                ],
+                scope=(
+                    "Deliberately non-unitary negative control in a finite-dimensional toy model only. It shows "
+                    "that destroying the correlations between the remaining black hole and radiation removes "
+                    "the turnover and purity recovery in this toy model. It is not a physical model of "
+                    "black-hole evaporation, does not claim that nature is non-unitary, and does not resolve or "
+                    "support any claim about the information paradox; H-018 and H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-013",
+                hypothesis_id="H-020",
+            ),
+            "checks": as_checks(checks_c4),
+        },
+    ]
+
+    scaling_rows = "\n".join(
+        f"| {row['K']} | {row['N']} | {row['central_indices']} | "
+        f"{row['central_mean_entropy']:.4f} +- {row['central_sem']:.4f} | "
+        f"{row['schmidt_bound']:.4f} | {row['observed_deficit']:.4f} | "
+        f"{row['page_deficit']:.4f} | {row['deficit_residual']:+.4f} | {row['deficit_z']:+.2f} |"
+        for row in s["rows"]
+    )
+    mean_curve_rows = "\n".join(
+        f"| {row['K']} | {row['N']} | " + ", ".join(f"{x:.4f}" for x in row["mean_curve"]) + " |"
+        for row in s["rows"]
+    )
+    control_rows = "\n".join(
+        f"| {k} | {c['mean_curve'][k]:.4f} +- {c['sem_curve'][k]:.4f} | "
+        f"{c['purity_mean_curve'][k]:.4f} +- {c['purity_sem_curve'][k]:.4f} |"
+        for k in range(len(c["mean_curve"]))
+    )
+    check_rows = "\n".join(
+        f"- `{chk.name}` ({chk.kind}): {'pass' if chk.passed else 'FAIL'} - {chk.detail}"
+        for chk in numeric + critic
+    )
+    theory_md = f"""# T-013 - Finite-size scaling and negative controls for the random-unitary Page curve
+
+**Result:** For the finite-dimensional random-unitary toy model at
+N = 16, 32, 64, 128 (d = 2, K = 4, 5, 6, 7) with {s['n_seeds']} fixed seeds, the central
+entropy deficit agrees with the exact Haar Page-average deficit within a maximum
+absolute residual of {s['max_abs_deficit_residual']:.4f} (maximum |z| = {s['max_abs_deficit_z']:.2f}),
+and the absolute residual decreases in the two-point parity comparisons: even K
+{even_resid_text}, odd K {odd_resid_text} — a finite-size observation only, with
+no asymptotic trend claimed (C-PAGE-3, **NUMERICALLY_SUPPORTED**). The exact Page reference is
+S_Page(m,n) = psi(mn+1) - psi(n+1) - (m-1)/(2n) for m <= n, with psi the digamma
+function. For odd K the Page crossing lies between the two central steps, so the
+central entropy is the average of those two steps and the Schmidt bound is
+ln(2^floor(K/2)).
+
+In the non-unitary reset control at N = {c['total_dim']}, K = {c['n_qubits']}, d = {c['d']}
+and {c['n_seeds']} fixed seeds, the radiation entropy is monotone non-decreasing for all
+seeds, no seed turns over, the final mean entropy is
+{c['final_mean_entropy']:.4f} +- {c['final_sem_entropy']:.4f}, and the final global purity is
+{c['final_mean_purity']:.4f} (maximum purity error {c['max_purity_error']:.4f}); C-PAGE-4,
+**NUMERICALLY_SUPPORTED**.
+
+**This is a toy model only.** No physical Hawking-radiation, black-hole-geometry,
+quantum-gravity or information-paradox claim is made. No asymptotic scaling
+exponent beyond the tested N <= 128 is claimed. H-019 and H-020 are the
+finite-size and control hypotheses; H-018 and H-008 remain **HYPOTHESIS**.
+
+## Model and equations
+
+- Initial state: pure |0...0> on B_0 with dimension N = d^K; radiation starts empty.
+- At step k = 1..K, B_{{k-1}} = B_k (x) E_k with dim E_k = 2 and
+dim B_k = 2^{{K-k}}. An independent Haar-random unitary U_k acts on B_{{k-1}},
+E_k joins the radiation, and B_k is traced out:
+  S_R(k) = -Tr rho_R(k) ln rho_R(k),  rho_R(k) = Tr_{{B_k}} |psi_k><psi_k|.
+- The global state stays pure, so S_R(k) = S_{{B_k}}(k); at k = K the remaining
+black hole has dimension 1 and S_R(K) = 0.
+- Schmidt bound: 0 <= S_R(k) <= min(k, K-k) ln 2.
+- Central Page time: for even K, k = K/2 with dim B_k = dim R_k = 2^{{K/2}};
+for odd K, the two central steps k = floor(K/2) and k = ceil(K/2) are averaged
+and the bound is ln(2^floor(K/2)).
+- Observed central deficit: Delta_obs(K) = bound - central mean entropy.
+- Exact Page average deficit: Delta_Page(K) = bound - S_Page(m,n), where
+  m = 2^floor(K/2), n = 2^ceil(K/2) (so m <= n).
+- Residual: r(K) = Delta_obs(K) - Delta_Page(K); z = r / SEM(central entropy).
+- Seeds: {s['seeds'][0]}..{s['seeds'][-1]} ({s['n_seeds']} fixed seeds); exact dense
+diagonalization for all N <= 128.
+
+## Finite-size scaling table
+
+| K | N | central steps | central mean S +- SEM | Schmidt bound | observed deficit | exact Page deficit | residual | z |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+{scaling_rows}
+
+Mean radiation entropy curve for k = 0..K (seed mean):
+
+| K | N | mean S_R(k), k=0..K |
+| --- | --- | --- |
+{mean_curve_rows}
+
+- Every seed turns over at a central step and ends at entropy <= {s['max_final_entropy']:.2e}.
+- Maximum Schmidt-bound violation across all sizes and seeds: {s['max_schmidt_bound_violation']:.2e}.
+- Maximum unitarity error: {s['max_unitarity_error']:.2e}; maximum global purity error: {s['max_purity_error']:.2e};
+  maximum |S_R-S_B|: {s['max_schmidt_entropy_error']:.2e}.
+- Deterministic rerun: scaling mean-curve difference <= {max_rerun_scaling_diff:.2e}; reset-control entropy/purity differences <= {max_rerun_control_entropy_diff:.2e} / {max_rerun_control_purity_diff:.2e}.
+
+## Negative control: non-unitary reset
+
+After each emission the remaining black hole is reset to pure |0...0>; this is
+explicitly non-unitary and destroys its correlations with radiation. The same
+Haar unitaries are used, and individual U_k remain unitary to {c['max_unitarity_error']:.2e}.
+
+| k | control mean S_R(k) +- SEM | mean global purity +- SEM |
+| --- | --- | --- |
+{control_rows}
+
+- All {c['n_seeds']} seeds are monotone non-decreasing; turnover seeds = {c['turnover_seed_count']}/{c['n_seeds']}.
+- Final mean entropy = {c['final_mean_entropy']:.4f} +- {c['final_sem_entropy']:.4f}; final mean purity = {c['final_mean_purity']:.4f}.
+- Maximum purity error = {c['max_purity_error']:.4f}.
+
+## Checks
+
+{check_rows}
+
+## Scope and limitations
+
+- This is a finite-dimensional random-unitary toy model at N = 16, 32, 64, 128
+  (d = 2, K = 4, 5, 6, 7) and 64 fixed seeds only. No asymptotic exponent beyond
+  the tested N is extracted or claimed.
+- For odd K there is no integer central step with equal black-hole and radiation
+  dimensions; averaging the two central steps is a finite-size convention and is
+  stated explicitly. The residual decrease is a two-point comparison per parity,
+  not an asymptotic trend or exponent.
+- The exact Page average is used as a finite-size reference, not as a derivation
+  of physical Hawking radiation. The model has no geometry, metric, horizon,
+  temperature, greybody factors or semiclassical field content.
+- The reset control is deliberately non-unitary. It tests the role of unitary
+  correlations in this toy model and is not a physical evaporation model or a
+  claim that nature is non-unitary.
+- The model does not resolve the black-hole information paradox. H-018 and H-008
+  remain **HYPOTHESIS**.
+
+## Runtime
+
+Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
+"""
+    return {
+        "claims": claims,
+        "theory": {
+            "id": "T-013",
+            "title": "Finite-size scaling and negative controls for the random-unitary Page curve",
+            "markdown": theory_md,
+        },
+        "hypotheses": [
+            {
+                "id": "H-019",
+                "title": "Finite-size scaling of the random-unitary Page curve agrees with the exact Page average",
+                "statement": (
+                    "In the tested finite-dimensional random-unitary toy model with N=16,32,64,128 "
+                    "(d=2, K=4,5,6,7) and 64 fixed seeds, the central observed entropy deficit agrees with "
+                    "the exact Haar Page-average deficit within a maximum absolute residual of 0.03 "
+                    "(maximum |z| <= 3), every seed turns over at a central step, and the absolute "
+                    "deficit residual decreases along even K (4->6) and odd K (5->7); for odd K the "
+                    "central entropy is the average of the two central steps."
+                ),
+                "claim_id": "C-PAGE-3",
+                "notes": (
+                    "Proposed and numerically supported by T-013 only for N=16,32,64,128, d=2, "
+                    "K=4,5,6,7 and 64 fixed seeds (C-PAGE-3). Extra seeds were used for the scaling "
+                    "ensemble than in T-012 (64 vs 24). The residual decrease is a two-point comparison "
+                    "per parity, not an asymptotic trend. No asymptotic exponent beyond N=128 and no "
+                    "physical Hawking, quantum-gravity or information-paradox claim is made. "
+                    "Toy-model statement only."
+                ),
+            },
+            {
+                "id": "H-020",
+                "title": "Unitary correlations are necessary for the toy Page turnover and purity recovery",
+                "statement": (
+                    "In the N=64, K=6, d=2 random-unitary toy model with 64 fixed seeds, replacing "
+                    "unitary evolution by a non-unitary reset of the remaining black hole to a pure "
+                    "state after each emission removes the entropy turnover and leaves the radiation "
+                    "mixed (final mean purity < 0.2, maximum purity error > 0.5), while individual "
+                    "Haar unitaries remain unitary."
+                ),
+                "claim_id": "C-PAGE-4",
+                "notes": (
+                    "Proposed and numerically supported by T-013 as a deliberately non-unitary "
+                    "negative control at N=64 (C-PAGE-4). It is not a physical evaporation model and "
+                    "does not claim that nature is non-unitary; no claim about resolving the "
+                    "information paradox is made. H-018 and H-008 remain HYPOTHESIS."
+                ),
+            },
+        ],
+        "failed_approaches": [],
+        "next_ideas": [
+            "Study subsystem-resolved entropies and scrambling diagnostics in the random-unitary evaporation toy model without claiming physical Hawking radiation.",
+            "Test asymptotic scaling of the Page deficit for N=256,512 with matrix-free or Lanczos methods and alternative controls.",
+            "Compare random-unitary emission with a thermal or greybody-inspired emission model as a toy, keeping physical interpretation HYPOTHESIS.",
+        ],
+        "metrics": {
+            "k_values": s["k_values"],
+            "n_seeds": s["n_seeds"],
+            "scaling_rows": [
+                {
+                    "K": row["K"],
+                    "N": row["N"],
+                    "central_indices": row["central_indices"],
+                    "central_mean_entropy": row["central_mean_entropy"],
+                    "central_sem": row["central_sem"],
+                    "schmidt_bound": row["schmidt_bound"],
+                    "observed_deficit": row["observed_deficit"],
+                    "page_average_entropy": row["page_average_entropy"],
+                    "page_deficit": row["page_deficit"],
+                    "deficit_residual": row["deficit_residual"],
+                    "deficit_z": row["deficit_z"],
+                    "all_turn_over": row["all_turn_over"],
+                    "peak_index_counts": row["peak_index_counts"],
+                    "final_mean_entropy": row["final_mean_entropy"],
+                }
+                for row in s["rows"]
+            ],
+            "even_abs_residuals": s["even_abs_residuals"],
+            "odd_abs_residuals": s["odd_abs_residuals"],
+            "max_abs_deficit_residual": s["max_abs_deficit_residual"],
+            "max_abs_deficit_z": s["max_abs_deficit_z"],
+            "max_unitarity_error": s["max_unitarity_error"],
+            "max_purity_error": s["max_purity_error"],
+            "control_mean_curve": c["mean_curve"],
+            "control_sem_curve": c["sem_curve"],
+            "control_turnover_seed_count": c["turnover_seed_count"],
+            "control_all_monotone_nondecreasing": c["all_monotone_nondecreasing"],
+            "control_final_mean_entropy": c["final_mean_entropy"],
+            "control_final_sem_entropy": c["final_sem_entropy"],
+            "control_final_mean_purity": c["final_mean_purity"],
+            "control_max_purity_error": c["max_purity_error"],
+            "control_max_unitarity_error": c["max_unitarity_error"],
             "runtime_seconds": round(runtime_s, 3),
         },
     }
