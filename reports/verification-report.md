@@ -10,7 +10,7 @@
 | --- | --- |
 | pytest | pass |
 | property-based checks | pass |
-| experiment re-verification | pass (28 claims) |
+| experiment re-verification | pass (30 claims) |
 | workflow validation | pass (7 workflows) |
 | Lean 4 proofs | passed |
 | artifact allowlist | pass |
@@ -51,6 +51,8 @@ statements or evidence fail even if the status is unchanged.
 | sm_parameters | C-SM-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 10 |
 | page_curve | C-PAGE-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 7 |
 | page_curve | C-PAGE-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_scaling | C-PAGE-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
+| page_curve_scaling | C-PAGE-4 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 
 ## Workflow validation errors
 
