@@ -17,7 +17,7 @@
     {
       "id": "H-009",
       "title": "The Einstein equations follow from horizon thermodynamics",
-      "statement": "Requiring δQ = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
+      "statement": "Requiring \u03b4Q = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-007. Needs an exact symbolic re-derivation and a critic audit of the non-equilibrium and equation-of-state assumptions."
     },
@@ -132,6 +132,27 @@
       "statement": "In the finite-dimensional random-unitary toy model, replacing each independent full Haar-random step unitary with probability 1-p_mix by a fixed-partition diagonal unitary keeps the evolution unitary and pure while reducing radiation entanglement and the toy Page deficit relative to p_mix=1.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-016. Toy-model statement only; p_mix is a declared toy mixing parameter, not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-026",
+      "title": "Greybody-inspired partial mixing reduces the toy central radiation entropy monotonically in p_mix while preserving purity",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8 (N=64,256, d=2) with 64 fixed seeds, replacing the full Haar-random step unitary by the fixed-partition diagonal unitary with probability 1-p_mix keeps the evolution unitary and pure and monotonically reduces the seed-averaged central radiation entropy as p_mix decreases over (1.0, 0.75, 0.5, 0.25, 0.0).",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-016. Toy-model statement only; p_mix is a declared toy mixing probability, not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-027",
+      "title": "Tripartite information vanishes in the pure toy state while radiation-black-hole mutual informations are nonzero",
+      "statement": "In the pure-state toy model at K=6..9 (N=64..512, d=2) with 64 fixed seeds, for even steps k with A the earliest k/2 radiation qubits, B the latest k/2 radiation qubits and C the remaining black hole, S_AB=S_C, S_AC=S_B, S_BC=S_A and I3(A:B:C)=0 hold, while seed-averaged I(A:B), I(A:C) and I(A:BC) are nonzero for k>=4.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-016. Toy-model statement only; I3=0 follows from global purity of the toy state; no physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-028",
+      "title": "Toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold with nonzero seed-averaged residuals",
+      "statement": "In the finite-dimensional unitary toy model at K=10,11 (N=1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and preserves the monotone decrease of the seed-averaged central entropy with p_mix; four-party Shannon-type entropy inequalities for a split of radiation and remaining black hole hold with fixed seeds and measured residuals.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-017. Toy-model statement only; p_mix is not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim."
     }
   ],
   "tasks": [
@@ -1021,14 +1042,16 @@
       "id": "T-016",
       "title": "Greybody-suppressed emission control and tripartite information in the toy Page model",
       "priority": 16,
-      "status": "proposed",
-      "experiment": null,
+      "status": "pending",
+      "experiment": "page_curve_greybody_tripartite",
       "hypothesis_ids": [
         "H-017",
         "H-018",
         "H-023",
         "H-024",
-        "H-025"
+        "H-025",
+        "H-026",
+        "H-027"
       ],
       "objective": "Extend the random-unitary Page-curve toy program with a greybody-inspired partial-mixing emission control (explicit toy suppression probability, not a physical greybody factor) and tripartite-information diagnostics for black hole and radiation subsystems at N=64..512, keeping every claim strictly within the toy model and zero-cost limits.",
       "equations": [
@@ -1078,6 +1101,71 @@
       "hypothesis_seed": [
         "A greybody-inspired partial-mixing toy emission control reduces radiation entanglement relative to full Haar mixing while keeping global purity, and tripartite information separates the toy radiation structure from product controls."
       ]
+    },
+    {
+      "id": "T-017",
+      "title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
+      "priority": 17,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-026",
+        "H-027",
+        "H-028"
+      ],
+      "objective": "Extend the T-016 toy greybody-inspired partial-mixing control to larger dimensions N=1024,2048 (K=10,11) with matrix-free methods, compare the p_mix dependence across N, and test four-party entropy inequalities for a split of the toy radiation plus remaining black hole, keeping every claim strictly within the toy model and zero-cost limits.",
+      "equations": [
+        "N = d^K with d=2 and K=10,11 (N=1024,2048); matrix-free state psi_k of shape (dim B_k, dim R_k)",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "Central seed-averaged entropy S_c(p_mix) and observed Schmidt-bound deficit versus p_mix at K=10,11, compared with K=6,8",
+        "Four-party toy entropy combinations for a split of radiation and remaining black hole: strong subadditivity I(A:BC) <= I(A:B)+I(A:C), weak monotonicity, and Shannon-type inequality residuals with fixed seeds"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128",
+        "Direct dense cross-check of four-party reduced matrices at small N and exact purity-based identities at larger N",
+        "Critic audit of scope, toy-model assumptions and numerical convergence; no physical claim"
+      ],
+      "abort_criteria": [
+        "The p_mix trend or four-party inequality residuals are not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free greybody-inspired trajectories at K=10,11 (N=1024,2048) with full-basis Lanczos entropies",
+        "Cross-check the step kernels and entropies against dense calculations at N=16..128",
+        "Test four-party Shannon-type entropy inequalities and residuals for a split of radiation and the remaining black hole",
+        "Report finite-N and finite-size results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the monotone toy p_mix dependence persists at N=1024,2048 within the tested model",
+        "NUMERICALLY_SUPPORTED or REFUTED: four-party toy entropy inequality checks with measured seed-averaged residuals",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "The T-016 toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold in the pure finite-dimensional toy state with a nonzero seed-averaged signal."
+      ],
+      "prompt_generated": false
     }
   ]
 }

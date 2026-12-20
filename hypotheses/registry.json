@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T23:06:23+00:00",
+  "updated_at": "2026-12-20T23:25:32+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -299,6 +299,41 @@
       "cycle": 0,
       "notes": "Proposed for T-016. Toy-model statement only; p_mix is a declared toy mixing parameter, not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim.",
       "updated_at": "2026-12-20T23:06:23+00:00"
+    },
+    {
+      "id": "H-026",
+      "title": "Greybody-inspired partial mixing reduces the toy central radiation entropy monotonically in p_mix while preserving purity",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8 (N=64,256, d=2) with 64 fixed seeds, each step applies either a full Haar-random unitary on B_{{k-1}} with probability p_mix or the fixed-partition diagonal unitary D_k (x) I_{E_k} otherwise. Over p_mix in [1.0, 0.75, 0.5, 0.25, 0.0], the seed-averaged central radiation entropy decreases strictly as p_mix decreases (K=6 (N=64): 1.5803 -> 1.4515 -> 1.1580 -> 0.7384 -> 0.0000; K=8 (N=256): 2.2734 -> 2.1202 -> 1.8988 -> 1.2296 -> 0.0000) while every trajectory remains exactly unitary and pure (final entropy zero to numerical precision); p_mix=0 reproduces the zero-entropy fixed-partition control.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-9",
+      "task_id": "T-016",
+      "cycle": 20,
+      "notes": "Proposed and numerically supported by T-016 (C-PAGE-9) for the toy model only at K=6,8 (N=64,256), 64 fixed seeds and the declared p_mix grid. p_mix is a toy mixing probability, not a physical greybody factor. No physical Hawking, black-hole-geometry, quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "058a5c7abcfe7c8c4b6e43dae5be61ff1c06a2884f31bea8639a898a1e84af6d",
+      "updated_at": "2026-12-20T23:25:32+00:00"
+    },
+    {
+      "id": "H-027",
+      "title": "Tripartite information vanishes in the pure toy state while radiation-black-hole mutual informations are nonzero",
+      "statement": "In the pure-state random-unitary toy model at K=6..9 (N=64..512, d=2) and 64 fixed seeds, for even steps k=2,4,... with A the earliest k/2 radiation qubits, B the latest k/2 radiation qubits and C the remaining black hole, the identities S_AB=S_C, S_AC=S_B, S_BC=S_A and S_ABC=0 hold and I3(A:B:C)=0 to numerical precision, while the seed-averaged I(A:B), I(A:C) and I(A:BC) are nonzero at k>=4 (I(A:C)=0 at k=K because dim C=1).",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-10",
+      "task_id": "T-016",
+      "cycle": 20,
+      "notes": "Proposed and numerically supported by T-016 (C-PAGE-10) for the pure toy model only at N=64..512 and 64 fixed seeds. I3=0 follows mathematically from global purity of the toy state A (x) B (x) C; it is not a dynamical or physical result. No quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "3f0fb13e12973a3bd73965cac306ea509f2aa571dba3e8a1e6f1c78721224420",
+      "updated_at": "2026-12-20T23:25:32+00:00"
+    },
+    {
+      "id": "H-028",
+      "title": "Toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold with nonzero seed-averaged residuals",
+      "statement": "In the finite-dimensional unitary toy model at K=10,11 (N=1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and preserves the monotone decrease of the seed-averaged central entropy with p_mix; four-party Shannon-type entropy inequalities for a split of radiation and remaining black hole hold with fixed seeds and measured residuals.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 0,
+      "notes": "Proposed for T-017. Toy-model statement only; p_mix is not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim.",
+      "updated_at": "2026-12-20T23:25:32+00:00"
     }
   ]
 }

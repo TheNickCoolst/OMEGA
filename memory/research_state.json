@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "project": "PROJECT OMEGA",
-  "cycle": 19,
+  "cycle": 20,
   "status": "active",
-  "current_focus": "Implement T-016: Greybody-suppressed emission control and tripartite information in the toy Page model",
-  "next_task_id": "T-016",
+  "current_focus": "Implement T-017: Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
+  "next_task_id": "T-017",
   "open_questions": [
     "Unification of quantum mechanics and gravity",
     "Origin of spacetime, constants and interactions",
@@ -20,21 +20,21 @@
     "Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions."
   ],
   "last_cycle": {
-    "cycle": 19,
-    "task_id": "T-015",
-    "title": "Asymptotic Page-deficit scaling and alternative emission controls",
+    "cycle": 20,
+    "task_id": "T-016",
+    "title": "Greybody-suppressed emission control and tripartite information in the toy Page model",
     "status": "completed",
-    "completed_at": "2026-12-20T23:06:23+00:00",
-    "report": "reports/cycle-0019.md",
+    "completed_at": "2026-12-20T23:25:32+00:00",
+    "report": "reports/cycle-0020.md",
     "claims": {
-      "C-PAGE-7": "NUMERICALLY_SUPPORTED",
-      "C-PAGE-8": "NUMERICALLY_SUPPORTED"
+      "C-PAGE-9": "NUMERICALLY_SUPPORTED",
+      "C-PAGE-10": "NUMERICALLY_SUPPORTED"
     },
-    "runtime_seconds": 7.948,
-    "next_task_id": "T-016"
+    "runtime_seconds": 20.309,
+    "next_task_id": "T-017"
   },
-  "last_successful_verification": "2026-12-20T23:06:23+00:00",
-  "next_prompt_path": "prompts/generated/T-016-greybody-suppressed-emission-control-and-tripart.md",
-  "updated_at": "2026-12-20T23:06:23+00:00",
+  "last_successful_verification": "2026-12-20T23:25:32+00:00",
+  "next_prompt_path": "prompts/generated/T-017-larger-n-greybody-inspired-emission-and-four-par.md",
+  "updated_at": "2026-12-20T23:25:32+00:00",
   "last_discovery_backend": "deterministic"
 }

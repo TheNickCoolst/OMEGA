@@ -51,11 +51,11 @@ def test_agent_prompt_contains_all_mandatory_sections(fresh_repo):
 
 def test_implementation_prompt_for_proposed_task(fresh_repo):
     store = MemoryStore(fresh_repo).load()
-    task = next(t for t in store.task_queue["tasks"] if t["id"] == "T-016")
-    prompt = build_prompt(task, store, cycle=16, kind="implementation")
+    task = next(t for t in store.task_queue["tasks"] if t["id"] == "T-017")
+    prompt = build_prompt(task, store, cycle=17, kind="implementation")
     assert "PROPOSED and has no executable experiment yet" in prompt
     assert "experiments/registry.py" in prompt
-    assert "T-016" in prompt
+    assert "T-017" in prompt
 
 
 def test_write_prompt_creates_file(fresh_repo):
@@ -79,7 +79,8 @@ def test_director_selection_rules(fresh_repo):
     assert director.select_task(task_id="T-013")["id"] == "T-013"
     assert director.select_task(task_id="T-014")["id"] == "T-014"
     assert director.select_task(task_id="T-015")["id"] == "T-015"
-    assert director.select_task(task_id="T-016") is None  # proposed tasks have no experiment yet
+    assert director.select_task(task_id="T-016")["id"] == "T-016"
+    assert director.select_task(task_id="T-017") is None  # proposed tasks have no experiment yet
     import pytest
 
     with pytest.raises(ValueError):

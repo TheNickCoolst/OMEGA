@@ -1,11 +1,17 @@
-"""Tests for T-012..T-015: random-unitary toy Page curve, scaling, controls, subsystems and large-N Lanczos."""
+"""Tests for T-012..T-016: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control and tripartite information."""
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
 from agents.critic import CriticAgent
-from experiments.exp_page_curve import run, run_asymptotic, run_scaling, run_subsystems
+from experiments.exp_page_curve import (
+    run,
+    run_asymptotic,
+    run_greybody_tripartite,
+    run_scaling,
+    run_subsystems,
+)
 from experiments.registry import EXPERIMENTS
 from mathematics.status import Check
 from simulations import page_curve as pc
@@ -454,3 +460,136 @@ def test_t015_experiment_registered_and_claims_evaluated():
     assert "lanczos" in markdown
     assert "fixed-partition" in markdown
     assert "page" in markdown
+
+
+def test_t016_greybody_simulation_and_small_ensemble():
+    seed = pc.SEEDS[0]
+    mixed = pc.simulate_seed_greybody(seed, 6, 2, p_mix=0.5)
+    assert mixed["total_dim"] == 64
+    assert len(mixed["radiation_entropies"]) == 7
+    assert len(mixed["branches"]) == 6
+    assert mixed["mixing_steps"] + mixed["suppressed_steps"] == 6
+    assert mixed["max_unitarity_error"] < 1e-12
+    assert mixed["max_norm_error"] < 1e-12
+    assert mixed["max_entropy_complement_error"] < 1e-10
+    assert mixed["max_purity_identity_error"] < 1e-10
+    assert mixed["max_trace_error"] < 1e-10
+    assert abs(mixed["radiation_purities"][-1] - 1.0) < 1e-10
+
+    full = pc.simulate_seed_greybody(seed, 6, 2, p_mix=1.0)
+    assert full["mixing_steps"] == 6 and full["suppressed_steps"] == 0
+    zero = pc.simulate_seed_greybody(seed, 6, 2, p_mix=0.0)
+    assert zero["mixing_steps"] == 0 and zero["suppressed_steps"] == 6
+    assert max(abs(x) for x in zero["radiation_entropies"]) < 1e-12
+    assert max(abs(p - 1.0) for p in zero["radiation_purities"]) < 1e-12
+
+    repeat = pc.simulate_seed_greybody(seed, 6, 2, p_mix=0.5)
+    assert mixed["radiation_entropies"] == repeat["radiation_entropies"]
+    assert mixed["branches"] == repeat["branches"]
+
+    dense = pc.simulate_seed_greybody_dense(seed, 6, 2, p_mix=0.5)
+    assert max(abs(a - b) for a, b in zip(dense["radiation_entropies"], mixed["radiation_entropies"])) < 1e-10
+    assert max(abs(a - b) for a, b in zip(dense["black_hole_entropies"], mixed["black_hole_entropies"])) < 1e-10
+
+    x = pc.run_greybody_crosscheck(seeds=pc.SEEDS[:3], k_values=(4, 5), p_values=(1.0, 0.5, 0.25))
+    assert x["max_abs_entropy_diff"] < 1e-10
+    assert len(x["rows"]) == 6
+
+    g = pc.run_greybody_analysis(seeds=pc.SEEDS[:6], k_values=(6,), p_grid=(1.0, 0.5, 0.0))
+    assert [row["p_mix"] for row in g["rows"]] == [1.0, 0.5, 0.0]
+    central = [row["central_mean_entropy"] for row in g["rows"]]
+    assert central[0] > central[1] > central[2] >= 0.0
+    assert central[2] < 1e-12
+    assert g["max_final_entropy"] < 1e-10
+    assert g["max_final_purity_error"] < 1e-10
+    assert g["max_unitarity_error"] < 1e-12
+    assert g["max_norm_error"] < 1e-12
+    assert g["max_entropy_complement_error"] < 1e-10
+    for row in g["rows"]:
+        assert row["n_seeds"] == 6
+        if row["p_mix"] > 0:
+            assert row["central_sem"] > 0.0
+
+
+def test_t016_tripartite_small_ensemble():
+    seed = pc.SEEDS[0]
+    r = pc.simulate_tripartite_seed(seed, 6, 2)
+    assert r["steps"] == [2, 4, 6]
+    assert len(r["rows"]) == 3
+    for row in r["rows"]:
+        assert row["split_a"] == row["k"] // 2
+        assert row["split_b"] == row["k"] - row["split_a"]
+        assert row["dim_a"] == 2 ** row["split_a"]
+        assert row["dim_b"] == 2 ** row["split_b"]
+        assert row["dim_c"] == 2 ** (6 - row["k"])
+        assert row["complement_identity_error"] < 1e-10
+        assert row["matrix_error"] < 1e-10
+        assert row["lanczos_dense_error"] < 1e-10
+        assert abs(row["i3"]) < 1e-10
+        assert row["norm_error"] < 1e-10
+        assert row["subadditivity_violation"] < 1e-10
+        assert row["araki_lieb_violation"] < 1e-10
+    last = r["rows"][-1]
+    assert last["k"] == 6
+    assert last["dim_c"] == 1
+    assert abs(last["i_ac"]) < 1e-10
+
+    tr = pc.run_tripartite_analysis(seeds=pc.SEEDS[:6], k_values=(6,))
+    assert len(tr["rows"]) == 3
+    assert tr["max_abs_i3"] < 1e-10
+    assert tr["complement_identity_error"] < 1e-10
+    assert tr["matrix_error"] < 1e-10
+    assert tr["norm_error"] < 1e-10
+    assert tr["subadditivity_violation"] < 1e-10
+    assert tr["araki_lieb_violation"] < 1e-10
+    assert tr["lanczos_dense_error"] < 1e-10
+    by_k = {row["k"]: row for row in tr["rows"]}
+    assert by_k[4]["i_ab"]["mean"] > 0.0
+    assert by_k[4]["i_ac"]["mean"] > 0.0
+    assert by_k[6]["i_ab"]["mean"] > 0.0
+    assert abs(by_k[6]["i_ac"]["mean"]) < 1e-10
+    assert abs(by_k[4]["i_ab"]["mean"] + by_k[4]["i_ac"]["mean"] - by_k[4]["i_a_bc"]["mean"]) < 1e-10
+
+
+def test_t016_experiment_registered_and_claims_evaluated():
+    assert EXPERIMENTS.get("page_curve_greybody_tripartite") is run_greybody_tripartite
+    out = run_greybody_tripartite({"id": "T-016"}, {"cycle": 20})
+    assert {item["claim"].id for item in out["claims"]} == {"C-PAGE-9", "C-PAGE-10"}
+    engine = VerificationEngine(20)
+    critic = CriticAgent(None, {})
+    evaluated = []
+    for item in out["claims"]:
+        claim = engine.evaluate(item["claim"], item["checks"])
+        issues = critic._audit(claim)
+        audit = Check(
+            name="critic_agent_audit",
+            kind="critic",
+            passed=not issues,
+            essential=True,
+            detail=(
+                "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                if not issues
+                else "Critic audit found issues: " + "; ".join(issues)
+            ),
+            data={"issues": issues, "status_before": claim.status},
+        )
+        claim = engine.evaluate(claim, [Check.from_dict(e) for e in claim.evidence] + [audit])
+        evaluated.append(claim)
+    by_id = {c.id: c for c in evaluated}
+    assert by_id["C-PAGE-9"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-9"].notes
+    assert by_id["C-PAGE-10"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-10"].notes
+    assert all(e["passed"] for c in evaluated for e in c.evidence), [
+        (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
+    ]
+
+    hyps = {h["id"]: h for h in out["hypotheses"]}
+    assert set(hyps) == {"H-026", "H-027"}
+    assert hyps["H-026"]["claim_id"] == "C-PAGE-9"
+    assert hyps["H-027"]["claim_id"] == "C-PAGE-10"
+    markdown = out["theory"]["markdown"].lower()
+    assert "toy model only" in markdown
+    assert "does not resolve" in markdown
+    assert "hypothesis" in markdown
+    assert "p_mix" in markdown
+    assert "greybody" in markdown
+    assert "tripartite" in markdown

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T23:06:23+00:00",
+  "updated_at": "2026-12-20T23:25:32+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -1055,14 +1055,16 @@
       "id": "T-016",
       "title": "Greybody-suppressed emission control and tripartite information in the toy Page model",
       "priority": 16,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "page_curve_greybody_tripartite",
       "hypothesis_ids": [
         "H-017",
         "H-018",
         "H-023",
         "H-024",
-        "H-025"
+        "H-025",
+        "H-026",
+        "H-027"
       ],
       "objective": "Extend the random-unitary Page-curve toy program with a greybody-inspired partial-mixing emission control (explicit toy suppression probability, not a physical greybody factor) and tripartite-information diagnostics for black hole and radiation subsystems at N=64..512, keeping every claim strictly within the toy model and zero-cost limits.",
       "equations": [
@@ -1114,6 +1116,81 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-016-greybody-suppressed-emission-control-and-tripart.md",
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-20T23:25:12+00:00",
+      "completed_at": "2026-12-20T23:25:32+00:00",
+      "completed_cycle": 20,
+      "claim_ids": [
+        "C-PAGE-9",
+        "C-PAGE-10"
+      ],
+      "summary": "C-PAGE-9=NUMERICALLY_SUPPORTED, C-PAGE-10=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-017",
+      "title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
+      "priority": 17,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-026",
+        "H-027",
+        "H-028"
+      ],
+      "objective": "Extend the T-016 toy greybody-inspired partial-mixing control to larger dimensions N=1024,2048 (K=10,11) with matrix-free methods, compare the p_mix dependence across N, and test four-party entropy inequalities for a split of the toy radiation plus remaining black hole, keeping every claim strictly within the toy model and zero-cost limits.",
+      "equations": [
+        "N = d^K with d=2 and K=10,11 (N=1024,2048); matrix-free state psi_k of shape (dim B_k, dim R_k)",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "Central seed-averaged entropy S_c(p_mix) and observed Schmidt-bound deficit versus p_mix at K=10,11, compared with K=6,8",
+        "Four-party toy entropy combinations for a split of radiation and remaining black hole: strong subadditivity I(A:BC) <= I(A:B)+I(A:C), weak monotonicity, and Shannon-type inequality residuals with fixed seeds"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128",
+        "Direct dense cross-check of four-party reduced matrices at small N and exact purity-based identities at larger N",
+        "Critic audit of scope, toy-model assumptions and numerical convergence; no physical claim"
+      ],
+      "abort_criteria": [
+        "The p_mix trend or four-party inequality residuals are not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free greybody-inspired trajectories at K=10,11 (N=1024,2048) with full-basis Lanczos entropies",
+        "Cross-check the step kernels and entropies against dense calculations at N=16..128",
+        "Test four-party Shannon-type entropy inequalities and residuals for a split of radiation and the remaining black hole",
+        "Report finite-N and finite-size results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the monotone toy p_mix dependence persists at N=1024,2048 within the tested model",
+        "NUMERICALLY_SUPPORTED or REFUTED: four-party toy entropy inequality checks with measured seed-averaged residuals",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "The T-016 toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold in the pure finite-dimensional toy state with a nonzero seed-averaged signal."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-017-larger-n-greybody-inspired-emission-and-four-par.md",
       "prompt_kind": "implementation"
     }
   ]

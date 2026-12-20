@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 19,
+  "cycle": 20,
   "status": "completed",
-  "task_id": "T-015",
-  "next_task_id": "T-016",
-  "next_task_title": "Greybody-suppressed emission control and tripartite information in the toy Page model",
-  "next_prompt_path": "prompts/generated/T-016-greybody-suppressed-emission-control-and-tripart.md",
+  "task_id": "T-016",
+  "next_task_id": "T-017",
+  "next_task_title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
+  "next_prompt_path": "prompts/generated/T-017-larger-n-greybody-inspired-emission-and-four-par.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0019.md",
-  "state_hash": "35c2879645b3176f7ec48ba564b0d221ee21e02a08e06bfe0ff3bda76f1d2f5a",
+  "last_report": "reports/cycle-0020.md",
+  "state_hash": "fb1cd000a741ff138e9728bf82245759b4fd031b4dbe462bb59b5e22d91cd690",
   "pending_changes": [],
-  "updated_at": "2026-12-20T23:06:23+00:00",
-  "budget_remaining_today": 7,
+  "updated_at": "2026-12-20T23:25:32+00:00",
+  "budget_remaining_today": 6,
   "claims": {
-    "C-PAGE-7": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-8": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-9": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-10": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-015-asymptotic-page-deficit-scaling-and-alternative.md",
-  "runtime_seconds": 7.948,
+  "theory_note": "theories/T-016-greybody-inspired-partial-mixing-emission-contro.md",
+  "runtime_seconds": 20.309,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

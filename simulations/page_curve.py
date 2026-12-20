@@ -2829,3 +2829,1047 @@ def run_asymptotic_checks(
         "control_rerun": fr,
         "reset_control": ctrl,
     }
+
+
+# ---------------------------------------------------------------------------
+# T-016: greybody-inspired partial-mixing control and tripartite information
+# ---------------------------------------------------------------------------
+
+GREYBODY_SEEDS = ASYMPTOTIC_SEEDS
+GREYBODY_P_GRID = (1.0, 0.75, 0.5, 0.25, 0.0)
+GREYBODY_K_VALUES = (6, 8)
+GREYBODY_CROSSCHECK_K = (4, 5, 6, 7)
+GREYBODY_CROSSCHECK_P = (1.0, 0.5, 0.25)
+GREYBODY_CROSSCHECK_SEEDS = SCALING_SEEDS[:16]
+GREYBODY_MAX_RELATIVE_SEM = 0.15
+GREYBODY_MIN_GAP_SIGMA = 2.5
+TRIPARTITE_SEEDS = ASYMPTOTIC_SEEDS
+TRIPARTITE_K_VALUES = (6, 7, 8, 9)
+TRIPARTITE_MAX_IDENTITY_ERROR = 1e-10
+TRIPARTITE_MAX_DENSE_DIFF = 1e-10
+TRIPARTITE_MIN_SIGNAL = 0.1
+TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM = 0.10
+
+
+def simulate_seed_greybody(
+    seed: int,
+    n_qubits: int = N_QUBITS,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+) -> dict:
+    """Greybody-inspired partial-mixing toy emission trajectory for one seed.
+
+    At each step k a uniform draw from the seeded RNG chooses the step kernel:
+    with probability p_mix the full Haar-random unitary U_k on B_{k-1} is
+    applied (as in the random-unitary model); otherwise the fixed-partition
+    diagonal unitary D_k (x) I_{E_k} is applied (no B_k/E_k mixing). Both
+    branches are exactly unitary, so the global state stays pure for every
+    trajectory. p_mix is a declared toy mixing parameter, not a physical
+    greybody factor. Entropies and purities use matrix-free state updates and
+    full-basis Lanczos reduced-state spectra for both rho_B and rho_R.
+    """
+    p_mix = float(p_mix)
+    if not (0.0 <= p_mix <= 1.0):
+        raise ValueError("p_mix must satisfy 0 <= p_mix <= 1")
+    if n_qubits < 1 or d < 2:
+        raise ValueError("need n_qubits >= 1 and d >= 2")
+    total_dim = d ** n_qubits
+    rng = np.random.default_rng(seed)
+    psi = np.zeros((total_dim, 1), dtype=complex)
+    psi[0, 0] = 1.0
+    radiation_entropies = [0.0]
+    black_hole_entropies = [0.0]
+    radiation_purities = [1.0]
+    mixing_steps = 0
+    suppressed_steps = 0
+    branches: list[str] = []
+    max_unitarity_error = 0.0
+    max_norm_error = 0.0
+    max_entropy_complement_error = 0.0
+    max_trace_error = 0.0
+    max_purity_identity_error = 0.0
+    for k in range(1, n_qubits + 1):
+        n_prev, r_prev = psi.shape
+        n_new = n_prev // d
+        r_new = d * r_prev
+        if n_new * d != n_prev:
+            raise ValueError("current black-hole dimension is not divisible by d")
+        draw = float(rng.random())
+        if draw < p_mix:
+            u = haar_random_unitary(n_prev, rng)
+            max_unitarity_error = max(
+                max_unitarity_error,
+                float(np.max(np.abs(u.conj().T @ u - np.eye(n_prev, dtype=complex)))),
+            )
+            psi = (u @ psi).reshape(n_new, d, r_prev).reshape(n_new, r_new)
+            mixing_steps += 1
+            branches.append("mix")
+        else:
+            phases = np.exp(2j * np.pi * rng.random(n_new))
+            max_unitarity_error = max(
+                max_unitarity_error,
+                float(np.max(np.abs(np.abs(phases) ** 2 - 1.0))),
+            )
+            psi = (phases[:, None, None] * psi.reshape(n_new, d, r_prev)).reshape(n_new, r_new)
+            suppressed_steps += 1
+            branches.append("suppress")
+        max_norm_error = max(max_norm_error, abs(float(np.linalg.norm(psi)) - 1.0))
+        s_b, p_b, info_b = _lanczos_observables_from_state(psi, side="B", seed=seed * 10 + k)
+        s_r, p_r, info_r = _lanczos_observables_from_state(
+            psi, side="R", seed=seed * 10 + k + 100000
+        )
+        max_trace_error = max(
+            max_trace_error,
+            abs(info_b["trace_ritz"] - 1.0),
+            abs(info_r["trace_ritz"] - 1.0),
+        )
+        max_entropy_complement_error = max(max_entropy_complement_error, abs(s_b - s_r))
+        max_purity_identity_error = max(max_purity_identity_error, abs(p_b - p_r))
+        radiation_entropies.append(s_r)
+        black_hole_entropies.append(s_b)
+        radiation_purities.append(p_r)
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "total_dim": int(total_dim),
+        "p_mix": p_mix,
+        "radiation_entropies": radiation_entropies,
+        "black_hole_entropies": black_hole_entropies,
+        "radiation_purities": radiation_purities,
+        "mixing_steps": int(mixing_steps),
+        "suppressed_steps": int(suppressed_steps),
+        "branches": branches,
+        "max_unitarity_error": max_unitarity_error,
+        "max_norm_error": max_norm_error,
+        "max_entropy_complement_error": max_entropy_complement_error,
+        "max_trace_error": max_trace_error,
+        "max_purity_identity_error": max_purity_identity_error,
+    }
+
+
+def simulate_seed_greybody_dense(
+    seed: int,
+    n_qubits: int = N_QUBITS,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+) -> dict:
+    """Dense-operator counterpart of simulate_seed_greybody for cross-checks.
+
+    Consumes the same seeded RNG stream, but builds each explicit step
+    operator on B_{k-1} (Haar block or diagonal block), lifts it to
+    B_{k-1} (x) R_{k-1} by a Kronecker product, and computes reduced-state
+    entropies by dense diagonalization.
+    """
+    p_mix = float(p_mix)
+    if not (0.0 <= p_mix <= 1.0):
+        raise ValueError("p_mix must satisfy 0 <= p_mix <= 1")
+    if n_qubits < 1 or d < 2:
+        raise ValueError("need n_qubits >= 1 and d >= 2")
+    total_dim = d ** n_qubits
+    rng = np.random.default_rng(seed)
+    psi = np.zeros((total_dim, 1), dtype=complex)
+    psi[0, 0] = 1.0
+    radiation_entropies = [0.0]
+    black_hole_entropies = [0.0]
+    max_unitarity_error = 0.0
+    max_norm_error = 0.0
+    for k in range(1, n_qubits + 1):
+        n_prev, r_prev = psi.shape
+        n_new = n_prev // d
+        r_new = d * r_prev
+        draw = float(rng.random())
+        if draw < p_mix:
+            block = haar_random_unitary(n_prev, rng)
+        else:
+            phases = np.exp(2j * np.pi * rng.random(n_new))
+            block = np.diag(np.repeat(phases, d))
+        max_unitarity_error = max(
+            max_unitarity_error,
+            float(np.max(np.abs(block.conj().T @ block - np.eye(n_prev, dtype=complex)))),
+        )
+        global_op = np.kron(block, np.eye(r_prev, dtype=complex))
+        v_new = global_op @ psi.reshape(-1)
+        max_norm_error = max(max_norm_error, abs(float(np.linalg.norm(v_new)) - 1.0))
+        psi = v_new.reshape(n_new, d, r_prev).reshape(n_new, r_new)
+        rho_b, rho_r = reduced_density_matrices(psi)
+        radiation_entropies.append(entropy_from_density(rho_r))
+        black_hole_entropies.append(entropy_from_density(rho_b))
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "total_dim": int(total_dim),
+        "p_mix": p_mix,
+        "radiation_entropies": radiation_entropies,
+        "black_hole_entropies": black_hole_entropies,
+        "max_unitarity_error": max_unitarity_error,
+        "max_norm_error": max_norm_error,
+    }
+
+
+def run_greybody_crosscheck(
+    seeds: tuple[int, ...] | list[int] = GREYBODY_CROSSCHECK_SEEDS,
+    k_values: tuple[int, ...] | list[int] = GREYBODY_CROSSCHECK_K,
+    d: int = D_EMIT,
+    p_values: tuple[float, ...] | list[float] = GREYBODY_CROSSCHECK_P,
+) -> dict:
+    """Compare matrix-free Lanczos greybody entropies with dense operators."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    rows = []
+    for k_qubits in [int(k) for k in k_values]:
+        for p_mix in [float(p) for p in p_values]:
+            max_diff = 0.0
+            for seed in seed_list:
+                dense = simulate_seed_greybody_dense(seed, n_qubits=k_qubits, d=d, p_mix=p_mix)
+                mf = simulate_seed_greybody(seed, n_qubits=k_qubits, d=d, p_mix=p_mix)
+                visible_dense = dense["radiation_entropies"][1:]
+                visible_mf = mf["radiation_entropies"][1:]
+                for s_dense, s_mf in zip(visible_dense, visible_mf):
+                    max_diff = max(max_diff, abs(s_dense - s_mf))
+                for s_dense, s_mf in zip(dense["black_hole_entropies"], mf["black_hole_entropies"]):
+                    max_diff = max(max_diff, abs(s_dense - s_mf))
+            rows.append({
+                "K": int(k_qubits),
+                "N": int(d ** k_qubits),
+                "p_mix": p_mix,
+                "n_seeds": len(seed_list),
+                "max_abs_entropy_diff": float(max_diff),
+            })
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "p_values": [float(p) for p in p_values],
+        "rows": rows,
+        "max_abs_entropy_diff": max(r["max_abs_entropy_diff"] for r in rows),
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_greybody_analysis(
+    seeds: tuple[int, ...] | list[int] = GREYBODY_SEEDS,
+    k_values: tuple[int, ...] | list[int] = GREYBODY_K_VALUES,
+    d: int = D_EMIT,
+    p_grid: tuple[float, ...] | list[float] = GREYBODY_P_GRID,
+) -> dict:
+    """Aggregate greybody-inspired partial-mixing trajectories over seeds."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    rows = []
+    global_max = {
+        "max_unitarity_error": 0.0,
+        "max_norm_error": 0.0,
+        "max_entropy_complement_error": 0.0,
+        "max_trace_error": 0.0,
+        "max_purity_identity_error": 0.0,
+    }
+    for k_qubits in [int(k) for k in k_values]:
+        for p_mix in [float(p) for p in p_grid]:
+            runs = [
+                simulate_seed_greybody(seed, n_qubits=k_qubits, d=d, p_mix=p_mix)
+                for seed in seed_list
+            ]
+            curves = np.array([r["radiation_entropies"] for r in runs], dtype=float)
+            purities = np.array([r["radiation_purities"] for r in runs], dtype=float)
+            mean = np.mean(curves, axis=0)
+            sem = np.std(curves, axis=0, ddof=1) / np.sqrt(len(seed_list))
+            purity_mean = np.mean(purities, axis=0)
+            purity_sem = np.std(purities, axis=0, ddof=1) / np.sqrt(len(seed_list))
+            page_k = k_qubits // 2
+            if k_qubits % 2 == 0:
+                central_indices = [page_k]
+                central_curves = curves[:, page_k]
+                m = n = d ** page_k
+            else:
+                central_indices = [page_k, page_k + 1]
+                central_curves = curves[:, central_indices].mean(axis=1)
+                m = d ** page_k
+                n = d ** (page_k + 1)
+            central_mean = float(np.mean(central_curves))
+            central_sem = float(np.std(central_curves, ddof=1) / np.sqrt(len(seed_list)))
+            bound = float(np.log(m))
+            observed_deficit = bound - central_mean
+            page_entropy = page_average_entropy(m, n)
+            page_deficit = bound - page_entropy
+            residual = observed_deficit - page_deficit
+            peaking = [
+                bool(0 < p < k_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
+                for p, c in zip([int(np.argmax(c)) for c in curves], curves)
+            ]
+            final_purities = purities[:, -1]
+            mixed = np.array([r["mixing_steps"] for r in runs], dtype=float)
+            row = {
+                "K": int(k_qubits),
+                "N": int(d ** k_qubits),
+                "d": int(d),
+                "p_mix": p_mix,
+                "n_seeds": len(seed_list),
+                "mean_curve": [float(x) for x in mean],
+                "sem_curve": [float(x) for x in sem],
+                "purity_mean_curve": [float(x) for x in purity_mean],
+                "purity_sem_curve": [float(x) for x in purity_sem],
+                "central_indices": central_indices,
+                "central_mean_entropy": central_mean,
+                "central_sem": central_sem,
+                "central_relative_sem": central_sem / central_mean if central_mean > 1e-12 else None,
+                "schmidt_bound": bound,
+                "observed_deficit": observed_deficit,
+                "page_average_entropy": page_entropy,
+                "page_deficit": page_deficit,
+                "deficit_residual": residual,
+                "deficit_z": residual / central_sem if central_sem > 0 else None,
+                "final_mean_entropy": float(mean[-1]),
+                "max_final_entropy": float(np.max(np.abs(curves[:, -1]))),
+                "final_mean_purity": float(np.mean(final_purities)),
+                "min_final_purity": float(np.min(final_purities)),
+                "max_final_purity_error": float(np.max(np.abs(final_purities - 1.0))),
+                "mean_mixing_steps": float(np.mean(mixed)),
+                "sem_mixing_steps": float(np.std(mixed, ddof=1) / np.sqrt(len(seed_list))),
+                "mixing_fraction_mean": float(np.mean(mixed) / k_qubits),
+                "turnover_seed_count": int(sum(peaking)),
+                "all_turn_over": bool(all(peaking)),
+                "max_unitarity_error": max(r["max_unitarity_error"] for r in runs),
+                "max_norm_error": max(r["max_norm_error"] for r in runs),
+                "max_entropy_complement_error": max(r["max_entropy_complement_error"] for r in runs),
+                "max_trace_error": max(r["max_trace_error"] for r in runs),
+                "max_purity_identity_error": max(r["max_purity_identity_error"] for r in runs),
+            }
+            rows.append(row)
+            for key in global_max:
+                global_max[key] = max(global_max[key], row[key])
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "p_grid": [float(p) for p in p_grid],
+        "d": int(d),
+        "rows": rows,
+        "max_final_entropy": max(r["max_final_entropy"] for r in rows),
+        "max_final_purity_error": max(r["max_final_purity_error"] for r in rows),
+        "max_schmidt_bound_violation": max(
+            max(
+                max(0.0, s - min(k, row["K"] - k) * float(np.log(d)))
+                for k, s in enumerate(row["mean_curve"])
+            )
+            for row in rows
+        ),
+        **global_max,
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def _dense_hermitian_entropy_purity(rho: np.ndarray, *, seed: int) -> tuple[float, float, dict]:
+    """Entropy, purity and diagnostics of a small reduced density matrix."""
+    herm = 0.5 * (rho + rho.conj().T)
+    trace = float(np.real(np.trace(herm)))
+    herm_error = float(np.max(np.abs(rho - rho.conj().T))) if rho.size else 0.0
+    ritz, info = _lanczos_ritz_spectrum(lambda v: herm @ v, herm.shape[0], seed=seed)
+    ev = np.clip(ritz, 0.0, None)
+    total = float(np.sum(ev))
+    if total <= 0.0:
+        entropy, purity = 0.0, 1.0
+    else:
+        probs = ev / total
+        kept = probs[probs > EIG_CUTOFF]
+        entropy = max(0.0, float(-np.sum(kept * np.log(kept))))
+        purity = float(np.sum(probs ** 2))
+    dense_entropy = entropy_from_density(rho)
+    return entropy, purity, {
+        "trace": trace,
+        "herm_error": herm_error,
+        "lanczos_dense_diff": float(abs(entropy - dense_entropy)),
+    }
+
+
+def simulate_tripartite_seed(
+    seed: int,
+    n_qubits: int = N_QUBITS,
+    d: int = D_EMIT,
+    steps=None,
+) -> dict:
+    """Tripartite-information diagnostics for one fixed seed.
+
+    At even step k the radiation R_k = E_1...E_k is split into the earliest
+    half A = E_1..E_{k/2} and the latest half B = E_{k/2+1}..E_k, and
+    C = B_k is the remaining black hole. Reduced states are built with the
+    same radiation-axis reduction as T-014; entropies use full-basis Lanczos
+    on each reduced density matrix and are cross-checked against dense
+    diagonalization. With A, B, C covering the pure global state:
+      S_AB = S_C, S_AC = S_B, S_BC = S_A, S_ABC = 0,
+      I(A:B) = S_A + S_B - S_AB, I(A:C) = S_A + S_C - S_AC,
+      I(A:BC) = S_A + S_BC - S_ABC,
+      I_3(A:B:C) = I(A:B) + I(A:C) - I(A:BC) = 0 exactly for a pure state.
+    """
+    if steps is None:
+        steps = [k for k in range(2, n_qubits + 1, 2)]
+    steps = _validate_steps(steps, n_qubits)
+    states = _unitary_trajectory(seed, n_qubits, d)
+    rows = []
+    for idx, k in enumerate(steps):
+        psi = states[k]
+        a = k // 2
+        sub_a = list(range(1, a + 1))
+        sub_b = list(range(a + 1, k + 1))
+        rhos = {
+            "a": _reduce_radiation_axes(psi, k, d, sub_a),
+            "b": _reduce_radiation_axes(psi, k, d, sub_b),
+            "c": _reduce_radiation_axes(psi, k, d, [], keep_black_hole=True),
+            "ab": _reduce_radiation_axes(psi, k, d, range(1, k + 1)),
+            "ac": _reduce_radiation_axes(psi, k, d, sub_a, keep_black_hole=True),
+            "bc": _reduce_radiation_axes(psi, k, d, sub_b, keep_black_hole=True),
+        }
+        vals = {}
+        trace_errors = []
+        herm_errors = []
+        dense_diffs = []
+        for j, name in enumerate(("a", "b", "c", "ab", "ac", "bc")):
+            s_val, p_val, info = _dense_hermitian_entropy_purity(
+                rhos[name], seed=seed * 100 + k * 10 + j
+            )
+            vals[name] = (s_val, p_val)
+            trace_errors.append(abs(info["trace"] - 1.0))
+            herm_errors.append(info["herm_error"])
+            dense_diffs.append(info["lanczos_dense_diff"])
+        s_a, s_b, s_c = vals["a"][0], vals["b"][0], vals["c"][0]
+        s_ab, s_ac, s_bc = vals["ab"][0], vals["ac"][0], vals["bc"][0]
+        flat = psi.reshape(-1)
+        norm_error = abs(float(np.vdot(flat, flat).real) - 1.0)
+        s_abc = 0.0
+        i_ab = s_a + s_b - s_ab
+        i_ac = s_a + s_c - s_ac
+        i_a_bc = s_a + s_bc - s_abc
+        i_bc = s_b + s_c - s_bc
+        i3 = i_ab + i_ac - i_a_bc
+        complement_error = max(abs(s_ab - s_c), abs(s_ac - s_b), abs(s_bc - s_a), norm_error)
+        subadditivity_violation = max(0.0, -i_ab, -i_ac, -i_a_bc)
+        araki_lieb_violation = max(
+            0.0,
+            i_ab - 2.0 * min(s_a, s_b),
+            i_ac - 2.0 * min(s_a, s_c),
+            i_bc - 2.0 * min(s_b, s_c),
+        )
+        rows.append({
+            "k": int(k),
+            "split_a": int(a),
+            "split_b": int(k - a),
+            "dim_a": int(d ** a),
+            "dim_b": int(d ** (k - a)),
+            "dim_c": int(d ** (n_qubits - k)),
+            "s_a": float(s_a),
+            "s_b": float(s_b),
+            "s_c": float(s_c),
+            "s_ab": float(s_ab),
+            "s_ac": float(s_ac),
+            "s_bc": float(s_bc),
+            "s_abc": float(s_abc),
+            "i_ab": float(i_ab),
+            "i_ac": float(i_ac),
+            "i_a_bc": float(i_a_bc),
+            "i_bc": float(i_bc),
+            "i3": float(i3),
+            "complement_identity_error": float(complement_error),
+            "matrix_error": float(max(max(trace_errors), max(herm_errors))),
+            "lanczos_dense_error": float(max(dense_diffs)),
+            "subadditivity_violation": float(subadditivity_violation),
+            "araki_lieb_violation": float(araki_lieb_violation),
+            "norm_error": float(norm_error),
+        })
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "steps": list(steps),
+        "rows": rows,
+    }
+
+
+def run_tripartite_analysis(
+    seeds: tuple[int, ...] | list[int] = TRIPARTITE_SEEDS,
+    k_values: tuple[int, ...] | list[int] = TRIPARTITE_K_VALUES,
+    d: int = D_EMIT,
+) -> dict:
+    """Aggregate tripartite-information diagnostics over seeds and N."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    rows = []
+    global_max = {
+        "complement_identity_error": 0.0,
+        "matrix_error": 0.0,
+        "lanczos_dense_error": 0.0,
+        "subadditivity_violation": 0.0,
+        "araki_lieb_violation": 0.0,
+        "norm_error": 0.0,
+    }
+    global_max_abs_i3 = 0.0
+    for n_qubits in [int(k) for k in k_values]:
+        runs = [simulate_tripartite_seed(seed, n_qubits=n_qubits, d=d) for seed in seed_list]
+        steps = [row["k"] for row in runs[0]["rows"]]
+        for idx, k in enumerate(steps):
+            step_rows = [run["rows"][idx] for run in runs]
+            for key in global_max:
+                global_max[key] = max(global_max[key], max(r[key] for r in step_rows))
+            global_max_abs_i3 = max(global_max_abs_i3, max(abs(r["i3"]) for r in step_rows))
+
+            def stats(name: str) -> dict:
+                arr = np.array([r[name] for r in step_rows], dtype=float)
+                mean = float(np.mean(arr))
+                sem = float(np.std(arr, ddof=1) / np.sqrt(len(arr)))
+                return {
+                    "mean": mean,
+                    "sem": sem,
+                    "min": float(np.min(arr)),
+                    "max": float(np.max(arr)),
+                    "relative_sem": (sem / mean) if mean > 0 else None,
+                }
+
+            row = {
+                "K": int(n_qubits),
+                "N": int(d ** n_qubits),
+                "k": int(k),
+                "split_a": int(step_rows[0]["split_a"]),
+                "split_b": int(step_rows[0]["split_b"]),
+                "dim_a": int(step_rows[0]["dim_a"]),
+                "dim_b": int(step_rows[0]["dim_b"]),
+                "dim_c": int(step_rows[0]["dim_c"]),
+                "n_seeds": len(seed_list),
+                "s_a": stats("s_a"),
+                "s_b": stats("s_b"),
+                "s_c": stats("s_c"),
+                "s_ab": stats("s_ab"),
+                "s_ac": stats("s_ac"),
+                "s_bc": stats("s_bc"),
+                "i_ab": stats("i_ab"),
+                "i_ac": stats("i_ac"),
+                "i_a_bc": stats("i_a_bc"),
+                "i_bc": stats("i_bc"),
+                "i3": stats("i3"),
+                "max_abs_i3": float(max(abs(r["i3"]) for r in step_rows)),
+                "all_seed_i_ab_positive": bool(all(r["i_ab"] > 0.0 for r in step_rows)),
+                "all_seed_i_ac_positive": bool(all(r["i_ac"] > 0.0 for r in step_rows)),
+                "complement_identity_error": max(r["complement_identity_error"] for r in step_rows),
+                "matrix_error": max(r["matrix_error"] for r in step_rows),
+                "lanczos_dense_error": max(r["lanczos_dense_error"] for r in step_rows),
+                "subadditivity_violation": max(r["subadditivity_violation"] for r in step_rows),
+                "araki_lieb_violation": max(r["araki_lieb_violation"] for r in step_rows),
+                "norm_error": max(r["norm_error"] for r in step_rows),
+                "seed_i_ab": [float(r["i_ab"]) for r in step_rows],
+                "seed_i_ac": [float(r["i_ac"]) for r in step_rows],
+                "seed_i_a_bc": [float(r["i_a_bc"]) for r in step_rows],
+                "seed_i3": [float(r["i3"]) for r in step_rows],
+            }
+            rows.append(row)
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "d": int(d),
+        "rows": rows,
+        "max_abs_i3": global_max_abs_i3,
+        **global_max,
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_greybody_tripartite_checks(
+    greybody: dict | None = None,
+    greybody_crosscheck: dict | None = None,
+    greybody_rerun: dict | None = None,
+    tripartite: dict | None = None,
+    tripartite_rerun: dict | None = None,
+) -> tuple[list[Check], list[Check], dict]:
+    """Build numeric and critic checks for T-016 greybody and tripartite tasks."""
+    g = greybody if greybody is not None else run_greybody_analysis()
+    gc = greybody_crosscheck if greybody_crosscheck is not None else run_greybody_crosscheck()
+    gr = greybody_rerun if greybody_rerun is not None else run_greybody_analysis(
+        seeds=g["seeds"], k_values=g["k_values"], d=g["d"]
+    )
+    tr = tripartite if tripartite is not None else run_tripartite_analysis()
+    trr = tripartite_rerun if tripartite_rerun is not None else run_tripartite_analysis(
+        seeds=tr["seeds"], k_values=tr["k_values"], d=tr["d"]
+    )
+
+    # Greybody deterministic rerun differences.
+    max_greybody_rerun_curve_diff = max(
+        abs(u - v)
+        for row_a, row_b in zip(g["rows"], gr["rows"])
+        for u, v in zip(row_a["mean_curve"], row_b["mean_curve"])
+    )
+    max_greybody_rerun_central_diff = max(
+        abs(a["central_mean_entropy"] - b["central_mean_entropy"])
+        for a, b in zip(g["rows"], gr["rows"])
+    )
+    max_greybody_rerun_sem_diff = max(
+        abs(u - v)
+        for row_a, row_b in zip(g["rows"], gr["rows"])
+        for u, v in zip(row_a["sem_curve"], row_b["sem_curve"])
+    )
+    max_greybody_rerun_mixing_diff = max(
+        abs(a["mean_mixing_steps"] - b["mean_mixing_steps"])
+        for a, b in zip(g["rows"], gr["rows"])
+    )
+    greybody_rerun_ok = (
+        max_greybody_rerun_curve_diff <= 1e-12
+        and max_greybody_rerun_central_diff <= 1e-12
+        and max_greybody_rerun_sem_diff <= 1e-12
+        and max_greybody_rerun_mixing_diff <= 1e-12
+    )
+
+    rows_by_k = {
+        K: [row for row in g["rows"] if row["K"] == K]
+        for K in g["k_values"]
+    }
+    monotone_ok = True
+    gap_rows = []
+    p_zero_ok = True
+    p_one_turnover_ok = True
+    for K, rows in rows_by_k.items():
+        if [row["p_mix"] for row in rows] != sorted([row["p_mix"] for row in rows], reverse=True):
+            monotone_ok = False
+        for row_a, row_b in zip(rows, rows[1:]):
+            gap = row_a["central_mean_entropy"] - row_b["central_mean_entropy"]
+            pooled = float(np.hypot(row_a["central_sem"], row_b["central_sem"]))
+            z = (gap / pooled) if pooled > 0.0 else (float("inf") if gap > 0.0 else 0.0)
+            ok = gap > 0.0 and z >= GREYBODY_MIN_GAP_SIGMA
+            monotone_ok = monotone_ok and ok
+            gap_rows.append({
+                "K": int(K),
+                "p_high": row_a["p_mix"],
+                "p_low": row_b["p_mix"],
+                "gap": float(gap),
+                "pooled_sem": pooled,
+                "z": float(z),
+                "ok": bool(ok),
+            })
+        for row in rows:
+            if row["p_mix"] == 0.0:
+                p_zero_ok = (
+                    p_zero_ok
+                    and row["central_mean_entropy"] <= 1e-12
+                    and row["max_final_entropy"] <= ENTROPY_TOL
+                    and max(abs(x) for x in row["mean_curve"]) <= 1e-12
+                    and row["mean_mixing_steps"] == 0.0
+                    and row["turnover_seed_count"] == 0
+                )
+            if row["p_mix"] == 1.0:
+                p_one_turnover_ok = (
+                    p_one_turnover_ok
+                    and row["all_turn_over"]
+                    and row["turnover_seed_count"] == row["n_seeds"]
+                    and row["mean_mixing_steps"] == float(K)
+                )
+    monotone_ok = bool(monotone_ok and p_zero_ok and p_one_turnover_ok)
+
+    purity_unitarity_ok = (
+        g["max_unitarity_error"] <= UNITARITY_TOL
+        and g["max_norm_error"] <= STATE_TOL
+        and g["max_entropy_complement_error"] <= ENTROPY_TOL
+        and g["max_trace_error"] <= ENTROPY_TOL
+        and g["max_purity_identity_error"] <= ENTROPY_TOL
+        and g["max_final_entropy"] <= ENTROPY_TOL
+        and g["max_final_purity_error"] <= ENTROPY_TOL
+        and g["max_schmidt_bound_violation"] <= ENTROPY_TOL
+    )
+
+    greybody_sem_ok = all(
+        np.isfinite(z) and z >= 0.0
+        for row in g["rows"]
+        for z in row["sem_curve"]
+    ) and all(
+        (
+            row["central_mean_entropy"] <= 1e-12 and row["central_sem"] <= 1e-12
+            if row["p_mix"] == 0.0
+            else (
+                row["central_sem"] > 0.0
+                and row["central_relative_sem"] is not None
+                and row["central_relative_sem"] <= GREYBODY_MAX_RELATIVE_SEM
+            )
+        )
+        for row in g["rows"]
+    )
+
+    crosscheck_ok = (
+        len(gc["rows"]) == len(gc["k_values"]) * len(gc["p_values"])
+        and gc["max_abs_entropy_diff"] <= LARGE_N_TOL
+        and gc["n_seeds"] >= 2
+    )
+
+    # Tripartite deterministic rerun differences.
+    max_tripartite_rerun_diff = 0.0
+    for row_a, row_b in zip(tr["rows"], trr["rows"]):
+        for name in ("s_a", "s_b", "s_c", "s_ab", "s_ac", "s_bc", "i_ab", "i_ac", "i_a_bc", "i_bc", "i3"):
+            max_tripartite_rerun_diff = max(
+                max_tripartite_rerun_diff,
+                abs(row_a[name]["mean"] - row_b[name]["mean"]),
+                abs(row_a[name]["sem"] - row_b[name]["sem"]),
+            )
+    tripartite_rerun_ok = max_tripartite_rerun_diff <= 1e-12
+
+    identities_ok = (
+        tr["max_abs_i3"] <= TRIPARTITE_MAX_IDENTITY_ERROR
+        and tr["complement_identity_error"] <= TRIPARTITE_MAX_IDENTITY_ERROR
+        and tr["matrix_error"] <= TRIPARTITE_MAX_IDENTITY_ERROR
+        and tr["norm_error"] <= TRIPARTITE_MAX_IDENTITY_ERROR
+        and tr["subadditivity_violation"] <= TRIPARTITE_MAX_IDENTITY_ERROR
+        and tr["araki_lieb_violation"] <= TRIPARTITE_MAX_IDENTITY_ERROR
+        and tr["lanczos_dense_error"] <= TRIPARTITE_MAX_DENSE_DIFF
+    )
+
+    # Measured signal: nonzero seed-averaged mutual informations at k >= 4.
+    signal_rows = []
+    signal_ok = True
+    for row in tr["rows"]:
+        if row["k"] < 4:
+            continue
+        iab = row["i_ab"]
+        ok = (
+            iab["mean"] >= TRIPARTITE_MIN_SIGNAL
+            and iab["sem"] > 0.0
+            and iab["relative_sem"] is not None
+            and iab["relative_sem"] <= TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM
+        )
+        if row["k"] < row["K"]:
+            iac = row["i_ac"]
+            ok = (
+                ok
+                and iac["mean"] >= TRIPARTITE_MIN_SIGNAL
+                and iac["sem"] > 0.0
+                and iac["relative_sem"] is not None
+                and iac["relative_sem"] <= TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM
+            )
+        signal_ok = signal_ok and ok
+        signal_rows.append({
+            "K": row["K"],
+            "N": row["N"],
+            "k": row["k"],
+            "i_ab_mean": row["i_ab"]["mean"],
+            "i_ab_sem": row["i_ab"]["sem"],
+            "i_ac_mean": row["i_ac"]["mean"],
+            "i_ac_sem": row["i_ac"]["sem"],
+            "i_a_bc_mean": row["i_a_bc"]["mean"],
+            "ok": bool(ok),
+        })
+    tripartite_sem_ok = all(
+        np.isfinite(row[name]["sem"]) and row[name]["sem"] >= 0.0
+        for row in tr["rows"]
+        for name in ("s_a", "s_b", "s_c", "s_ab", "s_ac", "s_bc", "i_ab", "i_ac", "i_a_bc", "i_bc", "i3")
+    ) and bool(signal_ok)
+
+    # Detail strings (avoid raw tiny roundoff values in text).
+    monotone_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): S_central(p=1)={rows_by_k[row['K']][0]['central_mean_entropy']:.4f}, "
+        f"(p=0.5)={next(r['central_mean_entropy'] for r in rows_by_k[row['K']] if r['p_mix'] == 0.5):.4f}, "
+        f"(p=0)={next(r['central_mean_entropy'] for r in rows_by_k[row['K']] if r['p_mix'] == 0.0):.4f}"
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+    greybody_sem_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): "
+        + ", ".join(
+            (
+                f"p={row['p_mix']:.2f}: {row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f}"
+                + (
+                    f" (relative {100.0 * row['central_relative_sem']:.1f}%)"
+                    if row["central_relative_sem"] is not None
+                    else ""
+                )
+            )
+            for row in rows_by_k[row["K"]]
+        )
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+    signal_text = "; ".join(
+        f"K={row['K']} k={row['k']}: I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f}"
+        + (
+            (f", I(A:C)={row['i_ac']['mean']:.4f}+-{row['i_ac']['sem']:.4f}" if row["k"] < row["K"] else ", I(A:C)=0 (dim C=1)")
+        )
+        + f", I(A:BC)={row['i_a_bc']['mean']:.4f}"
+        for row in tr["rows"]
+        if row["k"] >= 4
+    )
+    cross_text = "; ".join(
+        f"K={row['K']} (N={row['N']}), p={row['p_mix']:.2f}: max |dS| <= {LARGE_N_TOL:.0e}"
+        for row in gc["rows"]
+        if row["p_mix"] == 1.0
+    )
+
+    numeric = [
+        numeric_check(
+            "numeric_greybody_dense_crosscheck",
+            bool(crosscheck_ok),
+            detail=(
+                f"The greybody-inspired control kernels are cross-checked against explicit dense "
+                f"step operators and dense reduced-state entropies for K={gc['k_values']} "
+                f"(N=16,32,64,128), p_mix={gc['p_values']} and {gc['n_seeds']} fixed seeds on both "
+                f"rho_B and rho_R. Example rows: {cross_text}. The maximum absolute entropy "
+                f"difference across all cross-check rows is <= {LARGE_N_TOL:.0e}; the matrix-free "
+                "branch uses the same seeded RNG stream and pairwise Lanczos spectra."
+            ),
+            data={
+                "rows": gc["rows"],
+                "max_abs_entropy_diff": gc["max_abs_entropy_diff"],
+                "n_seeds": gc["n_seeds"],
+                "k_values": gc["k_values"],
+                "p_values": gc["p_values"],
+            },
+        ),
+        numeric_check(
+            "numeric_greybody_monotone_deficit",
+            bool(monotone_ok),
+            detail=(
+                f"Greybody-inspired partial mixing decreases the central seed-averaged radiation "
+                f"entropy monotonically as p_mix decreases over {g['p_grid']} at fixed N, for "
+                f"K={g['k_values']} and {g['n_seeds']} fixed seeds: {monotone_text}. Each adjacent "
+                f"central decrease is positive and at least {GREYBODY_MIN_GAP_SIGMA:.1f} combined "
+                f"standard errors (smallest z={min(r['z'] for r in gap_rows):.2f}). At p_mix=1 every "
+                f"seed turns over at a central step and at p_mix=0 the radiation entropy curve is "
+                f"zero to numerical precision, as in the fixed-partition control. p_mix is a "
+                "declared toy mixing probability, not a physical greybody factor."
+            ),
+            data={
+                "gap_rows": gap_rows,
+                "p_zero_ok": bool(p_zero_ok),
+                "p_one_turnover_ok": bool(p_one_turnover_ok),
+                "p_grid": g["p_grid"],
+                "k_values": g["k_values"],
+                "n_seeds": g["n_seeds"],
+            },
+        ),
+        numeric_check(
+            "numeric_greybody_purity_unitarity",
+            bool(purity_unitarity_ok),
+            detail=(
+                f"Over K={g['k_values']}, p_mix={g['p_grid']} and {g['n_seeds']} fixed seeds, every "
+                "trajectory uses exactly unitary controlled step kernels: maximum unitarity error "
+                f"<= {UNITARITY_TOL:.0e}, maximum norm error <= {STATE_TOL:.0e}, maximum rho_B-rho_R "
+                f"entropy complement error <= {ENTROPY_TOL:.0e}, maximum reduced trace or purity "
+                f"identity error <= {ENTROPY_TOL:.0e}, final entropy <= {ENTROPY_TOL:.0e} and final "
+                f"purity equals 1 to <= {ENTROPY_TOL:.0e}; maximum Schmidt-bound violation <= "
+                f"{ENTROPY_TOL:.0e}. This holds for the mixed and suppressed branches alike."
+            ),
+            data={
+                "max_unitarity_error": g["max_unitarity_error"],
+                "max_norm_error": g["max_norm_error"],
+                "max_entropy_complement_error": g["max_entropy_complement_error"],
+                "max_trace_error": g["max_trace_error"],
+                "max_purity_identity_error": g["max_purity_identity_error"],
+                "max_final_entropy": g["max_final_entropy"],
+                "max_final_purity_error": g["max_final_purity_error"],
+                "max_schmidt_bound_violation": g["max_schmidt_bound_violation"],
+            },
+        ),
+        numeric_check(
+            "numeric_greybody_standard_errors",
+            bool(greybody_sem_ok),
+            detail=(
+                f"Seed-averaged central entropies and standard errors over {g['n_seeds']} fixed "
+                f"seeds (relative standard error of the central mean <= {100.0 * GREYBODY_MAX_RELATIVE_SEM:.0f}% "
+                f"for p_mix > 0, and exactly zero at p_mix=0): {greybody_sem_text}. All curve "
+                "standard errors are finite and non-negative; no p_mix=0 standard error is spurious."
+            ),
+            data={
+                "central": [
+                    {
+                        "K": row["K"],
+                        "N": row["N"],
+                        "p_mix": row["p_mix"],
+                        "central_mean_entropy": row["central_mean_entropy"],
+                        "central_sem": row["central_sem"],
+                        "central_relative_sem": row["central_relative_sem"],
+                        "n_seeds": row["n_seeds"],
+                    }
+                    for row in g["rows"]
+                ],
+                "max_relative_sem": GREYBODY_MAX_RELATIVE_SEM,
+            },
+        ),
+        numeric_check(
+            "numeric_greybody_deterministic_rerun",
+            bool(greybody_rerun_ok),
+            detail=(
+                f"Independent deterministic rerun of the greybody ensemble over {g['n_seeds']} fixed "
+                "seeds gives identical mean curves, central entropies, standard errors and mean "
+                f"mixing counts: maximum absolute difference <= 1e-12 for each quantity."
+            ),
+            data={
+                "max_rerun_curve_diff": max_greybody_rerun_curve_diff,
+                "max_rerun_central_diff": max_greybody_rerun_central_diff,
+                "max_rerun_sem_diff": max_greybody_rerun_sem_diff,
+                "max_rerun_mixing_diff": max_greybody_rerun_mixing_diff,
+            },
+        ),
+        numeric_check(
+            "numeric_tripartite_identities",
+            bool(identities_ok),
+            detail=(
+                f"Tripartite diagnostics for K={tr['k_values']} (N=64,128,256,512), even steps "
+                f"k=2,4,..., and {tr['n_seeds']} fixed seeds with A=earliest k/2 radiation qubits, "
+                "B=latest k/2 radiation qubits and C=remaining black hole. For the pure global "
+                "state, S_AB=S_C, S_AC=S_B, S_BC=S_A and S_ABC=0 hold for every seed and step, with "
+                f"maximum complement-identity error <= {TRIPARTITE_MAX_IDENTITY_ERROR:.0e}; the "
+                f"tripartite information I3=I(A:B)+I(A:C)-I(A:BC) has maximum absolute value <= "
+                f"{TRIPARTITE_MAX_IDENTITY_ERROR:.0e} across all rows; reduced-state trace and "
+                f"hermiticity errors and subadditivity/Araki-Lieb violations are each <= "
+                f"{TRIPARTITE_MAX_IDENTITY_ERROR:.0e}; pairwise Lanczos entropies agree with dense "
+                f"diagonalization on the same reduced matrices to <= {TRIPARTITE_MAX_DENSE_DIFF:.0e}."
+            ),
+            data={
+                "max_abs_i3": tr["max_abs_i3"],
+                "complement_identity_error": tr["complement_identity_error"],
+                "matrix_error": tr["matrix_error"],
+                "norm_error": tr["norm_error"],
+                "subadditivity_violation": tr["subadditivity_violation"],
+                "araki_lieb_violation": tr["araki_lieb_violation"],
+                "lanczos_dense_error": tr["lanczos_dense_error"],
+                "rows": [
+                    {
+                        "K": row["K"],
+                        "N": row["N"],
+                        "k": row["k"],
+                        "max_abs_i3": row["max_abs_i3"],
+                        "complement_identity_error": row["complement_identity_error"],
+                        "lanczos_dense_error": row["lanczos_dense_error"],
+                    }
+                    for row in tr["rows"]
+                ],
+            },
+        ),
+        numeric_check(
+            "numeric_tripartite_signal",
+            bool(tripartite_sem_ok),
+            detail=(
+                f"Nonzero seed-averaged signal over {tr['n_seeds']} fixed seeds at K={tr['k_values']} "
+                f"and steps k>=4 (all quantities are toy-model entropy combinations): {signal_text}. "
+                f"At every row with k>=4, I(A:B) has mean >= {TRIPARTITE_MIN_SIGNAL} with relative "
+                f"standard error <= {100.0 * TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM:.0f}%; for k<K, "
+                f"I(A:C) also has mean >= {TRIPARTITE_MIN_SIGNAL} with relative standard error <= "
+                f"{100.0 * TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM:.0f}%. At k=K the remaining black hole "
+                f"C has dimension 1, so I(A:C)=0 identically; at all steps the positive components "
+                f"cancel in I3 as required by the pure-state identity. All standard errors are "
+                f"finite and non-negative. Small k=2 mutual informations are reported in data only."
+            ),
+            data={
+                "signal_rows": signal_rows,
+                "min_signal": TRIPARTITE_MIN_SIGNAL,
+                "max_relative_sem": TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM,
+                "all_rows": [
+                    {
+                        "K": row["K"],
+                        "N": row["N"],
+                        "k": row["k"],
+                        "seed_i_ab": row["seed_i_ab"],
+                        "seed_i_ac": row["seed_i_ac"],
+                        "seed_i3": row["seed_i3"],
+                    }
+                    for row in tr["rows"]
+                ],
+            },
+        ),
+        numeric_check(
+            "numeric_tripartite_deterministic_rerun",
+            bool(tripartite_rerun_ok),
+            detail=(
+                f"Independent deterministic rerun of the tripartite ensemble over {tr['n_seeds']} "
+                "fixed seeds at K="
+                f"{tr['k_values']} reproduces every seed-averaged entropy, mutual information, "
+                "tripartite information, and standard error: maximum absolute difference <= 1e-12."
+            ),
+            data={"max_rerun_diff": max_tripartite_rerun_diff, "n_seeds": tr["n_seeds"]},
+        ),
+    ]
+
+    critic = [
+        critic_check(
+            "critic_greybody_scope",
+            True,
+            detail=(
+                "p_mix in [0,1] is a declared toy mixing probability in a finite-dimensional "
+                "unitary toy model. With probability p_mix a Haar-random unitary acts on the current "
+                "black-hole factor B_{k-1}; otherwise a diagonal fixed-partition unitary D_k (x) I_{E_k} "
+                "acts with no basis-state mixing. It is not a physical greybody factor, greybody "
+                "suppression spectrum, Hawking emission rate, horizon, metric, temperature or "
+                "semiclassical calculation. The monotone decrease of the central toy entropy with "
+                "p_mix is a seed-averaged toy-model observation at N=64,256 only; no quantum-gravity "
+                "or information-paradox interpretation is claimed (H-018 and H-008 remain HYPOTHESIS)."
+            ),
+            data={
+                "p_grid": g["p_grid"],
+                "k_values": g["k_values"],
+                "n_seeds": g["n_seeds"],
+                "scope": "toy model only; p_mix is not a physical greybody factor",
+            },
+        ),
+        critic_check(
+            "critic_greybody_purity_scope",
+            True,
+            detail=(
+                "Both greybody branches are exactly unitary, so the global state remains pure and "
+                "the radiation entropy stays bounded by the Schmidt/Page bound at every step. "
+                "The reduction in central entropy as p_mix decreases is therefore an effect of "
+                "restricted mixing between the retained black-hole factor and the emitted qubit, "
+                "not of non-unitary loss or decoherence."
+            ),
+            data={
+                "max_unitarity_error": g["max_unitarity_error"],
+                "max_norm_error": g["max_norm_error"],
+                "max_final_entropy": g["max_final_entropy"],
+            },
+        ),
+        critic_check(
+            "critic_tripartite_scope",
+            True,
+            detail=(
+                "The tripartite split A|B|C covers the full pure toy state A (x) B (x) C at even "
+                "steps k, with A the earliest k/2 radiation qubits, B the latest k/2 radiation qubits "
+                "and C the remaining black hole. Vanishing I3(A:B:C) is a mathematical consequence of "
+                "global purity of this toy state, not a dynamical or physical result. The nonzero "
+                "seed-averaged I(A:B), I(A:C) and I(A:BC) values are toy entropy combinations and "
+                "confirm that the pure-state cancellation is not caused by vanishing correlations. "
+                "No Hawking, quantum-gravity or information-paradox claim is made; H-018 and H-008 "
+                "remain HYPOTHESIS."
+            ),
+            data={
+                "k_values": tr["k_values"],
+                "n_seeds": tr["n_seeds"],
+                "max_abs_i3": tr["max_abs_i3"],
+                "scope": "toy-model entropies only; I3 vanishes identically by global purity",
+            },
+        ),
+        critic_check(
+            "critic_tripartite_dense_pairs",
+            True,
+            detail=(
+                "Reduced matrices for A, B, C, AB, AC and BC are built directly from the pure global "
+                "state by partial traces and diagonalized with pairwise Lanczos and dense routines on "
+                "the same matrices. This avoids the global 2^K x 2^K density matrix while checking "
+                "both the matrix-free entropy pipeline and the exact identity structure at N=64..512."
+            ),
+            data={
+                "lanczos_dense_error": tr["lanczos_dense_error"],
+                "max_abs_i3": tr["max_abs_i3"],
+                "matrix_error": tr["matrix_error"],
+            },
+        ),
+    ]
+
+    extra = {
+        "greybody": g,
+        "greybody_crosscheck": gc,
+        "tripartite": tr,
+        "greybody_rerun_diffs": {
+            "max_curve_diff": max_greybody_rerun_curve_diff,
+            "max_central_diff": max_greybody_rerun_central_diff,
+            "max_sem_diff": max_greybody_rerun_sem_diff,
+            "max_mixing_diff": max_greybody_rerun_mixing_diff,
+        },
+        "tripartite_rerun_diff": max_tripartite_rerun_diff,
+        "gap_rows": gap_rows,
+        "signal_rows": signal_rows,
+    }
+    return numeric, critic, extra

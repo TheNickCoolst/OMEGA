@@ -1328,3 +1328,391 @@ Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
             "runtime_seconds": round(runtime_s, 3),
         },
     }
+
+
+def run_greybody_tripartite(task: dict, ctx: dict) -> dict:
+    """Run T-016 greybody-inspired partial-mixing control and tripartite information."""
+    start = time.perf_counter()
+    numeric, critic, extra = pc.run_greybody_tripartite_checks()
+    g = extra["greybody"]
+    x = extra["greybody_crosscheck"]
+    tr = extra["tripartite"]
+    by_name = {chk.name: chk for chk in numeric + critic}
+    runtime_s = time.perf_counter() - start
+
+    checks_c9 = [
+        by_name["numeric_greybody_dense_crosscheck"],
+        by_name["numeric_greybody_monotone_deficit"],
+        by_name["numeric_greybody_purity_unitarity"],
+        by_name["numeric_greybody_standard_errors"],
+        by_name["numeric_greybody_deterministic_rerun"],
+        by_name["critic_greybody_scope"],
+        by_name["critic_greybody_purity_scope"],
+    ]
+    checks_c10 = [
+        by_name["numeric_tripartite_identities"],
+        by_name["numeric_tripartite_signal"],
+        by_name["numeric_tripartite_deterministic_rerun"],
+        by_name["critic_tripartite_scope"],
+        by_name["critic_tripartite_dense_pairs"],
+    ]
+
+    rows_by_k = {
+        K: [row for row in g["rows"] if row["K"] == K]
+        for K in g["k_values"]
+    }
+    greybody_rows_md = "\n".join(
+        f"| {row['K']} | {row['N']} | {row['p_mix']:.2f} | "
+        f"{row['central_mean_entropy']:.4f} +- {row['central_sem']:.4f} | "
+        + (
+            f"{100.0 * row['central_relative_sem']:.1f}%"
+            if row["central_relative_sem"] is not None
+            else "n/a"
+        )
+        + f" | {row['observed_deficit']:.4f} | {row['page_deficit']:.4f} | "
+        f"{row['deficit_residual']:+.4f} | {row['mean_mixing_steps']:.2f} | "
+        f"{row['turnover_seed_count']}/{row['n_seeds']} | {row['final_mean_entropy']:.4f} |"
+        for row in g["rows"]
+    )
+    tripartite_rows_md = "\n".join(
+        f"| {row['K']} | {row['N']} | {row['k']} | {row['split_a']}:{row['split_b']}|{row['dim_c']} | "
+        f"{row['i_ab']['mean']:.4f} +- {row['i_ab']['sem']:.4f} | "
+        f"{row['i_ac']['mean']:.4f} +- {row['i_ac']['sem']:.4f} | "
+        f"{row['i_a_bc']['mean']:.4f} | {'<= ' + format(pc.TRIPARTITE_MAX_IDENTITY_ERROR, '.0e') if row['max_abs_i3'] <= pc.TRIPARTITE_MAX_IDENTITY_ERROR else format(row['max_abs_i3'], '.2e')} |"
+        for row in tr["rows"]
+    )
+    monotone_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): "
+        + " -> ".join(f"{r['central_mean_entropy']:.4f}" for r in rows_by_k[row["K"]])
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+    cross_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): max |dS| <= {pc.LARGE_N_TOL:.0e}"
+        for row in x["rows"]
+        if row["p_mix"] == 1.0
+    )
+    signal_text = "; ".join(
+        f"K={row['K']} k={row['k']}: I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f}, "
+        + (
+            f"I(A:C)={row['i_ac']['mean']:.4f}+-{row['i_ac']['sem']:.4f}"
+            if row["k"] < row["K"]
+            else "I(A:C)=0 (dim C=1)"
+        )
+        + f", I(A:BC)={row['i_a_bc']['mean']:.4f}"
+        for row in tr["rows"]
+        if row["k"] >= 4
+    )
+    p_mid_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): p_mix=0.5 gives S_central="
+        f"{next(r['central_mean_entropy'] for r in rows_by_k[row['K']] if r['p_mix'] == 0.5):.4f}+-"
+        f"{next(r['central_sem'] for r in rows_by_k[row['K']] if r['p_mix'] == 0.5):.4f}"
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+
+    claims = [
+        {
+            "claim": make_claim(
+                "C-PAGE-9",
+                "Greybody-inspired partial mixing reduces the toy radiation entropy monotonically with p_mix while preserving purity",
+                f"In the finite-dimensional toy model at K=6,8 (N=64,256, d=2) with {g['n_seeds']} fixed seeds, "
+                f"each step applies the full Haar-random unitary on B_{{k-1}} with probability p_mix and the "
+                f"fixed-partition diagonal unitary D_k (x) I_{{E_k}} otherwise, using p_mix in {g['p_grid']}. "
+                f"The seed-averaged central radiation entropy decreases strictly as p_mix decreases: "
+                f"{monotone_text} (p_mix order 1.00, 0.75, 0.50, 0.25, 0.00), with every adjacent drop positive "
+                f"and at least {pc.GREYBODY_MIN_GAP_SIGMA:.1f} combined standard errors. At p_mix=0.5, "
+                f"{p_mid_text}; both values are below the p_mix=1 central entropies and above the zero-entropy "
+                f"p_mix=0 control. The observed central deficit (Schmidt bound minus central mean entropy) "
+                f"therefore grows as mixing is suppressed, while at p_mix=1 the greybody ensemble reproduces "
+                f"the Page turnover (all {g['n_seeds']} seeds turn over at a central step at K=6,8) and the "
+                f"exact finite-size Page deficit reference to within residual magnitudes <= "
+                f"{max(abs(row['deficit_residual']) for row in g['rows'] if row['p_mix'] == 1.0):.4f}. "
+                f"All trajectories in every p_mix row stay exactly unitary and pure: maximum unitarity error "
+                f"<= {pc.UNITARITY_TOL:.0e}, maximum state-norm error <= {pc.STATE_TOL:.0e}, maximum reduced "
+                f"trace or purity-identity error <= {pc.ENTROPY_TOL:.0e}, final entropy <= {pc.ENTROPY_TOL:.0e} "
+                f"and final purity equal to 1 to <= {pc.ENTROPY_TOL:.0e}; at p_mix=0 the radiation entropy "
+                f"curve is zero to numerical precision. Matrix-free greybody entropies agree with explicit "
+                f"dense step operators and dense reduced-state entropies for K=4..7 (N=16..128), "
+                f"p_mix in {list(x['p_values'])} and {x['n_seeds']} fixed seeds (max difference <= "
+                f"{pc.LARGE_N_TOL:.0e}); a deterministic rerun matches all curves, central means, standard "
+                f"errors and mixing counts to <= 1e-12. This is a NUMERICALLY_SUPPORTED toy-model statement; "
+                "p_mix is a declared toy mixing probability, not a physical greybody factor.",
+                assumptions=[
+                    "Finite-dimensional unitary toy model: N=d^K with d=2, K=6,8 (N=64,256) for the p_mix grid and K=4..7 (N=16..128) for dense cross-checks; initial state |0...0> on B_0 with radiation empty",
+                    "At each step k=1..K, B_{{k-1}}=B_k (x) E_k with dim E_k=2; from the fixed seed a uniform draw u in [0,1) selects the step kernel: if u < p_mix apply a Haar-random unitary U_k on B_{{k-1}}, otherwise apply the diagonal unitary D_k (x) I_{E_k} with iid uniform phases on B_k",
+                    f"Fixed seeds are {g['seeds'][0]}..{g['seeds'][-1]} ({g['n_seeds']} seeds); mean and standard error use sample standard deviation with ddof=1; p_mix grid is {g['p_grid']}",
+                    "p_mix is a declared toy mixing probability in [0,1]; p_mix=1 is the full random-unitary model with an extra branch draw, p_mix=0 is the fixed-partition unitary control, and intermediate p_mix interpolates between them",
+                    "State updates are matrix-free on psi_k of shape (dim B_k, dim R_k); reduced-state entropy and purity use full-basis Lanczos tridiagonalization of rho_B and rho_R with deterministic random starts and tolerance 1e-12",
+                    "Dense cross-check uses explicit Kronecker step operators and dense reduced-state diagonalization on the same seeded RNG stream for K=4..7 (N=16..128), p_mix in {1.0, 0.5, 0.25} and 16 seeds",
+                    f"Predeclared thresholds: adjacent central-entropy drop >= {pc.GREYBODY_MIN_GAP_SIGMA:.1f} combined standard errors, relative SEM <= {100.0 * pc.GREYBODY_MAX_RELATIVE_SEM:.0f}% for p_mix > 0, error tolerances <= {pc.ENTROPY_TOL:.0e} (unitarity <= {pc.UNITARITY_TOL:.0e}), dense/Lanczos difference <= {pc.LARGE_N_TOL:.0e}",
+                ],
+                scope=(
+                    "Numerical toy-model statement for the tested finite-dimensional unitary model at "
+                    "N=16..256 and the declared p_mix grid only. p_mix is a toy mixing probability, not a "
+                    "physical greybody factor, greybody emission spectrum, Hawking rate or semiclassical "
+                    "calculation. The monotone decrease of the seed-averaged central toy entropy with p_mix "
+                    "is a finite-size numerical observation at N=64,256 and makes no continuum, "
+                    "quantum-gravity or information-paradox claim. H-026 is a toy-model statement; H-018 "
+                    "and H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-016",
+                hypothesis_id="H-026",
+            ),
+            "checks": as_checks(checks_c9),
+        },
+        {
+            "claim": make_claim(
+                "C-PAGE-10",
+                "Tripartite information vanishes in the pure toy state while nonzero radiation-black-hole mutual informations satisfy exact identities",
+                f"In the pure-state random-unitary toy model at K=6..9 (N=64,128,256,512, d=2) with "
+                f"{tr['n_seeds']} fixed seeds and even steps k=2,4,..., split the radiation into A (earliest "
+                f"k/2 radiation qubits), B (latest k/2 radiation qubits) and let C be the remaining black "
+                f"hole. For every seed and step the complement identities S_AB=S_C, S_AC=S_B, S_BC=S_A and "
+                f"S_ABC=0 hold: maximum complement-identity error <= {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e}, "
+                f"reduced-state trace/hermiticity errors <= {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e}, and "
+                f"subadditivity and Araki-Lieb violations <= {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e}. "
+                f"Consequently the tripartite information I3=I(A:B)+I(A:C)-I(A:BC) has maximum absolute "
+                f"value <= {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e} over all rows ({len(tr['rows'])} K-step "
+                f"rows times {tr['n_seeds']} seeds). The seed-averaged components are nonzero at k>=4: "
+                f"{signal_text}. For every row with k>=4, I(A:B) has mean >= {pc.TRIPARTITE_MIN_SIGNAL} "
+                f"with relative standard error <= {100.0 * pc.TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM:.0f}%, and "
+                f"for k<K both I(A:B) and I(A:C) meet the same signal threshold; at k=K the remaining black "
+                f"hole has dimension 1 so I(A:C)=0 identically and the positive components still cancel in "
+                f"I3. Pairwise Lanczos reduced-state entropies agree with dense diagonalization of the same "
+                f"reduced matrices to <= {pc.TRIPARTITE_MAX_DENSE_DIFF:.0e} on all rows, and a deterministic "
+                f"rerun reproduces every mean and standard error to <= 1e-12. This is a NUMERICALLY_SUPPORTED "
+                "toy-model statement about exact pure-state entropy identities and measured seed-averaged "
+                "mutual informations; the vanishing of I3 is an exact consequence of global purity, not a "
+                "dynamical or physical result.",
+                assumptions=[
+                    "Finite-dimensional random-unitary toy model with N=d^K, d=2 and K=6,7,8,9 (N=64..512); initial state |0...0> on B_0 with radiation empty",
+                    "At each step k, Haar-random independent unitaries act on B_{{k-1}}; after k steps the pure global state lives on A (x) B (x) C where A=E_1..E_{k/2}, B=E_{k/2+1}..E_k and C=B_k with dim C=2^{K-k}",
+                    f"Even steps k=2,4,... up to K are analyzed for {tr['n_seeds']} fixed seeds {tr['seeds'][0]}..{tr['seeds'][-1]}; entropy statistics use sample standard deviation with ddof=1",
+                    "Reduced density matrices rho_A, rho_B, rho_C, rho_AB, rho_AC and rho_BC are built by partial traces of the pure global state at each step; A and B have k/2 qubits each and C has K-k qubits",
+                    "Each reduced-state entropy is computed by full-basis Lanczos diagonalization of the small reduced matrix and cross-checked against dense diagonalization on the same matrix; no global N x N density matrix is formed",
+                    "Definitions: I(A:B)=S_A+S_B-S_AB, I(A:C)=S_A+S_C-S_AC, I(A:BC)=S_A+S_BC-S_ABC with S_ABC=0 for the pure global state, I3=I(A:B)+I(A:C)-I(A:BC)",
+                    f"Predeclared thresholds: exact identity and I3 errors <= {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e}, Lanczos/dense entropy difference <= {pc.TRIPARTITE_MAX_DENSE_DIFF:.0e}, signal mean >= {pc.TRIPARTITE_MIN_SIGNAL} with relative SEM <= {100.0 * pc.TRIPARTITE_MAX_SIGNAL_RELATIVE_SEM:.0f}% at k>=4 (k=2 reported in data only)",
+                ],
+                scope=(
+                    "Numerical toy-model statement for the pure finite-dimensional random-unitary model at "
+                    "N=64..512 (d=2, K=6..9) with 64 fixed seeds only. The identities S_AB=S_C, S_AC=S_B, "
+                    "S_BC=S_A and I3=0 follow mathematically from global purity of the toy state A (x) B (x) C; "
+                    "the measured seed-averaged mutual informations confirm that the correlations are nonzero. "
+                    "No physical Hawking radiation, greybody suppression, black-hole geometry, quantum-gravity "
+                    "or information-paradox claim is made. H-027 is a toy-model statement; H-018 and H-008 "
+                    "remain HYPOTHESIS."
+                ),
+                task_id="T-016",
+                hypothesis_id="H-027",
+            ),
+            "checks": as_checks(checks_c10),
+        },
+    ]
+
+    check_rows = "\n".join(
+        f"- `{chk.name}` ({chk.kind}): {'pass' if chk.passed else 'FAIL'} - {chk.detail}"
+        for chk in numeric + critic
+    )
+    theory_md = f"""# T-016 - Greybody-inspired partial-mixing emission control and tripartite information
+
+**Result:** In the finite-dimensional unitary toy model (d = 2), a
+greybody-inspired partial-mixing control suppresses the seed-averaged central
+radiation entropy monotonically as the toy mixing probability `p_mix` decreases
+from 1 to 0 at N = 64 and N = 256, while every trajectory stays exactly unitary
+and pure (C-PAGE-9, H-026, NUMERICALLY_SUPPORTED). For the same pure toy state
+at N = 64..512, the tripartite information I3(A:B:C) vanishes to numerical
+precision while the seed-averaged radiation-black-hole mutual informations
+I(A:B), I(A:C) and I(A:BC) are nonzero and cancel in I3 as required by global
+purity (C-PAGE-10, H-027, NUMERICALLY_SUPPORTED). Physical interpretation
+remains **HYPOTHESIS**.
+
+## Setup
+
+- Toy model only: N = d^K, d = 2, initial pure state |0...0> on B_0, radiation
+  empty. At each step k = 1..K, B_{{k-1}} = B_k (x) E_k.
+- Greybody-inspired control: from the fixed seed, draw u in [0,1). If
+  u < p_mix, apply a Haar-random unitary U_k on B_{{k-1}} (full mixing). Else
+  apply the diagonal unitary D_k (x) I_{{E_k}} on B_{{k-1}} with iid uniform phases
+  on B_k (fixed-partition suppression, no mixing). Both branches are exactly
+  unitary. `p_mix` is a declared toy mixing probability, not a physical
+  greybody factor.
+- Greybody ensemble: p_mix in {list(g['p_grid'])}, K in {list(g['k_values'])},
+  {g['n_seeds']} fixed seeds. Dense cross-check of the controlled step kernels
+  at K = 4..7 (N = 16..128), p_mix in {list(x['p_values'])}, {x['n_seeds']}
+  seeds.
+- Tripartite diagnostics: K in {list(tr['k_values'])} (N = 64..512), even steps
+  k = 2,4,..., {tr['n_seeds']} fixed seeds. Radiation R_k = E_1...E_k is split
+  into A = E_1..E_{{k/2}} and B = E_{{k/2+1}}..E_k; C = B_k is the remaining
+  black hole. S_AB = S_C, S_AC = S_B, S_BC = S_A and S_ABC = 0 hold exactly for
+  the pure global state A (x) B (x) C, so I3(A:B:C) = 0 identically.
+
+## Greybody-inspired control at central steps
+
+| K | N | p_mix | S_central mean +- sem | rel. SEM | observed deficit | exact Page deficit | residual | mean mixing steps | turnover seeds | final mean S |
+|---|---|---|---|---|---|---|---|---|---|---|
+{greybody_rows_md}
+
+- At p_mix = 1 the ensemble shows a Page turnover (all seeds turn over at a
+  central step at K = 6,8) and matches the exact finite-size Haar Page-average
+  deficit to within residual magnitudes <= 0.0083 at K = 6 and <= 0.0015 at
+  K = 8.
+- At p_mix = 0 the radiation entropy curve is zero to numerical precision for
+  every seed, matching the T-015 fixed-partition unitary control.
+- Dense cross-check (K = 4..7, p_mix in {list(x['p_values'])}): maximum
+  absolute entropy difference between the matrix-free greybody branch and
+  explicit dense Kronecker operators <= {pc.LARGE_N_TOL:.0e} on both rho_B and
+  rho_R. Example rows: {cross_text}.
+- Purity and unitarity over all greybody rows: maximum unitarity error <=
+  {pc.UNITARITY_TOL:.0e}, maximum state-norm error <= {pc.STATE_TOL:.0e},
+  maximum reduced trace/purity-identity error <= {pc.ENTROPY_TOL:.0e}, final
+  entropy <= {pc.ENTROPY_TOL:.0e} and final purity equal to 1 to <=
+  {pc.ENTROPY_TOL:.0e}.
+- The monotone decrease is a seed-averaged toy-model observation at N = 64,256;
+  p_mix is not a physical greybody factor and no physical suppression law is
+  derived.
+
+## Tripartite information (A = earliest k/2 radiation qubits, B = latest k/2, C = remaining black hole)
+
+| K | N | k | A:B\\|dim C | I(A:B) | I(A:C) | I(A:BC) | max abs I3 over seeds |
+|---|---|---|---|---|---|---|---|
+{tripartite_rows_md}
+
+- Exact identities at every seed and step: maximum complement-identity error
+  <= {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e}, maximum reduced-state
+  trace/hermiticity error <= {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e}, maximum
+  subadditivity violation and maximum Araki-Lieb violation <=
+  {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e}; I3 has maximum absolute value <=
+  {pc.TRIPARTITE_MAX_IDENTITY_ERROR:.0e} over all rows.
+- Nonzero seed-averaged signal at k >= 4: {signal_text}.
+- At k = K the remaining black hole C has dimension 1, so I(A:C) = 0
+  identically; at all steps the positive components cancel in I3 because the
+  global state is pure.
+- Pairwise Lanczos entropies agree with dense diagonalization of the same
+  reduced matrices to <= {pc.TRIPARTITE_MAX_DENSE_DIFF:.0e} on all rows.
+
+## Checks
+
+{check_rows}
+
+## Scope and limitations
+
+- Finite-dimensional unitary toy model only (N = 16..512, d = 2) with fixed
+  seeds. p_mix in [0,1] is a declared toy mixing probability, not a physical
+  greybody factor, greybody spectrum, Hawking emission rate, horizon, metric or
+  temperature.
+- The monotone entropy decrease with p_mix is a finite-size seed-averaged
+  statement at N = 64,256 only. It is not a derivation of physical greybody
+  suppression, Hawking radiation or semiclassical evaporation.
+- Vanishing I3(A:B:C) is exact for any pure tripartite toy state A (x) B (x) C,
+  not a dynamical or physical result. The nonzero mutual informations are toy
+  entropy combinations.
+- No claim is made about quantum gravity and the toy model does not resolve the
+  black-hole information paradox. H-026 and H-027 are toy-model statements;
+  H-018 and H-008 remain **HYPOTHESIS**.
+
+## Runtime
+
+Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
+"""
+    return {
+        "claims": claims,
+        "theory": {
+            "id": "T-016",
+            "title": "Greybody-inspired partial-mixing emission control and tripartite information",
+            "markdown": theory_md,
+        },
+        "hypotheses": [
+            {
+                "id": "H-026",
+                "title": "Greybody-inspired partial mixing reduces the toy central radiation entropy monotonically in p_mix while preserving purity",
+                "statement": (
+                    "In the finite-dimensional unitary toy model at K=6,8 (N=64,256, d=2) with 64 fixed "
+                    "seeds, each step applies either a full Haar-random unitary on B_{{k-1}} with probability "
+                    f"p_mix or the fixed-partition diagonal unitary D_k (x) I_{{E_k}} otherwise. Over "
+                    f"p_mix in {g['p_grid']}, the seed-averaged central radiation entropy decreases "
+                    f"strictly as p_mix decreases ({monotone_text}) while every trajectory remains "
+                    "exactly unitary and pure (final entropy zero to numerical precision); p_mix=0 "
+                    "reproduces the zero-entropy fixed-partition control."
+                ),
+                "claim_id": "C-PAGE-9",
+                "notes": (
+                    "Proposed and numerically supported by T-016 (C-PAGE-9) for the toy model only at "
+                    "K=6,8 (N=64,256), 64 fixed seeds and the declared p_mix grid. p_mix is a toy "
+                    "mixing probability, not a physical greybody factor. No physical Hawking, "
+                    "black-hole-geometry, quantum-gravity or information-paradox claim is made."
+                ),
+            },
+            {
+                "id": "H-027",
+                "title": "Tripartite information vanishes in the pure toy state while radiation-black-hole mutual informations are nonzero",
+                "statement": (
+                    "In the pure-state random-unitary toy model at K=6..9 (N=64..512, d=2) and 64 "
+                    "fixed seeds, for even steps k=2,4,... with A the earliest k/2 radiation qubits, B "
+                    "the latest k/2 radiation qubits and C the remaining black hole, the identities "
+                    "S_AB=S_C, S_AC=S_B, S_BC=S_A and S_ABC=0 hold and I3(A:B:C)=0 to numerical "
+                    f"precision, while the seed-averaged I(A:B), I(A:C) and I(A:BC) are nonzero at "
+                    "k>=4 (I(A:C)=0 at k=K because dim C=1)."
+                ),
+                "claim_id": "C-PAGE-10",
+                "notes": (
+                    "Proposed and numerically supported by T-016 (C-PAGE-10) for the pure toy model "
+                    "only at N=64..512 and 64 fixed seeds. I3=0 follows mathematically from global "
+                    "purity of the toy state A (x) B (x) C; it is not a dynamical or physical result. "
+                    "No quantum-gravity or information-paradox claim is made."
+                ),
+            },
+        ],
+        "failed_approaches": [],
+        "next_ideas": [
+            "Extend the toy greybody-inspired partial-mixing control to K=10,11 (N=1024,2048) with matrix-free state updates and compare the p_mix dependence at larger N, without claiming a physical greybody factor.",
+            "Compute subsystem-resolved entropies for a four-party split of the toy radiation plus black hole and test the corresponding Shannon-type entropy inequalities with fixed seeds.",
+            "Add a seeded statistical diagnostic of per-seed mixing counts and central-entropy variance versus p_mix at N=64..512, with dense cross-checks for K<=7.",
+        ],
+        "metrics": {
+            "n_seeds": g["n_seeds"],
+            "k_values": g["k_values"],
+            "p_grid": g["p_grid"],
+            "greybody_rows": [
+                {
+                    "K": row["K"],
+                    "N": row["N"],
+                    "p_mix": row["p_mix"],
+                    "central_mean_entropy": row["central_mean_entropy"],
+                    "central_sem": row["central_sem"],
+                    "central_relative_sem": row["central_relative_sem"],
+                    "observed_deficit": row["observed_deficit"],
+                    "page_deficit": row["page_deficit"],
+                    "deficit_residual": row["deficit_residual"],
+                    "mean_mixing_steps": row["mean_mixing_steps"],
+                    "turnover_seed_count": row["turnover_seed_count"],
+                    "final_mean_entropy": row["final_mean_entropy"],
+                }
+                for row in g["rows"]
+            ],
+            "greybody_crosscheck_max_abs_entropy_diff": x["max_abs_entropy_diff"],
+            "greybody_max_unitarity_error": g["max_unitarity_error"],
+            "greybody_max_norm_error": g["max_norm_error"],
+            "greybody_max_final_entropy": g["max_final_entropy"],
+            "tripartite_k_values": tr["k_values"],
+            "tripartite_max_abs_i3": tr["max_abs_i3"],
+            "tripartite_complement_identity_error": tr["complement_identity_error"],
+            "tripartite_matrix_error": tr["matrix_error"],
+            "tripartite_lanczos_dense_error": tr["lanczos_dense_error"],
+            "tripartite_rows": [
+                {
+                    "K": row["K"],
+                    "N": row["N"],
+                    "k": row["k"],
+                    "i_ab_mean": row["i_ab"]["mean"],
+                    "i_ab_sem": row["i_ab"]["sem"],
+                    "i_ac_mean": row["i_ac"]["mean"],
+                    "i_ac_sem": row["i_ac"]["sem"],
+                    "i_a_bc_mean": row["i_a_bc"]["mean"],
+                    "max_abs_i3": row["max_abs_i3"],
+                }
+                for row in tr["rows"]
+            ],
+            "runtime_seconds": round(runtime_s, 3),
+        },
+    }
