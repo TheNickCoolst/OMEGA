@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T22:50:02+00:00",
+  "updated_at": "2026-12-20T23:06:23+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -979,14 +979,16 @@
       "id": "T-015",
       "title": "Asymptotic Page-deficit scaling and alternative emission controls",
       "priority": 15,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "page_curve_asymptotic",
       "hypothesis_ids": [
         "H-017",
         "H-018",
         "H-019",
         "H-021",
-        "H-022"
+        "H-022",
+        "H-023",
+        "H-024"
       ],
       "objective": "Extend the random-unitary Page-curve program toward larger Hilbert-space dimensions N=256,512 with matrix-free or Lanczos entropy methods and compare additional emission controls (for example thermal/greybody-inspired or fixed-partition toy emission), while keeping every claim strictly within the toy model and zero-cost limits.",
       "equations": [
@@ -1039,6 +1041,79 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-015-asymptotic-page-deficit-scaling-and-alternative.md",
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-20T23:06:15+00:00",
+      "completed_at": "2026-12-20T23:06:23+00:00",
+      "completed_cycle": 19,
+      "claim_ids": [
+        "C-PAGE-7",
+        "C-PAGE-8"
+      ],
+      "summary": "C-PAGE-7=NUMERICALLY_SUPPORTED, C-PAGE-8=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-016",
+      "title": "Greybody-suppressed emission control and tripartite information in the toy Page model",
+      "priority": 16,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-025"
+      ],
+      "objective": "Extend the random-unitary Page-curve toy program with a greybody-inspired partial-mixing emission control (explicit toy suppression probability, not a physical greybody factor) and tripartite-information diagnostics for black hole and radiation subsystems at N=64..512, keeping every claim strictly within the toy model and zero-cost limits.",
+      "equations": [
+        "Toy greybody-suppressed step: with probability p_mix the full Haar-random unitary U_k on B_{k-1} is applied, otherwise the fixed-partition diagonal unitary D_k (x) I_{E_k} is applied; p_mix in (0,1] is a declared toy parameter, not a physical greybody factor",
+        "S_R(k; p_mix) and central Page deficit versus p_mix at fixed N, compared with full mixing p_mix=1 and the fixed-partition p_mix=0 control",
+        "Tripartite information I_3(A:B:C) = I(A:B) + I(A:C) - I(A:BC) for complementary radiation subsets A, B and the remaining black hole C, computed from exact or Lanczos reduced-state entropies",
+        "Global state remains pure for every step (unitary), so all entropy identities are checked on finite-dimensional density matrices with fixed seeds"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N",
+        "At least one greybody-inspired control and exact identity checks for tripartite information",
+        "Critic audit of scope, toy-model assumptions and numerical convergence; no physical claim"
+      ],
+      "abort_criteria": [
+        "A claimed p_mix trend or tripartite-information trend is not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement a greybody-inspired toy emission control with a declared mixing probability p_mix and compare p_mix<1 with the full-mixing and fixed-partition controls",
+        "Cross-check the controlled step kernels against dense reduced-state entropies at N=16..128",
+        "Implement tripartite-information diagnostics for complementary radiation subsets and the remaining black hole at N=64..512 with exact identities",
+        "Report toy-model results and keep physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether a greybody-inspired partial-mixing control reduces the toy Page deficit while preserving purity",
+        "NUMERICALLY_SUPPORTED: exact tripartite-information identities in the toy model and a measured seed-averaged signal",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "A greybody-inspired partial-mixing toy emission control reduces radiation entanglement relative to full Haar mixing while keeping global purity, and tripartite information separates the toy radiation structure from product controls."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-016-greybody-suppressed-emission-control-and-tripart.md",
       "prompt_kind": "implementation"
     }
   ]

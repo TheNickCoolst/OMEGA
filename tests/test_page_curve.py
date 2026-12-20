@@ -1,11 +1,11 @@
-"""Tests for T-012/T-013/T-014: random-unitary toy Page curve, scaling, controls and subsystems."""
+"""Tests for T-012..T-015: random-unitary toy Page curve, scaling, controls, subsystems and large-N Lanczos."""
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
 from agents.critic import CriticAgent
-from experiments.exp_page_curve import run, run_scaling, run_subsystems
+from experiments.exp_page_curve import run, run_asymptotic, run_scaling, run_subsystems
 from experiments.registry import EXPERIMENTS
 from mathematics.status import Check
 from simulations import page_curve as pc
@@ -321,3 +321,136 @@ def test_t014_experiment_registered_and_claims_evaluated():
     assert "hypothesis" in markdown
     assert "mutual information" in markdown
     assert "reset" in markdown
+
+
+def test_t015_lanczos_matches_dense_and_matrix_free_identities():
+    seed = pc.SEEDS[0]
+    dense = pc.simulate_seed(seed, 4, 2)
+    mf = pc.simulate_seed_matrix_free(seed, 4, 2)
+    assert mf["total_dim"] == 16
+    assert len(mf["radiation_entropies"]) == 5
+    for s_dense, s_mf in zip(dense["radiation_entropies"], mf["radiation_entropies"]):
+        assert abs(s_dense - s_mf) < 1e-12
+    for s_dense, s_mf in zip(dense["black_hole_entropies"], mf["black_hole_entropies"]):
+        assert abs(s_dense - s_mf) < 1e-12
+    assert mf["max_unitarity_error"] < 1e-12
+    assert mf["max_norm_error"] < 1e-12
+    assert mf["max_entropy_complement_error"] < 1e-12
+    assert mf["max_trace_error"] < 1e-10
+    assert mf["max_purity_identity_error"] < 1e-10
+    assert abs(mf["min_trace_ritz"] - 1.0) < 1e-10
+    # Deterministic replay.
+    mf2 = pc.simulate_seed_matrix_free(seed, 4, 2)
+    assert mf["radiation_entropies"] == mf2["radiation_entropies"]
+
+    # Large-N one-seed curve at N=256 (K=8).
+    big = pc.simulate_seed_matrix_free(seed, 8, 2)
+    assert big["total_dim"] == 256
+    curve = big["radiation_entropies"]
+    assert len(curve) == 9
+    assert curve[0] == 0.0
+    assert curve[-1] < 1e-12
+    assert int(np.argmax(curve)) == 4
+    assert all(curve[i] <= curve[i + 1] + 1e-12 for i in range(4))
+    assert all(curve[i] >= curve[i + 1] - 1e-12 for i in range(4, 8))
+    for k, s in enumerate(curve):
+        assert 0.0 <= s <= min(k, 8 - k) * np.log(2.0) + 1e-12
+    assert big["max_krylov_dim"] <= 16
+    assert big["max_unitarity_error"] < 1e-12
+    assert big["max_entropy_complement_error"] < 1e-10
+
+    # Direct Lanczos entropy matches dense SVD on a small bipartite state.
+    rng = np.random.default_rng(7)
+    mat = rng.normal(size=(8, 4)) + 1j * rng.normal(size=(8, 4))
+    mat = mat / np.linalg.norm(mat)
+    s_lanczos, info = pc.lanczos_schmidt_entropy(mat, seed=11)
+    assert abs(s_lanczos - pc.entropy_from_schmidt(mat)) < 1e-12
+    assert info["krylov_dim"] <= 4
+
+
+def test_t015_fixed_partition_control_and_crosscheck():
+    seed = pc.SEEDS[0]
+    c = pc.simulate_fixed_partition_control(seed, 6, 2)
+    assert c["total_dim"] == 64
+    assert len(c["radiation_entropies"]) == 7
+    assert max(abs(s) for s in c["radiation_entropies"]) < 1e-12
+    assert max(abs(p - 1.0) for p in c["radiation_purities"]) < 1e-12
+    assert c["max_cross_partition_coupling"] == 0.0
+    assert c["max_unitarity_error"] < 1e-12
+    assert c["max_norm_error"] < 1e-12
+    c2 = pc.simulate_fixed_partition_control(seed, 6, 2)
+    assert c["radiation_entropies"] == c2["radiation_entropies"]
+
+    x = pc.run_lanczos_dense_crosscheck(seeds=pc.SEEDS[:4], k_values=(4, 5))
+    assert x["max_abs_entropy_diff"] < 1e-12
+    assert x["max_pure_state_purity_diff"] < 1e-12
+
+    f = pc.run_fixed_partition_analysis(seeds=pc.SEEDS[:4], k_values=(4, 5, 6))
+    assert f["k_values"] == [4, 5, 6]
+    assert f["max_abs_entropy"] < 1e-12
+    assert f["max_purity_error"] < 1e-12
+    assert f["max_unitarity_error"] < 1e-12
+    assert f["max_cross_partition_coupling"] == 0.0
+
+
+def test_t015_asymptotic_analysis_small_ensemble():
+    a = pc.run_asymptotic_analysis(seeds=pc.SEEDS[:8], k_values=(4, 5, 6, 7, 8, 9))
+    assert a["k_values"] == [4, 5, 6, 7, 8, 9]
+    assert [row["N"] for row in a["rows"]] == [16, 32, 64, 128, 256, 512]
+    assert [row["K"] for row in a["large_rows"]] == [8, 9]
+    assert a["all_turn_over"] is True
+    assert a["all_peaks_central"] is True
+    assert a["all_rise_to_peak"] is True
+    assert a["all_fall_after_peak"] is True
+    assert a["max_final_entropy"] < 1e-10
+    assert a["max_schmidt_bound_violation"] < 1e-10
+    assert a["max_unitarity_error"] < 1e-12
+    assert a["max_entropy_complement_error"] < 1e-10
+    assert a["max_krylov_dim"] <= 32
+    for row in a["rows"]:
+        assert row["central_sem"] > 0.0
+        assert row["central_sem"] <= 0.10 * row["central_mean_entropy"]
+
+
+def test_t015_experiment_registered_and_claims_evaluated():
+    assert EXPERIMENTS.get("page_curve_asymptotic") is run_asymptotic
+    out = run_asymptotic({"id": "T-015"}, {"cycle": 19})
+    assert {item["claim"].id for item in out["claims"]} == {"C-PAGE-7", "C-PAGE-8"}
+    engine = VerificationEngine(19)
+    critic = CriticAgent(None, {})
+    evaluated = []
+    for item in out["claims"]:
+        claim = engine.evaluate(item["claim"], item["checks"])
+        issues = critic._audit(claim)
+        audit = Check(
+            name="critic_agent_audit",
+            kind="critic",
+            passed=not issues,
+            essential=True,
+            detail=(
+                "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                if not issues
+                else "Critic audit found issues: " + "; ".join(issues)
+            ),
+            data={"issues": issues, "status_before": claim.status},
+        )
+        claim = engine.evaluate(claim, [Check.from_dict(e) for e in claim.evidence] + [audit])
+        evaluated.append(claim)
+    by_id = {c.id: c for c in evaluated}
+    assert by_id["C-PAGE-7"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-7"].notes
+    assert by_id["C-PAGE-8"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-8"].notes
+    assert all(e["passed"] for c in evaluated for e in c.evidence), [
+        (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
+    ]
+
+    hyps = {h["id"]: h for h in out["hypotheses"]}
+    assert set(hyps) == {"H-023", "H-024"}
+    assert hyps["H-023"]["claim_id"] == "C-PAGE-7"
+    assert hyps["H-024"]["claim_id"] == "C-PAGE-8"
+    markdown = out["theory"]["markdown"].lower()
+    assert "toy model only" in markdown
+    assert "does not resolve" in markdown
+    assert "hypothesis" in markdown
+    assert "lanczos" in markdown
+    assert "fixed-partition" in markdown
+    assert "page" in markdown

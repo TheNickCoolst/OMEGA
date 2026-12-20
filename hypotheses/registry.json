@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T22:50:02+00:00",
+  "updated_at": "2026-12-20T23:06:23+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -264,6 +264,41 @@
       "notes": "Proposed and numerically supported by T-014 as a deliberately non-unitary negative control (C-PAGE-6). It is not a physical evaporation model and does not claim that nature is non-unitary; H-018 and H-008 remain HYPOTHESIS.",
       "reproducibility_hash": "695be3e3ecfb639e7108a635b0efd7729a886f81893063b9d713afc9882b1e36",
       "updated_at": "2026-12-20T22:50:02+00:00"
+    },
+    {
+      "id": "H-023",
+      "title": "Matrix-free Lanczos entropies confirm the finite-size Page-deficit trend at N=256,512",
+      "statement": "In the tested finite-dimensional random-unitary toy model at N=16..512 (d=2, K=4..9) with 64 fixed seeds, matrix-free state propagation and full-basis Lanczos reduced-state entropies agree with the dense simulator at N=16..128 and the central entropy deficit agrees with the exact Haar Page-average deficit within maximum |residual| 0.0177 and maximum |z| 1.74; the absolute residual decreases along even K=4,6,8 and odd K=5,7,9, including the added N=256,512 rows.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-7",
+      "task_id": "T-015",
+      "cycle": 19,
+      "notes": "Proposed and numerically supported by T-015 (C-PAGE-7) only for the toy model at N=16..512, d=2, K=4..9 and 64 fixed seeds. Residual decrease is a finite-size trend up to N=512, not an asymptotic limit or exponent. No physical Hawking, quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "b0083bd8cf453f1270a522ebf49e4cdf45703f7875fb5abd83f5e6afebfe2271",
+      "updated_at": "2026-12-20T23:06:23+00:00"
+    },
+    {
+      "id": "H-024",
+      "title": "Fixed-partition unitary emission control has zero radiation entanglement and preserves purity",
+      "statement": "In the K=4..9 (N=16..512) toy model with 64 fixed seeds, replacing the full Haar-random step unitary by the block-diagonal operator U_k = D_k (x) I_{E_k} with random diagonal phases on B_k removes radiation entanglement (entropy zero to numerical precision) while preserving unitarity, state norm and global purity one, in contrast to the random-unitary Page turnover and the non-unitary reset control.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-8",
+      "task_id": "T-015",
+      "cycle": 19,
+      "notes": "Proposed and numerically supported by T-015 as a deliberately restricted unitary negative control (C-PAGE-8). Not a physical evaporation model; does not claim nature is non-unitary and does not resolve the information paradox.",
+      "reproducibility_hash": "3ae3c1ebd959c62bd17d2a9630fca08e26a7395f70d65840f6abdcad1ecfed86",
+      "updated_at": "2026-12-20T23:06:23+00:00"
+    },
+    {
+      "id": "H-025",
+      "title": "Greybody-inspired partial-mixing toy emission reduces radiation entanglement while preserving global purity",
+      "statement": "In the finite-dimensional random-unitary toy model, replacing each independent full Haar-random step unitary with probability 1-p_mix by a fixed-partition diagonal unitary keeps the evolution unitary and pure while reducing radiation entanglement and the toy Page deficit relative to p_mix=1.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 0,
+      "notes": "Proposed for T-016. Toy-model statement only; p_mix is a declared toy mixing parameter, not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim.",
+      "updated_at": "2026-12-20T23:06:23+00:00"
     }
   ]
 }

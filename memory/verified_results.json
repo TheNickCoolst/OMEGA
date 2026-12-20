@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T22:50:02+00:00",
+  "updated_at": "2026-12-20T23:06:23+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -3420,6 +3420,540 @@
       "cycle": 18,
       "updated_at": "2026-12-20T22:50:02+00:00",
       "reproducibility_hash": "695be3e3ecfb639e7108a635b0efd7729a886f81893063b9d713afc9882b1e36",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-7",
+      "title": "Matrix-free Lanczos entropy confirms the finite-size Page-deficit trend at N=256,512",
+      "statement": "Extending the random-unitary toy model to N=16..512 (d=2, K=4..9) with 64 fixed seeds, matrix-free state propagation and full-basis Lanczos reduced-state entropies, the central observed entropy deficit agrees with the exact Haar Page-average deficit S_Page(m,n)=psi(mn+1)-psi(n+1)-(m-1)/(2n): for the new large-N rows K=8 (N=256, central steps [4]): S=2.2716+-0.0044, bound=2.7726, observed deficit=0.5010, exact Page deficit=0.4977, residual=+0.0033 (z=+0.75); K=9 (N=512, central steps [4, 5]): S=2.5244+-0.0019, bound=2.7726, observed deficit=0.2482, exact Page deficit=0.2489, residual=-0.0008 (z=-0.39); maximum |residual| at N=256,512 is 0.0033 and maximum |z| is 0.75 (thresholds 0.03 and 3.0). Across the full K=4..9 trend K=4 (N=16): S=0.9047+-0.0153, residual=+0.0177 (z=+1.15); K=5 (N=32): S=1.1653+-0.0070, residual=-0.0121 (z=-1.74); K=6 (N=64): S=1.5850+-0.0072, residual=+0.0036 (z=+0.50); K=7 (N=128): S=1.8295+-0.0038, residual=+0.0041 (z=+1.10); K=8 (N=256): S=2.2716+-0.0044, residual=+0.0033 (z=+0.75); K=9 (N=512): S=2.5244+-0.0019, residual=-0.0008 (z=-0.39); the absolute residual decreases along even K=4,6,8 ([0.0177, 0.0036, 0.0033], decreasing=True) and along odd K=5,7,9 ([0.0121, 0.0041, 0.0008], decreasing=True). The matrix-free Lanczos entropies agree with the dense simulator at N=16..128 for all 64 seeds and all steps on both reduced states (K=4 (N=16): max |dS| <= 1e-10; K=5 (N=32): max |dS| <= 1e-10; K=6 (N=64): max |dS| <= 1e-10; K=7 (N=128): max |dS| <= 1e-10; maximum difference <= 1e-10), every seed turns over at a central step with final entropy <= 1e-10 and maximum Schmidt-bound violation <= 1e-10, and numerical checks give max ||U^dag U-I|| <= 1e-12, max state-norm error <= 1e-12, max |S_B-S_R| <= 1e-10; a deterministic rerun matches all mean curves to <= 1e-12. This is a NUMERICALLY_SUPPORTED finite-size toy-model result only; no asymptotic exponent beyond N=512 is claimed.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite-dimensional random-unitary toy model: N=d^K with d=2 and K=4..9 (N=16..512); B_0 starts pure |0...0> and radiation starts empty",
+        "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2 and dim B_k=2^{K-k}; an independent Haar-random unitary U_k acts on B_{k-1}, E_k joins radiation, and B_k is traced out",
+        "Fixed seeds are 20261220..20261283 (64 seeds); mean and standard error use sample standard deviation with ddof=1",
+        "Matrix-free state propagation: psi_k is stored as a (dim B_k, dim R_k) matrix and updated by u @ psi_k without forming global N x N operators or the total density matrix",
+        "Reduced-state entropy and purity from full-basis Lanczos tridiagonalization of rho_B and rho_R as matrix-free linear operators, with two-pass reorthogonalization, deterministic random start vectors and tolerance 1e-12; zero eigenvalues outside the Krylov space do not change trace or entropy",
+        "Dense cross-check at K=4..7 (N=16..128) uses simulate_seed for all 64 seeds and both reduced states; matrix-free and dense runs consume the same seeded Haar stream",
+        "For even K the central step is k=K/2 with dim B=dim R=2^{K/2}; for odd K the two central steps k=floor(K/2) and k=ceil(K/2) are averaged and the bound is ln(2^floor(K/2))",
+        "Predeclared numerical thresholds: maximum |deficit residual| <= 0.03, maximum |z| <= 3.0, relative SEM <= 10%, dense/Lanczos difference <= 1e-10"
+      ],
+      "scope": "Numerical finite-size statement for the tested random-unitary toy model at N=16..512 (d=2, K=4..9) and 64 fixed seeds only. 'Asymptotic' refers only to the added larger dimensions N=256,512; no asymptotic limit, extrapolated scaling exponent, continuum result, physical Hawking radiation, black-hole geometry, quantum-gravity or information-paradox claim is made. H-023 is a toy-model statement; H-018 and H-008 remain HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_lanczos_dense_crosscheck",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Matrix-free Lanczos entropies agree with the dense T-012/T-013 simulator (simulate_seed) for K=[4, 5, 6, 7] (N=16,32,64,128) and 64 fixed seeds on both rho_B and rho_R at every step: K=4 (N=16): max |dS| <= 1e-10; K=5 (N=32): max |dS| <= 1e-10; K=6 (N=64): max |dS| <= 1e-10; K=7 (N=128): max |dS| <= 1e-10; maximum absolute entropy difference and maximum pure-state purity difference are each <= 1e-10. The matrix-free run uses full-basis Lanczos tridiagonalization (max Krylov dimension 18) without forming any global N x N operator or total density matrix.",
+          "data": {
+            "rows": [
+              {
+                "K": 4,
+                "N": 16,
+                "n_seeds": 64,
+                "max_abs_entropy_diff": 8.881784197001252e-16,
+                "max_pure_state_purity_diff": 2.220446049250313e-16
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "n_seeds": 64,
+                "max_abs_entropy_diff": 4.440892098500626e-16,
+                "max_pure_state_purity_diff": 0.0
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "n_seeds": 64,
+                "max_abs_entropy_diff": 2.886579864025403e-15,
+                "max_pure_state_purity_diff": 0.0
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "n_seeds": 64,
+                "max_abs_entropy_diff": 3.774758283725525e-15,
+                "max_pure_state_purity_diff": 0.0
+              }
+            ],
+            "max_abs_entropy_diff": 3.774758283725525e-15,
+            "max_pure_state_purity_diff": 2.220446049250313e-16,
+            "max_krylov_dim": 18,
+            "total_krylov_steps": 25172
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_n_page_deficit",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Large-N rows at N=256,512 with 64 fixed seeds: K=8 (N=256, central steps [4]): S=2.2716+-0.0044, bound=2.7726, observed deficit=0.5010, exact Page deficit=0.4977, residual=+0.0033 (z=+0.75); K=9 (N=512, central steps [4, 5]): S=2.5244+-0.0019, bound=2.7726, observed deficit=0.2482, exact Page deficit=0.2489, residual=-0.0008 (z=-0.39). Maximum |residual| at N=256,512 is 0.0033 and maximum |z| is 0.75 (thresholds 0.03 and 3.0). Across the full K=4..9 trend: K=4 (N=16): residual=+0.0177 (z=+1.15); K=5 (N=32): residual=-0.0121 (z=-1.74); K=6 (N=64): residual=+0.0036 (z=+0.50); K=7 (N=128): residual=+0.0041 (z=+1.10); K=8 (N=256): residual=+0.0033 (z=+0.75); K=9 (N=512): residual=-0.0008 (z=-0.39); maximum |residual|=0.0177, maximum |z|=1.74. The exact Haar Page average S_Page(m,n)=psi(mn+1)-psi(n+1)-(m-1)/(2n) is a finite-size reference only; no asymptotic limit or exponent is claimed.",
+          "data": {
+            "large_rows": [
+              {
+                "K": 8,
+                "N": 256,
+                "central_indices": [
+                  4
+                ],
+                "central_mean_entropy": 2.271571361145125,
+                "central_sem": 0.004417182778721111,
+                "observed_deficit": 0.501017361094656,
+                "page_deficit": 0.497722752651494,
+                "deficit_residual": 0.0032946084431619838,
+                "deficit_z": 0.7458619233582764
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "central_indices": [
+                  4,
+                  5
+                ],
+                "central_mean_entropy": 2.5244051970000805,
+                "central_sem": 0.0019346127512586912,
+                "observed_deficit": 0.24818352523970066,
+                "page_deficit": 0.24894238312657802,
+                "deficit_residual": -0.000758857886877351,
+                "deficit_z": -0.3922531195887267
+              }
+            ],
+            "max_abs_large_deficit_residual": 0.0032946084431619838,
+            "max_abs_large_deficit_z": 0.7458619233582764,
+            "max_abs_deficit_residual": 0.017651805159658474,
+            "max_abs_deficit_z": 1.7425251781059128
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_deficit_residual_trend",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Finite-size trend across K=4..9: absolute deficit residual decreases along even K 4,6,8: [0.0177, 0.0036, 0.0033] (decreasing=True) and along odd K 5,7,9: [0.0121, 0.0041, 0.0008] (decreasing=True); this extends the T-013 two-point comparison to N=256,512. It is a finite-size trend up to N=512 only, with no asymptotic exponent or extrapolation claimed.",
+          "data": {
+            "even_abs_residuals": [
+              0.017651805159658474,
+              0.0035634460642819388,
+              0.0032946084431619838
+            ],
+            "odd_abs_residuals": [
+              0.012133165642445043,
+              0.004145653926137083,
+              0.000758857886877351
+            ],
+            "even_residual_decreasing": true,
+            "odd_residual_decreasing": true,
+            "comparison": "three-point per parity up to N=512; no asymptotic claim"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_n_turnover",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "For N=16..512 (K=4..9) and 64 fixed seeds, every seed turns over at a central step, rises monotonically before and falls monotonically after the peak, and ends at entropy <= 1e-10; maximum Schmidt-bound violation <= 1e-10.",
+          "data": {
+            "rows": [
+              {
+                "K": 4,
+                "N": 16,
+                "central_indices": [
+                  2
+                ],
+                "peak_index_counts": {
+                  "2": 64
+                },
+                "all_turn_over": true,
+                "all_peaks_central": true,
+                "final_mean_entropy": 1.7347234759768069e-18
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "central_indices": [
+                  2,
+                  3
+                ],
+                "peak_index_counts": {
+                  "3": 38,
+                  "2": 26
+                },
+                "all_turn_over": true,
+                "all_peaks_central": true,
+                "final_mean_entropy": 0.0
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "central_indices": [
+                  3
+                ],
+                "peak_index_counts": {
+                  "3": 64
+                },
+                "all_turn_over": true,
+                "all_peaks_central": true,
+                "final_mean_entropy": 0.0
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "central_indices": [
+                  3,
+                  4
+                ],
+                "peak_index_counts": {
+                  "3": 29,
+                  "4": 35
+                },
+                "all_turn_over": true,
+                "all_peaks_central": true,
+                "final_mean_entropy": 0.0
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "central_indices": [
+                  4
+                ],
+                "peak_index_counts": {
+                  "4": 64
+                },
+                "all_turn_over": true,
+                "all_peaks_central": true,
+                "final_mean_entropy": 0.0
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "central_indices": [
+                  4,
+                  5
+                ],
+                "peak_index_counts": {
+                  "5": 32,
+                  "4": 32
+                },
+                "all_turn_over": true,
+                "all_peaks_central": true,
+                "final_mean_entropy": 0.0
+              }
+            ],
+            "max_final_entropy": 1.1102230246251564e-16,
+            "max_schmidt_bound_violation": 1.1102230246251564e-16
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_n_standard_errors",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Mean and standard error over 64 fixed seeds for each N: N=16: 0.9047+-0.0153 (relative SEM 1.69%); N=32: 1.1653+-0.0070 (relative SEM 0.60%); N=64: 1.5850+-0.0072 (relative SEM 0.45%); N=128: 1.8295+-0.0038 (relative SEM 0.21%); N=256: 2.2716+-0.0044 (relative SEM 0.19%); N=512: 2.5244+-0.0019 (relative SEM 0.08%); threshold <= 10%.",
+          "data": {
+            "rows": [
+              {
+                "K": 4,
+                "N": 16,
+                "central_mean_entropy": 0.9047438547360014,
+                "central_sem": 0.015296686736186203,
+                "central_relative_sem": 0.016907201586519403
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "central_mean_entropy": 1.1652712182218223,
+                "central_sem": 0.006962978667334685,
+                "central_relative_sem": 0.005975414614599366
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "central_mean_entropy": 1.5849703147843441,
+                "central_sem": 0.007187659973915633,
+                "central_relative_sem": 0.004534886178542472
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "central_mean_entropy": 1.829522445434042,
+                "central_sem": 0.0037614609593117857,
+                "central_relative_sem": 0.00205597967311049
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "central_mean_entropy": 2.271571361145125,
+                "central_sem": 0.004417182778721111,
+                "central_relative_sem": 0.001944549422605134
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "central_mean_entropy": 2.5244051970000805,
+                "central_sem": 0.0019346127512586912,
+                "central_relative_sem": 0.0007663637967303034
+              }
+            ],
+            "n_seeds": 64
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_n_purity_unitarity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Across all K=4..9 sizes and 64 seeds with the matrix-free method: max ||U^dag U-I|| <= 1e-12, max state-norm error <= 1e-12, max |S_B-S_R| and max Ritz-trace error <= 1e-10, max purity-identity error <= 1e-10, and the minimum Ritz trace is within 1e-10 of 1.",
+          "data": {
+            "max_unitarity_error": 3.552713678800501e-15,
+            "max_norm_error": 1.1102230246251565e-15,
+            "max_entropy_complement_error": 8.881784197001252e-16,
+            "max_trace_error": 2.4424906541753444e-15,
+            "max_purity_identity_error": 4.440892098500626e-16,
+            "min_trace_ritz": 0.9999999999999976
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_asymptotic_deterministic_rerun",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "A second deterministic run with the same seeds, sizes and control reproduces all mean curves, central entropies and central deficits (max differences <= 1e-12) and the fixed-partition control entropy and purity (max differences <= 1e-12); threshold 1e-12.",
+          "data": {
+            "max_rerun_curve_diff": 0.0,
+            "max_rerun_central_diff": 0.0,
+            "max_rerun_deficit_diff": 0.0,
+            "max_rerun_control_entropy_diff": 0.0,
+            "max_rerun_control_purity_diff": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_asymptotic_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Asymptotic here means only the larger tested dimensions N=256,512 (K=8,9) added to K=4..7. Matrix-free state propagation and full-basis Lanczos reduced-state entropies are used for N=16..512 with 64 fixed seeds, cross-checked against the dense simulator at N=16..128 (max entropy difference <= 1e-10). The residual trend is a finite-size observation up to N=512; no asymptotic limit, no extrapolated exponent, no continuum result and no physical Hawking, black-hole-geometry, quantum-gravity or information-paradox claim is made. H-023 is a toy-model statement; H-018 and H-008 remain HYPOTHESIS.",
+          "data": {
+            "k_values": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "n_seeds": 64,
+            "crosscheck_max_diff": 3.774758283725525e-15
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_lanczos_convergence",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Full-basis Lanczos tridiagonalization with two-pass reorthogonalization and a deterministic random start vector is used; the Krylov iteration runs until invariance or dimension reduction (maximum Krylov dimension observed 18). Ritz-trace error is at most 1e-10, the complement check |S_B-S_R| is at most 1e-10, and the dense/Lanczos entropy agreement on the overlap N=16..128 is at most 1e-10. The method uses exact dense Haar unitaries in the state update; the matrix-free property refers to never forming global N x N operators or the total density matrix. No truncated Lanczos or stochastic trace approximation is used, so no convergence threshold beyond double precision is claimed.",
+          "data": {
+            "max_krylov_dim": 18,
+            "total_krylov_steps": 25172,
+            "max_trace_error": 2.4424906541753444e-15,
+            "max_entropy_complement_error": 8.881784197001252e-16,
+            "crosscheck_max_diff": 3.774758283725525e-15
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-015",
+      "hypothesis_id": "H-023",
+      "cycle": 19,
+      "updated_at": "2026-12-20T23:06:23+00:00",
+      "reproducibility_hash": "b0083bd8cf453f1270a522ebf49e4cdf45703f7875fb5abd83f5e6afebfe2271",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-8",
+      "title": "The fixed-partition unitary control preserves purity and unitarity but produces zero radiation entropy",
+      "statement": "In the fixed-partition unitary control at N=16..512 (d=2, K=4..9) with 64 fixed seeds, each step applies the block-diagonal operator U_k = D_k (x) I to B_{k-1} = B_k (x) E_k, where D_k is a Haar-random diagonal unitary on B_k (independent random phases per basis state), so there is no basis-state mixing across the partition. The radiation entropy is zero at every step and seed (maximum |S_R| <= 1e-12), the maximum cross-partition amplitude is <= 1e-12, radiation purity is one (max |purity-1| <= 1e-12), and the evolution stays unitary and norm-preserving (max ||D^dag D-I|| <= 1e-12, max state-norm error <= 1e-12). The three toy controls are distinct: random-unitary mixing has central mean entropies 2.2716+-0.0044, 2.5244+-0.0019 at N=256,512 with a Page turnover; this fixed-partition unitary control has zero entanglement and purity one; the non-unitary reset control at N=64 has final mean entropy 2.7822+-0.0254, final mean purity 0.0865 and maximum purity error 0.9576, failing purity recovery. A deterministic rerun reproduces the control curves to <= 1e-12. This is a NUMERICALLY_SUPPORTED negative-control result only.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Same finite-dimensional toy setup, K=4..9 (N=16..512) and fixed seeds as C-PAGE-7",
+        "Step operator U_k = D_k (x) I_{E_k} on B_{k-1} = B_k (x) E_k with D_k a diagonal unitary whose phases are iid uniform on [0, 2*pi), generated from the fixed seed",
+        "Initial state is the basis state |0...0> on B_0 with radiation empty; because the step operator has no off-diagonal basis-state elements, the state remains |0...0> up to phases and radiation stays a pure product state",
+        "Entropy and purity are computed by the same full-basis Lanczos method from the matrix-free reduced state at every step",
+        "Predeclared thresholds: maximum |S_R| <= 1e-12, cross-partition amplitude <= 1e-12, |purity-1| and norm/unitarity errors <= 1e-12",
+        "Reset-control contrast uses the published T-013 non-unitary reset simulation at N=64, K=6, d=2 with the same 64 seeds"
+      ],
+      "scope": "Deliberately restricted unitary control in the finite-dimensional toy model only. It shows that unitary evolution and purity preservation alone, without state mixing between the retained factor and the emitted qubit, produce no radiation entanglement and no Page curve. It is distinct from the random-unitary model and from the non-unitary reset control, is not a physical evaporation model, does not claim that nature is non-unitary or that the black-hole information paradox is resolved, and makes no quantum-gravity claim. Physical interpretation remains HYPOTHESIS; H-018 and H-008 remain HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_fixed_partition_zero_entropy",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Fixed-partition unitary control at K=4..9 (N=16..512) and 64 fixed seeds: the step operator U_k = D_k (x) I keeps the partition B_k (x) E_k with no cross-partition amplitude and the radiation entropy is zero at every step and seed (maximum |S_R|, cross-partition amplitude and curve mean <= 1e-12).",
+          "data": {
+            "rows": [
+              {
+                "K": 4,
+                "N": 16,
+                "max_abs_entropy": 2.220446049250313e-16
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "max_abs_entropy": 2.220446049250313e-16
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "max_abs_entropy": 2.220446049250313e-16
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "max_abs_entropy": 2.220446049250313e-16
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "max_abs_entropy": 2.220446049250313e-16
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "max_abs_entropy": 2.220446049250313e-16
+              }
+            ],
+            "max_abs_entropy": 2.220446049250313e-16,
+            "max_cross_partition_coupling": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_fixed_partition_unitarity_purity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Fixed-partition control preserves purity and unitarity for all K=4..9 and seeds: max |purity-1|, max ||D^dag D-I|| and max state-norm error are each <= 1e-12.",
+          "data": {
+            "max_purity_error": 4.440892098500626e-16,
+            "max_unitarity_error": 4.440892098500626e-16,
+            "max_norm_error": 4.440892098500626e-16
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_fixed_partition_contrast",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Three distinct toy signatures at K=8,9: random-unitary mixing has central mean entropies 2.2716+-0.0044, 2.5244+-0.0019 with a Page turnover; the fixed-partition unitary control has max |S_R| <= 1e-12 and purity 1 (unitary, no mixing, no entanglement); the non-unitary reset control at N=64 has final mean entropy 2.7822+-0.0254, final mean purity 0.0865, maximum purity error 0.9576 and turnover seeds 0/64 (no purity recovery).",
+          "data": {
+            "large_n_central_entropies": [
+              {
+                "K": 8,
+                "N": 256,
+                "central_mean_entropy": 2.271571361145125,
+                "central_sem": 0.004417182778721111
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "central_mean_entropy": 2.5244051970000805,
+                "central_sem": 0.0019346127512586912
+              }
+            ],
+            "fixed_partition_max_abs_entropy": 2.220446049250313e-16,
+            "reset_final_mean_entropy": 2.782215507738004,
+            "reset_final_mean_purity": 0.08650685322270492,
+            "reset_max_purity_error": 0.9575840622529392,
+            "reset_turnover_seed_count": 0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_fixed_partition_standard_errors",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Fixed-partition control over 64 fixed seeds for K=[4, 5, 6, 7, 8, 9]: all standard errors are finite, non-negative and zero to numerical precision (entropy is zero for every seed).",
+          "data": {
+            "n_seeds": 64,
+            "max_sem": 6.304078961343023e-18
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_asymptotic_deterministic_rerun",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "A second deterministic run with the same seeds, sizes and control reproduces all mean curves, central entropies and central deficits (max differences <= 1e-12) and the fixed-partition control entropy and purity (max differences <= 1e-12); threshold 1e-12.",
+          "data": {
+            "max_rerun_curve_diff": 0.0,
+            "max_rerun_central_diff": 0.0,
+            "max_rerun_deficit_diff": 0.0,
+            "max_rerun_control_entropy_diff": 0.0,
+            "max_rerun_control_purity_diff": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_fixed_partition_control_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The fixed-partition control is deliberately restricted: each step applies a diagonal unitary on the retained factor B_k and the identity on the emitted qubit E_k, with no basis-state mixing. It is exactly unitary and purity-preserving but has zero radiation entanglement, so it separates the role of unitary random mixing (which produces the toy Page turnover) from unitarity and purity preservation alone. It is distinct from both the random-unitary model and the non-unitary reset control, is not a physical evaporation model, and does not resolve or support any claim about the black-hole information paradox; physical interpretation remains HYPOTHESIS.",
+          "data": {
+            "control": "fixed-partition diagonal unitary (no basis-state mixing)",
+            "k_values": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "n_seeds": 64
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-015",
+      "hypothesis_id": "H-024",
+      "cycle": 19,
+      "updated_at": "2026-12-20T23:06:23+00:00",
+      "reproducibility_hash": "3ae3c1ebd959c62bd17d2a9630fca08e26a7395f70d65840f6abdcad1ecfed86",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {

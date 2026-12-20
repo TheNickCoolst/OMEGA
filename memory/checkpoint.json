@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 18,
+  "cycle": 19,
   "status": "completed",
-  "task_id": "T-014",
-  "next_task_id": "T-015",
-  "next_task_title": "Asymptotic Page-deficit scaling and alternative emission controls",
-  "next_prompt_path": "prompts/generated/T-015-asymptotic-page-deficit-scaling-and-alternative.md",
+  "task_id": "T-015",
+  "next_task_id": "T-016",
+  "next_task_title": "Greybody-suppressed emission control and tripartite information in the toy Page model",
+  "next_prompt_path": "prompts/generated/T-016-greybody-suppressed-emission-control-and-tripart.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0018.md",
-  "state_hash": "eca1b3d9364e1ab489e78dcdaffd78f9a5c1b3fda2d6a999e7cc0b86994153d6",
+  "last_report": "reports/cycle-0019.md",
+  "state_hash": "35c2879645b3176f7ec48ba564b0d221ee21e02a08e06bfe0ff3bda76f1d2f5a",
   "pending_changes": [],
-  "updated_at": "2026-12-20T22:50:02+00:00",
-  "budget_remaining_today": 8,
+  "updated_at": "2026-12-20T23:06:23+00:00",
+  "budget_remaining_today": 7,
   "claims": {
-    "C-PAGE-5": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-6": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-7": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-8": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-014-subsystem-resolved-entropies-and-scrambling-diag.md",
-  "runtime_seconds": 1.867,
+  "theory_note": "theories/T-015-asymptotic-page-deficit-scaling-and-alternative.md",
+  "runtime_seconds": 7.948,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

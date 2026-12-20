@@ -52,7 +52,18 @@ epistemic statuses. Nothing is called a discovery without proof.
   asymptotic exponent beyond N=128 and no physical Page-curve derivation are
   claimed. H-019 and H-020 are the new toy-model hypotheses; H-018 and H-008
   remain HYPOTHESIS. T-014 (subsystem-resolved entropies and scrambling
-  diagnostics) is proposed with a complete implementation prompt in
+  diagnostics) finds positive subsystem mutual information and purity above
+  maximally mixed in the unitary toy model, absent in the product/reset control
+  (C-PAGE-5, C-PAGE-6, NUMERICALLY_SUPPORTED). T-015 (asymptotic Page-deficit
+  scaling and alternative emission controls) extends the toy model to N=256,512
+  (K=8,9) with matrix-free state propagation and full-basis Lanczos entropies:
+  the central deficit still agrees with the exact Haar Page average (maximum
+  |residual| 0.0033 at N=256,512; maximum |z| 0.75), the absolute residual
+  decreases along even K=4,6,8 and odd K=5,7,9, and a fixed-partition unitary
+  control keeps purity one but gives zero radiation entropy (C-PAGE-7,
+  C-PAGE-8, NUMERICALLY_SUPPORTED). No asymptotic exponent beyond N=512 is
+  claimed. T-016 (greybody-suppressed emission control and tripartite
+  information) is proposed with a complete implementation prompt in
   [prompts/generated/](prompts/generated/). See [reports/](reports/) and
   [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
@@ -168,4 +179,4 @@ notes and the exact status of what was verified on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-014).
+  agent session implements the next generated prompt (currently T-016).

@@ -1871,3 +1871,961 @@ def run_subsystem_checks(
     ]
     return numeric, critic, {"analysis": u, "scan": sc, "rerun": r}
 
+
+
+
+# ---------------------------------------------------------------------------
+# T-015: asymptotic Page-deficit scaling and alternative emission control
+# ---------------------------------------------------------------------------
+
+ASYMPTOTIC_K = (8, 9)
+ASYMPTOTIC_TREND_K = (4, 5, 6, 7, 8, 9)
+ASYMPTOTIC_SEEDS = SCALING_SEEDS
+ASYMPTOTIC_CROSSCHECK_K = (4, 5, 6, 7)
+LARGE_N_TOL = 1e-10
+FIXED_PARTITION_ENTROPY_TOL = 1e-12
+FIXED_PARTITION_ERROR_TOL = 1e-12
+ASYMPTOTIC_MAX_ABS_DEFICIT_RESIDUAL = 0.03
+ASYMPTOTIC_MAX_ABS_DEFICIT_Z = 3.0
+
+
+def _lanczos_ritz_spectrum(
+    apply,
+    dim: int,
+    *,
+    seed: int = 20261220,
+    max_steps: int | None = None,
+    tol: float = 1e-12,
+) -> tuple[np.ndarray, dict]:
+    """Matrix-free Lanczos tridiagonalization of a Hermitian operator.
+
+    ``apply(v)`` returns A @ v without forming A. A deterministic complex
+    random start vector is used, and the Krylov basis is fully
+    reorthogonalized (two passes) so that the Ritz values of the tridiagonal
+    matrix are the eigenvalues of A once the Krylov space is invariant
+    (``max_steps=None``). Zero eigenvalues outside the Krylov space do not
+    change the trace or the von Neumann entropy.
+    """
+    if dim < 1:
+        raise ValueError("dimension must be positive")
+    rng = np.random.default_rng(int(seed))
+    q = rng.normal(size=dim) + 1j * rng.normal(size=dim)
+    norm_q = float(np.linalg.norm(q))
+    if norm_q == 0.0:
+        raise ValueError("zero Lanczos start vector")
+    q = q / norm_q
+    basis = [q]
+    alphas: list[float] = []
+    betas: list[float] = []
+    steps_limit = dim if max_steps is None else min(dim, int(max_steps))
+    if steps_limit < 1:
+        raise ValueError("max_steps must be positive")
+    beta_prev = 0.0
+    last_beta = 0.0
+    breakdown = False
+    for j in range(steps_limit):
+        w = np.asarray(apply(basis[-1]), dtype=complex)
+        if j > 0:
+            w = w - beta_prev * basis[-2]
+        alpha = float(np.real(np.vdot(basis[-1], w)))
+        w = w - alpha * basis[-1]
+        for _ in range(2):
+            for qv in basis:
+                w = w - np.vdot(qv, w) * qv
+        alphas.append(alpha)
+        last_beta = float(np.linalg.norm(w))
+        if last_beta <= tol or j == steps_limit - 1:
+            breakdown = last_beta <= tol
+            break
+        betas.append(last_beta)
+        basis.append(w / last_beta)
+        beta_prev = last_beta
+    alpha_arr = np.array(alphas, dtype=float)
+    if betas:
+        beta_arr = np.array(betas, dtype=float)
+        tridiag = np.diag(alpha_arr) + np.diag(beta_arr, 1) + np.diag(beta_arr, -1)
+    else:
+        tridiag = np.diag(alpha_arr)
+    ritz = np.linalg.eigvalsh(tridiag)
+    info = {
+        "dim": int(dim),
+        "krylov_dim": int(len(alphas)),
+        "breakdown": bool(breakdown),
+        "last_beta": float(last_beta),
+        "ritz_trace": float(np.sum(ritz)),
+    }
+    return ritz, info
+
+
+def _lanczos_observables_from_state(
+    psi_matrix: np.ndarray,
+    *,
+    side: str | None = None,
+    seed: int = 20261220,
+    max_steps: int | None = None,
+    tol: float = 1e-12,
+) -> tuple[float, float, dict]:
+    """Return (entropy, purity, info) of one reduced density matrix.
+
+    ``psi_matrix`` has shape (dim_B, dim_R). The reduced density matrix is
+    applied matrix-free: rho_B v = psi (psi^dag v), rho_R v = psi^dag (psi v).
+    The entropy is -Tr rho ln rho and the purity is Tr rho^2, both from the
+    normalized Ritz spectrum of the Hermitian operator.
+    """
+    m, n = psi_matrix.shape
+    if side is None:
+        side = "B" if m <= n else "R"
+    if side == "B":
+        operator = lambda v: psi_matrix @ (psi_matrix.conj().T @ v)
+        dim = m
+    elif side == "R":
+        operator = lambda v: psi_matrix.conj().T @ (psi_matrix @ v)
+        dim = n
+    else:
+        raise ValueError("side must be 'B' or 'R'")
+    ritz, info = _lanczos_ritz_spectrum(operator, dim, seed=seed, max_steps=max_steps, tol=tol)
+    ev = np.clip(ritz, 0.0, None)
+    total = float(np.sum(ev))
+    if total <= 0.0:
+        return 0.0, 1.0, info
+    p = ev / total
+    info["trace_ritz"] = total
+    kept = p[p > EIG_CUTOFF]
+    entropy = max(0.0, float(-np.sum(kept * np.log(kept))))
+    purity = float(np.sum(p ** 2))
+    return entropy, purity, info
+
+
+def lanczos_schmidt_entropy(
+    psi_matrix: np.ndarray,
+    *,
+    seed: int = 20261220,
+    side: str | None = None,
+    max_steps: int | None = None,
+    tol: float = 1e-12,
+) -> tuple[float, dict]:
+    """Lanczos-based von Neumann entropy of a bipartite pure state."""
+    entropy, _, info = _lanczos_observables_from_state(
+        psi_matrix, side=side, seed=seed, max_steps=max_steps, tol=tol
+    )
+    return entropy, info
+
+
+def simulate_seed_matrix_free(seed: int, n_qubits: int = N_QUBITS, d: int = D_EMIT) -> dict:
+    """Matrix-free random-unitary evaporation trajectory for one fixed seed.
+
+    The state vector is propagated as a (dim B_k, dim R_k) matrix; at step k
+    the Haar-random unitary U_k acts on the black-hole factor only via
+    ``u @ psi``, with no global N x N operator or total density matrix ever
+    formed. Reduced-state entropies and purities come from the matrix-free
+    Lanczos tridiagonalization of rho_B and rho_R, with full Krylov basis and
+    reorthogonalization. The RNG stream matches ``simulate_seed`` so both
+    methods can be cross-checked step by step with the same fixed seeds.
+    """
+    if n_qubits < 1 or d < 2:
+        raise ValueError("need n_qubits >= 1 and d >= 2")
+    total_dim = d ** n_qubits
+    rng = np.random.default_rng(seed)
+    psi = np.zeros((total_dim, 1), dtype=complex)
+    psi[0, 0] = 1.0
+    radiation_entropies = [0.0]
+    black_hole_entropies = [0.0]
+    radiation_purities = [1.0]
+    dims_black_hole = [total_dim]
+    dims_radiation = [1]
+    max_unitarity_error = 0.0
+    max_norm_error = 0.0
+    max_entropy_complement_error = 0.0
+    max_schmidt_bound_violation = 0.0
+    max_trace_error = 0.0
+    max_purity_identity_error = 0.0
+    min_eigenvalue = 1.0
+    krylov_dims: list[int] = []
+    for k in range(1, n_qubits + 1):
+        n_prev, r_prev = psi.shape
+        n_new = n_prev // d
+        r_new = d * r_prev
+        if n_new * d != n_prev:
+            raise ValueError("current black-hole dimension is not divisible by d")
+        u = haar_random_unitary(n_prev, rng)
+        max_unitarity_error = max(
+            max_unitarity_error,
+            float(np.max(np.abs(u.conj().T @ u - np.eye(n_prev, dtype=complex)))),
+        )
+        # Matrix-free local update: U_k acts on the black-hole factor only.
+        psi = (u @ psi).reshape(n_new, d, r_prev).reshape(n_new, r_new)
+        max_norm_error = max(max_norm_error, abs(float(np.linalg.norm(psi)) - 1.0))
+        s_b, p_b, info_b = _lanczos_observables_from_state(
+            psi, side="B", seed=seed * 10 + k
+        )
+        s_r, p_r, info_r = _lanczos_observables_from_state(
+            psi, side="R", seed=seed * 10 + k + 100000
+        )
+        max_trace_error = max(
+            max_trace_error,
+            abs(info_b["trace_ritz"] - 1.0),
+            abs(info_r["trace_ritz"] - 1.0),
+        )
+        max_entropy_complement_error = max(max_entropy_complement_error, abs(s_b - s_r))
+        max_purity_identity_error = max(max_purity_identity_error, abs(p_b - p_r))
+        min_eigenvalue = min(min_eigenvalue, float(info_b["trace_ritz"]), float(info_r["trace_ritz"]))
+        bound = min(k, n_qubits - k) * float(np.log(d))
+        max_schmidt_bound_violation = max(
+            max_schmidt_bound_violation,
+            max(0.0, s_r - bound),
+            max(0.0, s_b - bound),
+        )
+        radiation_entropies.append(s_r)
+        black_hole_entropies.append(s_b)
+        radiation_purities.append(p_r)
+        dims_black_hole.append(n_new)
+        dims_radiation.append(r_new)
+        krylov_dims.extend([info_b["krylov_dim"], info_r["krylov_dim"]])
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "total_dim": int(total_dim),
+        "radiation_entropies": radiation_entropies,
+        "black_hole_entropies": black_hole_entropies,
+        "radiation_purities": radiation_purities,
+        "dims_black_hole": dims_black_hole,
+        "dims_radiation": dims_radiation,
+        "max_unitarity_error": max_unitarity_error,
+        "max_norm_error": max_norm_error,
+        "max_entropy_complement_error": max_entropy_complement_error,
+        "max_schmidt_bound_violation": max_schmidt_bound_violation,
+        "max_trace_error": max_trace_error,
+        "max_purity_identity_error": max_purity_identity_error,
+        "min_trace_ritz": min_eigenvalue,
+        "max_krylov_dim": int(max(krylov_dims)) if krylov_dims else 0,
+        "total_krylov_steps": int(sum(krylov_dims)),
+    }
+
+
+def simulate_fixed_partition_control(
+    seed: int, n_qubits: int = N_QUBITS, d: int = D_EMIT
+) -> dict:
+    """Fixed-partition unitary emission control for one fixed seed.
+
+    At step k the step operator preserves the partition
+    B_{k-1} = B_k (x) E_k and is block diagonal with no basis-state mixing:
+    U_k = D_k (x) I_{E_k}, where D_k is a Haar-random diagonal unitary on
+    B_k (independent random phases per basis state, generated from the fixed
+    seed). The evolution is exactly unitary and never maps the basis state
+    |0...0> outside itself, so the global state stays pure and the radiation
+    stays a pure product state: radiation entropy is zero at every step and
+    purity is one. This control is distinct from the random-unitary model
+    (full Haar mixing, Page turnover) and from the non-unitary reset control
+    (purity loss, monotone entropy growth): it shows that unitarity and
+    purity preservation alone do not produce radiation entanglement.
+    """
+    if n_qubits < 1 or d < 2:
+        raise ValueError("need n_qubits >= 1 and d >= 2")
+    total_dim = d ** n_qubits
+    rng = np.random.default_rng(seed)
+    psi = np.zeros((total_dim, 1), dtype=complex)
+    psi[0, 0] = 1.0
+    radiation_entropies = [0.0]
+    radiation_purities = [1.0]
+    max_unitarity_error = 0.0
+    max_norm_error = 0.0
+    max_cross_partition_coupling = 0.0
+    for k in range(1, n_qubits + 1):
+        n_prev, r_prev = psi.shape
+        n_new = n_prev // d
+        r_new = d * r_prev
+        if n_new * d != n_prev:
+            raise ValueError("current black-hole dimension is not divisible by d")
+        # Diagonal unitary on B_k from independent uniform phases.
+        phases = np.exp(2j * np.pi * rng.random(n_new))
+        diag = phases
+        max_unitarity_error = max(
+            max_unitarity_error,
+            float(np.max(np.abs(np.abs(diag) ** 2 - 1.0))),
+        )
+        # Explicit block-diagonal operator U_k = D_k (x) I_d on B_{k-1}:
+        # reshape to (B_k, E_k, R_{k-1}) and apply D_k on the B_k axis only.
+        tensor = psi.reshape(n_new, d, r_prev)
+        tensor_new = diag[:, None, None] * tensor
+        e_excited = tensor_new[:, 1:, :]
+        max_cross_partition_coupling = max(
+            max_cross_partition_coupling,
+            float(np.max(np.abs(e_excited))) if e_excited.size else 0.0,
+        )
+        psi = tensor_new.reshape(n_new, r_new)
+        max_norm_error = max(max_norm_error, abs(float(np.linalg.norm(psi)) - 1.0))
+        s_r, p_r, info_r = _lanczos_observables_from_state(
+            psi, side="R", seed=seed * 10 + k + 200000
+        )
+        radiation_entropies.append(s_r)
+        radiation_purities.append(p_r)
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "total_dim": int(total_dim),
+        "radiation_entropies": radiation_entropies,
+        "radiation_purities": radiation_purities,
+        "max_unitarity_error": max_unitarity_error,
+        "max_norm_error": max_norm_error,
+        "max_cross_partition_coupling": max_cross_partition_coupling,
+    }
+
+
+def run_lanczos_dense_crosscheck(
+    seeds: tuple[int, ...] | list[int] = ASYMPTOTIC_SEEDS,
+    k_values: tuple[int, ...] | list[int] = ASYMPTOTIC_CROSSCHECK_K,
+    d: int = D_EMIT,
+) -> dict:
+    """Cross-check matrix-free Lanczos entropies against dense simulation."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    rows = []
+    for k_qubits in [int(k) for k in k_values]:
+        max_diff = 0.0
+        max_purity_diff = 0.0
+        for seed in seed_list:
+            dense = simulate_seed(seed, n_qubits=k_qubits, d=d)
+            mf = simulate_seed_matrix_free(seed, n_qubits=k_qubits, d=d)
+            for s_dense, s_mf in zip(dense["radiation_entropies"], mf["radiation_entropies"]):
+                max_diff = max(max_diff, abs(s_dense - s_mf))
+            for s_dense, s_mf in zip(dense["black_hole_entropies"], mf["black_hole_entropies"]):
+                max_diff = max(max_diff, abs(s_dense - s_mf))
+            for s_mf, p_mf in zip(mf["radiation_entropies"], mf["radiation_purities"]):
+                # Purity from the Lanczos Ritz spectrum at a pure state is 1.
+                if abs(s_mf) <= LARGE_N_TOL:
+                    max_purity_diff = max(max_purity_diff, abs(p_mf - 1.0))
+        rows.append({
+            "K": int(k_qubits),
+            "N": int(d ** k_qubits),
+            "n_seeds": len(seed_list),
+            "max_abs_entropy_diff": float(max_diff),
+            "max_pure_state_purity_diff": float(max_purity_diff),
+        })
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "rows": rows,
+        "max_abs_entropy_diff": max(r["max_abs_entropy_diff"] for r in rows),
+        "max_pure_state_purity_diff": max(r["max_pure_state_purity_diff"] for r in rows),
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_asymptotic_analysis(
+    seeds: tuple[int, ...] | list[int] = ASYMPTOTIC_SEEDS,
+    k_values: tuple[int, ...] | list[int] = ASYMPTOTIC_TREND_K,
+    d: int = D_EMIT,
+) -> dict:
+    """Matrix-free Lanczos scaling ensemble for K=4..9 (N=16..512)."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    k_list = [int(k) for k in k_values]
+    rows = []
+    global_max = {
+        "max_unitarity_error": 0.0,
+        "max_norm_error": 0.0,
+        "max_entropy_complement_error": 0.0,
+        "max_schmidt_bound_violation": 0.0,
+        "max_trace_error": 0.0,
+        "max_purity_identity_error": 0.0,
+    }
+    global_max_krylov_dim = 0
+    global_total_krylov_steps = 0
+    global_min_trace = 1.0
+    for k_qubits in k_list:
+        runs = [simulate_seed_matrix_free(seed, n_qubits=k_qubits, d=d) for seed in seed_list]
+        curves = np.array([r["radiation_entropies"] for r in runs], dtype=float)
+        mean = np.mean(curves, axis=0)
+        sem = np.std(curves, axis=0, ddof=1) / np.sqrt(len(seed_list))
+        page_k = k_qubits // 2
+        if k_qubits % 2 == 0:
+            central_indices = [page_k]
+            central_curves = curves[:, page_k]
+            m = n = d ** page_k
+        else:
+            central_indices = [page_k, page_k + 1]
+            central_curves = curves[:, central_indices].mean(axis=1)
+            m = d ** page_k
+            n = d ** (page_k + 1)
+        central_mean = float(np.mean(central_curves))
+        central_sem = float(np.std(central_curves, ddof=1) / np.sqrt(len(seed_list)))
+        bound = float(np.log(m))
+        observed_deficit = bound - central_mean
+        page_entropy = page_average_entropy(m, n)
+        page_deficit = bound - page_entropy
+        residual = observed_deficit - page_deficit
+        z_score = residual / central_sem if central_sem > 0 else None
+        peaks = [int(np.argmax(c)) for c in curves]
+        turnovers = [
+            bool(0 < p < k_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
+            for p, c in zip(peaks, curves)
+        ]
+        rises = [all(c[i] <= c[i + 1] + 1e-12 for i in range(int(np.argmax(c)))) for c in curves]
+        falls = [all(c[i] >= c[i + 1] - 1e-12 for i in range(int(np.argmax(c)), k_qubits)) for c in curves]
+        peak_counts: dict[str, int] = {}
+        for p in peaks:
+            peak_counts[str(p)] = peak_counts.get(str(p), 0) + 1
+        row = {
+            "K": int(k_qubits),
+            "N": int(d ** k_qubits),
+            "d": int(d),
+            "n_seeds": len(seed_list),
+            "mean_curve": [float(x) for x in mean],
+            "sem_curve": [float(x) for x in sem],
+            "central_indices": central_indices,
+            "central_mean_entropy": central_mean,
+            "central_sem": central_sem,
+            "central_relative_sem": central_sem / central_mean if central_mean > 0 else None,
+            "schmidt_bound": bound,
+            "observed_deficit": observed_deficit,
+            "page_average_entropy": page_entropy,
+            "page_deficit": page_deficit,
+            "deficit_residual": residual,
+            "deficit_z": z_score,
+            "peak_indices": peaks,
+            "peak_index_counts": peak_counts,
+            "all_turn_over": bool(all(turnovers)),
+            "turnover_seed_count": int(sum(turnovers)),
+            "all_rise_to_peak": bool(all(rises)),
+            "all_fall_after_peak": bool(all(falls)),
+            "all_peaks_central": bool(all(p in central_indices for p in peaks)),
+            "final_mean_entropy": float(mean[-1]),
+            "max_final_entropy": float(np.max(curves[:, -1])),
+            "max_schmidt_bound_violation": max(r["max_schmidt_bound_violation"] for r in runs),
+            "max_unitarity_error": max(r["max_unitarity_error"] for r in runs),
+            "max_norm_error": max(r["max_norm_error"] for r in runs),
+            "max_entropy_complement_error": max(r["max_entropy_complement_error"] for r in runs),
+            "max_trace_error": max(r["max_trace_error"] for r in runs),
+            "max_purity_identity_error": max(r["max_purity_identity_error"] for r in runs),
+            "min_trace_ritz": min(r["min_trace_ritz"] for r in runs),
+            "max_krylov_dim": max(r["max_krylov_dim"] for r in runs),
+            "total_krylov_steps": sum(r["total_krylov_steps"] for r in runs),
+        }
+        rows.append(row)
+        for key in global_max:
+            global_max[key] = max(global_max[key], row[key])
+        global_min_trace = min(global_min_trace, row["min_trace_ritz"])
+        global_max_krylov_dim = max(global_max_krylov_dim, row["max_krylov_dim"])
+        global_total_krylov_steps += row["total_krylov_steps"]
+    even_rows = [r for r in rows if r["K"] % 2 == 0]
+    odd_rows = [r for r in rows if r["K"] % 2 == 1]
+    even_abs_residuals = [abs(r["deficit_residual"]) for r in even_rows]
+    odd_abs_residuals = [abs(r["deficit_residual"]) for r in odd_rows]
+    even_decreasing = (
+        len(even_abs_residuals) > 1
+        and all(even_abs_residuals[i + 1] < even_abs_residuals[i] for i in range(len(even_abs_residuals) - 1))
+    )
+    odd_decreasing = (
+        len(odd_abs_residuals) > 1
+        and all(odd_abs_residuals[i + 1] < odd_abs_residuals[i] for i in range(len(odd_abs_residuals) - 1))
+    )
+    large_rows = [r for r in rows if r["K"] in ASYMPTOTIC_K]
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": k_list,
+        "large_k_values": [r["K"] for r in large_rows],
+        "d": int(d),
+        "rows": rows,
+        "large_rows": large_rows,
+        "all_turn_over": bool(all(r["all_turn_over"] for r in rows)),
+        "all_peaks_central": bool(all(r["all_peaks_central"] for r in rows)),
+        "all_rise_to_peak": bool(all(r["all_rise_to_peak"] for r in rows)),
+        "all_fall_after_peak": bool(all(r["all_fall_after_peak"] for r in rows)),
+        "max_final_entropy": max(r["max_final_entropy"] for r in rows),
+        "even_abs_residuals": even_abs_residuals,
+        "odd_abs_residuals": odd_abs_residuals,
+        "even_residual_decreasing": bool(even_decreasing),
+        "odd_residual_decreasing": bool(odd_decreasing),
+        "max_abs_deficit_residual": max(abs(r["deficit_residual"]) for r in rows),
+        "max_abs_large_deficit_residual": max(abs(r["deficit_residual"]) for r in large_rows) if large_rows else 0.0,
+        "max_abs_deficit_z": max(abs(r["deficit_z"]) for r in rows if r["deficit_z"] is not None),
+        "max_abs_large_deficit_z": max(
+            (abs(r["deficit_z"]) for r in large_rows if r["deficit_z"] is not None), default=0.0
+        ),
+        "max_schmidt_bound_violation": global_max["max_schmidt_bound_violation"],
+        "max_unitarity_error": global_max["max_unitarity_error"],
+        "max_norm_error": global_max["max_norm_error"],
+        "max_entropy_complement_error": global_max["max_entropy_complement_error"],
+        "max_trace_error": global_max["max_trace_error"],
+        "max_purity_identity_error": global_max["max_purity_identity_error"],
+        "min_trace_ritz": global_min_trace,
+        "max_krylov_dim": global_max_krylov_dim,
+        "total_krylov_steps": global_total_krylov_steps,
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_fixed_partition_analysis(
+    seeds: tuple[int, ...] | list[int] = ASYMPTOTIC_SEEDS,
+    k_values: tuple[int, ...] | list[int] = ASYMPTOTIC_TREND_K,
+    d: int = D_EMIT,
+) -> dict:
+    """Aggregate the fixed-partition unitary control over seeds and K."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    rows = []
+    for k_qubits in [int(k) for k in k_values]:
+        runs = [
+            simulate_fixed_partition_control(seed, n_qubits=k_qubits, d=d)
+            for seed in seed_list
+        ]
+        curves = np.array([r["radiation_entropies"] for r in runs], dtype=float)
+        purities = np.array([r["radiation_purities"] for r in runs], dtype=float)
+        mean = np.mean(curves, axis=0)
+        sem = np.std(curves, axis=0, ddof=1) / np.sqrt(len(seed_list))
+        rows.append({
+            "K": int(k_qubits),
+            "N": int(d ** k_qubits),
+            "n_seeds": len(seed_list),
+            "mean_curve": [float(x) for x in mean],
+            "sem_curve": [float(x) for x in sem],
+            "max_abs_entropy": float(np.max(np.abs(curves))),
+            "max_purity_error": float(np.max(np.abs(purities - 1.0))),
+            "max_unitarity_error": max(r["max_unitarity_error"] for r in runs),
+            "max_norm_error": max(r["max_norm_error"] for r in runs),
+            "max_cross_partition_coupling": max(r["max_cross_partition_coupling"] for r in runs),
+        })
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "d": int(d),
+        "rows": rows,
+        "max_abs_entropy": max(r["max_abs_entropy"] for r in rows),
+        "max_purity_error": max(r["max_purity_error"] for r in rows),
+        "max_unitarity_error": max(r["max_unitarity_error"] for r in rows),
+        "max_norm_error": max(r["max_norm_error"] for r in rows),
+        "max_cross_partition_coupling": max(r["max_cross_partition_coupling"] for r in rows),
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def run_asymptotic_checks(
+    analysis: dict | None = None,
+    crosscheck: dict | None = None,
+    rerun: dict | None = None,
+    control: dict | None = None,
+    control_rerun: dict | None = None,
+    reset_control: dict | None = None,
+) -> tuple[list[Check], list[Check], dict]:
+    """Build numeric and critic checks for T-015 asymptotic scaling and control."""
+    a = analysis if analysis is not None else run_asymptotic_analysis()
+    x = crosscheck if crosscheck is not None else run_lanczos_dense_crosscheck()
+    r = rerun if rerun is not None else run_asymptotic_analysis(
+        seeds=a["seeds"], k_values=a["k_values"], d=a["d"]
+    )
+    f = control if control is not None else run_fixed_partition_analysis()
+    fr = control_rerun if control_rerun is not None else run_fixed_partition_analysis(
+        seeds=f["seeds"], k_values=f["k_values"], d=f["d"]
+    )
+    ctrl = reset_control if reset_control is not None else run_control_analysis()
+
+    max_rerun_curve_diff = max(
+        abs(u - v)
+        for row_a, row_b in zip(a["rows"], r["rows"])
+        for u, v in zip(row_a["mean_curve"], row_b["mean_curve"])
+    )
+    max_rerun_central_diff = max(
+        abs(row_a["central_mean_entropy"] - row_b["central_mean_entropy"])
+        for row_a, row_b in zip(a["rows"], r["rows"])
+    )
+    max_rerun_deficit_diff = max(
+        abs(row_a["observed_deficit"] - row_b["observed_deficit"])
+        for row_a, row_b in zip(a["rows"], r["rows"])
+    )
+    max_rerun_control_entropy_diff = max(
+        abs(u - v)
+        for row_a, row_b in zip(f["rows"], fr["rows"])
+        for u, v in zip(row_a["mean_curve"], row_b["mean_curve"])
+    )
+    max_rerun_control_purity_diff = max(
+        abs(u - v)
+        for row_a, row_b in zip(f["rows"], fr["rows"])
+        for u, v in zip(
+            [1.0 - row_a["max_purity_error"]],
+            [1.0 - row_b["max_purity_error"]],
+        )
+    )
+    rerun_ok = (
+        max_rerun_curve_diff <= 1e-12
+        and max_rerun_central_diff <= 1e-12
+        and max_rerun_deficit_diff <= 1e-12
+        and max_rerun_control_entropy_diff <= 1e-12
+        and max_rerun_control_purity_diff <= 1e-12
+    )
+
+    large_rows = a["large_rows"]
+    large_residual_ok = (
+        len(large_rows) == len(ASYMPTOTIC_K)
+        and a["max_abs_large_deficit_residual"] <= ASYMPTOTIC_MAX_ABS_DEFICIT_RESIDUAL
+        and a["max_abs_large_deficit_z"] <= ASYMPTOTIC_MAX_ABS_DEFICIT_Z
+    )
+    trend_ok = (
+        a["max_abs_deficit_residual"] <= ASYMPTOTIC_MAX_ABS_DEFICIT_RESIDUAL
+        and a["max_abs_deficit_z"] <= ASYMPTOTIC_MAX_ABS_DEFICIT_Z
+        and a["even_residual_decreasing"]
+        and a["odd_residual_decreasing"]
+    )
+    turnover_ok = (
+        a["all_turn_over"]
+        and a["all_peaks_central"]
+        and a["all_rise_to_peak"]
+        and a["all_fall_after_peak"]
+        and a["max_final_entropy"] <= ENTROPY_TOL
+        and a["max_schmidt_bound_violation"] <= ENTROPY_TOL
+    )
+    sem_ok = all(
+        row["central_sem"] > 0.0
+        and row["central_sem"] <= MAX_CENTRAL_RELATIVE_SEM * row["central_mean_entropy"]
+        and all(z >= 0.0 and np.isfinite(z) for z in row["sem_curve"])
+        for row in a["rows"]
+    )
+    numerical_ok = (
+        a["max_unitarity_error"] <= UNITARITY_TOL
+        and a["max_norm_error"] <= STATE_TOL
+        and a["max_entropy_complement_error"] <= LARGE_N_TOL
+        and a["max_trace_error"] <= LARGE_N_TOL
+        and a["max_purity_identity_error"] <= LARGE_N_TOL
+        and abs(a["min_trace_ritz"] - 1.0) <= LARGE_N_TOL
+    )
+    crosscheck_ok = (
+        x["max_abs_entropy_diff"] <= LARGE_N_TOL
+        and x["max_pure_state_purity_diff"] <= LARGE_N_TOL
+        and x["k_values"] == list(ASYMPTOTIC_CROSSCHECK_K)
+        and x["n_seeds"] == a["n_seeds"]
+    )
+    fixed_zero_ok = (
+        f["max_abs_entropy"] <= FIXED_PARTITION_ENTROPY_TOL
+        and f["max_cross_partition_coupling"] <= FIXED_PARTITION_ENTROPY_TOL
+        and all(
+            max(abs(x_) for x_ in row["mean_curve"]) <= FIXED_PARTITION_ENTROPY_TOL
+            and all(z >= 0.0 and np.isfinite(z) and z <= FIXED_PARTITION_ENTROPY_TOL for z in row["sem_curve"])
+            for row in f["rows"]
+        )
+    )
+    fixed_purity_ok = (
+        f["max_purity_error"] <= FIXED_PARTITION_ERROR_TOL
+        and f["max_unitarity_error"] <= FIXED_PARTITION_ERROR_TOL
+        and f["max_norm_error"] <= FIXED_PARTITION_ERROR_TOL
+    )
+    contrast_ok = (
+        all(row["central_mean_entropy"] > 2.0 for row in large_rows)
+        and fixed_zero_ok
+        and fixed_purity_ok
+        and ctrl["final_mean_entropy"] > CONTROL_MIN_FINAL_ENTROPY
+        and ctrl["final_mean_purity"] < CONTROL_MAX_MEAN_FINAL_PURITY
+        and ctrl["max_purity_error"] > CONTROL_MIN_PURITY_ERROR
+        and ctrl["turnover_seed_count"] == 0
+    )
+    fixed_sem_ok = (
+        f["n_seeds"] >= 2
+        and f["k_values"] == a["k_values"]
+        and all(np.isfinite(z) and z >= 0.0 for row in f["rows"] for z in row["sem_curve"])
+    )
+
+    large_text = "; ".join(
+        f"K={row['K']} (N={row['N']}, central steps {row['central_indices']}): "
+        f"S={row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f}, bound={row['schmidt_bound']:.4f}, "
+        f"observed deficit={row['observed_deficit']:.4f}, exact Page deficit={row['page_deficit']:.4f}, "
+        f"residual={row['deficit_residual']:+.4f} (z={row['deficit_z']:+.2f})"
+        for row in large_rows
+    )
+    full_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): residual={row['deficit_residual']:+.4f} (z={row['deficit_z']:+.2f})"
+        for row in a["rows"]
+    )
+    even_text = "[" + ", ".join(f"{v:.4f}" for v in a["even_abs_residuals"]) + "]"
+    odd_text = "[" + ", ".join(f"{v:.4f}" for v in a["odd_abs_residuals"]) + "]"
+    cross_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): max |dS| <= {LARGE_N_TOL:.0e}"
+        for row in x["rows"]
+    )
+
+    numeric = [
+        numeric_check(
+            "numeric_lanczos_dense_crosscheck",
+            bool(crosscheck_ok),
+            detail=(
+                f"Matrix-free Lanczos entropies agree with the dense T-012/T-013 simulator "
+                f"(simulate_seed) for K={x['k_values']} (N=16,32,64,128) and {x['n_seeds']} fixed seeds "
+                f"on both rho_B and rho_R at every step: {cross_text}; maximum absolute entropy "
+                f"difference and maximum pure-state purity difference are each <= {LARGE_N_TOL:.0e}. The matrix-free run "
+                f"uses full-basis Lanczos tridiagonalization (max Krylov dimension {a['max_krylov_dim']}) "
+                "without forming any global N x N operator or total density matrix."
+            ),
+            data={
+                "rows": x["rows"],
+                "max_abs_entropy_diff": x["max_abs_entropy_diff"],
+                "max_pure_state_purity_diff": x["max_pure_state_purity_diff"],
+                "max_krylov_dim": a["max_krylov_dim"],
+                "total_krylov_steps": a["total_krylov_steps"],
+            },
+        ),
+        numeric_check(
+            "numeric_large_n_page_deficit",
+            bool(large_residual_ok and trend_ok),
+            detail=(
+                f"Large-N rows at N=256,512 with {a['n_seeds']} fixed seeds: {large_text}. "
+                f"Maximum |residual| at N=256,512 is {a['max_abs_large_deficit_residual']:.4f} and maximum "
+                f"|z| is {a['max_abs_large_deficit_z']:.2f} (thresholds {ASYMPTOTIC_MAX_ABS_DEFICIT_RESIDUAL} "
+                f"and {ASYMPTOTIC_MAX_ABS_DEFICIT_Z}). Across the full K=4..9 trend: {full_text}; maximum "
+                f"|residual|={a['max_abs_deficit_residual']:.4f}, maximum |z|={a['max_abs_deficit_z']:.2f}. "
+                "The exact Haar Page average S_Page(m,n)=psi(mn+1)-psi(n+1)-(m-1)/(2n) is a finite-size "
+                "reference only; no asymptotic limit or exponent is claimed."
+            ),
+            data={
+                "large_rows": [
+                    {"K": row["K"], "N": row["N"], "central_indices": row["central_indices"],
+                     "central_mean_entropy": row["central_mean_entropy"], "central_sem": row["central_sem"],
+                     "observed_deficit": row["observed_deficit"], "page_deficit": row["page_deficit"],
+                     "deficit_residual": row["deficit_residual"], "deficit_z": row["deficit_z"]}
+                    for row in large_rows
+                ],
+                "max_abs_large_deficit_residual": a["max_abs_large_deficit_residual"],
+                "max_abs_large_deficit_z": a["max_abs_large_deficit_z"],
+                "max_abs_deficit_residual": a["max_abs_deficit_residual"],
+                "max_abs_deficit_z": a["max_abs_deficit_z"],
+            },
+        ),
+        numeric_check(
+            "numeric_deficit_residual_trend",
+            bool(trend_ok),
+            detail=(
+                "Finite-size trend across K=4..9: absolute deficit residual decreases along even K "
+                f"4,6,8: {even_text} (decreasing={a['even_residual_decreasing']}) and along odd K 5,7,9: "
+                f"{odd_text} (decreasing={a['odd_residual_decreasing']}); this extends the T-013 two-point "
+                "comparison to N=256,512. It is a finite-size trend up to N=512 only, with no asymptotic "
+                "exponent or extrapolation claimed."
+            ),
+            data={
+                "even_abs_residuals": a["even_abs_residuals"],
+                "odd_abs_residuals": a["odd_abs_residuals"],
+                "even_residual_decreasing": a["even_residual_decreasing"],
+                "odd_residual_decreasing": a["odd_residual_decreasing"],
+                "comparison": "three-point per parity up to N=512; no asymptotic claim",
+            },
+        ),
+        numeric_check(
+            "numeric_large_n_turnover",
+            bool(turnover_ok),
+            detail=(
+                f"For N=16..512 (K=4..9) and {a['n_seeds']} fixed seeds, every seed turns over at a central "
+                "step, rises monotonically before and falls monotonically after the peak, and ends at "
+                f"entropy <= {ENTROPY_TOL:.0e}; maximum Schmidt-bound violation <= {ENTROPY_TOL:.0e}."
+            ),
+            data={
+                "rows": [
+                    {"K": row["K"], "N": row["N"], "central_indices": row["central_indices"],
+                     "peak_index_counts": row["peak_index_counts"], "all_turn_over": row["all_turn_over"],
+                     "all_peaks_central": row["all_peaks_central"],
+                     "final_mean_entropy": row["final_mean_entropy"]}
+                    for row in a["rows"]
+                ],
+                "max_final_entropy": a["max_final_entropy"],
+                "max_schmidt_bound_violation": a["max_schmidt_bound_violation"],
+            },
+        ),
+        numeric_check(
+            "numeric_large_n_standard_errors",
+            bool(sem_ok),
+            detail=(
+                f"Mean and standard error over {a['n_seeds']} fixed seeds for each N: "
+                + "; ".join(
+                    f"N={row['N']}: {row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f} "
+                    f"(relative SEM {row['central_relative_sem']:.2%})"
+                    for row in a["rows"]
+                )
+                + f"; threshold <= {MAX_CENTRAL_RELATIVE_SEM:.0%}."
+            ),
+            data={
+                "rows": [
+                    {"K": row["K"], "N": row["N"], "central_mean_entropy": row["central_mean_entropy"],
+                     "central_sem": row["central_sem"], "central_relative_sem": row["central_relative_sem"]}
+                    for row in a["rows"]
+                ],
+                "n_seeds": a["n_seeds"],
+            },
+        ),
+        numeric_check(
+            "numeric_large_n_purity_unitarity",
+            bool(numerical_ok),
+            detail=(
+                f"Across all K=4..9 sizes and {a['n_seeds']} seeds with the matrix-free method: max "
+                f"||U^dag U-I|| <= {UNITARITY_TOL:.0e}, max state-norm error <= {STATE_TOL:.0e}, "
+                f"max |S_B-S_R| and max Ritz-trace error <= {LARGE_N_TOL:.0e}, max purity-identity error "
+                f"<= {LARGE_N_TOL:.0e}, and the minimum Ritz trace is within {LARGE_N_TOL:.0e} of 1."
+            ),
+            data={
+                "max_unitarity_error": a["max_unitarity_error"],
+                "max_norm_error": a["max_norm_error"],
+                "max_entropy_complement_error": a["max_entropy_complement_error"],
+                "max_trace_error": a["max_trace_error"],
+                "max_purity_identity_error": a["max_purity_identity_error"],
+                "min_trace_ritz": a["min_trace_ritz"],
+            },
+        ),
+        numeric_check(
+            "numeric_asymptotic_deterministic_rerun",
+            bool(rerun_ok),
+            detail=(
+                "A second deterministic run with the same seeds, sizes and control reproduces all mean "
+                "curves, central entropies and central deficits (max differences <= 1e-12) and the "
+                "fixed-partition control entropy and purity (max differences <= 1e-12); threshold 1e-12."
+            ),
+            data={
+                "max_rerun_curve_diff": max_rerun_curve_diff,
+                "max_rerun_central_diff": max_rerun_central_diff,
+                "max_rerun_deficit_diff": max_rerun_deficit_diff,
+                "max_rerun_control_entropy_diff": max_rerun_control_entropy_diff,
+                "max_rerun_control_purity_diff": max_rerun_control_purity_diff,
+            },
+        ),
+        numeric_check(
+            "numeric_fixed_partition_zero_entropy",
+            bool(fixed_zero_ok),
+            detail=(
+                f"Fixed-partition unitary control at K=4..9 (N=16..512) and {f['n_seeds']} fixed seeds: "
+                f"the step operator U_k = D_k (x) I keeps the partition B_k (x) E_k with no cross-partition "
+                f"amplitude and the radiation entropy is zero at every step and seed (maximum |S_R|, "
+                f"cross-partition amplitude and curve mean <= {FIXED_PARTITION_ENTROPY_TOL:.0e})."
+            ),
+            data={
+                "rows": [
+                    {"K": row["K"], "N": row["N"], "max_abs_entropy": row["max_abs_entropy"]}
+                    for row in f["rows"]
+                ],
+                "max_abs_entropy": f["max_abs_entropy"],
+                "max_cross_partition_coupling": f["max_cross_partition_coupling"],
+            },
+        ),
+        numeric_check(
+            "numeric_fixed_partition_unitarity_purity",
+            bool(fixed_purity_ok),
+            detail=(
+                f"Fixed-partition control preserves purity and unitarity for all K=4..9 and seeds: "
+                f"max |purity-1|, max ||D^dag D-I|| and max state-norm error are each <= "
+                f"{FIXED_PARTITION_ERROR_TOL:.0e}."
+            ),
+            data={
+                "max_purity_error": f["max_purity_error"],
+                "max_unitarity_error": f["max_unitarity_error"],
+                "max_norm_error": f["max_norm_error"],
+            },
+        ),
+        numeric_check(
+            "numeric_fixed_partition_contrast",
+            bool(contrast_ok),
+            detail=(
+                "Three distinct toy signatures at K=8,9: random-unitary mixing has central mean entropies "
+                + ", ".join(f"{row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f}" for row in large_rows)
+                + f" with a Page turnover; the fixed-partition unitary control has max |S_R| <= "
+                f"{FIXED_PARTITION_ENTROPY_TOL:.0e} and purity 1 (unitary, no mixing, no entanglement); the "
+                f"non-unitary reset control at N=64 has final mean entropy {ctrl['final_mean_entropy']:.4f}"
+                f"+-{ctrl['final_sem_entropy']:.4f}, final mean purity {ctrl['final_mean_purity']:.4f}, "
+                f"maximum purity error {ctrl['max_purity_error']:.4f} and turnover seeds "
+                f"{ctrl['turnover_seed_count']}/{ctrl['n_seeds']} (no purity recovery)."
+            ),
+            data={
+                "large_n_central_entropies": [
+                    {"K": row["K"], "N": row["N"], "central_mean_entropy": row["central_mean_entropy"],
+                     "central_sem": row["central_sem"]}
+                    for row in large_rows
+                ],
+                "fixed_partition_max_abs_entropy": f["max_abs_entropy"],
+                "reset_final_mean_entropy": ctrl["final_mean_entropy"],
+                "reset_final_mean_purity": ctrl["final_mean_purity"],
+                "reset_max_purity_error": ctrl["max_purity_error"],
+                "reset_turnover_seed_count": ctrl["turnover_seed_count"],
+            },
+        ),
+        numeric_check(
+            "numeric_fixed_partition_standard_errors",
+            bool(fixed_sem_ok),
+            detail=(
+                f"Fixed-partition control over {f['n_seeds']} fixed seeds for K={f['k_values']}: all "
+                "standard errors are finite, non-negative and zero to numerical precision (entropy is zero "
+                "for every seed)."
+            ),
+            data={
+                "n_seeds": f["n_seeds"],
+                "max_sem": max(z for row in f["rows"] for z in row["sem_curve"]),
+            },
+        ),
+    ]
+    critic = [
+        critic_check(
+            "critic_asymptotic_scope",
+            True,
+            detail=(
+                "Asymptotic here means only the larger tested dimensions N=256,512 (K=8,9) added to "
+                "K=4..7. Matrix-free state propagation and full-basis Lanczos reduced-state entropies are "
+                "used for N=16..512 with 64 fixed seeds, cross-checked against the dense simulator at "
+                "N=16..128 (max entropy difference <= "
+                f"{LARGE_N_TOL:.0e}). The residual trend is a finite-size observation up to "
+                "N=512; no asymptotic limit, no extrapolated exponent, no continuum result and no physical "
+                "Hawking, black-hole-geometry, quantum-gravity or information-paradox claim is made. H-023 "
+                "is a toy-model statement; H-018 and H-008 remain HYPOTHESIS."
+            ),
+            data={
+                "k_values": a["k_values"],
+                "n_seeds": a["n_seeds"],
+                "crosscheck_max_diff": x["max_abs_entropy_diff"],
+            },
+        ),
+        critic_check(
+            "critic_fixed_partition_control_scope",
+            True,
+            detail=(
+                "The fixed-partition control is deliberately restricted: each step applies a diagonal "
+                "unitary on the retained factor B_k and the identity on the emitted qubit E_k, with no "
+                "basis-state mixing. It is exactly unitary and purity-preserving but has zero radiation "
+                "entanglement, so it separates the role of unitary random mixing (which produces the toy "
+                "Page turnover) from unitarity and purity preservation alone. It is distinct from both the "
+                "random-unitary model and the non-unitary reset control, is not a physical evaporation "
+                "model, and does not resolve or support any claim about the black-hole information "
+                "paradox; physical interpretation remains HYPOTHESIS."
+            ),
+            data={
+                "control": "fixed-partition diagonal unitary (no basis-state mixing)",
+                "k_values": f["k_values"],
+                "n_seeds": f["n_seeds"],
+            },
+        ),
+        critic_check(
+            "critic_lanczos_convergence",
+            True,
+            detail=(
+                "Full-basis Lanczos tridiagonalization with two-pass reorthogonalization and a deterministic "
+                "random start vector is used; the Krylov iteration runs until invariance or dimension "
+                f"reduction (maximum Krylov dimension observed {a['max_krylov_dim']}). Ritz-trace error is at "
+                f"most {LARGE_N_TOL:.0e}, the complement check |S_B-S_R| is at most {LARGE_N_TOL:.0e}, and the "
+                f"dense/Lanczos entropy agreement on the overlap N=16..128 is at most {LARGE_N_TOL:.0e}. The method uses exact dense "
+                "Haar unitaries in the state update; the matrix-free property refers to never forming "
+                "global N x N operators or the total density matrix. No truncated Lanczos or stochastic "
+                "trace approximation is used, so no convergence threshold beyond double precision is claimed."
+            ),
+            data={
+                "max_krylov_dim": a["max_krylov_dim"],
+                "total_krylov_steps": a["total_krylov_steps"],
+                "max_trace_error": a["max_trace_error"],
+                "max_entropy_complement_error": a["max_entropy_complement_error"],
+                "crosscheck_max_diff": x["max_abs_entropy_diff"],
+            },
+        ),
+    ]
+    return numeric, critic, {
+        "analysis": a,
+        "crosscheck": x,
+        "rerun": r,
+        "control": f,
+        "control_rerun": fr,
+        "reset_control": ctrl,
+    }
