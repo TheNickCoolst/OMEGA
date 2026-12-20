@@ -2,7 +2,7 @@
 
 - Date (UTC): 2026-12-20
 - Overall: **FAIL**
-- Failures: experiment re-verification errors
+- Failures: experiment re-verification errors, changes outside the research artefact allowlist
 
 ## Checks
 
@@ -10,10 +10,10 @@
 | --- | --- |
 | pytest | pass |
 | property-based checks | pass |
-| experiment re-verification | FAIL (30 claims) |
+| experiment re-verification | FAIL (32 claims) |
 | workflow validation | pass (7 workflows) |
 | Lean 4 proofs | passed |
-| artifact allowlist | pass |
+| artifact allowlist | FAIL |
 
 ## Experiment re-verification (stored memory vs fresh run)
 
@@ -53,6 +53,8 @@ statements or evidence fail even if the status is unchanged.
 | page_curve | C-PAGE-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 6 |
 | page_curve_scaling | C-PAGE-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 8 |
 | page_curve_scaling | C-PAGE-4 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 6 |
+| page_curve_subsystems | C-PAGE-5 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_subsystems | C-PAGE-6 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 
 ## Workflow validation errors
 

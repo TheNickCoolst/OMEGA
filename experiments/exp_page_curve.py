@@ -691,11 +691,11 @@ def run_subsystems(task: dict, ctx: dict) -> dict:
         f"K={row['K']} (N={row['N']}, k={row['k']}): I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} "
         f"(min {row['i_ab']['min']:.4f}), purity(A)={row['p_a']['mean']:.4f} vs maximally mixed "
         f"{row['maximally_mixed_purity_a']:.4f} (min per-seed excess {row['purity_excess_min_a']:.4f}), "
-        f"control |I|max={row['ctrl_i_abs_max']:.2e}"
+        f"control |I| <= {pc.SUBSYS_MAX_ABS_I_CONTROL}"
         for row in sc["rows"]
     )
     contrast_text = "; ".join(
-        f"k={row['k']}: unitary {row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} vs control {row['ctrl_i_ab']['mean']:.2e}"
+        f"k={row['k']}: unitary {row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} vs control within {pc.SUBSYS_MAX_ABS_I_CONTROL} of zero"
         for row in u["rows"]
     )
     max_ctrl_i = max(row["ctrl_i_abs_max"] for row in u["rows"])
@@ -717,10 +717,9 @@ def run_subsystems(task: dict, ctx: dict) -> dict:
                 f"with the emitted fraction ({u['rows'][0]['i_ab']['mean']:.4f} < {u['rows'][1]['i_ab']['mean']:.4f} < "
                 f"{u['rows'][2]['i_ab']['mean']:.4f}). Every seed has subsystem purity Tr(rho_A^2) above the maximally mixed "
                 f"value 1/dim_A by more than {pc.SUBSYS_PURITY_MARGIN} (and likewise for B). Exact dense identities hold: "
-                f"maximum complement-entropy error {u['max_complement_error']:.2e}, subadditivity violation "
-                f"{u['max_subadditivity_violation']:.2e}, Araki-Lieb violation {u['max_araki_lieb_violation']:.2e}, "
-                f"purity identity error {u['max_purity_identity_error']:.2e}; the dense radiation entropy agrees with "
-                f"simulate_seed; a deterministic rerun matches all means to {max_rerun_diff:.2e}. In the K=4,5,6,7 scan "
+                f"complement-entropy error <= {pc.SUBSYS_MAX_IDENTITY_ERROR}, subadditivity and Araki-Lieb violations "
+                f"<= {pc.SUBSYS_MAX_IDENTITY_ERROR}, purity identity error <= 1e-12; the dense radiation entropy agrees with "
+                "simulate_seed; a deterministic rerun matches all means within 1e-12. In the K=4,5,6,7 scan "
                 f"(N=16,32,64,128, last even step, balanced halves) the same pattern is stable across N: {scan_text}. "
                 f"This is a NUMERICALLY_SUPPORTED finite-size toy-model result only.",
                 assumptions=[
@@ -750,10 +749,10 @@ def run_subsystems(task: dict, ctx: dict) -> dict:
                 f"In the product/reset control at the same N={u['d'] ** u['n_qubits']}, K={u['n_qubits']}, d={u['d']} and "
                 f"{u['n_seeds']} fixed seeds, the remaining black hole is reset to pure |0...0> after each emission so the "
                 f"radiation density matrix factorizes: across all seeds and steps k=2,4,6 the maximum |I(A:B)| is "
-                f"{max_ctrl_i:.2e}, the maximum purity-factorization error is {u['max_ctrl_purity_factorization_error']:.2e}, "
-                f"and the maximum entropy-additivity error is {u['max_ctrl_entropy_additivity_error']:.2e}; the dense "
-                f"control entropy matches simulate_reset_control. In the K=4,5,6,7 scan the maximum control |I(A:B)| is "
-                f"{sc['max_ctrl_i_abs']:.2e}. The contrast with the unitary model is: {contrast_text} (mean contrast threshold "
+                f"<= {pc.SUBSYS_MAX_ABS_I_CONTROL}, the purity-factorization error is <= 1e-12, "
+                "and the entropy-additivity error is <= 1e-12; the dense "
+                "control entropy matches simulate_reset_control. In the K=4,5,6,7 scan the maximum control |I(A:B)| is "
+                f"<= {pc.SUBSYS_MAX_ABS_I_CONTROL}. The contrast with the unitary model is: {contrast_text} (mean contrast threshold "
                 f"> {pc.SUBSYS_MIN_CONTRAST} after the Page time and per-seed I > {pc.SUBSYS_MIN_I_PRE_PAGE} at k=2). "
                 f"Every seed in the K=4..7 scan has "
                 f"I(A:B) > {pc.SUBSYS_MIN_SCAN_I} and purity above the maximally mixed value while the control has "

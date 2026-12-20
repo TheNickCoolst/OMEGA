@@ -2,21 +2,26 @@
   "date": "2026-12-20",
   "overall_passed": false,
   "failures": [
-    "experiment re-verification errors"
+    "experiment re-verification errors",
+    "changes outside the research artefact allowlist"
   ],
   "pytest": {
     "passed": true,
     "returncode": 0,
     "tail": [
-      "........................................................................ [ 57%]",
-      ".....................................................                    [100%]"
-    ],
-    "stderr_tail": [
-      "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/pytest_asyncio/plugin.py:299: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.",
-      "The event loop scope for asynchronous fixtures will default to the \"fixture\" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\"",
+      "........................................................................ [ 56%]",
+      "........................................................                 [100%]",
+      "=============================== warnings summary ===============================",
+      "../../../../../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/anyio/pytest_plugin.py:14",
+      "  /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+      "  The CallSpec2 alias will be removed in pytest 10.",
+      "  Update imports to use CallSpec instead.",
+      "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+      "    from _pytest.python import CallSpec2",
       "",
-      "  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
-    ]
+      "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html"
+    ],
+    "stderr_tail": []
   },
   "property_checks": {
     "checks": [
@@ -406,6 +411,30 @@
         "stored_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
         "checks": 6,
         "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_subsystems",
+        "claim_id": "C-PAGE-5",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "5cc13098e19aba5ea12d291b910b9ba18be9f9463b77036c9857689c13bf010f",
+        "stored_hash": "5cc13098e19aba5ea12d291b910b9ba18be9f9463b77036c9857689c13bf010f",
+        "checks": 6,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_subsystems",
+        "claim_id": "C-PAGE-6",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "695be3e3ecfb639e7108a635b0efd7729a886f81893063b9d713afc9882b1e36",
+        "stored_hash": "695be3e3ecfb639e7108a635b0efd7729a886f81893063b9d713afc9882b1e36",
+        "checks": 6,
+        "failed_checks": []
       }
     ],
     "errors": [
@@ -416,7 +445,7 @@
       "C-PAGE-3: stored reproducibility hash 75bef3dd98f2f270... does not match fresh deterministic re-run aab9187d6669a499... (statement, assumptions, scope or evidence differs)",
       "C-PAGE-4: stored reproducibility hash c5c7dc577ea4cd75... does not match fresh deterministic re-run 2a3042a8cf1b642e... (statement, assumptions, scope or evidence differs)"
     ],
-    "stored_claim_count": 30
+    "stored_claim_count": 32
   },
   "workflows": {
     "passed": true,
@@ -443,9 +472,30 @@
     ]
   },
   "git_allowlist": {
-    "passed": true,
-    "errors": [],
-    "paths": []
+    "passed": false,
+    "errors": [
+      "changed file outside allowlist: experiments/exp_page_curve.py",
+      "changed file outside allowlist: simulations/page_curve.py"
+    ],
+    "paths": [
+      "dashboard/data.json",
+      "dashboard/index.html",
+      "experiments/exp_page_curve.py",
+      "hypotheses/registry.json",
+      "memory/agent_memory.json",
+      "memory/checkpoint.json",
+      "memory/failed_approaches.json",
+      "memory/next_prompt.md",
+      "memory/research_state.json",
+      "memory/resource_usage.json",
+      "memory/task_queue.json",
+      "memory/verified_results.json",
+      "reports/cycle-0018.md",
+      "reports/verification-report.json",
+      "reports/verification-report.md",
+      "simulations/page_curve.py",
+      "theories/T-014-subsystem-resolved-entropies-and-scrambling-diag.md"
+    ]
   },
-  "generated_at": "2026-12-20T22:33:21+00:00"
+  "generated_at": "2026-12-20T22:50:29+00:00"
 }

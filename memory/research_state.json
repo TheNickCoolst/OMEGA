@@ -24,17 +24,17 @@
     "task_id": "T-014",
     "title": "Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
     "status": "completed",
-    "completed_at": "2026-12-20T22:44:17+00:00",
+    "completed_at": "2026-12-20T22:50:02+00:00",
     "report": "reports/cycle-0018.md",
     "claims": {
       "C-PAGE-5": "NUMERICALLY_SUPPORTED",
       "C-PAGE-6": "NUMERICALLY_SUPPORTED"
     },
-    "runtime_seconds": 1.857,
+    "runtime_seconds": 1.867,
     "next_task_id": "T-015"
   },
-  "last_successful_verification": "2026-12-20T22:44:17+00:00",
+  "last_successful_verification": "2026-12-20T22:50:02+00:00",
   "next_prompt_path": "prompts/generated/T-015-asymptotic-page-deficit-scaling-and-alternative.md",
-  "updated_at": "2026-12-20T22:44:17+00:00",
+  "updated_at": "2026-12-20T22:50:02+00:00",
   "last_discovery_backend": "deterministic"
 }

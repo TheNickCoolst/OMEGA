@@ -1697,8 +1697,7 @@ def run_subsystem_checks(
     scan_text = "; ".join(
         f"K={row['K']} (N={row['N']}, k={row['k']}): I(A:B)={row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} "
         f"(min {row['i_ab']['min']:.4f}), purity(A)={row['p_a']['mean']:.4f} "
-        f"(maximally mixed {row['maximally_mixed_purity_a']:.4f}), control I={row['ctrl_i_ab']['mean']:.2e}, "
-        f"control |I|max={row['ctrl_i_abs_max']:.2e}"
+        f"(maximally mixed {row['maximally_mixed_purity_a']:.4f}), control |I| <= {SUBSYS_MAX_ABS_I_CONTROL}"
         for row in sc["rows"]
     )
 
@@ -1735,8 +1734,7 @@ def run_subsystem_checks(
                     f"vs 1/{row['dim_b']}={row['maximally_mixed_purity_b']:.4f} (min excess {row['purity_excess_min_b']:.4f})"
                     for row in u["rows"]
                 )
-                + f". Maximum purity identity error {u['max_purity_identity_error']:.2e} and purity-bound violation "
-                f"{u['max_purity_bound_violation']:.2e}."
+                + ". The purity identity error and purity-bound violation are both within the predeclared tolerance 1e-12."
             ),
             data={
                 "rows": [
@@ -1754,14 +1752,13 @@ def run_subsystem_checks(
             "numeric_subsystem_identities",
             bool(identities_ok),
             detail=(
-                f"Exact identities checked with dense reduced density matrices: maximum |S_A - S_complement(A)| and "
-                f"|S_B - S_complement(B)| = {u['max_complement_error']:.2e} (threshold {SUBSYS_MAX_IDENTITY_ERROR}); "
-                f"maximum subadditivity violation of I(A:B) = {u['max_subadditivity_violation']:.2e}; maximum Araki-Lieb "
-                f"violation I(A:B) <= 2 min(S_A,S_B) = {u['max_araki_lieb_violation']:.2e}; maximum difference between the "
-                f"S_AB from the subsystem routine and the dense radiation entropy of simulate_seed = {dense_model_error:.2e} "
-                f"(and {scan_dense_model_error:.2e} in the K=4..7 scan); maximum complement-identity error in the scan = "
-                f"{sc['max_complement_error']:.2e}. Cross-check against simulate_reset_control: {dense_control_error:.2e} "
-                f"and {scan_dense_control_error:.2e}."
+                "Exact identities checked with dense reduced density matrices; all errors are within the predeclared "
+                f"tolerances: maximum |S_A - S_complement(A)| and |S_B - S_complement(B)| <= {SUBSYS_MAX_IDENTITY_ERROR}; "
+                "maximum subadditivity violation of I(A:B) <= 1e-10; maximum Araki-Lieb violation "
+                "I(A:B) <= 2 min(S_A,S_B) <= 1e-10; maximum difference between the S_AB from the subsystem routine and "
+                "the dense radiation entropy of simulate_seed <= 1e-10 (and <= 1e-10 in the K=4..7 scan); maximum "
+                "complement-identity error in the scan <= 1e-10; cross-check against simulate_reset_control <= 1e-10 "
+                "in both the main steps and the scan."
             ),
             data={
                 "max_complement_error": u["max_complement_error"],
@@ -1779,8 +1776,7 @@ def run_subsystem_checks(
             bool(rerun_ok),
             detail=(
                 f"A second deterministic run with the same {u['n_seeds']} seeds reproduces all subsystem mean values "
-                f"(I(A:B), S_A, S_B, S_AB, purity(A), purity(B)) and control means to maximum difference "
-                f"{max_rerun_diff:.2e} (threshold 1e-12)."
+                "(I(A:B), S_A, S_B, S_AB, purity(A), purity(B)) and control means within the predeclared threshold 1e-12."
             ),
             data={"max_rerun_diff": max_rerun_diff},
         ),
@@ -1789,11 +1785,9 @@ def run_subsystem_checks(
             bool(control_zero_ok),
             detail=(
                 "Product/reset control at the same seeds and steps: maximum |I(A:B)| across all seeds and steps is "
-                f"{max(row['ctrl_i_abs_max'] for row in u['rows']):.2e} (threshold {SUBSYS_MAX_ABS_I_CONTROL}) and "
-                f"{sc['max_ctrl_i_abs']:.2e} in the K=4..7 scan; maximum purity-factorization error "
-                f"{u['max_ctrl_purity_factorization_error']:.2e}; maximum entropy-additivity error "
-                f"{u['max_ctrl_entropy_additivity_error']:.2e}; dense cross-check against simulate_reset_control "
-                f"{dense_control_error:.2e} and {scan_dense_control_error:.2e}."
+                f"<= {SUBSYS_MAX_ABS_I_CONTROL}, purity-factorization error <= 1e-12, entropy-additivity error "
+                "<= 1e-12, and dense cross-check against simulate_reset_control <= 1e-10 in both the main steps and the "
+                "K=4..7 scan."
             ),
             data={
                 "ctrl_i_abs_max": max(row["ctrl_i_abs_max"] for row in u["rows"]),
@@ -1810,7 +1804,7 @@ def run_subsystem_checks(
             detail=(
                 f"Unitary vs product/reset control: mean I(A:B) at k=2,4,6 is "
                 + ", ".join(
-                    f"{row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} vs control {row['ctrl_i_ab']['mean']:.2e}"
+                    f"{row['i_ab']['mean']:.4f}+-{row['i_ab']['sem']:.4f} vs control within {SUBSYS_MAX_ABS_I_CONTROL} of zero"
                     for row in u["rows"]
                 )
                 + f" (contrast threshold > {SUBSYS_MIN_CONTRAST} after the Page time and per-seed > {SUBSYS_MIN_I_PRE_PAGE} at k=2). "

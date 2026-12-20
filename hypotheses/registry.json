@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T22:44:17+00:00",
+  "updated_at": "2026-12-20T22:50:02+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -250,8 +250,8 @@
       "task_id": "T-014",
       "cycle": 18,
       "notes": "Proposed and numerically supported by T-014 only for the finite-dimensional toy model (C-PAGE-5). Entropies are in nats. No asymptotic exponent, physical Hawking, quantum-gravity or information-paradox claim is made; toy-model statement only.",
-      "reproducibility_hash": "a7baa5b5c92e0ec89ca4ddf8ca61dccc1a6621e6ebf2910eff79be278dbf658d",
-      "updated_at": "2026-12-20T22:44:17+00:00"
+      "reproducibility_hash": "5cc13098e19aba5ea12d291b910b9ba18be9f9463b77036c9857689c13bf010f",
+      "updated_at": "2026-12-20T22:50:02+00:00"
     },
     {
       "id": "H-022",
@@ -262,8 +262,8 @@
       "task_id": "T-014",
       "cycle": 18,
       "notes": "Proposed and numerically supported by T-014 as a deliberately non-unitary negative control (C-PAGE-6). It is not a physical evaporation model and does not claim that nature is non-unitary; H-018 and H-008 remain HYPOTHESIS.",
-      "reproducibility_hash": "257e51fc352b917f9dc4ec848e961b44e871ed6aaa2ee77e326818cb38167cdc",
-      "updated_at": "2026-12-20T22:44:17+00:00"
+      "reproducibility_hash": "695be3e3ecfb639e7108a635b0efd7729a886f81893063b9d713afc9882b1e36",
+      "updated_at": "2026-12-20T22:50:02+00:00"
     }
   ]
 }
