@@ -2,7 +2,7 @@ name: auto-merge
 
 on:
   workflow_run:
-    workflows: ["research-cycle"]
+    workflows: ["research-cycle", "verification"]
     types: [completed]
 
 permissions: {}
@@ -13,8 +13,8 @@ concurrency:
 
 jobs:
   find-pr:
-    name: find research PR for run
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'
+    name: find eligible PR for run
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -24,6 +24,7 @@ jobs:
       eligible: ${{ steps.find.outputs.eligible }}
       pr_number: ${{ steps.find.outputs.pr_number }}
       head_sha: ${{ steps.find.outputs.head_sha }}
+      mode: ${{ steps.find.outputs.mode }}
     steps:
       - name: Checkout trusted main (read-only)
         uses: actions/checkout@v4
@@ -39,7 +40,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
-        run: python scripts/find_research_pr.py --root . --run-id "$RUN_ID"
+          TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name }}
+          TRIGGER_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python scripts/find_research_pr.py --root . --run-id "$RUN_ID" --trigger-workflow "$TRIGGER_WORKFLOW" --event "$TRIGGER_EVENT" --head-sha "$HEAD_SHA"
 
   verify-pr:
     name: verify PR head (read-only)
@@ -90,7 +94,8 @@ jobs:
           PR_NUMBER: ${{ needs.find-pr.outputs.pr_number }}
           HEAD_SHA: ${{ needs.find-pr.outputs.head_sha }}
           RUN_ID: ${{ github.event.workflow_run.id }}
-        run: python scripts/merge_research_pr.py --root . --pr-number "$PR_NUMBER" --expected-sha "$HEAD_SHA" --run-id "$RUN_ID"
+          MODE: ${{ needs.find-pr.outputs.mode }}
+        run: python scripts/merge_research_pr.py --root . --pr-number "$PR_NUMBER" --expected-sha "$HEAD_SHA" --run-id "$RUN_ID" --mode "$MODE"
 
   reject:
     name: comment on failed verification

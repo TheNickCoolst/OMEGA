@@ -181,8 +181,11 @@ def validate_specific(name: str, path: Path) -> list[str]:
             errors.append("simulation missing workflow_dispatch")
     elif name == "auto-merge.yml":
         wr = (on_block or {}).get("workflow_run") if isinstance(on_block, dict) else None
-        if not isinstance(wr, dict) or "research-cycle" not in (wr.get("workflows") or []):
+        wr_workflows = (wr.get("workflows") or []) if isinstance(wr, dict) else []
+        if not isinstance(wr, dict) or "research-cycle" not in wr_workflows:
             errors.append("auto-merge must trigger on workflow_run of research-cycle")
+        if "verification" not in wr_workflows:
+            errors.append("auto-merge must trigger on workflow_run of verification for labelled PRs")
         find_job = jobs.get("find-pr")
         verify_job = jobs.get("verify-pr")
         merge_job = jobs.get("merge")
@@ -203,6 +206,8 @@ def validate_specific(name: str, path: Path) -> list[str]:
                         errors.append("auto-merge merge job must not check out PR code")
             if "merge_research_pr.py" not in path.read_text(encoding="utf-8"):
                 errors.append("auto-merge merge job must run merge_research_pr.py")
+            if "--mode" not in path.read_text(encoding="utf-8"):
+                errors.append("auto-merge merge job must pass the validated merge mode")
     elif name == "recovery.yml":
         perms = top_perms if isinstance(top_perms, dict) else {}
         if perms.get("actions") != "write" or perms.get("contents") != "read":

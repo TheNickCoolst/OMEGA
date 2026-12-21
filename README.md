@@ -136,17 +136,23 @@ re-runs the full verification sweep on main and on pull requests.
 The dashboard is built into `dashboard/` and deployed by `dashboard.yml` to
 GitHub Pages: <https://thenickcoolst.github.io/OMEGA/>.
 
-One-time repository settings:
+Repository settings (applied 2026-12-21):
 
-1. **Settings -> Pages -> Build and deployment -> Source: GitHub Actions**.
-   Without this setting the dashboard build succeeds, but `actions/configure-pages`
-   fails and nothing is deployed.
-2. **Settings -> Actions -> General -> Workflow permissions -> Allow GitHub
-   Actions to create and approve pull requests**. Without this setting the
-   publish job cannot run `gh pr create` with `GITHUB_TOKEN`.
+1. **Pages**: Source **GitHub Actions** (enabled through the API).
+2. **Actions**: **Allow GitHub Actions to create and approve pull requests**
+   enabled; default workflow permissions stay read-only.
+3. **Auto-merge**: allowed.
 
-See [reports/setup-notes.md](reports/setup-notes.md) for branch protection
-notes and the exact status of what was verified on GitHub.
+Autonomous PRs use two paths, both verified read-only on the exact PR head SHA
+before a trusted job merges without checking out PR code:
+
+- `research-cycle` publishes allowlisted research data to `research/cycle-NNNN`
+  and opens a PR with a `Run-ID` marker.
+- A same-repository PR labelled `automerge` is verified by `verification.yml`
+  and then merged by `auto-merge.yml` after the full verification sweep passes.
+
+See [reports/setup-notes.md](reports/setup-notes.md) for the exact status and
+remaining blockers on GitHub.
 
 ## Honest limitations
 
@@ -168,4 +174,7 @@ notes and the exact status of what was verified on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-014).
+  agent session implements the next generated prompt.
+- The Linux verification sweep still rejects six legacy platform-dependent
+  claim hashes until the separate hash repair is merged; auto-merge cannot
+  complete while that check fails.
