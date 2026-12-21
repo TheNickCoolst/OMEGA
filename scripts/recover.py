@@ -25,6 +25,22 @@ from orchestrator.state import load_json  # noqa: E402
 ACTIVE_STATUSES = {"in_progress", "queued", "waiting", "requested", "pending"}
 
 
+def _safe_int(value, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        body = text[1:] if text[:1] in ("+", "-") else text
+        if body.isdigit():
+            try:
+                return int(text)
+            except ValueError:
+                return default
+    return default
+
+
 def _parse(ts: str | None):
     if not isinstance(ts, str) or not ts:
         return None
@@ -45,6 +61,8 @@ def parse_github_list(text: str) -> list[dict]:
 
 
 def checkpoint_problem(path: Path) -> str | None:
+    if path.is_symlink():
+        return "checkpoint is a symlink; cannot recover"
     if not path.exists():
         return "checkpoint missing; cannot recover"
     try:
@@ -68,17 +86,20 @@ def checkpoint_problem(path: Path) -> str | None:
 
 def decide_action(runs: list[dict], open_prs: list[dict], usage: dict, config: dict, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
+    if isinstance(now, datetime):
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=timezone.utc)
+        else:
+            now = now.astimezone(timezone.utc)
     runs = [r for r in runs if isinstance(r, dict)] if isinstance(runs, list) else []
     open_prs = [p for p in open_prs if isinstance(p, dict)] if isinstance(open_prs, list) else []
     usage = usage if isinstance(usage, dict) else {}
     config = config if isinstance(config, dict) else {}
     github_cfg = config.get("github") if isinstance(config.get("github"), dict) else {}
-    prefix = github_cfg.get("branch_prefix", "research/cycle-")
+    raw_prefix = github_cfg.get("branch_prefix", "research/cycle-")
+    prefix = raw_prefix if isinstance(raw_prefix, str) and raw_prefix else "research/cycle-"
     budget_cfg = config.get("budget") if isinstance(config.get("budget"), dict) else {}
-    try:
-        max_cycles = int(budget_cfg.get("max_cycles_per_day", 12))
-    except (TypeError, ValueError):
-        max_cycles = 12
+    max_cycles = _safe_int(budget_cfg.get("max_cycles_per_day", 12), 12)
 
     active = [r for r in runs if str(r.get("status", "")).lower() in ACTIVE_STATUSES]
     if active:
@@ -93,10 +114,7 @@ def decide_action(runs: list[dict], open_prs: list[dict], usage: dict, config: d
     today = now.date().isoformat()
     daily = usage.get("daily") if isinstance(usage.get("daily"), dict) else {}
     today_usage = daily.get(today) if isinstance(daily.get(today), dict) else {}
-    try:
-        used = int(today_usage.get("cycles", 0))
-    except (TypeError, ValueError):
-        used = 0
+    used = _safe_int(today_usage.get("cycles", 0), 0)
     if used >= max_cycles:
         return {"dispatch": False, "reason": f"daily budget exhausted ({used}/{max_cycles})"}
     started_recently = []
@@ -109,9 +127,14 @@ def decide_action(runs: list[dict], open_prs: list[dict], usage: dict, config: d
     return {"dispatch": True, "reason": "loop stalled or last run failed; dispatch research-cycle.yml"}
 
 
-def _gh(args: list[str]) -> tuple[int, str, str]:
-    proc = subprocess.run(["gh"] + args, capture_output=True, text=True, check=False)
-    return proc.returncode, proc.stdout, proc.stderr
+def _gh(args: list[str], timeout: int = 120) -> tuple[int, str, str]:
+    try:
+        proc = subprocess.run(["gh"] + args, capture_output=True, text=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 1, "", f"gh command timed out after {timeout}s"
+    except OSError as exc:
+        return 1, "", f"gh command failed: {exc}"
+    return proc.returncode, proc.stdout or "", proc.stderr or ""
 
 
 def main() -> int:
@@ -131,6 +154,13 @@ def main() -> int:
         return 1
     github_cfg = config.get("github") if isinstance(config.get("github"), dict) else {}
     workflow = github_cfg.get("research_workflow", "research-cycle.yml")
+    if not isinstance(workflow, str) or not workflow or any(ch in workflow for ch in "/\\") or ".." in workflow or any(ord(ch) < 32 for ch in workflow):
+        print(json.dumps({"dispatch": False, "reason": "invalid github.research_workflow"}))
+        return 1
+    main_branch = github_cfg.get("main_branch", "main")
+    if not isinstance(main_branch, str) or not main_branch.strip():
+        print(json.dumps({"dispatch": False, "reason": "invalid github.main_branch"}))
+        return 1
     marker_path = root / "memory" / "checkpoint.json"
     problem = checkpoint_problem(marker_path)
     if problem:
@@ -159,7 +189,7 @@ def main() -> int:
     decision["runs_checked"] = len(runs)
     decision["open_prs_checked"] = len(open_prs)
     if decision["dispatch"] and not args.dry_run:
-        code, out, err = _gh(["workflow", "run", workflow, "--ref", "main", "-f", "mode=auto"])
+        code, out, err = _gh(["workflow", "run", workflow, "--ref", main_branch, "-f", "mode=auto"])
         decision["dispatched"] = code == 0
         if code != 0:
             decision["dispatch_error"] = (err or out).strip()[:300]

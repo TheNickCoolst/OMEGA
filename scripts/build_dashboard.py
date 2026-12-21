@@ -24,7 +24,30 @@ STATUSES = ["UNVERIFIED", "HYPOTHESIS", "CONJECTURE", "NUMERICALLY_SUPPORTED", "
 VERIFIED_SET = {"FORMALLY_VERIFIED", "NUMERICALLY_SUPPORTED", "EMPIRICALLY_SUPPORTED"}
 
 
-def _load_doc(path: Path, default: dict) -> dict:
+def _is_safe_child(root: Path, path: Path) -> bool:
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        return False
+    probe = root
+    for part in rel.parts:
+        probe = probe / part
+        try:
+            if probe.is_symlink():
+                return False
+        except OSError:
+            return False
+    try:
+        resolved = path.resolve()
+        root_resolved = root.resolve()
+    except OSError:
+        return False
+    return resolved == root_resolved or resolved.is_relative_to(root_resolved)
+
+
+def _load_doc(path: Path, default: dict, root: Path | None = None) -> dict:
+    if root is not None and not _is_safe_child(root, path):
+        return dict(default)
     try:
         doc = load_json(path, default)
     except (OSError, ValueError):
@@ -42,17 +65,26 @@ def _dict_items(doc: dict, key: str) -> list[dict]:
 def _safe_int(value, default: int = 0) -> int:
     if isinstance(value, bool):
         return default
-    try:
-        return int(value)
-    except (TypeError, ValueError, OverflowError):
-        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        body = text[1:] if text[:1] in ("+", "-") else text
+        if body.isdigit():
+            try:
+                return int(text)
+            except ValueError:
+                return default
+    return default
 
 
 def _status(value, default: str) -> str:
     return value if isinstance(value, str) and value else default
 
 
-def _read_text(path: Path) -> str:
+def _read_text(path: Path, root: Path | None = None) -> str:
+    if root is not None and not _is_safe_child(root, path):
+        return ""
     try:
         return path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
@@ -84,16 +116,16 @@ def _excerpt(text: str, limit: int = 420) -> str:
 def build_data(root: str | Path) -> dict:
     root = Path(root).resolve()
     memory = root / "memory"
-    state = _load_doc(memory / "research_state.json", {})
-    tasks_doc = _load_doc(memory / "task_queue.json", {"tasks": []})
-    claims_doc = _load_doc(memory / "verified_results.json", {"claims": []})
-    failed_doc = _load_doc(memory / "failed_approaches.json", {"approaches": []})
-    usage = _load_doc(memory / "resource_usage.json", {})
-    checkpoint = _load_doc(memory / "checkpoint.json", {})
-    hypotheses_doc = _load_doc(root / "hypotheses" / "registry.json", {"hypotheses": []})
-    models_doc = _load_doc(root / "models" / "registry.json", {"models": []})
-    config = _load_doc(root / "config" / "omega.json", {})
-    next_prompt_text = _read_text(memory / "next_prompt.md") if (memory / "next_prompt.md").exists() else ""
+    state = _load_doc(memory / "research_state.json", {}, root=root)
+    tasks_doc = _load_doc(memory / "task_queue.json", {"tasks": []}, root=root)
+    claims_doc = _load_doc(memory / "verified_results.json", {"claims": []}, root=root)
+    failed_doc = _load_doc(memory / "failed_approaches.json", {"approaches": []}, root=root)
+    usage = _load_doc(memory / "resource_usage.json", {}, root=root)
+    checkpoint = _load_doc(memory / "checkpoint.json", {}, root=root)
+    hypotheses_doc = _load_doc(root / "hypotheses" / "registry.json", {"hypotheses": []}, root=root)
+    models_doc = _load_doc(root / "models" / "registry.json", {"models": []}, root=root)
+    config = _load_doc(root / "config" / "omega.json", {}, root=root)
+    next_prompt_text = _read_text(memory / "next_prompt.md", root=root) if (memory / "next_prompt.md").exists() else ""
 
     claims = sorted(
         [c for c in _dict_items(claims_doc, "claims") if isinstance(c.get("id"), str)],
@@ -115,9 +147,11 @@ def build_data(root: str | Path) -> dict:
 
     reports = []
     reports_dir = root / "reports"
-    if reports_dir.exists():
+    if reports_dir.exists() and _is_safe_child(root, reports_dir) and reports_dir.is_dir():
         for path in sorted(reports_dir.glob("cycle-*.md")):
-            text = _read_text(path)
+            if not _is_safe_child(root, path) or not path.is_file():
+                continue
+            text = _read_text(path, root=root)
             m = re.search(r"cycle-(\d+)", path.name)
             reports.append({
                 "file": path.name,
@@ -131,9 +165,11 @@ def build_data(root: str | Path) -> dict:
 
     theories = []
     theories_dir = root / "theories"
-    if theories_dir.exists():
+    if theories_dir.exists() and _is_safe_child(root, theories_dir) and theories_dir.is_dir():
         for path in sorted(theories_dir.glob("*.md")):
-            text = _read_text(path)
+            if not _is_safe_child(root, path) or not path.is_file():
+                continue
+            text = _read_text(path, root=root)
             theories.append({"file": path.name, "title": _md_title(text, path.stem), "excerpt": _excerpt(text, 260), "content": text[:16000]})
 
     claims_by_status = {s: 0 for s in STATUSES}
@@ -167,7 +203,9 @@ def build_data(root: str | Path) -> dict:
         item["llm_tokens"] += _safe_int(h.get("llm_tokens", 0), 0)
 
     workflows_dir = root / ".github" / "workflows"
-    workflows = sorted(p.name for p in workflows_dir.glob("*.yml")) if workflows_dir.exists() else []
+    workflows = []
+    if workflows_dir.exists() and _is_safe_child(root, workflows_dir) and workflows_dir.is_dir():
+        workflows = sorted(p.name for p in workflows_dir.glob("*.yml") if _is_safe_child(root, p) and p.is_file())
 
     data = {
         "generated_at": utc_now(),
@@ -232,17 +270,30 @@ def build_dashboard(root: str | Path) -> dict:
     root = Path(root).resolve()
     data = build_data(root)
     dashboard_dir = root / "dashboard"
+    if dashboard_dir.is_symlink() or not _is_safe_child(root, dashboard_dir):
+        raise ValueError("dashboard directory is unsafe or escapes root")
     template_path = dashboard_dir / "template.html"
+    if not _is_safe_child(root, template_path):
+        raise ValueError("dashboard template is unsafe or escapes root")
     if not template_path.exists():
         raise FileNotFoundError(f"dashboard template missing: {template_path}")
+    if template_path.is_symlink() or not template_path.is_file():
+        raise ValueError("dashboard template must be a regular file")
     template = template_path.read_text(encoding="utf-8")
     token = "/*__OMEGA_DATA__*/null"
     if token not in template:
         raise ValueError("dashboard template is missing the data placeholder")
     html = template.replace(token, _safe_json(data), 1)
     safe_data = json_safe(data)
-    (dashboard_dir / "data.json").write_text(json.dumps(safe_data, indent=2, ensure_ascii=False, default=str, allow_nan=False) + "\n", encoding="utf-8")
-    (dashboard_dir / "index.html").write_text(html, encoding="utf-8")
+    data_text = json.dumps(safe_data, indent=2, ensure_ascii=False, default=str, allow_nan=False) + "\n"
+    outputs = [(dashboard_dir / "data.json", data_text), (dashboard_dir / "index.html", html)]
+    for dest, _ in outputs:
+        if dest.is_symlink() or not _is_safe_child(root, dest):
+            raise ValueError(f"refusing to write dashboard output through symlink or unsafe path: {dest.name}")
+        if dest.exists() and not dest.is_file():
+            raise ValueError(f"dashboard output is not a regular file: {dest.name}")
+    for dest, content in outputs:
+        dest.write_text(content, encoding="utf-8")
     return {
         "index": str(dashboard_dir / "index.html"),
         "data": str(dashboard_dir / "data.json"),
@@ -257,7 +308,12 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(ROOT))
     args = parser.parse_args()
-    print(json.dumps(build_dashboard(args.root), indent=2))
+    try:
+        result = build_dashboard(args.root)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, indent=2))
+        return 1
+    print(json.dumps(result, indent=2))
     return 0
 
 
