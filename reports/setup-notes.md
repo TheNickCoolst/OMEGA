@@ -21,34 +21,45 @@ Checked through the public GitHub API from the founding environment:
 No research PR exists yet, so the publish -> PR -> verify -> auto-merge path
 has only been tested with local simulations and unit tests, not on GitHub.
 
+## Repository settings applied (2026-12-21)
+
+Applied through the repository API with the owner token:
+
+1. **GitHub Pages**: enabled with `build_type: workflow`;
+   expected URL <https://thenickcoolst.github.io/OMEGA/>.
+2. **Allow GitHub Actions to create pull requests**:
+   `can_approve_pull_request_reviews: true`; default workflow permissions remain
+   `read` and every workflow declares its own `permissions:` block.
+3. **Allow auto-merge**: `allow_auto_merge: true`.
+
 ## Required steps (repository owner, once)
 
-1. **GitHub Pages**
-   - Settings -> Pages -> Build and deployment -> Source: **GitHub Actions**.
-   - Without this, `dashboard.yml` fails at `actions/configure-pages`.
-   - Expected URL: <https://thenickcoolst.github.io/OMEGA/>.
-
-2. **Allow GitHub Actions to create pull requests**
-   - Settings -> Actions -> General -> Workflow permissions ->
-     enable **Allow GitHub Actions to create and approve pull requests**.
-   - Without this, the publish job fails at `gh pr create` with `GITHUB_TOKEN`.
-   - Default workflow permissions can stay read-only; every workflow declares
-     its own `permissions:` block.
-
-3. **Actions enabled for the repository**
-   - Settings -> Actions -> General -> Actions permissions: allow actions
-     created by GitHub and reusable workflows (default for public repos).
-
-4. **First real research run**
+1. **First real research run**
    - Actions -> `research-cycle` -> Run workflow (`mode=auto`, `task_id` empty)
-     once after steps 1 and 2, or wait for the hourly schedule at minute 17.
+     once, or wait for the hourly schedule at minute 17.
    - Expected path: research job (read-only) -> artifact -> publish job
      (write, allowlist) -> PR on `research/cycle-NNNN` -> auto-merge find-pr
      (read-only) -> verify-pr (read-only, exact head SHA) -> merge job (write,
      no PR checkout, confirms head SHA) -> `main` -> dispatches `verification`
      and `dashboard`.
    - With the current queue the next automatic cycle is a planning/idle cycle
-     until T-014 is implemented; that is expected and creates no commit.
+     until an executable pending task exists; that is expected and creates no
+     commit.
+
+## Labelled autonomous PRs
+
+The `auto-merge` workflow also accepts same-repository PRs labelled
+`automerge`. Path:
+
+1. Create a PR with the `automerge` label (or add the label later; this triggers
+   the `verification` workflow on the labeled event).
+2. `verification` runs the read-only verification sweep on the PR head.
+3. On workflow success, `auto-merge` validates the PR (same repository, base
+   `main`, open, label present, head SHA matches the verified run), re-runs
+   `verify_all.py --skip-lean` on the exact head SHA in a read-only job, then
+   checks the head SHA again and merges from a trusted checkout that does not
+   run PR code.
+4. A failed verification is commented on the PR and nothing is merged.
 
 ## Automatic main integration design
 
@@ -84,7 +95,12 @@ policy error. Model text is never evidence for a claim.
 ## Honest status of automation
 
 - Workflows pass local static validation and tests.
-- `verification` and `formal-proofs` were seen green on GitHub; `dashboard`
-  fails until Pages is enabled; the write path through a real research PR has
-  not yet been observed on GitHub.
-- Confirm the first real run in the Actions tab after enabling the settings.
+- `verification` and `formal-proofs` were seen green on GitHub before the
+  platform-dependent reproducibility hashes were changed; `dashboard` failed
+  earlier because Pages was disabled and is now configured for GitHub Actions.
+- `verification` currently fails on Linux for six legacy claims whose stored
+  hashes were produced on another platform (C-ENT-1, C-ENT-2, C-PAGE-1..4).
+  Those hashes are being repaired separately. Until that fix is on `main`, no
+  PR can pass the Linux verification check and therefore none can auto-merge.
+- The labelled-PR auto-merge path and the first real research PR still need a
+  green end-to-end run on GitHub after the hash fix lands.

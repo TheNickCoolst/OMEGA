@@ -18,7 +18,7 @@ from scripts.artifact_policy import (
     validate_changed_files,
 )
 from scripts.build_dashboard import build_dashboard
-from scripts.find_research_pr import validate_pr
+from scripts.find_research_pr import AUTOMERGE_LABEL, find_pr, validate_automerge_pr, validate_pr
 from scripts.merge_research_pr import merge_pr
 from scripts.open_research_pr import commit_message_for, open_pr, pr_body_for
 from scripts.package_artifacts import package_artifacts
@@ -236,6 +236,55 @@ def test_validate_pr_rejects_unsafe_or_mismatched_prs(overrides, needle):
     assert any(needle in e for e in res["errors"]), res["errors"]
 
 
+def _automerge_pr_fixture(**overrides) -> dict:
+    pr = {
+        "number": 9,
+        "headRefName": "agent/auto-pr",
+        "headRefOid": "c" * 40,
+        "baseRefName": "main",
+        "state": "OPEN",
+        "isCrossRepository": False,
+        "labels": [{"name": AUTOMERGE_LABEL}],
+        "files": [{"path": ".github/workflows/auto-merge.yml"}, {"path": "scripts/find_research_pr.py"}],
+        "url": "https://github.com/TheNickCoolst/OMEGA/pull/9",
+    }
+    pr.update(overrides)
+    return pr
+
+
+def test_validate_automerge_pr_accepts_labelled_same_repo_pr_with_verified_sha():
+    res = validate_automerge_pr(_automerge_pr_fixture(), CONFIG, "c" * 40)
+    assert res["eligible"] is True, res["errors"]
+    assert res["mode"] == "automerge"
+    assert res["head_sha"] == "c" * 40
+
+
+@pytest.mark.parametrize("overrides,head_sha,needle", [
+    ({"labels": []}, "c" * 40, "automerge"),
+    ({"isCrossRepository": True}, "c" * 40, "fork"),
+    ({"baseRefName": "dev"}, "c" * 40, "base"),
+    ({"headRefName": "main"}, "c" * 40, "head branch"),
+    ({"files": []}, "c" * 40, "no changed files"),
+    ({"state": "CLOSED"}, "c" * 40, "state"),
+    ({}, "d" * 40, "verified SHA"),
+])
+def test_validate_automerge_pr_rejects_ineligible_prs(overrides, head_sha, needle):
+    res = validate_automerge_pr(_automerge_pr_fixture(**overrides), CONFIG, head_sha)
+    assert res["eligible"] is False
+    assert any(needle in e for e in res["errors"]), res["errors"]
+
+
+def test_find_pr_routes_verification_pull_request_to_automerge_mode(tmp_path):
+    fixture = tmp_path / "pr.json"
+    fixture.write_text(json.dumps(_automerge_pr_fixture()), encoding="utf-8")
+    res = find_pr(ROOT, run_id="77", pr_json=str(fixture), trigger_workflow="verification", event="pull_request", head_sha="c" * 40)
+    assert res["eligible"] is True, res["errors"]
+    assert res["mode"] == "automerge"
+    skipped = find_pr(ROOT, run_id="77", pr_json=str(fixture), trigger_workflow="verification", event="push", head_sha="c" * 40)
+    assert skipped["eligible"] is False
+    assert skipped["mode"] == "automerge"
+
+
 # ---------- recovery decision ----------
 
 def _recover_inputs(now: datetime):
@@ -323,7 +372,40 @@ def test_merge_dry_run_accepts_allowlisted_pr(fresh_repo, monkeypatch):
     result = merge_pr(fresh_repo, 7, "a" * 40, "42", dry_run=True)
     assert result["dry_run"] is True
     assert result["merged"] is False
+    assert result["mode"] == "research"
     assert not any("merge" in a for a in calls)
+
+
+def test_merge_automerge_mode_accepts_labelled_code_pr(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    calls = []
+
+    def fake_gh(args, timeout=120):
+        calls.append(args)
+        return _GhResult(json.dumps(_automerge_pr_fixture()))
+
+    monkeypatch.setattr(mr, "_gh", fake_gh)
+    result = merge_pr(fresh_repo, 9, "c" * 40, "77", dry_run=True, mode="automerge")
+    assert result["dry_run"] is True
+    assert result["mode"] == "automerge"
+    assert not any("merge" in a for a in calls)
+
+
+def test_merge_automerge_mode_rejects_unlabelled_pr(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    calls = []
+
+    def fake_gh(args, timeout=120):
+        calls.append(args)
+        return _GhResult(json.dumps(_automerge_pr_fixture(labels=[])))
+
+    monkeypatch.setattr(mr, "_gh", fake_gh)
+    result = merge_pr(fresh_repo, 9, "c" * 40, "77", mode="automerge")
+    assert result["merged"] is False
+    assert any("automerge" in e for e in result["errors"])
+    assert not any(a[:2] == ["pr", "merge"] for a in calls)
 
 
 def test_merge_dispatches_followups_after_merge(fresh_repo, monkeypatch):

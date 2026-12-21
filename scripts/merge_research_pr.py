@@ -26,19 +26,36 @@ def _gh(args: list[str], timeout: int = 120) -> subprocess.CompletedProcess:
     return subprocess.run(["gh"] + args, capture_output=True, text=True, check=False, timeout=timeout)
 
 
-def merge_pr(root: Path, pr_number: int, expected_sha: str, run_id: str | None, dry_run: bool = False) -> dict:
+def _labels(pr: dict) -> list[str]:
+    labels = []
+    for item in pr.get("labels") or []:
+        if isinstance(item, dict):
+            labels.append(str(item.get("name", "")))
+        else:
+            labels.append(str(item))
+    return labels
+
+
+def merge_pr(
+    root: Path,
+    pr_number: int,
+    expected_sha: str,
+    run_id: str | None,
+    dry_run: bool = False,
+    mode: str = "research",
+) -> dict:
     config = load_json(root / "config" / "omega.json")
     github_cfg = config.get("github") or {}
     prefix = github_cfg.get("branch_prefix", "research/cycle-")
     main = github_cfg.get("main_branch", "main")
 
-    view = _gh(["pr", "view", str(pr_number), "--json", "number,headRefName,headRefOid,baseRefName,state,files,mergeable,isCrossRepository,body,url"])
+    view = _gh(["pr", "view", str(pr_number), "--json", "number,headRefName,headRefOid,baseRefName,state,files,mergeable,isCrossRepository,body,url,labels"])
     if view.returncode != 0:
         raise RuntimeError(f"gh pr view failed: {(view.stderr or view.stdout).strip()[:300]}")
     pr = json.loads(view.stdout)
     errors = []
     head_sha = pr.get("headRefOid") or ""
-    if head_sha != expected_sha:
+    if not expected_sha or head_sha != expected_sha:
         errors.append(f"PR head SHA changed: expected {expected_sha}, found {head_sha}")
     if pr.get("baseRefName") != main:
         errors.append(f"PR base is {pr.get('baseRefName')!r}, expected {main!r}")
@@ -46,14 +63,25 @@ def merge_pr(root: Path, pr_number: int, expected_sha: str, run_id: str | None, 
         errors.append(f"PR state is {pr.get('state')!r}")
     if pr.get("isCrossRepository"):
         errors.append("PR is from a fork/cross-repository branch")
-    if not str(pr.get("headRefName", "")).startswith(prefix):
-        errors.append(f"head branch {pr.get('headRefName')!r} is not a research branch")
+    head_ref = str(pr.get("headRefName", ""))
     files = [f.get("path") if isinstance(f, dict) else str(f) for f in (pr.get("files") or [])]
-    errors.extend(validate_changed_files(files, config))
+    if mode == "research":
+        if not head_ref.startswith(prefix):
+            errors.append(f"head branch {head_ref!r} is not a research branch")
+        errors.extend(validate_changed_files(files, config))
+    elif mode == "automerge":
+        if not head_ref or head_ref == main:
+            errors.append(f"head branch {head_ref!r} is not allowed for auto-merge")
+        if "automerge" not in _labels(pr):
+            errors.append("PR is missing the 'automerge' label")
+        if not files:
+            errors.append("PR has no changed files")
+    else:
+        errors.append(f"unknown merge mode {mode!r}")
     if errors:
-        return {"merged": False, "errors": errors, "pr_number": pr_number, "head_sha": head_sha}
+        return {"merged": False, "errors": errors, "pr_number": pr_number, "head_sha": head_sha, "mode": mode}
     if dry_run:
-        return {"merged": False, "dry_run": True, "pr_number": pr_number, "head_sha": head_sha, "files": files, "title": pr.get("headRefName")}
+        return {"merged": False, "dry_run": True, "pr_number": pr_number, "head_sha": head_sha, "files": files, "title": head_ref, "mode": mode}
 
     # Confirm mergeability right before merging; retry transient states.
     last_err = ""
@@ -76,6 +104,7 @@ def merge_pr(root: Path, pr_number: int, expected_sha: str, run_id: str | None, 
         "head_sha": head_sha,
         "branch": pr.get("headRefName"),
         "run_id": run_id,
+        "mode": mode,
         "dispatched": dispatched,
     }
 
@@ -86,10 +115,11 @@ def main() -> int:
     parser.add_argument("--pr-number", type=int, required=True)
     parser.add_argument("--expected-sha", required=True)
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--mode", choices=["research", "automerge"], default="research")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
-        result = merge_pr(Path(args.root), args.pr_number, args.expected_sha, args.run_id, dry_run=args.dry_run)
+        result = merge_pr(Path(args.root), args.pr_number, args.expected_sha, args.run_id, dry_run=args.dry_run, mode=args.mode)
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"merged": False, "error": f"{type(exc).__name__}: {exc}"}, indent=2))
         return 1
