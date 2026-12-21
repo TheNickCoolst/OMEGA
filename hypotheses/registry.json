@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T14:15:10+00:00",
+  "updated_at": "2026-12-21T03:30:31+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -130,7 +130,7 @@
       "task_id": "T-009",
       "cycle": 11,
       "notes": "Numerically supported for 2x2 and 2x3 toy systems and six perturbation curves; exact symbolic remainder identity and diagonal 2x2 thermal derivative identity are FORMALLY_VERIFIED in C-ENT-3. No gravity or holography claim; H-008 remains HYPOTHESIS.",
-      "reproducibility_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+      "reproducibility_hash": "6e2704e6e02798e1270a7e7b3afcad6738c48c67e0875917e7761f0aeca7d28a",
       "updated_at": "2026-12-18T17:05:43+00:00"
     },
     {
@@ -202,7 +202,7 @@
       "task_id": "T-012",
       "cycle": 16,
       "notes": "Proposed and numerically supported by T-012 only for N=64, K=6, d=2 and 24 fixed seeds (C-PAGE-1 and C-PAGE-2). T-013 later tested finite-size scaling for N=16,32,64,128 under H-019/C-PAGE-3; H-017 remains limited to the N=64 baseline. Toy-model statement only; no claim about physical black holes, semiclassical Hawking radiation or resolving the information paradox.",
-      "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+      "reproducibility_hash": "0db243f54d0f51f028c97385739229eaa78cd40b3fed1bd1453720460c08e5b8",
       "updated_at": "2026-12-20T13:27:58+00:00"
     },
     {
@@ -226,7 +226,7 @@
       "task_id": "T-013",
       "cycle": 17,
       "notes": "Proposed and numerically supported by T-013 only for N=16,32,64,128, d=2, K=4,5,6,7 and 64 fixed seeds (C-PAGE-3). Extra seeds were used for the scaling ensemble than in T-012 (64 vs 24). The residual decrease is a two-point comparison per parity, not an asymptotic trend. No asymptotic exponent beyond N=128 and no physical Hawking, quantum-gravity or information-paradox claim is made. Toy-model statement only.",
-      "reproducibility_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
+      "reproducibility_hash": "f263341d107a52894ed4abed7d9d52e00affa121235fc9aea74bc61a18bc8d1c",
       "updated_at": "2026-12-20T14:15:10+00:00"
     },
     {
@@ -238,8 +238,126 @@
       "task_id": "T-013",
       "cycle": 17,
       "notes": "Proposed and numerically supported by T-013 as a deliberately non-unitary negative control at N=64 (C-PAGE-4). It is not a physical evaporation model and does not claim that nature is non-unitary; no claim about resolving the information paradox is made. H-018 and H-008 remain HYPOTHESIS.",
-      "reproducibility_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
+      "reproducibility_hash": "54fc580fb1ad6e41ed0d54624515b1e373f2231c14d5b3828be10b4454b8ebb2",
       "updated_at": "2026-12-20T14:15:10+00:00"
+    },
+    {
+      "id": "H-021",
+      "title": "Random-unitary toy evaporation shows positive subsystem mutual information and purity above maximally mixed",
+      "statement": "In the tested finite-dimensional random-unitary toy model with N=64, K=6, d=2 and 64 fixed seeds, the radiation at even steps k=2,4,6 split into earliest half A and latest half B has strictly positive mutual information I(A:B) that grows with the emitted fraction (mean 0.0752, 1.2731, 3.1699), subsystem purity Tr(rho_A^2) above the maximally mixed value 1/dim_A for every seed, and the same pattern at the last even step for K=4,5,6,7.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-5",
+      "task_id": "T-014",
+      "cycle": 18,
+      "notes": "Proposed and numerically supported by T-014 only for the finite-dimensional toy model (C-PAGE-5). Entropies are in nats. No asymptotic exponent, physical Hawking, quantum-gravity or information-paradox claim is made; toy-model statement only.",
+      "reproducibility_hash": "9d774a688c27de544007f5dd91a1fa5c2886bb508a5bcfb28eebfeacbbfaead7",
+      "updated_at": "2026-12-20T22:50:02+00:00"
+    },
+    {
+      "id": "H-022",
+      "title": "Product or reset emission has zero radiation mutual information and no internal scrambling",
+      "statement": "In the N=64, K=6, d=2 product/reset control with 64 fixed seeds, the reset of the remaining black hole to a pure state after each emission makes the radiation density matrix a tensor product, so I(A:B)=0 to numerical precision for complementary radiation subsets and the radiation purity factorizes, in contrast to the positive unitary mutual information; the same holds for K=4,5,6,7.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-6",
+      "task_id": "T-014",
+      "cycle": 18,
+      "notes": "Proposed and numerically supported by T-014 as a deliberately non-unitary negative control (C-PAGE-6). It is not a physical evaporation model and does not claim that nature is non-unitary; H-018 and H-008 remain HYPOTHESIS.",
+      "reproducibility_hash": "40f92a561e7cc3f7041b1031154e37ef1953361c0949a54911581edfcfcdcf82",
+      "updated_at": "2026-12-20T22:50:02+00:00"
+    },
+    {
+      "id": "H-023",
+      "title": "Matrix-free Lanczos entropies confirm the finite-size Page-deficit trend at N=256,512",
+      "statement": "In the tested finite-dimensional random-unitary toy model at N=16..512 (d=2, K=4..9) with 64 fixed seeds, matrix-free state propagation and full-basis Lanczos reduced-state entropies agree with the dense simulator at N=16..128 and the central entropy deficit agrees with the exact Haar Page-average deficit within maximum |residual| 0.0177 and maximum |z| 1.74; the absolute residual decreases along even K=4,6,8 and odd K=5,7,9, including the added N=256,512 rows.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-7",
+      "task_id": "T-015",
+      "cycle": 19,
+      "notes": "Proposed and numerically supported by T-015 (C-PAGE-7) only for the toy model at N=16..512, d=2, K=4..9 and 64 fixed seeds. Residual decrease is a finite-size trend up to N=512, not an asymptotic limit or exponent. No physical Hawking, quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "888fdc2023546441080ed1520b892d53721433d037bd0c434a830a6e01991257",
+      "updated_at": "2026-12-20T23:06:23+00:00"
+    },
+    {
+      "id": "H-024",
+      "title": "Fixed-partition unitary emission control has zero radiation entanglement and preserves purity",
+      "statement": "In the K=4..9 (N=16..512) toy model with 64 fixed seeds, replacing the full Haar-random step unitary by the block-diagonal operator U_k = D_k (x) I_{E_k} with random diagonal phases on B_k removes radiation entanglement (entropy zero to numerical precision) while preserving unitarity, state norm and global purity one, in contrast to the random-unitary Page turnover and the non-unitary reset control.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-8",
+      "task_id": "T-015",
+      "cycle": 19,
+      "notes": "Proposed and numerically supported by T-015 as a deliberately restricted unitary negative control (C-PAGE-8). Not a physical evaporation model; does not claim nature is non-unitary and does not resolve the information paradox.",
+      "reproducibility_hash": "3ae3c1ebd959c62bd17d2a9630fca08e26a7395f70d65840f6abdcad1ecfed86",
+      "updated_at": "2026-12-20T23:06:23+00:00"
+    },
+    {
+      "id": "H-025",
+      "title": "Greybody-inspired partial-mixing toy emission reduces radiation entanglement while preserving global purity",
+      "statement": "In the finite-dimensional random-unitary toy model, replacing each independent full Haar-random step unitary with probability 1-p_mix by a fixed-partition diagonal unitary keeps the evolution unitary and pure while reducing radiation entanglement and the toy Page deficit relative to p_mix=1.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 0,
+      "notes": "Proposed for T-016. Toy-model statement only; p_mix is a declared toy mixing parameter, not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim.",
+      "updated_at": "2026-12-20T23:06:23+00:00"
+    },
+    {
+      "id": "H-026",
+      "title": "Greybody-inspired partial mixing reduces the toy central radiation entropy monotonically in p_mix while preserving purity",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8 (N=64,256, d=2) with 64 fixed seeds, each step applies either a full Haar-random unitary on B_{{k-1}} with probability p_mix or the fixed-partition diagonal unitary D_k (x) I_{E_k} otherwise. Over p_mix in [1.0, 0.75, 0.5, 0.25, 0.0], the seed-averaged central radiation entropy decreases strictly as p_mix decreases (K=6 (N=64): 1.5803 -> 1.4515 -> 1.1580 -> 0.7384 -> 0.0000; K=8 (N=256): 2.2734 -> 2.1202 -> 1.8988 -> 1.2296 -> 0.0000) while every trajectory remains exactly unitary and pure (final entropy zero to numerical precision); p_mix=0 reproduces the zero-entropy fixed-partition control.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-9",
+      "task_id": "T-016",
+      "cycle": 20,
+      "notes": "Proposed and numerically supported by T-016 (C-PAGE-9) for the toy model only at K=6,8 (N=64,256), 64 fixed seeds and the declared p_mix grid. p_mix is a toy mixing probability, not a physical greybody factor. No physical Hawking, black-hole-geometry, quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "058a5c7abcfe7c8c4b6e43dae5be61ff1c06a2884f31bea8639a898a1e84af6d",
+      "updated_at": "2026-12-20T23:25:32+00:00"
+    },
+    {
+      "id": "H-027",
+      "title": "Tripartite information vanishes in the pure toy state while radiation-black-hole mutual informations are nonzero",
+      "statement": "In the pure-state random-unitary toy model at K=6..9 (N=64..512, d=2) and 64 fixed seeds, for even steps k=2,4,... with A the earliest k/2 radiation qubits, B the latest k/2 radiation qubits and C the remaining black hole, the identities S_AB=S_C, S_AC=S_B, S_BC=S_A and S_ABC=0 hold and I3(A:B:C)=0 to numerical precision, while the seed-averaged I(A:B), I(A:C) and I(A:BC) are nonzero at k>=4 (I(A:C)=0 at k=K because dim C=1).",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-10",
+      "task_id": "T-016",
+      "cycle": 20,
+      "notes": "Proposed and numerically supported by T-016 (C-PAGE-10) for the pure toy model only at N=64..512 and 64 fixed seeds. I3=0 follows mathematically from global purity of the toy state A (x) B (x) C; it is not a dynamical or physical result. No quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "3f0fb13e12973a3bd73965cac306ea509f2aa571dba3e8a1e6f1c78721224420",
+      "updated_at": "2026-12-20T23:25:32+00:00"
+    },
+    {
+      "id": "H-028",
+      "title": "Toy greybody p_mix entropy decrease persists at N=1024,2048",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8,10,11 (N=64,256,1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and the seed-averaged central radiation entropy decreases monotonically as p_mix decreases over [1.0,0.75,0.5,0.25,0.0] at each N, with p_mix=0 zero to numerical precision and p_mix=1 showing a Page turnover and agreement with the exact Haar Page-average deficit within predeclared bounds.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-11",
+      "task_id": "T-017",
+      "cycle": 21,
+      "notes": "Proposed and numerically supported by T-017 (C-PAGE-11) for the toy model only at K=6,8,10,11 (N=64..2048), 64 fixed seeds and the declared p_mix grid. The k=1 fast step samples a Haar-random unit vector with the same toy distribution as U_1|0...0>; p_mix is not a physical greybody factor. No physical Hawking, quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "f29bd448be2839468ce5ed3ed7d0c872a676c921e4aae6ccbc41e564db5528bb",
+      "updated_at": "2026-12-21T00:00:24+00:00"
+    },
+    {
+      "id": "H-029",
+      "title": "Four-party Shannon-type toy entropy inequalities hold with nonzero seed-averaged residuals at N=128..2048",
+      "statement": "In the pure-state random-unitary toy model at K=7..11 (N=128..2048, d=2), even steps k=6..K-2 and 64 fixed seeds, with radiation split into nonempty contiguous blocks A|B|C and D the remaining black hole, all 12 strong-subadditivity / weak-monotonicity residuals, pair subadditivity and Araki-Lieb bounds are nonnegative to numerical precision, pair complement identities hold, and the seed-averaged residuals and pair mutual informations are nonzero with negative tripartite information I3(A:B:C).",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-12",
+      "task_id": "T-017",
+      "cycle": 21,
+      "notes": "Proposed and numerically supported by T-017 (C-PAGE-12) for the toy model only at K=7..11 (N=128..2048) and 64 fixed seeds. The inequality I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality and is not claimed; the valid SSA/weak-monotonicity forms are checked. No physical claim is made.",
+      "reproducibility_hash": "5ce5f51e7bd9ce60b2de0c952df4b1376ab35c29f8b2f4d995433b3b545b58dd",
+      "updated_at": "2026-12-21T00:00:24+00:00"
+    },
+    {
+      "id": "H-030",
+      "title": "Toy greybody partial mixing changes four-party and conditional entropy residuals at N=1024,2048 while preserving SSA and purity",
+      "statement": "In the finite-dimensional unitary toy model at K=7..11 (N=128..2048, d=2) with 64 fixed seeds, four-party Shannon-type entropy residuals for the split A|B|C|D depend on the declared toy mixing probability p_mix, while all SSA/weak-monotonicity inequalities remain nonnegative and every trajectory stays unitary and pure; a five-party split satisfies the tested Shannon-type inequalities with nonzero seed-averaged residuals.",
+      "status": "HYPOTHESIS",
+      "claim_id": null,
+      "task_id": null,
+      "cycle": 0,
+      "notes": "Proposed for T-018. Toy-model statement only; p_mix is not a physical greybody factor; no physical claim.",
+      "updated_at": "2026-12-21T00:00:24+00:00"
     }
   ]
 }

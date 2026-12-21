@@ -1,13 +1,23 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "overall_passed": true,
   "failures": [],
   "pytest": {
     "passed": true,
     "returncode": 0,
     "tail": [
-      "........................................................................ [ 57%]",
-      ".....................................................                    [100%]"
+      "........................................................................ [ 48%]",
+      "........................................................................ [ 96%]",
+      ".....                                                                    [100%]",
+      "=============================== warnings summary ===============================",
+      "../../../../../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/anyio/pytest_plugin.py:14",
+      "  /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
+      "  The CallSpec2 alias will be removed in pytest 10.",
+      "  Update imports to use CallSpec instead.",
+      "  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed",
+      "    from _pytest.python import CallSpec2",
+      "",
+      "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html"
     ],
     "stderr_tail": []
   },
@@ -263,8 +273,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
-        "stored_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+        "fresh_hash": "6e2704e6e02798e1270a7e7b3afcad6738c48c67e0875917e7761f0aeca7d28a",
+        "stored_hash": "6e2704e6e02798e1270a7e7b3afcad6738c48c67e0875917e7761f0aeca7d28a",
         "checks": 6,
         "failed_checks": []
       },
@@ -275,8 +285,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "86776e81d11a300d3501b8a2475093b9accc73c0f081574fea3468df9fd42700",
-        "stored_hash": "86776e81d11a300d3501b8a2475093b9accc73c0f081574fea3468df9fd42700",
+        "fresh_hash": "64b768a9e6e4d121c2adbc8f82cc21ff0cace439328cd8afd71facace99d06ff",
+        "stored_hash": "64b768a9e6e4d121c2adbc8f82cc21ff0cace439328cd8afd71facace99d06ff",
         "checks": 8,
         "failed_checks": []
       },
@@ -323,8 +333,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
-        "stored_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
+        "fresh_hash": "f8aa0dd1784aecd5936f97cf25dbe5b4ca8bf04eeb696b0767baddb5315d6e4b",
+        "stored_hash": "f8aa0dd1784aecd5936f97cf25dbe5b4ca8bf04eeb696b0767baddb5315d6e4b",
         "checks": 9,
         "failed_checks": []
       },
@@ -359,8 +369,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
-        "stored_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+        "fresh_hash": "0db243f54d0f51f028c97385739229eaa78cd40b3fed1bd1453720460c08e5b8",
+        "stored_hash": "0db243f54d0f51f028c97385739229eaa78cd40b3fed1bd1453720460c08e5b8",
         "checks": 7,
         "failed_checks": []
       },
@@ -371,8 +381,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b",
-        "stored_hash": "689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b",
+        "fresh_hash": "393bd495418bb5b1a2111cafaa9361a513c98d050337ccc4d48eee5f8749d01e",
+        "stored_hash": "393bd495418bb5b1a2111cafaa9361a513c98d050337ccc4d48eee5f8749d01e",
         "checks": 6,
         "failed_checks": []
       },
@@ -383,8 +393,8 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
-        "stored_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
+        "fresh_hash": "f263341d107a52894ed4abed7d9d52e00affa121235fc9aea74bc61a18bc8d1c",
+        "stored_hash": "f263341d107a52894ed4abed7d9d52e00affa121235fc9aea74bc61a18bc8d1c",
         "checks": 8,
         "failed_checks": []
       },
@@ -395,14 +405,110 @@
         "stored_status": "NUMERICALLY_SUPPORTED",
         "match": true,
         "hash_match": true,
-        "fresh_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
-        "stored_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
+        "fresh_hash": "54fc580fb1ad6e41ed0d54624515b1e373f2231c14d5b3828be10b4454b8ebb2",
+        "stored_hash": "54fc580fb1ad6e41ed0d54624515b1e373f2231c14d5b3828be10b4454b8ebb2",
         "checks": 6,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_subsystems",
+        "claim_id": "C-PAGE-5",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "9d774a688c27de544007f5dd91a1fa5c2886bb508a5bcfb28eebfeacbbfaead7",
+        "stored_hash": "9d774a688c27de544007f5dd91a1fa5c2886bb508a5bcfb28eebfeacbbfaead7",
+        "checks": 6,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_subsystems",
+        "claim_id": "C-PAGE-6",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "40f92a561e7cc3f7041b1031154e37ef1953361c0949a54911581edfcfcdcf82",
+        "stored_hash": "40f92a561e7cc3f7041b1031154e37ef1953361c0949a54911581edfcfcdcf82",
+        "checks": 6,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_asymptotic",
+        "claim_id": "C-PAGE-7",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "888fdc2023546441080ed1520b892d53721433d037bd0c434a830a6e01991257",
+        "stored_hash": "888fdc2023546441080ed1520b892d53721433d037bd0c434a830a6e01991257",
+        "checks": 10,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_asymptotic",
+        "claim_id": "C-PAGE-8",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "3ae3c1ebd959c62bd17d2a9630fca08e26a7395f70d65840f6abdcad1ecfed86",
+        "stored_hash": "3ae3c1ebd959c62bd17d2a9630fca08e26a7395f70d65840f6abdcad1ecfed86",
+        "checks": 7,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_greybody_tripartite",
+        "claim_id": "C-PAGE-9",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "058a5c7abcfe7c8c4b6e43dae5be61ff1c06a2884f31bea8639a898a1e84af6d",
+        "stored_hash": "058a5c7abcfe7c8c4b6e43dae5be61ff1c06a2884f31bea8639a898a1e84af6d",
+        "checks": 8,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_greybody_tripartite",
+        "claim_id": "C-PAGE-10",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "3f0fb13e12973a3bd73965cac306ea509f2aa571dba3e8a1e6f1c78721224420",
+        "stored_hash": "3f0fb13e12973a3bd73965cac306ea509f2aa571dba3e8a1e6f1c78721224420",
+        "checks": 6,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_large_greybody_four_party",
+        "claim_id": "C-PAGE-11",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "f29bd448be2839468ce5ed3ed7d0c872a676c921e4aae6ccbc41e564db5528bb",
+        "stored_hash": "f29bd448be2839468ce5ed3ed7d0c872a676c921e4aae6ccbc41e564db5528bb",
+        "checks": 8,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_large_greybody_four_party",
+        "claim_id": "C-PAGE-12",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "5ce5f51e7bd9ce60b2de0c952df4b1376ab35c29f8b2f4d995433b3b545b58dd",
+        "stored_hash": "5ce5f51e7bd9ce60b2de0c952df4b1376ab35c29f8b2f4d995433b3b545b58dd",
+        "checks": 8,
         "failed_checks": []
       }
     ],
     "errors": [],
-    "stored_claim_count": 30
+    "stored_claim_count": 38
   },
   "workflows": {
     "passed": true,
@@ -418,20 +524,19 @@
     "errors": []
   },
   "lean": {
-    "status": "passed",
+    "status": "skipped",
     "toolchain_tested": "Lean 4.37.1 (stable, x86_64-linux)",
     "files": [
       {
-        "path": "/workspace/chats/c1c84f36a327ceec6367ba48/proofs/lean/Omega.lean",
+        "path": "proofs/lean/Omega.lean",
         "passed": true,
-        "detail": "compiled"
+        "detail": "skipped by request"
       }
     ]
   },
   "git_allowlist": {
     "passed": true,
-    "errors": [],
-    "paths": []
+    "skipped": "disabled"
   },
-  "generated_at": "2026-12-20T14:18:16+00:00"
+  "generated_at": "2026-12-21T03:37:10+00:00"
 }

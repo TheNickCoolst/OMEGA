@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 17,
+  "cycle": 21,
   "status": "completed",
-  "task_id": "T-013",
-  "next_task_id": "T-014",
-  "next_task_title": "Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
-  "next_prompt_path": "prompts/generated/T-014-subsystem-resolved-entropies-and-scrambling-diag.md",
+  "task_id": "T-017",
+  "next_task_id": "T-018",
+  "next_task_title": "Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048",
+  "next_prompt_path": "prompts/generated/T-018-four-party-entropy-residuals-under-toy-greybody.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0017.md",
-  "state_hash": "832c6d776d556c760083f8c08b6947d13d742b4cee309a52e07dc14b59add981",
+  "last_report": "reports/cycle-0021.md",
+  "state_hash": "927a4c1b0a54acc57468710f38b9061f38e185b8018d3cf360cdcd4f3aa309e0",
   "pending_changes": [],
-  "updated_at": "2026-12-20T14:15:10+00:00",
-  "budget_remaining_today": 9,
+  "updated_at": "2026-12-21T00:00:24+00:00",
+  "budget_remaining_today": 11,
   "claims": {
-    "C-PAGE-3": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-4": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-11": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-12": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-013-finite-size-scaling-and-negative-controls-for-th.md",
-  "runtime_seconds": 3.296,
+  "theory_note": "theories/T-017-larger-n-greybody-inspired-emission-and-four-par.md",
+  "runtime_seconds": 115.088,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

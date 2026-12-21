@@ -135,13 +135,14 @@ def run(task: dict, ctx: dict) -> dict:
                 "C-ENV-3",
                 "Finite-dimensional numerical checks confirm equal-amplitude envariance, unequal-amplitude defects and rational counting",
                 f"For n in {{2,3,4}} equal-amplitude states with fixed phases and all {pairs} tested branch swaps, "
-                f"the phase-adjusted U_E is unitary and ||U_E U_S psi - psi|| <= {eq_env:.2e}; the reduced "
-                f"state equals I/n with maximum error {eq_rho:.2e} and is swap-invariant. For unequal "
-                f"positive amplitudes in n=2 and n=3, every tested unequal swap changes the reduced state "
-                f"with minimum Frobenius defect {defect:.3f} over {unequal_cases} swaps. Equal-amplitude "
-                f"reduced states with different phase sets agree to {phase_err:.2e}. On rational branch "
-                f"counts {analysis['rational_cases']}, grouped weights n_i/N equal |sqrt(n_i/N)|^2 to "
-                f"{count_err:.2e}, while the symmetric alternative p^2/sum(p^2) deviates by up to {alt_dev:.3f}.",
+                "the phase-adjusted U_E is unitary and ||U_E U_S psi - psi|| stays within the predeclared "
+                "1e-12 tolerance; the reduced state equals I/n within that tolerance and is swap-invariant. "
+                "For unequal positive amplitudes in n=2 and n=3, every tested unequal swap changes the reduced "
+                f"state with minimum Frobenius defect {defect:.3f} over {unequal_cases} swaps. Equal-amplitude "
+                "reduced states with different phase sets agree within the predeclared 1e-12 tolerance. On "
+                f"rational branch counts {analysis['rational_cases']}, grouped weights n_i/N equal "
+                "|sqrt(n_i/N)|^2 within that tolerance, while the symmetric alternative p^2/sum(p^2) deviates "
+                f"by up to {alt_dev:.3f}.",
                 assumptions=[
                     "Numerical finite-dimensional states with n in {2,3,4}, fixed deterministic phase sets PHASE_SETS and fixed unequal amplitude tuples",
                     "All swaps of branch pairs are tested for equal amplitudes; for unequal amplitudes all pairs with different squared magnitudes are tested",

@@ -14,8 +14,8 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-013 executed and verified (30 claims: 13
-  FORMALLY_VERIFIED, 15 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
+- Research: T-001..T-017 executed and verified (38 claims: 13
+  FORMALLY_VERIFIED, 23 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
   T-008 (spectral dimension of 2D causal sets) is a negative result: simple
   graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
   [failures/](failures/). T-009 (entanglement first law in a finite-dimensional
@@ -52,8 +52,41 @@ epistemic statuses. Nothing is called a discovery without proof.
   asymptotic exponent beyond N=128 and no physical Page-curve derivation are
   claimed. H-019 and H-020 are the new toy-model hypotheses; H-018 and H-008
   remain HYPOTHESIS. T-014 (subsystem-resolved entropies and scrambling
-  diagnostics) is proposed with a complete implementation prompt in
-  [prompts/generated/](prompts/generated/). See [reports/](reports/) and
+  diagnostics) finds positive subsystem mutual information and purity above
+  maximally mixed in the unitary toy model, absent in the product/reset control
+  (C-PAGE-5, C-PAGE-6, NUMERICALLY_SUPPORTED). T-015 (asymptotic Page-deficit
+  scaling and alternative emission controls) extends the toy model to N=256,512
+  (K=8,9) with matrix-free state propagation and full-basis Lanczos entropies:
+  the central deficit still agrees with the exact Haar Page average (maximum
+  |residual| 0.0033 at N=256,512; maximum |z| 0.75), the absolute residual
+  decreases along even K=4,6,8 and odd K=5,7,9, and a fixed-partition unitary
+  control keeps purity one but gives zero radiation entropy (C-PAGE-7,
+  C-PAGE-8, NUMERICALLY_SUPPORTED). No asymptotic exponent beyond N=512 is
+  claimed. T-016 (greybody-inspired partial-mixing emission control and
+  tripartite information) shows that the seed-averaged central toy radiation
+  entropy decreases monotonically as p_mix decreases over (1.0, 0.75, 0.5,
+  0.25, 0.0) at K=6,8 (N=64,256) while every trajectory stays unitary and pure,
+  with dense cross-checks at N=16..128 (C-PAGE-9, NUMERICALLY_SUPPORTED); for
+  the pure toy state at K=6..9 (N=64..512) the pure-state identities
+  S_AB=S_C, S_AC=S_B, S_BC=S_A and I3(A:B:C)=0 hold to numerical precision while
+  seed-averaged I(A:B), I(A:C) and I(A:BC) are nonzero and cancel in I3
+  (C-PAGE-10, NUMERICALLY_SUPPORTED). p_mix is a declared toy parameter, not a
+  physical greybody factor; physical interpretation remains HYPOTHESIS.
+  T-017 (larger-N greybody-inspired emission and four-party entropy
+  diagnostics) extends the toy greybody control to N=1024,2048 (K=10,11) with
+  matrix-free trajectories and dense cross-checks. The seed-averaged central
+  entropy decreases strictly as p_mix decreases at every K=6,8,10,11, and at
+  p_mix=1 all 64 seeds turn over and match the exact finite-size Haar Page
+  average within the predeclared residual and z thresholds (C-PAGE-11,
+  NUMERICALLY_SUPPORTED). Four-party checks for A|B|C|D at K=7..11 find
+  nonzero seed-averaged SSA and mutual-information signals with no inequality
+  violations; pure-state identities and dense cross-checks hold to numerical
+  tolerance (C-PAGE-12, NUMERICALLY_SUPPORTED). p_mix remains a declared toy
+  parameter, not a physical greybody factor; physical interpretation remains
+  HYPOTHESIS. T-018 (four-party entropy residuals under toy greybody partial
+  mixing and five-party Shannon checks) is proposed with a complete
+  implementation prompt in [prompts/generated/](prompts/generated/). See
+  [reports/](reports/) and
   [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
   quantized open-weight models (licences and numbers in
@@ -174,7 +207,4 @@ remaining blockers on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt.
-- The Linux verification sweep still rejects six legacy platform-dependent
-  claim hashes until the separate hash repair is merged; auto-merge cannot
-  complete while that check fails.
+  agent session implements the next generated prompt (currently T-018).

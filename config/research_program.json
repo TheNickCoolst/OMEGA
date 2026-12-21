@@ -17,7 +17,7 @@
     {
       "id": "H-009",
       "title": "The Einstein equations follow from horizon thermodynamics",
-      "statement": "Requiring δQ = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
+      "statement": "Requiring \u03b4Q = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-007. Needs an exact symbolic re-derivation and a critic audit of the non-equilibrium and equation-of-state assumptions."
     },
@@ -97,6 +97,76 @@
       "statement": "In the N=64, K=6, d=2 random-unitary toy model with 64 fixed seeds, replacing unitary evolution by a non-unitary reset of the remaining black hole to a pure state after each emission removes the entropy turnover and leaves the radiation mixed (final mean purity < 0.2, maximum purity error > 0.5), while individual Haar unitaries remain unitary.",
       "status": "HYPOTHESIS",
       "notes": "Tested by T-013 as a deliberately non-unitary negative control. Not a physical evaporation model; does not claim nature is non-unitary or resolve the information paradox."
+    },
+    {
+      "id": "H-021",
+      "title": "Random-unitary toy evaporation shows positive subsystem mutual information and purity above maximally mixed",
+      "statement": "In the tested finite-dimensional random-unitary toy model with N=64, K=6, d=2 and 64 fixed seeds, the radiation at even steps k=2,4,6 split into earliest half A and latest half B has strictly positive mutual information I(A:B) that grows with the emitted fraction, subsystem purity Tr(rho_A^2) above the maximally mixed value 1/dim_A for every seed, and the same pattern at the last even step for K=4,5,6,7.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed and numerically supported by T-014 (C-PAGE-5). Entropies in nats; toy model only; no asymptotic exponent or physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-022",
+      "title": "Product or reset emission has zero radiation mutual information and no internal scrambling",
+      "statement": "In the N=64, K=6, d=2 product/reset control with 64 fixed seeds, the reset of the remaining black hole to a pure state after each emission makes the radiation density matrix a tensor product, so I(A:B)=0 to numerical precision for complementary radiation subsets and the radiation purity factorizes, in contrast to the positive unitary mutual information; the same holds for K=4,5,6,7.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed and numerically supported by T-014 as a deliberately non-unitary negative control (C-PAGE-6). Not a physical evaporation model; does not claim nature is non-unitary."
+    },
+    {
+      "id": "H-023",
+      "title": "Matrix-free Lanczos entropies confirm the finite-size Page-deficit trend at N=256,512",
+      "statement": "In the tested finite-dimensional random-unitary toy model at N=16..512 (d=2, K=4..9) with 64 fixed seeds, matrix-free state propagation and full-basis Lanczos reduced-state entropies agree with the dense simulator at N=16..128 and the central entropy deficit agrees with the exact Haar Page-average deficit within maximum |residual| 0.004 and maximum |z| 0.75; the absolute residual decreases along even K=4,6,8 and odd K=5,7,9, including the added N=256,512 rows.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed and numerically supported by T-015 (C-PAGE-7). Toy model only; finite-size trend up to N=512, no asymptotic exponent or physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-024",
+      "title": "Fixed-partition unitary emission control has zero radiation entanglement and preserves purity",
+      "statement": "In the K=4..9 (N=16..512) toy model with 64 fixed seeds, replacing the full Haar-random step unitary by the block-diagonal operator U_k = D_k (x) I_{E_k} with random diagonal phases on B_k removes radiation entanglement (entropy zero to numerical precision) while preserving unitarity, state norm and global purity one, in contrast to the random-unitary Page turnover and the non-unitary reset control.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed and numerically supported by T-015 as a deliberately restricted unitary negative control (C-PAGE-8). Not a physical evaporation model; does not claim nature is non-unitary."
+    },
+    {
+      "id": "H-025",
+      "title": "Greybody-inspired partial-mixing toy emission reduces radiation entanglement while preserving global purity",
+      "statement": "In the finite-dimensional random-unitary toy model, replacing each independent full Haar-random step unitary with probability 1-p_mix by a fixed-partition diagonal unitary keeps the evolution unitary and pure while reducing radiation entanglement and the toy Page deficit relative to p_mix=1.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-016. Toy-model statement only; p_mix is a declared toy mixing parameter, not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-026",
+      "title": "Greybody-inspired partial mixing reduces the toy central radiation entropy monotonically in p_mix while preserving purity",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8 (N=64,256, d=2) with 64 fixed seeds, replacing the full Haar-random step unitary by the fixed-partition diagonal unitary with probability 1-p_mix keeps the evolution unitary and pure and monotonically reduces the seed-averaged central radiation entropy as p_mix decreases over (1.0, 0.75, 0.5, 0.25, 0.0).",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-016. Toy-model statement only; p_mix is a declared toy mixing probability, not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-027",
+      "title": "Tripartite information vanishes in the pure toy state while radiation-black-hole mutual informations are nonzero",
+      "statement": "In the pure-state toy model at K=6..9 (N=64..512, d=2) with 64 fixed seeds, for even steps k with A the earliest k/2 radiation qubits, B the latest k/2 radiation qubits and C the remaining black hole, S_AB=S_C, S_AC=S_B, S_BC=S_A and I3(A:B:C)=0 hold, while seed-averaged I(A:B), I(A:C) and I(A:BC) are nonzero for k>=4.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-016. Toy-model statement only; I3=0 follows from global purity of the toy state; no physical Hawking, quantum-gravity or information-paradox claim."
+    },
+    {
+      "id": "H-028",
+      "title": "Toy greybody p_mix entropy decrease persists at N=1024,2048",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8,10,11 (N=64,256,1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and the seed-averaged central radiation entropy decreases monotonically as p_mix decreases over (1.0,0.75,0.5,0.25,0.0) at each N, with p_mix=0 zero to numerical precision and p_mix=1 showing a Page turnover and agreement with the exact Haar Page-average deficit.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-017. Toy-model statement only; the k=1 fast step samples a Haar-random unit vector with the same toy distribution as U_1|0...0>; p_mix is not a physical greybody factor; no physical claim."
+    },
+    {
+      "id": "H-029",
+      "title": "Four-party Shannon-type toy entropy inequalities hold with nonzero seed-averaged residuals at N=128..2048",
+      "statement": "In the pure-state random-unitary toy model at K=7..11 (N=128..2048, d=2), even steps k=6..K-2 and 64 fixed seeds, with radiation split into nonempty contiguous blocks A|B|C and D the remaining black hole, all 12 strong-subadditivity / weak-monotonicity residuals, pair subadditivity and Araki-Lieb bounds are nonnegative to numerical precision, pair complement identities hold, and seed-averaged residuals and pair mutual informations are nonzero with negative tripartite information I3(A:B:C).",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-017. Toy-model entropy combinations only; the naive inequality I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality and is not claimed; no physical claim."
+    },
+    {
+      "id": "H-030",
+      "title": "Toy greybody partial mixing changes four-party and conditional entropy residuals at N=1024,2048 while preserving SSA and purity",
+      "statement": "In the finite-dimensional unitary toy model at K=7..11 (N=128..2048, d=2) with 64 fixed seeds, four-party Shannon-type entropy residuals for the split A|B|C|D depend on the declared toy mixing probability p_mix, while all SSA/weak-monotonicity inequalities remain nonnegative and every trajectory stays unitary and pure; a five-party split satisfies the tested Shannon-type inequalities with nonzero seed-averaged residuals.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-018. Toy-model statement only; p_mix is not a physical greybody factor; no physical claim."
     }
   ],
   "tasks": [
@@ -106,7 +176,9 @@
       "priority": 1,
       "status": "pending",
       "experiment": "planck_units",
-      "hypothesis_ids": ["H-001"],
+      "hypothesis_ids": [
+        "H-001"
+      ],
       "objective": "Determine all length, time, mass and energy scales constructible from G, hbar, c; prove existence and uniqueness; verify symbolic identities and compare with CODATA 2022.",
       "equations": [
         "[G] = M^-1 L^3 T^-2, [hbar] = M L^2 T^-1, [c] = L T^-1",
@@ -114,7 +186,12 @@
         "l_P = sqrt(hbar G / c^3), t_P = sqrt(hbar G / c^5), m_P = sqrt(hbar c / G), E_P = sqrt(hbar c^5 / G)",
         "E_P = m_P c^2 = hbar/t_P = k_B T_P"
       ],
-      "affected_files": ["physics/planck_units.py", "experiments/exp_planck.py", "proofs/lean/Omega.lean", "datasets/constants.json"],
+      "affected_files": [
+        "physics/planck_units.py",
+        "experiments/exp_planck.py",
+        "proofs/lean/Omega.lean",
+        "datasets/constants.json"
+      ],
       "verification_methods": [
         "Exact rational linear algebra and null-space computation",
         "Z3 proof of existence and uniqueness over integers",
@@ -128,7 +205,11 @@
         "Runtime exceeds 300 seconds",
         "Computed values disagree with CODATA 2022 by more than 1e-5 relative"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 2, "max_llm_tokens": 800},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
       "commit_requirements": [
         "All tests pass and reports/verification-report.md is regenerated",
         "No result is labelled above its evidence",
@@ -155,14 +236,21 @@
       "priority": 2,
       "status": "pending",
       "experiment": "dimensionless_constants",
-      "hypothesis_ids": ["H-002"],
+      "hypothesis_ids": [
+        "H-002"
+      ],
       "objective": "Test hypothesis H-002: the fine-structure constant alpha is derivable from G, hbar, c alone. Prove or refute using exact dimensional algebra and CODATA alpha.",
       "equations": [
         "G^a hbar^b c^d dimensionless implies a=b=d=0",
         "alpha = e^2 / (4 pi eps_0 hbar c), alpha^-1 = 137.035999177(21)",
         "dimension matrix det = 2, null space = {0}"
       ],
-      "affected_files": ["experiments/exp_dimensionless.py", "physics/planck_units.py", "datasets/constants.json", "failures/"],
+      "affected_files": [
+        "experiments/exp_dimensionless.py",
+        "physics/planck_units.py",
+        "datasets/constants.json",
+        "failures/"
+      ],
       "verification_methods": [
         "Exact determinant and null-space computation",
         "Z3 proof that no non-trivial dimensionless integer combination exists",
@@ -174,7 +262,11 @@
         "CODATA source cannot be verified",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 2, "max_llm_tokens": 800},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
       "commit_requirements": [
         "Refutation is documented in failures/ and memory/failed_approaches.json",
         "Scope note states which deeper theories are not excluded",
@@ -201,7 +293,9 @@
       "priority": 3,
       "status": "pending",
       "experiment": "black_hole_thermo",
-      "hypothesis_ids": ["H-003"],
+      "hypothesis_ids": [
+        "H-003"
+      ],
       "objective": "Verify the leading semiclassical thermodynamics of Schwarzschild black holes: first law, Smarr relation, area law and Bekenstein bound saturation at R=r_s; include a solar-mass numerical illustration.",
       "equations": [
         "r_s = 2 G M / c^2, A = 4 pi r_s^2",
@@ -210,7 +304,11 @@
         "d(M c^2) = T dS, M c^2 = 2 T S",
         "S <= 2 pi k_B R E / (hbar c), saturated at R = r_s"
       ],
-      "affected_files": ["physics/black_hole_thermo.py", "experiments/exp_black_hole.py", "datasets/constants.json"],
+      "affected_files": [
+        "physics/black_hole_thermo.py",
+        "experiments/exp_black_hole.py",
+        "datasets/constants.json"
+      ],
       "verification_methods": [
         "Exact symbolic residuals in SymPy",
         "Exact rational coefficient checks",
@@ -223,7 +321,11 @@
         "Sign error in temperature or entropy",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 2, "max_llm_tokens": 800},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
       "commit_requirements": [
         "Assumptions and semiclassical scope stated in report",
         "All tests pass"
@@ -249,7 +351,9 @@
       "priority": 4,
       "status": "pending",
       "experiment": "lqc_bounce",
-      "hypothesis_ids": ["H-004"],
+      "hypothesis_ids": [
+        "H-004"
+      ],
       "objective": "Verify symbolically and numerically that the effective flat-FLRW LQC Friedmann equation with dust replaces the big-bang singularity by a bounce at rho_c and reduces to GR at low density.",
       "equations": [
         "H^2 = (8 pi G/(3 c^2)) rho (1 - rho/rho_c)",
@@ -257,7 +361,11 @@
         "Planck units: rho_c = sqrt(3)/(32 pi^2 gamma^3), a''/a = (4 pi/3) rho (4 rho/rho_c - 1)",
         "x(tau) = (1 + 9 tau^2/4)^(1/3), x = a/a_min"
       ],
-      "affected_files": ["physics/lqc.py", "simulations/lqc_numeric.py", "experiments/exp_lqc.py"],
+      "affected_files": [
+        "physics/lqc.py",
+        "simulations/lqc_numeric.py",
+        "experiments/exp_lqc.py"
+      ],
       "verification_methods": [
         "Exact symbolic bounce conditions and GR limit",
         "Symbolic derivation of Raychaudhuri equation from modified Friedmann",
@@ -270,7 +378,11 @@
         "ODE error to analytic solution exceeds 1e-6 after tolerance refinement",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 2, "max_llm_tokens": 800},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
       "commit_requirements": [
         "Effective-model limitations documented",
         "All tests pass"
@@ -296,14 +408,20 @@
       "priority": 5,
       "status": "pending",
       "experiment": "spectral_dimension",
-      "hypothesis_ids": ["H-005", "H-006"],
+      "hypothesis_ids": [
+        "H-005",
+        "H-006"
+      ],
       "objective": "Validate the heat-kernel spectral dimension estimator on periodic lattices in d=2,3,4, study finite-size convergence, and run a negative control on Erdos-Renyi random graphs.",
       "equations": [
         "P(sigma) = (1/N) sum_i exp(-sigma mu_i)",
         "d_s = -2 d ln P(sigma) / d ln sigma",
         "lattice Laplacian eigenvalues mu_k = (2/d) sum_j (1 - cos k_j)"
       ],
-      "affected_files": ["simulations/spectral_dimension.py", "experiments/exp_spectral.py"],
+      "affected_files": [
+        "simulations/spectral_dimension.py",
+        "experiments/exp_spectral.py"
+      ],
       "verification_methods": [
         "Deterministic eigenvalue computation (NumPy FFT-free explicit spectrum)",
         "Fit-window stability and lattice refinement scans",
@@ -316,7 +434,11 @@
         "Convergence is non-monotone under refinement",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 2, "max_llm_tokens": 800},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
       "commit_requirements": [
         "Simulation parameters bounded and documented",
         "All tests pass"
@@ -342,7 +464,9 @@
       "priority": 6,
       "status": "pending",
       "experiment": "gauge_noether",
-      "hypothesis_ids": ["H-007"],
+      "hypothesis_ids": [
+        "H-007"
+      ],
       "objective": "Verify symbolically the conserved U(1) Noether current of a complex scalar doublet and show that local phase invariance requires a gauge connection.",
       "equations": [
         "L = (1/2)[(d_t phi1)^2 + (d_t phi2)^2 - (d_x phi1)^2 - (d_x phi2)^2] - (m^2/2)(phi1^2 + phi2^2)",
@@ -350,7 +474,10 @@
         "D_mu = d_mu + i q A_mu, A_mu -> A_mu - d_mu alpha",
         "L_gauged = (1/2) sum_a (D_t phi_a)^2 - (1/2) sum_a (D_x phi_a)^2 - (m^2/2) sum_a phi_a^2 - (1/4) F_tx^2"
       ],
-      "affected_files": ["physics/gauge_noether.py", "experiments/exp_gauge.py"],
+      "affected_files": [
+        "physics/gauge_noether.py",
+        "experiments/exp_gauge.py"
+      ],
       "verification_methods": [
         "Symbolic variation under constant and spacetime-dependent phase rotation",
         "Exact on-shell divergence identity",
@@ -362,7 +489,11 @@
         "Ungauged local variation receives no derivative-of-alpha terms",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 2, "max_llm_tokens": 800},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 2,
+        "max_llm_tokens": 800
+      },
       "commit_requirements": [
         "Scope note distinguishes toy model from Standard Model",
         "All tests pass"
@@ -388,7 +519,9 @@
       "priority": 7,
       "status": "pending",
       "experiment": "jacobson_thermo",
-      "hypothesis_ids": ["H-009"],
+      "hypothesis_ids": [
+        "H-009"
+      ],
       "objective": "Re-derive the Einstein equations from delta Q = T dS at a local Rindler horizon with Unruh temperature and Bekenstein-Hawking entropy; verify algebraically that the entropy density eta = k_B c^3/(4 G hbar) fixes the Einstein coupling 8 pi G/c^4 and that the result is fixed only up to a cosmological constant term.",
       "equations": [
         "delta Q = integral T_ab k^a k^b dlambda dA",
@@ -396,7 +529,14 @@
         "T = hbar a / (2 pi c k_B) (Unruh temperature of a local Rindler horizon)",
         "For all null k: (R_ab - 1/2 R g_ab + Lambda g_ab - 8 pi G/c^4 T_ab) k^a k^b = 0 implies the Einstein equations up to a trace term"
       ],
-      "affected_files": ["physics/jacobson_thermo.py", "experiments/exp_jacobson.py", "experiments/registry.py", "tests/test_jacobson.py", "theories/", "memory/task_queue.json"],
+      "affected_files": [
+        "physics/jacobson_thermo.py",
+        "experiments/exp_jacobson.py",
+        "experiments/registry.py",
+        "tests/test_jacobson.py",
+        "theories/",
+        "memory/task_queue.json"
+      ],
       "verification_methods": [
         "Symbolic derivation of the null-null projection and coefficient matching",
         "Dimensional analysis of every term",
@@ -409,7 +549,11 @@
         "Derivation requires an unstated assumption; in that case classify the physical implication as HYPOTHESIS",
         "Runtime exceeds 600 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 600, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
       "commit_requirements": [
         "Derivation is symbolic and reproducible; assumptions listed",
         "Do not claim a full quantum-gravity derivation",
@@ -437,7 +581,9 @@
       "priority": 8,
       "status": "pending",
       "experiment": "causal_set",
-      "hypothesis_ids": ["H-010"],
+      "hypothesis_ids": [
+        "H-010"
+      ],
       "objective": "Extend T-005 to causal sets. Construct Poisson sprinklings of 2D Minkowski diamonds for several N, define a diffusion process on the causal order, and test whether the spectral dimension approaches 2 in an intermediate scale window.",
       "equations": [
         "Causal order: x < y iff t_y - t_x > |x_y - x_x|",
@@ -445,7 +591,12 @@
         "Return probability P(sigma) from the order-based walk or comparability graph Laplacian",
         "d_s = -2 d ln P / d ln sigma"
       ],
-      "affected_files": ["simulations/causal_set.py", "experiments/exp_causal_set.py", "experiments/registry.py", "tests/test_causal_set.py"],
+      "affected_files": [
+        "simulations/causal_set.py",
+        "experiments/exp_causal_set.py",
+        "experiments/registry.py",
+        "tests/test_causal_set.py"
+      ],
       "verification_methods": [
         "Finite-size scaling over N and sprinkling seed",
         "Comparison of at least two walk definitions (comparability graph, order-based diffusion)",
@@ -457,7 +608,11 @@
         "Runtime exceeds 600 seconds for N <= 3000",
         "Memory exceeds 1 GB"
       ],
-      "resource_limits": {"max_runtime_seconds": 600, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
       "commit_requirements": [
         "All random seeds fixed; parameters bounded",
         "Negative results documented in failures/",
@@ -483,7 +638,10 @@
       "priority": 9,
       "status": "pending",
       "experiment": "entanglement",
-      "hypothesis_ids": ["H-008", "H-011"],
+      "hypothesis_ids": [
+        "H-008",
+        "H-011"
+      ],
       "objective": "Verify the first law of entanglement entropy delta S_A = delta <K_A> for small perturbations of a thermal state in a finite-dimensional bipartite quantum system, and map the regime where the linear relation fails.",
       "equations": [
         "rho_AB = exp(-beta H_AB) / Z",
@@ -491,7 +649,12 @@
         "K_A = -ln rho_A (modular Hamiltonian), delta S_A = delta <K_A> to first order",
         "Second-order remainder controlled by relative entropy S(delta rho || rho) >= 0"
       ],
-      "affected_files": ["physics/entanglement_first_law.py", "experiments/exp_entanglement.py", "experiments/registry.py", "tests/test_entanglement.py"],
+      "affected_files": [
+        "physics/entanglement_first_law.py",
+        "experiments/exp_entanglement.py",
+        "experiments/registry.py",
+        "tests/test_entanglement.py"
+      ],
       "verification_methods": [
         "Exact diagonalisation with NumPy/SymPy for 2x2 and 2x3 qubit systems",
         "Numerical derivative check of delta S_A vs delta <K_A> for small perturbation amplitude",
@@ -503,7 +666,11 @@
         "Numerical eigendecomposition instability below 1e-10",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 3, "max_llm_tokens": 1000},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 3,
+        "max_llm_tokens": 1000
+      },
       "commit_requirements": [
         "Scope note: toy quantum system only, no holographic gravity claim",
         "All tests pass"
@@ -529,7 +696,9 @@
       "priority": 10,
       "status": "pending",
       "experiment": "envariance",
-      "hypothesis_ids": ["H-012"],
+      "hypothesis_ids": [
+        "H-012"
+      ],
       "objective": "Formalise the envariance argument for the Born rule in a finite-dimensional toy model and test with symbolic/numeric checks which step is an assumption rather than a theorem.",
       "equations": [
         "A state |psi> = sum_i c_i |s_i> |e_i>",
@@ -537,7 +706,12 @@
         "Envariance: U_S |psi> = |psi> up to phase after tracing out the environment",
         "Born rule: p_i = |c_i|^2"
       ],
-      "affected_files": ["physics/envariance.py", "experiments/exp_envariance.py", "experiments/registry.py", "tests/test_envariance.py"],
+      "affected_files": [
+        "physics/envariance.py",
+        "experiments/exp_envariance.py",
+        "experiments/registry.py",
+        "tests/test_envariance.py"
+      ],
       "verification_methods": [
         "Exact symbolic checks of the swap symmetry of entangled states with equal coefficients",
         "Proof that the symmetry does not extend to unequal coefficients without additional assumptions",
@@ -548,7 +722,11 @@
         "No formal distinction between theorem and interpretation can be stated",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
       "commit_requirements": [
         "No claim that the Born rule is derived without assumptions",
         "All tests pass"
@@ -572,14 +750,28 @@
       "priority": 11,
       "status": "pending",
       "experiment": "sm_parameters",
-      "hypothesis_ids": ["H-002", "H-013", "H-014", "H-015", "H-016"],
+      "hypothesis_ids": [
+        "H-002",
+        "H-013",
+        "H-014",
+        "H-015",
+        "H-016"
+      ],
       "objective": "Build a sourced inventory of dimensionless parameters of the Standard Model and GR, verify that none follows from G, hbar, c dimensional analysis, and map which kinds of new structure could generate each parameter.",
       "equations": [
         "alpha = e^2/(4 pi eps_0 hbar c) = 7.2973525643(11)e-3",
         "m_e/m_p = 1/1836.152673426(32)",
         "alpha_s(M_Z), sin^2 theta_W, CKM/PMNS mixing angles and phases, theta_QCD, Lambda/(some scale)^4"
       ],
-      "affected_files": ["physics/sm_parameters.py", "experiments/exp_sm_parameters.py", "experiments/registry.py", "tests/test_sm_parameters.py", "datasets/sm_parameters.json", "research/sm_parameters.md", "hypotheses/registry.json"],
+      "affected_files": [
+        "physics/sm_parameters.py",
+        "experiments/exp_sm_parameters.py",
+        "experiments/registry.py",
+        "tests/test_sm_parameters.py",
+        "datasets/sm_parameters.json",
+        "research/sm_parameters.md",
+        "hypotheses/registry.json"
+      ],
       "verification_methods": [
         "Source check against Particle Data Group / CODATA; record retrieval date and exact table",
         "Dimensional analysis showing each parameter is dimensionless and independent of G, hbar, c",
@@ -589,7 +781,11 @@
         "A value cannot be traced to a checked public source; omit it instead of guessing",
         "Runtime exceeds 300 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 300, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "resource_limits": {
+        "max_runtime_seconds": 300,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
       "commit_requirements": [
         "Every value has a source URL and retrieval date",
         "Status is HYPOTHESIS unless a derivation is actually proved",
@@ -616,7 +812,11 @@
       "priority": 12,
       "status": "pending",
       "experiment": "page_curve",
-      "hypothesis_ids": ["H-008", "H-017", "H-018"],
+      "hypothesis_ids": [
+        "H-008",
+        "H-017",
+        "H-018"
+      ],
       "objective": "Simulate a toy black hole that evaporates by random unitaries into a radiation system. Verify that the entanglement entropy of radiation follows a Page curve, and state clearly what the toy model does and does not say about the information paradox.",
       "equations": [
         "Initial state on B x R with dim B = dim R = N",
@@ -624,7 +824,12 @@
         "S(radiation) = -Tr rho_R ln rho_R",
         "Page time: S_R peaks when dim(remaining B) ~ dim(R), then decreases toward 0"
       ],
-      "affected_files": ["simulations/page_curve.py", "experiments/exp_page_curve.py", "experiments/registry.py", "tests/test_page_curve.py"],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
       "verification_methods": [
         "Exact or Lanczos-based entropy computation for small N (<= 64)",
         "Average over fixed random seeds and report standard error",
@@ -636,7 +841,11 @@
         "Entropy curve is monotone or fails to turn over for all seeds",
         "Runtime exceeds 600 seconds"
       ],
-      "resource_limits": {"max_runtime_seconds": 600, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
       "commit_requirements": [
         "Toy-model scope and assumptions documented",
         "All tests pass"
@@ -661,7 +870,12 @@
       "priority": 13,
       "status": "pending",
       "experiment": "page_curve_scaling",
-      "hypothesis_ids": ["H-017", "H-018", "H-019", "H-020"],
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-019",
+        "H-020"
+      ],
       "objective": "Extend T-012 by measuring how the random-unitary Page curve and its peak entropy deficit scale with Hilbert-space dimension N=16,32,64,128, and compare against a monotonic non-unitary emission control to identify which toy assumptions produce the turnover.",
       "equations": [
         "N = d^K with d=2 and K=4,5,6,7 (N=16,32,64,128)",
@@ -669,7 +883,12 @@
         "S_R(k) = -Tr rho_R ln rho_R; mean and standard error over fixed seeds",
         "Peak deficit Delta(K) = min(k,K-k) ln d - mean S_R(k) at k=K/2"
       ],
-      "affected_files": ["simulations/page_curve.py", "experiments/exp_page_curve.py", "experiments/registry.py", "tests/test_page_curve.py"],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
       "verification_methods": [
         "Fixed seeds and standard errors for each N; deterministic re-run check",
         "Compare exact dense entropies with the Schmidt bound and check scaling of the peak deficit",
@@ -681,7 +900,11 @@
         "Runtime exceeds 600 seconds",
         "Any control or scaling claim is stated without explicit toy-model scope"
       ],
-      "resource_limits": {"max_runtime_seconds": 600, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
       "commit_requirements": [
         "All random seeds fixed; parameters bounded",
         "Toy-model scope documented",
@@ -706,16 +929,28 @@
       "id": "T-014",
       "title": "Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
       "priority": 14,
-      "status": "proposed",
-      "experiment": null,
-      "hypothesis_ids": ["H-017", "H-018", "H-019", "H-020"],
+      "status": "pending",
+      "experiment": "page_curve_subsystems",
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-019",
+        "H-020",
+        "H-021",
+        "H-022"
+      ],
       "objective": "Extend the random-unitary evaporation toy model to subsystem-resolved radiation entropies and scrambling diagnostics (for example mutual information between complementary radiation subsets and subsystem purity) and compare with a product/reset control, while stating clearly that no physical Hawking or quantum-gravity claim is made.",
       "equations": [
         "Radiation R_k = E_1 ... E_k; for a subset A of emitted qubits, S_A = -Tr rho_A ln rho_A",
         "Mutual information I(A:B) = S_A + S_B - S_{AB} for complementary radiation subsets",
         "Scrambling diagnostic: subsystem purity Tr(rho_A^2) and its deviation from the maximally mixed value"
       ],
-      "affected_files": ["simulations/page_curve.py", "experiments/exp_page_curve.py", "experiments/registry.py", "tests/test_page_curve.py"],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
       "verification_methods": [
         "Fixed seeds and standard errors for subsystem entropies, mutual information and purities",
         "Check purity, complement and mutual-information identities with exact dense entropies for small N",
@@ -727,7 +962,11 @@
         "Runtime exceeds 600 seconds",
         "Any physical interpretation is stated without explicit toy-model scope"
       ],
-      "resource_limits": {"max_runtime_seconds": 600, "max_llm_calls": 4, "max_llm_tokens": 1500},
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
       "commit_requirements": [
         "All random seeds fixed; parameters bounded",
         "Toy-model scope documented",
@@ -747,6 +986,268 @@
       "hypothesis_seed": [
         "Random-unitary evaporation produces subsystem-resolved scrambling and mutual-information patterns in the toy model that are absent in a product or reset control."
       ]
+    },
+    {
+      "id": "T-015",
+      "title": "Asymptotic Page-deficit scaling and alternative emission controls",
+      "priority": 15,
+      "status": "pending",
+      "experiment": "page_curve_asymptotic",
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-019",
+        "H-021",
+        "H-022",
+        "H-023",
+        "H-024"
+      ],
+      "objective": "Extend the random-unitary Page-curve program toward larger Hilbert-space dimensions N=256,512 with matrix-free or Lanczos entropy methods and compare additional emission controls (for example thermal/greybody-inspired or fixed-partition toy emission), while keeping every claim strictly within the toy model and zero-cost limits.",
+      "equations": [
+        "N = d^K with d=2 and K=8,9 (N=256,512); Page time k_P = K/2",
+        "S_R(k) = -Tr rho_R ln rho_R; Schmidt spectrum from singular values of psi_k (B_k x R_k)",
+        "Peak deficit Delta(K) = min(k,K-k) ln d - mean S_R(k) at k=K/2",
+        "Control: fixed-partition or thermal/greybody-inspired toy emission with explicit assumptions"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense (small N) and matrix-free/Lanczos (large N) entropies on overlapping N",
+        "At least one alternative control; Critic audit of scope and numerical convergence",
+        "No physical Hawking, quantum-gravity or information-paradox claim"
+      ],
+      "abort_criteria": [
+        "The claimed scaling trend is not stable across seeds, N or method (dense vs matrix-free)",
+        "Runtime exceeds 600 seconds",
+        "Any physical interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free or Lanczos-based Schmidt entropy for K=8,9 (N=256,512)",
+        "Cross-check the new entropy method against exact dense spectra at N=16..128",
+        "Measure the Page deficit and its seed standard error at larger N",
+        "Implement an alternative toy emission control and separate it from the random-unitary and reset controls",
+        "Report toy-model results and keep physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the finite-size Page-deficit trend persists at N=256,512 within the tested model",
+        "NUMERICALLY_SUPPORTED: an alternative control separates emission assumptions",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "The random-unitary toy Page deficit remains stable at larger N and alternative emission controls can be distinguished within the toy model."
+      ]
+    },
+    {
+      "id": "T-016",
+      "title": "Greybody-suppressed emission control and tripartite information in the toy Page model",
+      "priority": 16,
+      "status": "pending",
+      "experiment": "page_curve_greybody_tripartite",
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-025",
+        "H-026",
+        "H-027"
+      ],
+      "objective": "Extend the random-unitary Page-curve toy program with a greybody-inspired partial-mixing emission control (explicit toy suppression probability, not a physical greybody factor) and tripartite-information diagnostics for black hole and radiation subsystems at N=64..512, keeping every claim strictly within the toy model and zero-cost limits.",
+      "equations": [
+        "Toy greybody-suppressed step: with probability p_mix the full Haar-random unitary U_k on B_{k-1} is applied, otherwise the fixed-partition diagonal unitary D_k (x) I_{E_k} is applied; p_mix in (0,1] is a declared toy parameter, not a physical greybody factor",
+        "S_R(k; p_mix) and central Page deficit versus p_mix at fixed N, compared with full mixing p_mix=1 and the fixed-partition p_mix=0 control",
+        "Tripartite information I_3(A:B:C) = I(A:B) + I(A:C) - I(A:BC) for complementary radiation subsets A, B and the remaining black hole C, computed from exact or Lanczos reduced-state entropies",
+        "Global state remains pure for every step (unitary), so all entropy identities are checked on finite-dimensional density matrices with fixed seeds"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N",
+        "At least one greybody-inspired control and exact identity checks for tripartite information",
+        "Critic audit of scope, toy-model assumptions and numerical convergence; no physical claim"
+      ],
+      "abort_criteria": [
+        "A claimed p_mix trend or tripartite-information trend is not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement a greybody-inspired toy emission control with a declared mixing probability p_mix and compare p_mix<1 with the full-mixing and fixed-partition controls",
+        "Cross-check the controlled step kernels against dense reduced-state entropies at N=16..128",
+        "Implement tripartite-information diagnostics for complementary radiation subsets and the remaining black hole at N=64..512 with exact identities",
+        "Report toy-model results and keep physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether a greybody-inspired partial-mixing control reduces the toy Page deficit while preserving purity",
+        "NUMERICALLY_SUPPORTED: exact tripartite-information identities in the toy model and a measured seed-averaged signal",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "A greybody-inspired partial-mixing toy emission control reduces radiation entanglement relative to full Haar mixing while keeping global purity, and tripartite information separates the toy radiation structure from product controls."
+      ]
+    },
+    {
+      "id": "T-017",
+      "title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
+      "priority": 17,
+      "status": "pending",
+      "experiment": "page_curve_large_greybody_four_party",
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-026",
+        "H-027",
+        "H-028",
+        "H-029"
+      ],
+      "objective": "Extend the T-016 toy greybody-inspired partial-mixing control to larger dimensions N=1024,2048 (K=10,11) with matrix-free methods, compare the p_mix dependence across N, and test four-party entropy inequalities for a split of the toy radiation plus remaining black hole, keeping every claim strictly within the toy model and zero-cost limits.",
+      "equations": [
+        "N = d^K with d=2 and K=10,11 (N=1024,2048); matrix-free state psi_k of shape (dim B_k, dim R_k)",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "Central seed-averaged entropy S_c(p_mix) and observed Schmidt-bound deficit versus p_mix at K=10,11, compared with K=6,8",
+        "Four-party toy entropy combinations for a split of radiation and remaining black hole: strong subadditivity I(A:BC) <= I(A:B)+I(A:C), weak monotonicity, and Shannon-type inequality residuals with fixed seeds"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128",
+        "Direct dense cross-check of four-party reduced matrices at small N and exact purity-based identities at larger N",
+        "Critic audit of scope, toy-model assumptions and numerical convergence; no physical claim"
+      ],
+      "abort_criteria": [
+        "The p_mix trend or four-party inequality residuals are not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free greybody-inspired trajectories at K=10,11 (N=1024,2048) with full-basis Lanczos entropies",
+        "Cross-check the step kernels and entropies against dense calculations at N=16..128",
+        "Test four-party Shannon-type entropy inequalities and residuals for a split of radiation and the remaining black hole",
+        "Report finite-N and finite-size results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the monotone toy p_mix dependence persists at N=1024,2048 within the tested model",
+        "NUMERICALLY_SUPPORTED or REFUTED: four-party toy entropy inequality checks with measured seed-averaged residuals",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "The T-016 toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold in the pure finite-dimensional toy state with a nonzero seed-averaged signal."
+      ],
+      "prompt_generated": false
+    },
+    {
+      "id": "T-018",
+      "title": "Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048",
+      "priority": 18,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-026",
+        "H-027",
+        "H-028",
+        "H-029",
+        "H-030"
+      ],
+      "objective": "Extend the T-017 toy four-party entropy program to the T-016 greybody-inspired partial-mixing ensemble across p_mix at K=7..11 (N=128..2048), measure how four-party inequality residuals and pair mutual informations depend on the declared toy mixing probability, and test five-party Shannon-type entropy inequalities for a split of the toy radiation plus remaining black hole with fixed seeds and dense cross-checks at small N.",
+      "equations": [
+        "Four-party toy split A|B|C|D at even steps k=6..K-2 with A, B, C contiguous radiation blocks and D=B_k the remaining black hole",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "SSA / weak-monotonicity residuals S_XY+S_YZ-S_Y-S_XYZ for four parties and tested Shannon-type inequalities for a five-party split",
+        "Seed-averaged residuals and pair mutual informations as functions of p_mix at fixed N, with exact purity-based identities and dense cross-checks at small N"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128",
+        "Direct dense cross-check of four-party and five-party reduced matrices at small N, exact purity-based identities at larger N",
+        "Critic audit of scope, toy-model assumptions and inequality forms; no physical claim"
+      ],
+      "abort_criteria": [
+        "A claimed p_mix dependence of four-party residuals is not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement greybody-inspired partial-mixing four-party trajectories at K=7..11 with p_mix grid and matrix-free/fast-first-step states",
+        "Measure seed-averaged four-party residuals and pair mutual informations versus p_mix and compare with dense cross-checks at small N",
+        "Implement five-party Shannon-type entropy inequality checks for a split of radiation plus remaining black hole",
+        "Report toy-model results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether four-party residuals change with p_mix while valid Shannon inequalities and purity hold",
+        "NUMERICALLY_SUPPORTED or REFUTED: five-party toy Shannon-type inequality checks with measured seed-averaged residuals",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "Toy greybody partial mixing changes four-party residuals while preserving SSA and purity, and five-party Shannon-type inequalities hold in the pure finite-dimensional toy state with a nonzero seed-averaged signal."
+      ],
+      "prompt_generated": false
     }
   ]
 }

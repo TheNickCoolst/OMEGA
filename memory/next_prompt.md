@@ -1,41 +1,46 @@
-# OMEGA FOLLOW-UP TASK PROMPT - T-014: Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation
+# OMEGA FOLLOW-UP TASK PROMPT - T-018: Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048
 
-Generated: 2026-12-20 (UTC) | Target cycle: 18 | Prompt kind: implementation | Repository: PROJECT OMEGA
+Generated: 2026-12-21 (UTC) | Target cycle: 22 | Prompt kind: implementation | Repository: PROJECT OMEGA
 Binding rules: MASTER_PROMPT.md, CLAUDE.md, RESEARCH_CONSTITUTION.md, SCIENTIFIC_STANDARDS.md, FREEPATH_POLICY.md.
 
 ## Task ID
-T-014 (implementation; priority 14; status proposed)
+T-018 (implementation; priority 18; status proposed)
 
 ## Scientific Goal
-This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Extend the random-unitary evaporation toy model to subsystem-resolved radiation entropies and scrambling diagnostics (for example mutual information between complementary radiation subsets and subsystem purity) and compare with a product/reset control, while stating clearly that no physical Hawking or quantum-gravity claim is made.
+This task is PROPOSED and has no executable experiment yet. Implement it completely, then execute it through the research cycle. Extend the T-017 toy four-party entropy program to the T-016 greybody-inspired partial-mixing ensemble across p_mix at K=7..11 (N=128..2048), measure how four-party inequality residuals and pair mutual informations depend on the declared toy mixing probability, and test five-party Shannon-type entropy inequalities for a split of the toy radiation plus remaining black hole with fixed seeds and dense cross-checks at small N.
 
 ## Current Research State
-- Completed cycles before this task: 17; planning for cycle 18.
-- Current focus: Implement T-014: Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation.
-- Last cycle: completed (task T-013).
-- Verified claims in memory: 30; failed approaches: 2.
+- Completed cycles before this task: 21; planning for cycle 22.
+- Current focus: Implement T-018: Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048.
+- Last cycle: completed (task T-017).
+- Verified claims in memory: 38; failed approaches: 2.
 - Autonomous loop: read memory/checkpoint.json and memory/next_prompt.md; run tests before and after.
 
 ## Relevant Equations
-- Radiation R_k = E_1 ... E_k; for a subset A of emitted qubits, S_A = -Tr rho_A ln rho_A
-- Mutual information I(A:B) = S_A + S_B - S_{AB} for complementary radiation subsets
-- Scrambling diagnostic: subsystem purity Tr(rho_A^2) and its deviation from the maximally mixed value
+- Four-party toy split A|B|C|D at even steps k=6..K-2 with A, B, C contiguous radiation blocks and D=B_k the remaining black hole
+- Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor
+- SSA / weak-monotonicity residuals S_XY+S_YZ-S_Y-S_XYZ for four parties and tested Shannon-type inequalities for a five-party split
+- Seed-averaged residuals and pair mutual informations as functions of p_mix at fixed N, with exact purity-based identities and dense cross-checks at small N
 
 ## Known Results
 - C-PAGE-1 [NUMERICALLY_SUPPORTED]: Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover (task T-012, cycle 16)
+- C-PAGE-10 [NUMERICALLY_SUPPORTED]: Tripartite information vanishes in the pure toy state while nonzero radiation-black-hole mutual informations satisfy exact identities (task T-016, cycle 20)
+- C-PAGE-11 [NUMERICALLY_SUPPORTED]: Greybody-inspired p_mix entropy decrease persists at N=1024,2048 with fast-first-step matrix-free trajectories (task T-017, cycle 21)
+- C-PAGE-12 [NUMERICALLY_SUPPORTED]: Four-party Shannon-type entropy inequalities hold with nonzero seed-averaged residuals in the pure toy state at N=128..2048 (task T-017, cycle 21)
 - C-PAGE-2 [NUMERICALLY_SUPPORTED]: The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step (task T-012, cycle 16)
-- C-PAGE-3 [NUMERICALLY_SUPPORTED]: Finite-size scaling of the random-unitary Page curve matches the exact Page average within the tested model (task T-013, cycle 17)
-- C-PAGE-4 [NUMERICALLY_SUPPORTED]: A non-unitary reset control removes the toy Page turnover and fails to recover global purity (task T-013, cycle 17)
+- C-PAGE-7 [NUMERICALLY_SUPPORTED]: Matrix-free Lanczos entropy confirms the finite-size Page-deficit trend at N=256,512 (task T-015, cycle 19)
+- C-PAGE-8 [NUMERICALLY_SUPPORTED]: The fixed-partition unitary control preserves purity and unitarity but produces zero radiation entropy (task T-015, cycle 19)
+- C-PAGE-9 [NUMERICALLY_SUPPORTED]: Greybody-inspired partial mixing reduces the toy radiation entropy monotonically with p_mix while preserving purity (task T-016, cycle 20)
 
 ## Failed Approaches
 - F-001 [REFUTED] Power-law derivation of alpha from G, hbar, c: The dimension matrix is invertible (det = 2), so the only dimensionless monomial is 1. CODATA alpha differs from 1 by more than 1e9 sigma. No such derivation exists.
 - F-002 [REFUTED] Simple graph-Laplacian walks recover d_s = 2 on 2D causal sets: Neither walk has a stable plateau with d_s in [1.8, 2.2]: the longest span is a factor 1.21 in sigma, peaks grow with N (5.74->9.43 comp, 3.98->6.33 Hasse), and shuffled-time and Erdos-Renyi controls reproduce the same non-plateau curves. Simple graph-Laplacian walks are dominated by generic finite-graph behaviour.
 
 ## Concrete Next Steps
-- Define radiation subsets and compute subsystem entropies and mutual information in the T-012/T-013 model
-- Measure how subsystem entropies and mutual information scale with emitted fraction and N
-- Implement a product or reset control without scrambling
-- Report toy-model results and keep physical interpretation HYPOTHESIS
+- Implement greybody-inspired partial-mixing four-party trajectories at K=7..11 with p_mix grid and matrix-free/fast-first-step states
+- Measure seed-averaged four-party residuals and pair mutual informations versus p_mix and compare with dense cross-checks at small N
+- Implement five-party Shannon-type entropy inequality checks for a split of radiation plus remaining black hole
+- Report toy-model results and keep every physical interpretation HYPOTHESIS
 
 ## Affected Files
 - simulations/page_curve.py
@@ -44,20 +49,20 @@ This task is PROPOSED and has no executable experiment yet. Implement it complet
 - tests/test_page_curve.py
 
 ## Expected Scientific Results
-- NUMERICALLY_SUPPORTED or REFUTED: whether subsystem entropies and mutual information show scrambling in the tested toy model
-- NUMERICALLY_SUPPORTED: a control separates scrambling from product or reset emission
+- NUMERICALLY_SUPPORTED or REFUTED: whether four-party residuals change with p_mix while valid Shannon inequalities and purity hold
+- NUMERICALLY_SUPPORTED or REFUTED: five-party toy Shannon-type inequality checks with measured seed-averaged residuals
 - HYPOTHESIS remains for any physical interpretation
 
 ## Mandatory Verification Methods
-- Fixed seeds and standard errors for subsystem entropies, mutual information and purities
-- Check purity, complement and mutual-information identities with exact dense entropies for small N
-- Negative control: product or reset emission with no scrambling
-- Critic audit: toy model only, finite-size effects, no physical Hawking or paradox claim
+- Deterministic seeds and standard errors; deterministic rerun check
+- Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128
+- Direct dense cross-check of four-party and five-party reduced matrices at small N, exact purity-based identities at larger N
+- Critic audit of scope, toy-model assumptions and inequality forms; no physical claim
 
 ## Abort Criteria
-- A claimed scrambling or subsystem trend is not stable across seeds or N
+- A claimed p_mix dependence of four-party residuals is not stable across seeds or N
 - Runtime exceeds 600 seconds
-- Any physical interpretation is stated without explicit toy-model scope
+- Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope
 
 ## Resource Limits
 - max_runtime_seconds=600, max_llm_calls=4, max_llm_tokens=1500; daily cap from config/omega.json (max_cycles_per_day=12).

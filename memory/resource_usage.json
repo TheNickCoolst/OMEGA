@@ -14,17 +14,23 @@
       "llm_tokens": 346
     },
     "2026-12-20": {
-      "cycles": 3,
-      "runtime_seconds": 3.84,
-      "llm_calls": 3,
-      "llm_tokens": 1132
+      "cycles": 6,
+      "runtime_seconds": 33.964,
+      "llm_calls": 6,
+      "llm_tokens": 2494
+    },
+    "2026-12-21": {
+      "cycles": 1,
+      "runtime_seconds": 115.088,
+      "llm_calls": 1,
+      "llm_tokens": 486
     }
   },
   "totals": {
-    "cycles": 17,
-    "runtime_seconds": 24.015,
-    "llm_calls": 13,
-    "llm_tokens": 4086
+    "cycles": 21,
+    "runtime_seconds": 169.227,
+    "llm_calls": 17,
+    "llm_tokens": 5934
   },
   "history": [
     {
@@ -247,6 +253,58 @@
       "llm_model": "rule-based-scaffold",
       "llm_fallbacks": 0,
       "timestamp": "2026-12-20T14:15:10+00:00"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": 18,
+      "task_id": "T-014",
+      "status": "completed",
+      "runtime_seconds": 1.867,
+      "llm_calls": 1,
+      "llm_tokens": 441,
+      "llm_backend": "deterministic",
+      "llm_model": "rule-based-scaffold",
+      "llm_fallbacks": 0,
+      "timestamp": "2026-12-20T22:50:02+00:00"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": 19,
+      "task_id": "T-015",
+      "status": "completed",
+      "runtime_seconds": 7.948,
+      "llm_calls": 1,
+      "llm_tokens": 391,
+      "llm_backend": "deterministic",
+      "llm_model": "rule-based-scaffold",
+      "llm_fallbacks": 0,
+      "timestamp": "2026-12-20T23:06:23+00:00"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": 20,
+      "task_id": "T-016",
+      "status": "completed",
+      "runtime_seconds": 20.309,
+      "llm_calls": 1,
+      "llm_tokens": 530,
+      "llm_backend": "deterministic",
+      "llm_model": "rule-based-scaffold",
+      "llm_fallbacks": 0,
+      "timestamp": "2026-12-20T23:25:32+00:00"
+    },
+    {
+      "date": "2026-12-21",
+      "cycle": 21,
+      "task_id": "T-017",
+      "status": "completed",
+      "runtime_seconds": 115.088,
+      "llm_calls": 1,
+      "llm_tokens": 486,
+      "llm_backend": "deterministic",
+      "llm_model": "rule-based-scaffold",
+      "llm_fallbacks": 0,
+      "timestamp": "2026-12-21T00:00:24+00:00"
     }
   ],
   "limits": {
@@ -257,5 +315,5 @@
     "workflow_timeout_minutes": 25,
     "artifact_max_bytes": 8000000
   },
-  "updated_at": "2026-12-20T14:15:10+00:00"
+  "updated_at": "2026-12-21T00:00:24+00:00"
 }

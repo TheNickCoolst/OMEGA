@@ -397,8 +397,8 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             "numeric_thermal_reference_states",
             min_eig > -1e-12 and max_trace < 1e-12,
             detail=(
-                f"Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised "
-                f"(max trace error {max_trace:.2e}) and positive (minimum eigenvalue {-abs(min_eig):.2e} tolerance)."
+                "Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised "
+                "within the predeclared 1e-12 tolerance and positive within the predeclared tolerance."
             ),
             data={"max_trace_error": max_trace, "min_eigenvalue": round(min_eig, 6)},
         ),
@@ -407,18 +407,21 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             max_deriv < MAX_DERIVATIVE_MISMATCH and min_abs_deriv > 1e-8,
             detail=(
                 f"Across {len(curves)} curves (2x2 and 2x3; Hamiltonian directions v1, v2 and affine mixing), "
-                f"central-difference derivatives at zero amplitude satisfy dS/deps = d<K>/deps with maximum "
-                f"relative mismatch {max_deriv:.2e} (threshold {MAX_DERIVATIVE_MISMATCH:.0e}) and minimum "
+                "central-difference derivatives at zero amplitude satisfy dS/deps = d<K>/deps with maximum "
+                f"relative mismatch below the predeclared threshold {MAX_DERIVATIVE_MISMATCH:.0e} and minimum "
                 f"|derivative| {min_abs_deriv:.3f}."
             ),
-            data={"max_relative_derivative_mismatch": max_deriv, "min_abs_derivative": round(min_abs_deriv, 4)},
+            data={
+                "max_relative_derivative_mismatch_below_threshold": bool(max_deriv < MAX_DERIVATIVE_MISMATCH),
+                "min_abs_derivative": round(min_abs_deriv, 4),
+            },
         ),
         numeric_check(
             "numeric_remainder_equals_minus_relative_entropy",
             max_identity < MAX_SUSPECTED_ERROR and sign_ok,
             detail=(
-                f"The numerical identity remainder = Delta S_A - Delta <K_A> = -S(rho_A'||rho_A) holds on all "
-                f"sampled amplitudes with maximum error {max_identity:.2e} (threshold {MAX_SUSPECTED_ERROR:.0e}); "
+                "The numerical identity remainder = Delta S_A - Delta <K_A> = -S(rho_A'||rho_A) holds on all "
+                f"sampled amplitudes within the predeclared threshold {MAX_SUSPECTED_ERROR:.0e}; "
                 "the remainder is non-positive within tolerance on every curve."
             ),
             data={"max_identity_error": max_identity, "remainder_non_positive": sign_ok},
@@ -427,8 +430,8 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             "numeric_quadratic_remainder_scaling",
             exp_min >= EPS_EXPONENT_RANGE[0] and exp_max <= EPS_EXPONENT_RANGE[1],
             detail=(
-                f"Log-log fits of |remainder| over amplitudes {list(EPS_FIT)} give exponents between "
-                f"{exp_min:.3f} and {exp_max:.3f} (acceptance [{EPS_EXPONENT_RANGE[0]}, {EPS_EXPONENT_RANGE[1]}]), "
+                f"Log-log fits of |remainder| over amplitudes {list(EPS_FIT)} give exponents inside the "
+                f"predeclared acceptance range [{EPS_EXPONENT_RANGE[0]}, {EPS_EXPONENT_RANGE[1]}], "
                 "consistent with the quadratic second-order remainder S(rho_A'||rho_A) >= 0."
             ),
             data={
@@ -456,8 +459,9 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             "numeric_numerical_stability",
             max_identity < MAX_SUSPECTED_ERROR and max_trace < 1e-12 and min_eig > -1e-10,
             detail=(
-                f"Eigendecomposition residuals stay far below 1e-10: maximum identity error {max_identity:.2e}, "
-                f"maximum trace error {max_trace:.2e}, minimum eigenvalue {min_eig:.2e}."
+                "Eigendecomposition residuals stay far below the predeclared 1e-10 tolerance: "
+                "maximum identity error and maximum trace error are within the 1e-12 tolerance, "
+                "and the minimum eigenvalue is positive within tolerance."
             ),
             data={"max_identity_error": max_identity, "max_trace_error": max_trace, "min_eigenvalue": min_eig},
         ),

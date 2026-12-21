@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "project": "PROJECT OMEGA",
-  "cycle": 17,
+  "cycle": 21,
   "status": "active",
-  "current_focus": "Implement T-014: Subsystem-resolved entropies and scrambling diagnostics in random-unitary evaporation",
-  "next_task_id": "T-014",
+  "current_focus": "Implement T-018: Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048",
+  "next_task_id": "T-018",
   "open_questions": [
     "Unification of quantum mechanics and gravity",
     "Origin of spacetime, constants and interactions",
@@ -20,21 +20,21 @@
     "Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions."
   ],
   "last_cycle": {
-    "cycle": 17,
-    "task_id": "T-013",
-    "title": "Finite-size scaling and negative controls for the random-unitary Page curve",
+    "cycle": 21,
+    "task_id": "T-017",
+    "title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
     "status": "completed",
-    "completed_at": "2026-12-20T14:15:10+00:00",
-    "report": "reports/cycle-0017.md",
+    "completed_at": "2026-12-21T00:00:24+00:00",
+    "report": "reports/cycle-0021.md",
     "claims": {
-      "C-PAGE-3": "NUMERICALLY_SUPPORTED",
-      "C-PAGE-4": "NUMERICALLY_SUPPORTED"
+      "C-PAGE-11": "NUMERICALLY_SUPPORTED",
+      "C-PAGE-12": "NUMERICALLY_SUPPORTED"
     },
-    "runtime_seconds": 3.296,
-    "next_task_id": "T-014"
+    "runtime_seconds": 115.088,
+    "next_task_id": "T-018"
   },
-  "last_successful_verification": "2026-12-20T14:15:10+00:00",
-  "next_prompt_path": "prompts/generated/T-014-subsystem-resolved-entropies-and-scrambling-diag.md",
-  "updated_at": "2026-12-20T14:15:10+00:00",
+  "last_successful_verification": "2026-12-21T00:00:24+00:00",
+  "next_prompt_path": "prompts/generated/T-018-four-party-entropy-residuals-under-toy-greybody.md",
+  "updated_at": "2026-12-21T00:00:24+00:00",
   "last_discovery_backend": "deterministic"
 }

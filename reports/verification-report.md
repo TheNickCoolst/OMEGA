@@ -1,6 +1,6 @@
 # Verification Report
 
-- Date (UTC): 2026-12-20
+- Date (UTC): 2026-12-21
 - Overall: **PASS**
 - Failures: none
 
@@ -10,10 +10,10 @@
 | --- | --- |
 | pytest | pass |
 | property-based checks | pass |
-| experiment re-verification | pass (30 claims) |
+| experiment re-verification | pass (38 claims) |
 | workflow validation | pass (7 workflows) |
-| Lean 4 proofs | passed |
-| artifact allowlist | pass |
+| Lean 4 proofs | skipped |
+| artifact allowlist | skipped |
 
 ## Experiment re-verification (stored memory vs fresh run)
 
@@ -53,6 +53,14 @@ statements or evidence fail even if the status is unchanged.
 | page_curve | C-PAGE-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 | page_curve_scaling | C-PAGE-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
 | page_curve_scaling | C-PAGE-4 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_subsystems | C-PAGE-5 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_subsystems | C-PAGE-6 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_asymptotic | C-PAGE-7 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 10 |
+| page_curve_asymptotic | C-PAGE-8 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 7 |
+| page_curve_greybody_tripartite | C-PAGE-9 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
+| page_curve_greybody_tripartite | C-PAGE-10 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_large_greybody_four_party | C-PAGE-11 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
+| page_curve_large_greybody_four_party | C-PAGE-12 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
 
 ## Workflow validation errors
 
