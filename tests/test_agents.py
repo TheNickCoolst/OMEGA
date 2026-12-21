@@ -152,3 +152,57 @@ def test_archivist_handles_corrupt_registry_and_malformed_memory_shapes(fresh_re
     assert [a["id"] for a in approaches] == ["F-1"]
     assert store.failed_approaches["approaches"][0]["id"] == "F-1"
     assert list((fresh_repo / "failures").glob("F-1-*.md"))
+
+
+def test_director_tolerates_corrupt_task_queue_and_empty_registry(fresh_repo, monkeypatch):
+    import experiments.registry as registry
+
+    store = MemoryStore(fresh_repo).load()
+    store.task_queue = {"tasks": [
+        "bad",
+        {"status": "proposed"},
+        {"id": 5, "status": "proposed"},
+        {"id": "T-B", "status": "proposed", "priority": "bad"},
+        {"id": "T-A", "status": "proposed", "priority": None},
+    ]}
+    director = DirectorAgent(store, {"budget": {}})
+    task, kind = director.next_task()
+    assert task["id"] == "T-A" and kind == "implementation"
+    assert director.select_task(task_id="T-A") is None  # proposed task has no executable experiment
+
+    store.task_queue = "corrupt"
+    assert director.next_task() == (None, None)
+    assert director.select_task() is None
+
+    store.task_queue = {"tasks": [{"id": "T-001", "status": "pending", "experiment": "planck_units"}]}
+    monkeypatch.setattr(registry, "EXPERIMENTS", {})
+    assert director.next_task() == (None, None)
+    assert director.select_task() is None
+    assert director.select_task(task_id="T-001") is None
+    ctx = AgentContext(root=fresh_repo, store=store, config={"budget": {}}, cycle=1, llm=DeterministicBackend(), mode="deterministic")
+    assert director.generate_next_prompt(ctx) == (None, None, None)
+
+
+def test_critic_tolerates_malformed_evidence_and_empty_claims(fresh_repo):
+    from mathematics.status import Claim
+
+    store = MemoryStore(fresh_repo).load()
+    ctx = AgentContext(root=fresh_repo, store=store, config={"budget": {}}, cycle=1, llm=DeterministicBackend(), mode="deterministic")
+    critic = CriticAgent(store, {"budget": {}})
+    claim = Claim(
+        id="C-BAD-1", title="t", statement=None, status="NUMERICALLY_SUPPORTED",
+        assumptions=None, scope=None, evidence=[
+            "bad",
+            {"passed": True},
+            {"name": "n1", "kind": "numeric", "passed": True},
+            {"name": "c1", "kind": "critic", "passed": True},
+        ],
+    )
+    out = critic.audit(ctx, [claim, "not-a-claim"], {})
+    assert [c.id for c in out["claims"]] == ["C-BAD-1"]
+    issues = out["report"]["claims"]["C-BAD-1"]["issues"]
+    assert "empty statement" in issues and "missing scope" in issues
+    assert out["report"]["total_issues"] >= 3
+
+    empty = critic.audit(ctx, [], {})
+    assert empty["claims"] == [] and empty["report"]["total_issues"] == 0

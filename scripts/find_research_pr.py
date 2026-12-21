@@ -20,27 +20,90 @@ from orchestrator.state import load_json  # noqa: E402
 from scripts.artifact_policy import validate_changed_files  # noqa: E402
 
 AUTOMERGE_LABEL = "automerge"
+GH_TIMEOUT = 120
 
 
-def _gh(args: list[str]) -> tuple[int, str, str]:
-    proc = subprocess.run(["gh"] + args, capture_output=True, text=True, check=False)
-    return proc.returncode, proc.stdout, proc.stderr
+def _gh(args: list[str], timeout: int = GH_TIMEOUT) -> tuple[int, str, str]:
+    try:
+        proc = subprocess.run(["gh"] + args, capture_output=True, text=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 1, "", f"gh command timed out after {timeout}s"
+    except OSError as exc:
+        return 1, "", f"gh command failed: {exc}"
+    return proc.returncode, proc.stdout or "", proc.stderr or ""
+
+
+def _error(errors: list[str], mode: str) -> dict:
+    return {"eligible": False, "errors": errors, "pr_number": None, "head_sha": None, "mode": mode}
+
+
+def _github_cfg(config) -> dict:
+    if not isinstance(config, dict):
+        return {}
+    github = config.get("github")
+    return github if isinstance(github, dict) else {}
 
 
 def _labels(pr: dict) -> list[str]:
+    raw = pr.get("labels")
+    if not isinstance(raw, list):
+        return []
     labels = []
-    for item in pr.get("labels") or []:
+    for item in raw:
         if isinstance(item, dict):
             labels.append(str(item.get("name", "")))
-        else:
-            labels.append(str(item))
+        elif isinstance(item, str):
+            labels.append(item)
     return labels
+
+
+def _files(pr: dict) -> list:
+    raw = pr.get("files")
+    if not isinstance(raw, list):
+        return []
+    files = []
+    for item in raw:
+        if isinstance(item, dict):
+            files.append(item.get("path"))
+        elif isinstance(item, str):
+            files.append(item)
+    return files
+
+
+def _safe_int(value, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def _load_prs(pr_json: str) -> tuple[list[dict] | None, str | None]:
+    try:
+        payload = json.loads(Path(pr_json).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return None, f"cannot read PR fixture: {exc}"
+    raw = payload if isinstance(payload, list) else [payload]
+    return [item for item in raw if isinstance(item, dict)], None
+
+
+def _parse_gh_prs(out: str) -> tuple[list[dict] | None, str | None]:
+    try:
+        payload = json.loads(out or "[]")
+    except ValueError as exc:
+        return None, f"gh returned invalid JSON: {exc}"
+    if not isinstance(payload, list):
+        return None, "gh pr list did not return a JSON array"
+    return [item for item in payload if isinstance(item, dict)], None
 
 
 def validate_automerge_pr(pr: dict, config: dict, head_sha: str | None) -> dict:
     """Validate an opt-in autonomous PR after verification workflow_run success."""
+    if not isinstance(pr, dict):
+        return {"eligible": False, "errors": ["PR payload must be a JSON object"], "pr_number": None, "head_sha": None, "mode": "automerge"}
     errors = []
-    github_cfg = config.get("github") or {}
+    github_cfg = _github_cfg(config)
     main = github_cfg.get("main_branch", "main")
     if not head_sha:
         errors.append("missing verified head SHA")
@@ -53,13 +116,13 @@ def validate_automerge_pr(pr: dict, config: dict, head_sha: str | None) -> dict:
     state = str(pr.get("state", "")).upper()
     if state and state != "OPEN":
         errors.append(f"PR state is {state}, expected OPEN")
-    head_ref = pr.get("headRefName") or ""
+    raw_head_ref = pr.get("headRefName")
+    head_ref = raw_head_ref if isinstance(raw_head_ref, str) else ""
     if not head_ref or head_ref == main:
         errors.append(f"head branch {head_ref!r} is not allowed for auto-merge")
     if AUTOMERGE_LABEL not in _labels(pr):
         errors.append(f"PR is missing the {AUTOMERGE_LABEL!r} label")
-    files_raw = pr.get("files") or []
-    files = [f.get("path") if isinstance(f, dict) else str(f) for f in files_raw]
+    files = _files(pr)
     if not files:
         errors.append("PR has no changed files")
     return {
@@ -75,14 +138,18 @@ def validate_automerge_pr(pr: dict, config: dict, head_sha: str | None) -> dict:
 
 
 def validate_pr(pr: dict, config: dict, run_id: str | None) -> dict:
+    if not isinstance(pr, dict):
+        return {"eligible": False, "errors": ["PR payload must be a JSON object"], "pr_number": None, "head_sha": None, "mode": "research"}
     errors = []
-    github_cfg = config.get("github") or {}
+    github_cfg = _github_cfg(config)
     prefix = github_cfg.get("branch_prefix", "research/cycle-")
     main = github_cfg.get("main_branch", "main")
-    body = pr.get("body") or ""
+    raw_body = pr.get("body")
+    body = raw_body if isinstance(raw_body, str) else ""
     if run_id and f"Run-ID: {run_id}" not in body:
         errors.append(f"PR body does not reference Run-ID {run_id}")
-    head_ref = pr.get("headRefName") or ""
+    raw_head_ref = pr.get("headRefName")
+    head_ref = raw_head_ref if isinstance(raw_head_ref, str) else ""
     if not head_ref.startswith(prefix):
         errors.append(f"head branch {head_ref!r} does not start with {prefix!r}")
     if pr.get("baseRefName") not in (None, main):
@@ -92,8 +159,7 @@ def validate_pr(pr: dict, config: dict, run_id: str | None) -> dict:
     state = str(pr.get("state", "")).upper()
     if state and state != "OPEN":
         errors.append(f"PR state is {state}, expected OPEN")
-    files_raw = pr.get("files") or []
-    files = [f.get("path") if isinstance(f, dict) else str(f) for f in files_raw]
+    files = _files(pr)
     if not files:
         errors.append("PR has no changed files")
     errors.extend(validate_changed_files(files, config))
@@ -116,60 +182,84 @@ def find_pr(
     event: str | None = None,
     head_sha: str | None = None,
 ) -> dict:
-    config = load_json(root / "config" / "omega.json")
-    github_cfg = config.get("github") or {}
-    main = github_cfg.get("main_branch", "main")
     mode = "automerge" if trigger_workflow == "verification" else "research"
+    try:
+        config = load_json(Path(root) / "config" / "omega.json", {})
+    except (OSError, ValueError) as exc:
+        return _error([f"cannot read config/omega.json: {exc}"], mode)
+    if not isinstance(config, dict):
+        return _error(["config/omega.json must contain a JSON object"], mode)
+    github_cfg = _github_cfg(config)
+    main = github_cfg.get("main_branch", "main")
 
     if mode == "automerge":
         if event != "pull_request":
-            return {"eligible": False, "errors": [f"verification event {event!r} is not a pull request"], "pr_number": None, "head_sha": None, "mode": mode}
+            return _error([f"verification event {event!r} is not a pull request"], mode)
         if not head_sha:
-            return {"eligible": False, "errors": ["missing verified head SHA"], "pr_number": None, "head_sha": None, "mode": mode}
+            return _error(["missing verified head SHA"], mode)
         if pr_json:
-            payload = json.loads(Path(pr_json).read_text(encoding="utf-8"))
-            prs = payload if isinstance(payload, list) else [payload]
+            prs, problem = _load_prs(pr_json)
+            if problem:
+                return _error([problem], mode)
             if not prs:
-                return {"eligible": False, "errors": ["no PR fixture supplied"], "pr_number": None, "head_sha": None, "mode": mode}
+                return _error(["no PR fixture supplied"], mode)
             return validate_automerge_pr(prs[0], config, head_sha)
         code, out, err = _gh(["pr", "list", "--state", "open", "--base", main, "--limit", "50", "--json", "number,headRefOid"])
         if code != 0:
-            return {"eligible": False, "errors": [f"gh pr list failed: {err.strip()[:300]}"], "pr_number": None, "head_sha": None, "mode": mode}
-        listed = json.loads(out or "[]")
+            return _error([f"gh pr list failed: {err.strip()[:300]}"], mode)
+        listed, problem = _parse_gh_prs(out)
+        if problem:
+            return _error([problem], mode)
         match = next((p for p in listed if p.get("headRefOid") == head_sha), None)
         if match is None:
-            return {"eligible": False, "errors": [f"no open PR found for head SHA {head_sha}"], "pr_number": None, "head_sha": None, "mode": mode}
+            return _error([f"no open PR found for head SHA {head_sha}"], mode)
+        if match.get("number") is None:
+            return _error(["matched PR is missing a number"], mode)
         code, view_out, view_err = _gh(["pr", "view", str(match["number"]), "--json", "number,headRefName,headRefOid,baseRefName,state,files,isCrossRepository,labels,url"])
         if code != 0:
-            return {"eligible": False, "errors": [f"gh pr view failed: {(view_err or view_out or '').strip()[:300]}"], "pr_number": None, "head_sha": None, "mode": mode}
-        return validate_automerge_pr(json.loads(view_out), config, head_sha)
+            return _error([f"gh pr view failed: {(view_err or view_out or '').strip()[:300]}"], mode)
+        try:
+            pr = json.loads(view_out)
+        except ValueError as exc:
+            return _error([f"gh pr view returned invalid JSON: {exc}"], mode)
+        return validate_automerge_pr(pr, config, head_sha)
 
     if trigger_workflow not in ("research-cycle", "research"):
-        return {"eligible": False, "errors": [f"workflow {trigger_workflow!r} is not eligible for research auto-merge"], "pr_number": None, "head_sha": None, "mode": mode}
+        return _error([f"workflow {trigger_workflow!r} is not eligible for research auto-merge"], mode)
     if pr_json:
-        payload = json.loads(Path(pr_json).read_text(encoding="utf-8"))
-        prs = payload if isinstance(payload, list) else [payload]
+        prs, problem = _load_prs(pr_json)
+        if problem:
+            return _error([problem], mode)
     else:
         code, out, err = _gh(["pr", "list", "--state", "open", "--base", "main", "--limit", "50", "--json", "number,headRefName,headRefOid,body,isCrossRepository,url"])
         if code != 0:
-            return {"eligible": False, "errors": [f"gh pr list failed: {err.strip()[:300]}"], "pr_number": None, "head_sha": None, "mode": mode}
-        listed = json.loads(out or "[]")
+            return _error([f"gh pr list failed: {err.strip()[:300]}"], mode)
+        listed, problem = _parse_gh_prs(out)
+        if problem:
+            return _error([problem], mode)
         marker = f"Run-ID: {run_id}" if run_id else None
         prs = []
         for item in listed:
-            if marker and marker not in (item.get("body") or ""):
+            if marker and marker not in (item.get("body") if isinstance(item.get("body"), str) else ""):
+                continue
+            if item.get("number") is None:
                 continue
             code, view_out, view_err = _gh(["pr", "view", str(item["number"]), "--json", "number,headRefName,headRefOid,baseRefName,state,files,isCrossRepository,body,url"])
             if code != 0:
                 continue
-            prs.append(json.loads(view_out))
+            try:
+                viewed = json.loads(view_out)
+            except ValueError:
+                continue
+            if isinstance(viewed, dict):
+                prs.append(viewed)
     if not prs:
-        return {"eligible": False, "errors": ["no open research PR found for this run"], "pr_number": None, "head_sha": None, "mode": mode}
+        return _error(["no open research PR found for this run"], mode)
     prefix = github_cfg.get("branch_prefix", "research/cycle-")
-    candidates = [p for p in prs if str(p.get("headRefName", "")).startswith(prefix)]
+    candidates = [p for p in prs if isinstance(p.get("headRefName"), str) and p.get("headRefName", "").startswith(prefix)]
     if not candidates:
-        return {"eligible": False, "errors": ["open PR is not a research branch"], "pr_number": None, "head_sha": None, "mode": mode}
-    candidates.sort(key=lambda p: int(p.get("number", 0)))
+        return _error(["open PR is not a research branch"], mode)
+    candidates.sort(key=lambda p: _safe_int(p.get("number", 0), 0))
     result = validate_pr(candidates[-1], config, run_id)
     result["mode"] = mode
     return result
@@ -193,14 +283,18 @@ def main() -> int:
     parser.add_argument("--event", default=None)
     parser.add_argument("--head-sha", default=None)
     args = parser.parse_args()
-    result = find_pr(
-        Path(args.root),
-        args.run_id,
-        pr_json=args.pr_json,
-        trigger_workflow=args.trigger_workflow,
-        event=args.event,
-        head_sha=args.head_sha,
-    )
+    try:
+        result = find_pr(
+            Path(args.root),
+            args.run_id,
+            pr_json=args.pr_json,
+            trigger_workflow=args.trigger_workflow,
+            event=args.event,
+            head_sha=args.head_sha,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"eligible": False, "errors": [f"{type(exc).__name__}: {exc}"]}, indent=2))
+        return 1
     _write_github_output({
         "eligible": "true" if result.get("eligible") else "false",
         "pr_number": str(result.get("pr_number") or ""),

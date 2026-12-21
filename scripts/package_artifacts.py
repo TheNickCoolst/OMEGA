@@ -17,31 +17,58 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from orchestrator.state import load_json  # noqa: E402
+from orchestrator.state import json_safe, load_json  # noqa: E402
 from scripts.artifact_policy import existing_allowed_paths  # noqa: E402
+
+
+def _safe_int(value, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
 
 
 def package_artifacts(root: str | Path, out: str | Path, run_id: str | None = None) -> dict:
     root = Path(root).resolve()
-    config = load_json(root / "config" / "omega.json")
-    state = load_json(root / "memory" / "research_state.json", {})
-    last = state.get("last_cycle") or {}
-    status = last.get("status") or "idle"
+    try:
+        config = load_json(root / "config" / "omega.json", {})
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read config/omega.json: {exc}") from exc
+    if not isinstance(config, dict):
+        raise ValueError("config/omega.json must contain a JSON object")
+    try:
+        state = load_json(root / "memory" / "research_state.json", {})
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read memory/research_state.json: {exc}") from exc
+    if not isinstance(state, dict):
+        raise ValueError("memory/research_state.json must contain a JSON object")
+    last = state.get("last_cycle")
+    if not isinstance(last, dict):
+        last = {}
+    status = last.get("status") if isinstance(last.get("status"), str) and last.get("status") else "idle"
+    budget = config.get("budget") if isinstance(config.get("budget"), dict) else {}
+    max_total = _safe_int(budget.get("artifact_max_bytes", 8_000_000), 8_000_000)
+    if max_total <= 0:
+        raise ValueError("artifact_max_bytes must be positive")
     meta = {
-        "cycle": int(state.get("cycle", 0)),
+        "cycle": _safe_int(state.get("cycle", 0), 0),
         "status": status,
         "task_id": last.get("task_id"),
         "title": last.get("title"),
-        "claims": last.get("claims", {}),
+        "claims": last.get("claims", {}) if isinstance(last.get("claims", {}), dict) else {},
         "run_id": run_id,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
     }
     files = existing_allowed_paths(root, config)
-    max_total = int((config.get("budget") or {}).get("artifact_max_bytes", 8_000_000))
     total = 0
     included = []
     for path in files:
-        size = path.stat().st_size
+        try:
+            size = path.stat().st_size
+        except OSError:
+            continue
         if total + size > max_total:
             continue
         total += size
@@ -52,7 +79,7 @@ def package_artifacts(root: str | Path, out: str | Path, run_id: str | None = No
         for path in included:
             rel = str(path.relative_to(root))
             tf.add(path, arcname=rel, recursive=False)
-        data = (json.dumps(meta, indent=2) + "\n").encode("utf-8")
+        data = (json.dumps(json_safe(meta), indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
         info = tarfile.TarInfo("artifact_meta.json")
         info.size = len(data)
         info.mtime = int(datetime.now(timezone.utc).timestamp())
@@ -75,7 +102,11 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--run-id", default=None)
     args = parser.parse_args()
-    package_artifacts(args.root, args.out, run_id=args.run_id)
+    try:
+        package_artifacts(args.root, args.out, run_id=args.run_id)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, indent=2))
+        return 1
     return 0
 
 

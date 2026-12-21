@@ -662,6 +662,129 @@ def test_publish_rejects_malformed_meta_and_config(fresh_repo, tmp_path):
         publish(ok, fresh_repo)
 
 
+def test_artifact_policy_rejects_symlink_escape_and_malformed_config(fresh_repo, tmp_path):
+    from scripts.artifact_policy import existing_allowed_paths, normalize_rel, validate_artifact_member, validate_changed_files
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.md").write_text("secret", encoding="utf-8")
+    (fresh_repo / "reports" / "leak.md").symlink_to(outside / "secret.md")
+    (fresh_repo / "reports" / "linkdir").symlink_to(outside)
+    paths = existing_allowed_paths(fresh_repo, CONFIG)
+    rels = {str(p.relative_to(fresh_repo)) for p in paths}
+    assert "reports/leak.md" not in rels
+    assert not any(rel.startswith("reports/linkdir/") for rel in rels)
+
+    assert allowed_artifact_file("memory/a.json", {"allowed_artifact_prefixes": "memory/", "allowed_artifact_suffixes": None}) is False
+    assert allowed_artifact_file("memory/a.json", "not-a-dict") is False
+    assert allowed_artifact_file("memory/a.json", {"allowed_artifact_prefixes": ["memory"], "allowed_artifact_suffixes": [".json"]}) is True
+    assert allowed_artifact_file("memoryevil/a.json", {"allowed_artifact_prefixes": ["memory"], "allowed_artifact_suffixes": [".json"]}) is False
+    with pytest.raises(ValueError):
+        normalize_rel("reports/a\x00.md")
+    with pytest.raises(ValueError):
+        validate_artifact_member("reports/a.md", True, CONFIG)
+    with pytest.raises(ValueError):
+        validate_artifact_member("reports/a.md", "10", CONFIG)
+    assert validate_changed_files("not-a-list", CONFIG)
+    assert validate_changed_files([None, 5], CONFIG)
+
+
+def test_package_artifacts_handles_corrupt_state_and_non_finite_meta(fresh_repo, tmp_path):
+    save_json_atomic(fresh_repo / "memory" / "research_state.json", {
+        "cycle": "bad",
+        "last_cycle": {"status": "completed", "task_id": "T-001", "title": "t", "claims": {"C-X": float("nan")}},
+    })
+    artifact = tmp_path / "artifact.tar.gz"
+    summary = package_artifacts(fresh_repo, artifact, run_id="123")
+    assert summary["cycle"] == 0 and summary["status"] == "completed"
+    with tarfile.open(artifact, "r:gz") as tf:
+        meta = json.loads(tf.extractfile("artifact_meta.json").read().decode("utf-8"), parse_constant=lambda token: (_ for _ in ()).throw(ValueError(token)))
+    assert meta["cycle"] == 0
+    assert meta["claims"] == {"C-X": "nan"}
+
+    (fresh_repo / "config" / "omega.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot read config/omega.json"):
+        package_artifacts(fresh_repo, artifact)
+    (fresh_repo / "config" / "omega.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        package_artifacts(fresh_repo, artifact)
+    save_json_atomic(fresh_repo / "config" / "omega.json", {"budget": {"artifact_max_bytes": 0}})
+    with pytest.raises(ValueError, match="artifact_max_bytes"):
+        package_artifacts(fresh_repo, artifact)
+    save_json_atomic(fresh_repo / "config" / "omega.json", {"budget": {"artifact_max_bytes": 1000}})
+    save_json_atomic(fresh_repo / "memory" / "research_state.json", ["bad"])
+    with pytest.raises(ValueError, match="research_state.json"):
+        package_artifacts(fresh_repo, artifact)
+
+
+def test_find_pr_tolerates_malformed_payloads_and_gh_failures(tmp_path, monkeypatch):
+    import scripts.find_research_pr as frp
+
+    root = tmp_path / "repo"
+    (root / "config").mkdir(parents=True)
+    (root / "config" / "omega.json").write_text("{not json", encoding="utf-8")
+    bad_cfg = find_pr(root, run_id="42")
+    assert bad_cfg["eligible"] is False and "cannot read config/omega.json" in bad_cfg["errors"][0]
+    (root / "config" / "omega.json").write_text(json.dumps(CONFIG), encoding="utf-8")
+
+    fixture = tmp_path / "weird.json"
+    fixture.write_text(json.dumps({
+        "number": "bad",
+        "headRefName": 5,
+        "headRefOid": "a" * 40,
+        "baseRefName": [],
+        "state": None,
+        "body": ["Run-ID: 42"],
+        "labels": "automerge",
+        "files": [123, {"path": 5}],
+    }), encoding="utf-8")
+    weird = find_pr(root, run_id="42", pr_json=str(fixture))
+    assert weird["eligible"] is False and "research branch" in " ".join(weird["errors"])
+    weird_auto = find_pr(root, run_id="42", pr_json=str(fixture), trigger_workflow="verification", event="pull_request", head_sha="a" * 40)
+    assert weird_auto["eligible"] is False and "automerge" in " ".join(weird_auto["errors"])
+    assert validate_pr("not-a-dict", {}, "42")["eligible"] is False
+    assert validate_automerge_pr("not-a-dict", {}, "a" * 40)["eligible"] is False
+
+    (tmp_path / "broken.json").write_text("{not json", encoding="utf-8")
+    broken = find_pr(root, run_id="42", pr_json=str(tmp_path / "broken.json"))
+    assert broken["eligible"] is False and "cannot read PR fixture" in broken["errors"][0]
+    empty = tmp_path / "empty.json"
+    empty.write_text("[]", encoding="utf-8")
+    no_fixture = find_pr(root, run_id="42", pr_json=str(empty), trigger_workflow="verification", event="pull_request", head_sha="a" * 40)
+    assert no_fixture["eligible"] is False and "no PR fixture supplied" in no_fixture["errors"][0]
+
+    valid_fixture = tmp_path / "prs.json"
+    pr = _pr_fixture(number="bad")
+    valid_fixture.write_text(json.dumps([pr, _pr_fixture()]), encoding="utf-8")
+    chosen = find_pr(root, run_id="42", pr_json=str(valid_fixture))
+    assert chosen["eligible"] is True and chosen["pr_number"] == 7
+
+    def fake_timeout(cmd, **kwargs):
+        assert kwargs.get("timeout") == 120
+        raise subprocess.TimeoutExpired(cmd, timeout=120)
+
+    monkeypatch.setattr(frp.subprocess, "run", fake_timeout)
+    code, out, err = frp._gh(["pr", "list"])
+    assert code == 1 and "timed out" in err
+
+    monkeypatch.setattr(frp, "_gh", lambda args: (0, "{not json", ""))
+    bad_gh = find_pr(root, run_id="42")
+    assert bad_gh["eligible"] is False and "invalid JSON" in bad_gh["errors"][0]
+    no_list = find_pr(root, run_id="42", trigger_workflow="verification", event="pull_request", head_sha="a" * 40)
+    assert no_list["eligible"] is False and "invalid JSON" in no_list["errors"][0]
+
+
+def test_run_simulation_rejects_invalid_inputs():
+    from scripts.run_simulation import run_simulation
+
+    with pytest.raises(ValueError, match="unknown simulation experiment"):
+        run_simulation("does_not_exist", 1)
+    with pytest.raises(ValueError, match="seed must be an integer"):
+        run_simulation("lqc_bounce", "bad")
+    with pytest.raises(ValueError, match="seed must be an integer"):
+        run_simulation("lqc_bounce", True)
+
+
 def test_verify_all_cli_reports_invalid_config_json(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "omega.json").write_text("{not json", encoding="utf-8")
