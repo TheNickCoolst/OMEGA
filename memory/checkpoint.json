@@ -1,23 +1,19 @@
 {
   "schema_version": 1,
-  "cycle": 23,
-  "status": "completed",
-  "task_id": "T-019",
-  "next_task_id": "T-020",
-  "next_task_title": "Conditional entropy and mutual information curves for extended radiation partitions and larger K under toy greybody partial mixing",
-  "next_prompt_path": "prompts/generated/T-020-conditional-entropy-and-mutual-information-curve.md",
+  "cycle": 25,
+  "status": "planning",
+  "task_id": null,
+  "next_task_id": "T-021",
+  "next_task_title": "Three-block radiation split for conditional entropy, mutual information and chain-rule curves under toy greybody partial mixing",
+  "next_prompt_path": "prompts/generated/T-021-three-block-radiation-split-for-conditional-entr.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0023.md",
-  "state_hash": "b0d366733013b0f59e2fbec1da1581b4f4f4fe462cda0cebd0e7c890a57d499e",
+  "last_report": "reports/cycle-0025.md",
+  "state_hash": "5a8f7cb945a19535efdf3d52b0a969e9ebc248e209fe04c8f00824794edc873e",
   "pending_changes": [],
-  "updated_at": "2026-12-21T07:48:20+00:00",
-  "budget_remaining_today": 8,
-  "claims": {
-    "C-PAGE-15": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-16": "NUMERICALLY_SUPPORTED"
-  },
-  "theory_note": "theories/T-019-conditional-entropy-and-mutual-information-curve.md",
-  "runtime_seconds": 37.258,
-  "discovery_backend": "deterministic",
-  "infrastructure_issues": []
+  "updated_at": "2026-12-21T16:14:00+00:00",
+  "budget_remaining_today": 6,
+  "prompts_written": [
+    "prompts/generated/T-021-three-block-radiation-split-for-conditional-entr.md"
+  ],
+  "runtime_seconds": 0.001
 }

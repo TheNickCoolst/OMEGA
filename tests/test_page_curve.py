@@ -1,4 +1,4 @@
-"""Tests for T-012..T-019: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control, tripartite information, four-party diagnostics, five-party Shannon checks and conditional/MI curves."""
+"""Tests for T-012..T-020: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control, tripartite information, four-party diagnostics, five-party Shannon checks, conditional/MI curves and extended partitions/larger K."""
 from __future__ import annotations
 
 import json
@@ -12,6 +12,7 @@ from experiments.exp_page_curve import (
     run,
     run_asymptotic,
     run_conditional_information_curves,
+    run_extended_conditional_information_curves,
     run_greybody_four_five_party,
     run_greybody_tripartite,
     run_large_greybody_four_party,
@@ -1147,3 +1148,163 @@ def test_t019_experiment_registered_and_claims_evaluated():
     assert "conditional" in theory
     assert "mutual information" in theory
     assert "greybody" in theory
+
+
+def test_t020_extended_partition_small_ensemble_and_crosscheck():
+    seed = pc.T020_SEEDS[0]
+    r = pc.simulate_conditional_seed(seed, 6, 2, p_mix=0.5, partition="interleaved")
+    assert r["partition"] == "interleaved"
+    assert r["steps"] == [2, 3, 4]
+    assert [row["blocks"] for row in r["rows"]] == [[1, 1], [2, 1], [2, 2]]
+    assert r["max_unitarity_error"] < 1e-12
+    assert r["max_norm_error"] < 1e-12
+    for row in r["rows"]:
+        assert row["partition"] == "interleaved"
+        assert row["complement_identity_error"] < 1e-10
+        assert row["matrix_error"] < 1e-10
+        assert row["norm_error"] < 1e-10
+        assert row["subadditivity_violation"] < 1e-10
+        assert row["i_ab_araki_lieb_violation"] < 1e-10
+        assert row["cond_upper_violation"] < 1e-10
+        assert row["cond_lower_violation"] < 1e-10
+        assert row["i_ab"] >= -1e-12
+
+    zero = pc.simulate_conditional_seed(seed, 6, 2, p_mix=0.0, partition="interleaved")
+    for row in zero["rows"]:
+        assert abs(row["s_a"]) < 1e-12
+        assert abs(row["s_b"]) < 1e-12
+        assert abs(row["s_ab"]) < 1e-12
+        assert abs(row["s_a_given_b"]) < 1e-12
+        assert abs(row["i_ab"]) < 1e-12
+
+    dense = pc.simulate_conditional_dense(
+        seed, 6, 2, p_mix=0.5, steps=(4,), partition="interleaved"
+    )
+    drow = dense["rows"][0]
+    assert drow["partition"] == "interleaved"
+    assert drow["blocks"] == [2, 2]
+    assert len(drow["s_subsets_dense"]) == 6
+    assert drow["max_lanczos_dense_diff"] < 1e-10
+    assert drow["complement_identity_error"] < 1e-10
+    assert drow["matrix_error"] < 1e-10
+
+    x = pc.run_conditional_dense_crosscheck(
+        seeds=pc.T020_DENSE_SEEDS[:2],
+        k_values=(4, 5),
+        p_values=pc.T020_P_GRID,
+        partition="interleaved",
+    )
+    assert x["partition"] == "interleaved"
+    assert len(x["rows"]) == 10
+    assert x["max_lanczos_dense_diff"] < 1e-10
+    assert x["max_complement_identity_error"] < 1e-10
+    assert x["max_matrix_error"] < 1e-10
+    assert x["max_subadditivity_violation"] < 1e-10
+    assert x["max_araki_lieb_violation"] < 1e-10
+    assert x["max_norm_error"] < 1e-12
+
+    a = pc.run_conditional_analysis(
+        seeds=pc.T020_SEEDS[:4], k_values=(6,), p_grid=(1.0, 0.0), partition="interleaved"
+    )
+    assert a["partition"] == "interleaved"
+    assert a["k_values"] == [6]
+    assert len(a["rows"]) == 6
+    assert a["max_complement_identity_error"] < 1e-10
+    assert a["max_matrix_error"] < 1e-10
+    assert a["max_norm_error"] < 1e-10
+    assert a["max_cond_upper_violation"] < 1e-10
+    assert a["max_cond_lower_violation"] < 1e-10
+    assert a["max_unitarity_error"] < 1e-12
+    for row in a["rows"]:
+        assert row["partition"] == "interleaved"
+        assert row["n_seeds"] == 4
+        if row["p_mix"] == 0.0:
+            assert abs(row["s_a"]["mean"]) < 1e-12
+            assert abs(row["s_b"]["mean"]) < 1e-12
+            assert abs(row["s_ab"]["mean"]) < 1e-12
+            assert abs(row["s_a_given_b"]["mean"]) < 1e-12
+            assert abs(row["i_ab"]["mean"]) < 1e-12
+        else:
+            assert row["s_a"]["mean"] > 0.0
+            assert row["s_b"]["mean"] > 0.0
+            assert row["s_ab"]["mean"] > 0.0
+            assert row["i_ab"]["mean"] > 0.0
+
+    assert pc.T020_CONTIG_K == (10, 11, 12)
+    assert pc.T020_INTERLEAVED_K == (10, 11)
+    assert max(pc.T020_CONTIG_K) >= 12 and 2 ** max(pc.T020_CONTIG_K) > 2048
+    assert EXPERIMENTS.get("page_curve_extended_conditional_information_curves") is run_extended_conditional_information_curves
+
+
+def test_t020_experiment_registered_and_claims_evaluated():
+    """Validate T-020 claims from verified memory instead of repeating the 90 s runner.
+
+    The full fresh T-020 run plus reproducibility-hash check is executed by
+    scripts/verify_all.py in the same CI verification sweep, so this test keeps
+    the registration, status, evidence, critic-audit, hypothesis and scope
+    assertions while avoiding a duplicate slow computation inside pytest.
+    """
+    assert EXPERIMENTS.get("page_curve_extended_conditional_information_curves") is run_extended_conditional_information_curves
+    root = Path(__file__).resolve().parents[1]
+    stored = json.loads((root / "memory" / "verified_results.json").read_text(encoding="utf-8"))
+    claims = {c["id"]: c for c in stored["claims"]}
+    assert {"C-PAGE-17", "C-PAGE-18"} <= set(claims)
+    engine = VerificationEngine(24)
+    critic = CriticAgent(None, {})
+    evaluated = []
+    for claim_id in ("C-PAGE-17", "C-PAGE-18"):
+        old = claims[claim_id]
+        fresh_claim = Claim(
+            id=old["id"],
+            title=old["title"],
+            statement=old["statement"],
+            assumptions=list(old.get("assumptions", [])),
+            scope=old.get("scope", ""),
+            task_id=old.get("task_id", ""),
+            hypothesis_id=old.get("hypothesis_id", ""),
+            notes=old.get("notes", ""),
+        )
+        claim = engine.evaluate(fresh_claim, [Check.from_dict(e) for e in old.get("evidence", [])])
+        issues = critic._audit(claim)
+        audit = Check(
+            name="critic_agent_audit",
+            kind="critic",
+            passed=not issues,
+            essential=True,
+            detail=(
+                "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                if not issues
+                else "Critic audit found issues: " + "; ".join(issues)
+            ),
+            data={"issues": issues, "status_before": claim.status},
+        )
+        claim = engine.evaluate(claim, [Check.from_dict(e) for e in claim.evidence] + [audit])
+        evaluated.append(claim)
+    by_id = {c.id: c for c in evaluated}
+    assert by_id["C-PAGE-17"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-17"].notes
+    assert by_id["C-PAGE-18"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-18"].notes
+    assert all(e["passed"] for c in evaluated for e in c.evidence), [
+        (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
+    ]
+    for claim in evaluated:
+        assert verify_reproducibility(claim) is True
+    assert claims["C-PAGE-17"]["hypothesis_id"] == "H-032"
+    assert claims["C-PAGE-18"]["hypothesis_id"] == "H-032"
+    assert claims["C-PAGE-17"]["task_id"] == "T-020"
+    assert claims["C-PAGE-18"]["task_id"] == "T-020"
+
+    hyps = json.loads((root / "hypotheses" / "registry.json").read_text(encoding="utf-8"))
+    by_hyp = {h["id"]: h for h in hyps["hypotheses"]}
+    assert by_hyp["H-032"]["status"] == "NUMERICALLY_SUPPORTED"
+    assert by_hyp["H-032"]["claim_id"] == "C-PAGE-17"
+    assert by_hyp["H-032"]["task_id"] == "T-020"
+
+    theory = next((root / "theories").glob("T-020-*.md")).read_text(encoding="utf-8").lower()
+    assert "toy model only" in theory
+    assert "does not resolve" in theory
+    assert "hypothesis" in theory
+    assert "p_mix" in theory
+    assert "conditional" in theory
+    assert "mutual information" in theory
+    assert "interleaved" in theory
+    assert "4096" in theory

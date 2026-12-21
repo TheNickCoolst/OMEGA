@@ -3,12 +3,8 @@
   "agents": {
     "director": {
       "role": "director",
-      "last_cycle": 23,
+      "last_cycle": 25,
       "notes": [
-        "cycle 19: selected T-015 (Asymptotic Page-deficit scaling and alternative emission controls)",
-        "cycle 19: next task T-016 (implementation)",
-        "cycle 20: selected T-016 (Greybody-suppressed emission control and tripartite information in the toy Page model)",
-        "cycle 20: next task T-017 (implementation)",
         "cycle 21: selected T-017 (Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model)",
         "cycle 21: next task T-018 (implementation)",
         "cycle 22: selected T-018 (Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048)",
@@ -16,18 +12,21 @@
         "cycle 22: selected T-018 (Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048)",
         "cycle 22: next task T-019 (implementation)",
         "cycle 23: selected T-019 (Conditional entropy and mutual information curves versus step k under toy greybody partial mixing at N=1024,2048)",
-        "cycle 23: next task T-020 (implementation)"
+        "cycle 23: next task T-020 (implementation)",
+        "cycle 24: selected T-020 (Conditional entropy and mutual information curves for extended radiation partitions and larger K under toy greybody partial mixing)",
+        "cycle 24: next task None (None)",
+        "cycle 25: selected no executable task (planning/idle)",
+        "cycle 25: planning cycle: 1 prompts; next T-021"
       ],
       "stats": {
-        "decisions": 24
+        "decisions": 26
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:14:00+00:00"
     },
     "mathematics": {
       "role": "mathematics",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: T-009: 4 equations, 4 methods, issues=0",
         "cycle 13: T-010: 4 equations, 3 methods, issues=0",
         "cycle 15: T-011: 3 equations, 3 methods, issues=0",
         "cycle 16: T-012: 4 equations, 4 methods, issues=0",
@@ -38,18 +37,18 @@
         "cycle 21: T-017: 4 equations, 4 methods, issues=0",
         "cycle 22: T-018: 4 equations, 4 methods, issues=0",
         "cycle 22: T-018: 4 equations, 4 methods, issues=0",
-        "cycle 23: T-019: 4 equations, 4 methods, issues=0"
+        "cycle 23: T-019: 4 equations, 4 methods, issues=0",
+        "cycle 24: T-020: 4 equations, 4 methods, issues=0"
       ],
       "stats": {
-        "formulations": 20
+        "formulations": 21
       },
-      "updated_at": "2026-12-21T07:47:42+00:00"
+      "updated_at": "2026-12-21T16:09:29+00:00"
     },
     "theoretical_physics": {
       "role": "theoretical_physics",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: T-009: reviewed 3 claims, issues=0",
         "cycle 13: T-010: reviewed 3 claims, issues=3",
         "cycle 15: T-011: reviewed 2 claims, issues=0",
         "cycle 16: T-012: reviewed 2 claims, issues=0",
@@ -60,18 +59,18 @@
         "cycle 21: T-017: reviewed 2 claims, issues=0",
         "cycle 22: T-018: reviewed 2 claims, issues=0",
         "cycle 22: T-018: reviewed 2 claims, issues=0",
-        "cycle 23: T-019: reviewed 2 claims, issues=0"
+        "cycle 23: T-019: reviewed 2 claims, issues=0",
+        "cycle 24: T-020: reviewed 2 claims, issues=0"
       ],
       "stats": {
-        "reviews": 20
+        "reviews": 21
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:10:55+00:00"
     },
     "discovery": {
       "role": "discovery",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: T-009: draft backend=deterministic, model=rule-based-scaffold, tokens=356",
         "cycle 13: T-010: draft backend=deterministic, model=rule-based-scaffold, tokens=346",
         "cycle 15: T-011: draft backend=deterministic, model=rule-based-scaffold, tokens=371",
         "cycle 16: T-012: draft backend=deterministic, model=rule-based-scaffold, tokens=374",
@@ -82,18 +81,18 @@
         "cycle 21: T-017: draft backend=deterministic, model=rule-based-scaffold, tokens=486",
         "cycle 22: T-018: draft backend=deterministic, model=rule-based-scaffold, tokens=510",
         "cycle 22: T-018: draft backend=deterministic, model=rule-based-scaffold, tokens=510",
-        "cycle 23: T-019: draft backend=deterministic, model=rule-based-scaffold, tokens=494"
+        "cycle 23: T-019: draft backend=deterministic, model=rule-based-scaffold, tokens=494",
+        "cycle 24: T-020: draft backend=deterministic, model=rule-based-scaffold, tokens=495"
       ],
       "stats": {
-        "drafts": 20
+        "drafts": 21
       },
-      "updated_at": "2026-12-21T07:47:42+00:00"
+      "updated_at": "2026-12-21T16:09:29+00:00"
     },
     "simulation": {
       "role": "simulation",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: T-009: executed entanglement in 0.36s, max RSS 125816 KB",
         "cycle 13: T-010: executed envariance in 0.23s, max RSS 137984 KB",
         "cycle 15: T-011: executed sm_parameters in 0.05s, max RSS 137308 KB",
         "cycle 16: T-012: executed page_curve in 0.11s, max RSS 138044 KB",
@@ -104,18 +103,18 @@
         "cycle 21: T-017: executed page_curve_large_greybody_four_party in 114.95s, max RSS 288374784 KB",
         "cycle 22: T-018: executed page_curve_greybody_four_five_party in 200.06s, max RSS 287490048 KB",
         "cycle 22: T-018: executed page_curve_greybody_four_five_party in 117.17s, max RSS 289226752 KB",
-        "cycle 23: T-019: executed page_curve_conditional_information_curves in 37.19s, max RSS 304906240 KB"
+        "cycle 23: T-019: executed page_curve_conditional_information_curves in 37.19s, max RSS 304906240 KB",
+        "cycle 24: T-020: executed page_curve_extended_conditional_information_curves in 86.04s, max RSS 808337408 KB"
       ],
       "stats": {
-        "runs": 20
+        "runs": 21
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:10:55+00:00"
     },
     "verification": {
       "role": "verification",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: evaluated 3 claims; property checks passed=True",
         "cycle 13: evaluated 3 claims; property checks passed=True",
         "cycle 15: evaluated 2 claims; property checks passed=True",
         "cycle 16: evaluated 2 claims; property checks passed=True",
@@ -126,18 +125,18 @@
         "cycle 21: evaluated 2 claims; property checks passed=True",
         "cycle 22: evaluated 2 claims; property checks passed=True",
         "cycle 22: evaluated 2 claims; property checks passed=True",
-        "cycle 23: evaluated 2 claims; property checks passed=True"
+        "cycle 23: evaluated 2 claims; property checks passed=True",
+        "cycle 24: evaluated 2 claims; property checks passed=True"
       ],
       "stats": {
-        "claims_evaluated": 44
+        "claims_evaluated": 46
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:10:55+00:00"
     },
     "critic": {
       "role": "critic",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: T-009: audited 3 claims, issues=0, refuted=[]",
         "cycle 13: T-010: audited 3 claims, issues=0, refuted=[]",
         "cycle 15: T-011: audited 2 claims, issues=0, refuted=[]",
         "cycle 16: T-012: audited 2 claims, issues=0, refuted=[]",
@@ -148,18 +147,18 @@
         "cycle 21: T-017: audited 2 claims, issues=0, refuted=[]",
         "cycle 22: T-018: audited 2 claims, issues=0, refuted=[]",
         "cycle 22: T-018: audited 2 claims, issues=0, refuted=[]",
-        "cycle 23: T-019: audited 2 claims, issues=0, refuted=[]"
+        "cycle 23: T-019: audited 2 claims, issues=0, refuted=[]",
+        "cycle 24: T-020: audited 2 claims, issues=0, refuted=[]"
       ],
       "stats": {
-        "audits": 20
+        "audits": 21
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:10:55+00:00"
     },
     "optimization": {
       "role": "optimization",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: T-009: within targets: runtime 0.53s, max RSS 125816 KB",
         "cycle 13: T-010: within targets: runtime 0.33s, max RSS 137984 KB",
         "cycle 15: T-011: within targets: runtime 0.15s, max RSS 137308 KB",
         "cycle 16: T-012: within targets: runtime 0.26s, max RSS 138044 KB",
@@ -170,18 +169,18 @@
         "cycle 21: T-017: max RSS 288374784 KB exceeds 1.5 GB",
         "cycle 22: T-018: max RSS 287490048 KB exceeds 1.5 GB",
         "cycle 22: T-018: max RSS 289226752 KB exceeds 1.5 GB",
-        "cycle 23: T-019: max RSS 304906240 KB exceeds 1.5 GB"
+        "cycle 23: T-019: max RSS 304906240 KB exceeds 1.5 GB",
+        "cycle 24: T-020: max RSS 808337408 KB exceeds 1.5 GB"
       ],
       "stats": {
-        "profiles": 20
+        "profiles": 21
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:10:55+00:00"
     },
     "infrastructure": {
       "role": "infrastructure",
-      "last_cycle": 23,
+      "last_cycle": 24,
       "notes": [
-        "cycle 11: checked 7 workflows; issues=0",
         "cycle 13: checked 7 workflows; issues=0",
         "cycle 15: checked 7 workflows; issues=0",
         "cycle 16: checked 7 workflows; issues=0",
@@ -192,19 +191,18 @@
         "cycle 21: checked 7 workflows; issues=0",
         "cycle 22: checked 7 workflows; issues=0",
         "cycle 22: checked 7 workflows; issues=0",
-        "cycle 23: checked 7 workflows; issues=0"
+        "cycle 23: checked 7 workflows; issues=0",
+        "cycle 24: checked 8 workflows; issues=0"
       ],
       "stats": {
-        "checks": 20
+        "checks": 21
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:10:55+00:00"
     },
     "archivist": {
       "role": "archivist",
-      "last_cycle": 23,
+      "last_cycle": 25,
       "notes": [
-        "cycle 13: archived cycle 13 task T-010: 3 claims; next T-011",
-        "cycle 14: planning cycle 14: wrote 2 prompts",
         "cycle 15: archived cycle 15 task T-011: 2 claims; next T-012",
         "cycle 16: archived cycle 16 task T-012: 2 claims; next T-013",
         "cycle 17: archived cycle 17 task T-013: 2 claims; next T-014",
@@ -214,14 +212,16 @@
         "cycle 21: archived cycle 21 task T-017: 2 claims; next T-018",
         "cycle 22: archived cycle 22 task T-018: 2 claims; next T-019",
         "cycle 22: archived cycle 22 task T-018: 2 claims; next T-019",
-        "cycle 23: archived cycle 23 task T-019: 2 claims; next T-020"
+        "cycle 23: archived cycle 23 task T-019: 2 claims; next T-020",
+        "cycle 24: archived cycle 24 task T-020: 2 claims; next None",
+        "cycle 25: planning cycle 25: wrote 1 prompts"
       ],
       "stats": {
-        "reports": 20,
-        "last_archived_cycle": 23,
-        "planning_cycles": 4
+        "reports": 21,
+        "last_archived_cycle": 24,
+        "planning_cycles": 5
       },
-      "updated_at": "2026-12-21T07:48:20+00:00"
+      "updated_at": "2026-12-21T16:14:00+00:00"
     }
   }
 }

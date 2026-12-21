@@ -17,7 +17,7 @@
     {
       "id": "H-009",
       "title": "The Einstein equations follow from horizon thermodynamics",
-      "statement": "Requiring δQ = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
+      "statement": "Requiring \u03b4Q = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-007. Needs an exact symbolic re-derivation and a critic audit of the non-equilibrium and equation-of-state assumptions."
     },
@@ -1329,7 +1329,7 @@
       "title": "Conditional entropy and mutual information curves for extended radiation partitions and larger K under toy greybody partial mixing",
       "priority": 20,
       "status": "proposed",
-      "experiment": null,
+      "experiment": "page_curve_extended_conditional_information_curves",
       "hypothesis_ids": [
         "H-017",
         "H-018",
@@ -1340,7 +1340,8 @@
         "H-028",
         "H-029",
         "H-030",
-        "H-031"
+        "H-031",
+        "H-032"
       ],
       "objective": "Extend the T-019 toy conditional entropy and mutual information curve analysis to non-contiguous radiation partitions or a larger K grid under toy greybody partial mixing, validate them with dense cross-checks at small N, and keep all physical interpretation HYPOTHESIS; strictly within the finite-dimensional toy model.",
       "equations": [
@@ -1389,6 +1390,67 @@
       ],
       "hypothesis_seed": [
         "Under toy greybody partial mixing, seed-averaged conditional entropy and mutual information curves for extended radiation partitions vary with step k and p_mix at N=1024,2048 and larger finite N while all identities hold to numerical precision."
+      ],
+      "prompt_generated": false
+    },
+    {
+      "id": "T-021",
+      "title": "Three-block radiation split for conditional entropy, mutual information and chain-rule curves under toy greybody partial mixing",
+      "priority": 21,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-032"
+      ],
+      "objective": "Extend the T-019/T-020 conditional entropy and mutual information curve analysis to a three-block radiation split A|B|C at N=1024,2048 under toy greybody partial mixing, test chain-rule identities and p_mix dependence, validate with dense cross-checks at small N, and keep all physical interpretation HYPOTHESIS; strictly within the finite-dimensional toy model.",
+      "equations": [
+        "Three-block split of emitted radiation A|B|C with D=B_k the remaining black hole",
+        "Conditional entropy S(A|BC)=S(ABC)-S(BC), mutual information I(A:BC)=S(A)+S(BC)-S(ABC), and chain rule I(A:BC)=I(A:B)+I(A:C|B)",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "Seed-averaged conditional entropy, mutual information and chain-rule curves versus step k and p_mix at N=1024,2048 with dense cross-checks at small N=16..128"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Direct dense cross-check of all seven nonempty proper subsets of A|B|C|D at small N=16..128",
+        "Exact pure-state complement identities and chain-rule residuals at larger N=1024,2048",
+        "Critic audit of scope, toy-model assumptions and partition definitions; no physical claim"
+      ],
+      "abort_criteria": [
+        "Three-block conditional entropy or mutual information curves are not stable across seeds or K",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free greybody-inspired trajectories and three-block reductions A|B|C at K=10,11 across the p_mix grid",
+        "Measure seed-averaged conditional entropy, mutual information and chain-rule curves versus step k and p_mix",
+        "Cross-check all subsets against dense diagonalization at small N and exact complement identities at larger N",
+        "Report toy-model results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: three-block conditional entropy, mutual information and chain-rule identities under toy greybody partial mixing",
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the p_mix dependence of these curves is stable across seeds and K",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "Under toy greybody partial mixing, seed-averaged conditional entropy, mutual information and chain-rule residuals for a three-block radiation split vary smoothly with step k and p_mix at N=1024,2048 while all identities hold to numerical precision."
       ],
       "prompt_generated": false
     }

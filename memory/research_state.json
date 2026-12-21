@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "project": "PROJECT OMEGA",
-  "cycle": 23,
+  "cycle": 25,
   "status": "active",
-  "current_focus": "Implement T-020: Conditional entropy and mutual information curves for extended radiation partitions and larger K under toy greybody partial mixing",
-  "next_task_id": "T-020",
+  "current_focus": "Implement T-021: Three-block radiation split for conditional entropy, mutual information and chain-rule curves under toy greybody partial mixing",
+  "next_task_id": "T-021",
   "open_questions": [
     "Unification of quantum mechanics and gravity",
     "Origin of spacetime, constants and interactions",
@@ -20,21 +20,18 @@
     "Test a concrete flavor-symmetry or moduli model against CKM/PMNS data with explicit assumptions."
   ],
   "last_cycle": {
-    "cycle": 23,
-    "task_id": "T-019",
-    "title": "Conditional entropy and mutual information curves versus step k under toy greybody partial mixing at N=1024,2048",
-    "status": "completed",
-    "completed_at": "2026-12-21T07:48:20+00:00",
-    "report": "reports/cycle-0023.md",
-    "claims": {
-      "C-PAGE-15": "NUMERICALLY_SUPPORTED",
-      "C-PAGE-16": "NUMERICALLY_SUPPORTED"
-    },
-    "runtime_seconds": 37.258,
-    "next_task_id": "T-020"
+    "cycle": 25,
+    "task_id": null,
+    "title": "Planning: implementation prompts for proposed tasks",
+    "status": "planning",
+    "completed_at": "2026-12-21T16:14:00+00:00",
+    "report": "reports/cycle-0025.md",
+    "claims": {},
+    "runtime_seconds": 0.001,
+    "next_task_id": "T-021"
   },
-  "last_successful_verification": "2026-12-21T07:48:20+00:00",
-  "next_prompt_path": "prompts/generated/T-020-conditional-entropy-and-mutual-information-curve.md",
-  "updated_at": "2026-12-21T07:48:20+00:00",
+  "last_successful_verification": "2026-12-21T16:10:55+00:00",
+  "next_prompt_path": "prompts/generated/T-021-three-block-radiation-split-for-conditional-entr.md",
+  "updated_at": "2026-12-21T16:14:00+00:00",
   "last_discovery_backend": "deterministic"
 }

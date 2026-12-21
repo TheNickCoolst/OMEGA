@@ -3006,3 +3006,419 @@ subset rerun and dense cross-check).
             "runtime_seconds": round(runtime_s, 3),
         },
     }
+
+
+def run_extended_conditional_information_curves(task: dict, ctx: dict) -> dict:
+    """Run T-020 extended-partition and larger-K conditional/MI curves."""
+    start = time.perf_counter()
+    numeric, critic, extra = pc.run_t020_checks()
+    analyses = extra["analyses"]
+    a = analyses["contiguous"]
+    ai = analyses["interleaved"]
+    dc = extra["dense"]
+    dep_rows = extra["dependence_rows"]
+    step_rows = extra["step_mi_rows"]
+    p_order = extra["p_order"]
+    by_name = {chk.name: chk for chk in numeric + critic}
+    runtime_s = time.perf_counter() - start
+
+    checks_c17 = [
+        by_name["numeric_t020_identities"],
+        by_name["numeric_t020_dense_crosscheck"],
+        by_name["numeric_t020_standard_errors"],
+        by_name["numeric_t020_deterministic_rerun"],
+        by_name["critic_t020_toy_model_scope"],
+        by_name["critic_t020_partition_definitions_and_bounds"],
+    ]
+    checks_c18 = [
+        by_name["numeric_t020_p_mix_dependence"],
+        by_name["numeric_t020_curve_signals"],
+        by_name["numeric_t020_standard_errors"],
+        by_name["numeric_t020_deterministic_rerun"],
+        by_name["critic_t020_toy_model_scope"],
+        by_name["critic_t020_partition_definitions_and_bounds"],
+        by_name["critic_t020_partition_and_k_comparison_scope"],
+    ]
+
+    p_grid_text = ", ".join(f"{float(p):.2f}" for p in a["p_grid"])
+    contig_k_text = ", ".join(str(int(k)) for k in a["k_values"])
+    inter_k_text = ", ".join(str(int(k)) for k in ai["k_values"])
+    dc_k_text = ", ".join(str(int(k)) for k in pc.T020_DENSE_K)
+    p_order_text = ", ".join(f"{p:.2f}" for p in p_order)
+    min_adj_z = extra["min_adjacent_z"]
+    min_adj_info = extra["min_adjacent_info"]
+    min_step_mi_z = extra["min_step_mi_z"]
+
+    dep_text = "; ".join(
+        f"{r['partition']} K={r['K']} k={r['k']}: S_A "
+        + "->".join(f"{v:.4f}" for v in r["quantities"]["s_a"]["means"])
+        + ", I(A:B) "
+        + "->".join(f"{v:.4f}" for v in r["quantities"]["i_ab"]["means"])
+        + f", min z={min(q['min_z'] for q in r['quantities'].values()):.2f}"
+        for r in dep_rows
+    )
+    mi_step_text = "; ".join(
+        f"{r['partition']} K={r['K']}: I(A:B) means "
+        + "->".join(f"{v:.4f}" for v in r["mi_means"])
+        + f", min step z={min(r['z_scores']):.2f}"
+        for r in step_rows
+    )
+    dep_table_rows = "\n".join(
+        f"| {r['partition']} | {r['K']} | {r['N']} | {r['k']} | {r['n_seeds']} | "
+        f"{':'.join(str(x) for x in r['blocks'])} | {r['dim_d']} | "
+        + " | ".join(f"{v:.4f}" for v in r["quantities"]["s_a"]["means"])
+        + " | "
+        + " | ".join(f"{v:.4f}" for v in r["quantities"]["i_ab"]["means"])
+        + f" | {min(q['min_z'] for q in r['quantities'].values()):.2f} |"
+        for r in dep_rows
+    )
+    step_table_rows = "\n".join(
+        f"| {r['partition']} | {r['K']} | "
+        + ", ".join(f"{v:.4f}" for v in r["mi_means"])
+        + f" | {min(r['z_scores']):.2f} |"
+        for r in step_rows
+    )
+    check_rows = "\n".join(
+        f"- `{chk.name}` ({chk.kind}): {'pass' if chk.passed else 'FAIL'} - {chk.detail}"
+        for chk in numeric + critic
+    )
+    max_contig_comp = max(
+        a["max_complement_identity_error"],
+        ai["max_complement_identity_error"],
+    )
+    max_contig_matrix = max(a["max_matrix_error"], ai["max_matrix_error"])
+    max_contig_norm = max(a["max_norm_error"], ai["max_norm_error"])
+    max_unitarity = max(a["max_unitarity_error"], ai["max_unitarity_error"])
+    max_traj_norm = max(a["max_trajectory_norm_error"], ai["max_trajectory_norm_error"])
+    max_subadd = max(a["max_subadditivity_violation"], ai["max_subadditivity_violation"])
+    max_araki = max(a["max_i_ab_araki_lieb_violation"], ai["max_i_ab_araki_lieb_violation"])
+    max_cond_up = max(a["max_cond_upper_violation"], ai["max_cond_upper_violation"])
+    max_cond_low = max(a["max_cond_lower_violation"], ai["max_cond_lower_violation"])
+    seeds_by_k_text = ", ".join(
+        f"K={k}: {v} seeds" for k, v in sorted(a["n_seeds_by_k"].items(), key=lambda kv: int(kv[0]))
+    )
+
+    claims = [
+        {
+            "claim": make_claim(
+                "C-PAGE-17",
+                "Extended radiation partitions and larger K preserve pure-state identities and dense cross-checks for conditional entropy and mutual information curves",
+                f"In the finite-dimensional unitary toy model (d=2), the extended conditional entropy "
+                f"S(A|B)=S(AB)-S(B) and mutual information I(A:B)=S(A)+S(B)-S(AB) curves are tested "
+                f"for two declared partitions: contiguous blocks at K={contig_k_text} "
+                f"(N=1024,2048,4096, seeds {seeds_by_k_text}) and non-contiguous interleaved blocks "
+                f"(A = odd-indexed emitted qubits, B = even-indexed emitted qubits) at K={inter_k_text} "
+                f"(N=1024,2048, 16 fixed seeds each), all steps k=2..K-2 and p_mix in [{p_grid_text}]. "
+                "Each step applies a Haar-random unitary on B_{k-1} with probability p_mix and the "
+                "fixed-partition diagonal unitary D_k (x) I_{E_k} otherwise. For every seed and row "
+                "the pure-state complement identities S(A)=S(BD), S(B)=S(AD), S(AB)=S(D), reduced "
+                "matrix errors, state-norm errors, conditional bounds -S(A)<=S(A|B)<=S(A), "
+                "mutual-information nonnegativity and Araki-Lieb bounds hold within the predeclared "
+                f"1e-10 tolerances (observed maxima: complement {max_contig_comp:.2e}, matrix "
+                f"{max_contig_matrix:.2e}, norm {max_contig_norm:.2e}, subadditivity {max_subadd:.2e}, "
+                f"Araki-Lieb {max_araki:.2e}, conditional upper/lower {max_cond_up:.2e}/{max_cond_low:.2e}); "
+                f"kernel unitarity and trajectory norm stay within 1e-12 (observed "
+                f"{max_unitarity:.2e}/{max_traj_norm:.2e}); at p_mix=0 all entropies, conditional "
+                "entropies and mutual informations are zero to the predeclared 1e-12 tolerance. "
+                f"Direct dense diagonalization of all six nonempty proper subsets for both partitions "
+                f"at K={dc_k_text} (N=16..128), all steps k=2..K-2, p_mix in [{p_grid_text}] and "
+                f"{pc.T020_DENSE_SEEDS.__len__()} fixed seeds agrees with the full-basis Lanczos pipeline "
+                "within the predeclared 1e-10 tolerances. An independent deterministic rerun on the "
+                f"declared {len(pc.T020_RERUN_SEEDS_BY_K[10])}-seed subset "
+                f"({pc.T020_RERUN_SEEDS_BY_K[10][0]}..{pc.T020_RERUN_SEEDS_BY_K[10][-1]}), "
+                f"K={', '.join(str(int(k)) for k in pc.T020_RERUN_K)} and the full p_mix grid for both "
+                "partitions reproduces every subset mean, standard error and global error metric "
+                f"within 1e-12 (observed max difference {extra['rerun_diff']:.2e}). This is a "
+                "NUMERICALLY_SUPPORTED finite-N toy-model result only; p_mix is not a physical "
+                "greybody factor.",
+                assumptions=[
+                    "Finite-dimensional unitary toy model: N=d^K with d=2; contiguous partition at K=10,11,12 (N=1024,2048,4096, 16 seeds for K=10,11 and 10 seeds for K=12) and interleaved non-contiguous partition at K=10,11 (N=1024,2048, 16 seeds each); fixed seed list is 20261220..20261225 for K=12 and 20261220..20261235 otherwise, p_mix grid (1.0,0.75,0.5,0.25,0.0)",
+                    "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2; a uniform draw u in [0,1) from the fixed seed selects a Haar-random unitary on B_{k-1} if u < p_mix, otherwise the diagonal unitary D_k (x) I_{E_k} with iid uniform phases on B_k; both branches are unitary",
+                    "Fixed seed lists are identical across the K=10,11 contiguous and interleaved ensembles; K=12 uses a declared 10-seed subset; sample means and standard errors (ddof=1) are reported over seeds for each K",
+                    "Contiguous partition: A=first floor(k/2) emitted qubits, B=remaining ceil(k/2) emitted qubits; interleaved partition: A=odd-indexed emitted qubits (1,3,5,...), B=even-indexed emitted qubits (2,4,...); D=B_k is the remaining black hole; all integer steps k=2..K-2 are used",
+                    "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies use full-basis Lanczos tridiagonalization with deterministic starts and tolerance 1e-12; dense cross-check diagonalizes all six nonempty proper subsets explicitly for K=4..7 (N=16..128) with 8 fixed seeds for both partitions",
+                    "Predeclared thresholds: pure-state complement identities, reduced matrix errors, state-norm errors and inequality violations <= 1e-10; kernel unitarity and trajectory norm <= 1e-12; p_mix=0 residuals <= 1e-12; dense/Lanczos difference <= 1e-10; deterministic-subset rerun difference <= 1e-12",
+                ],
+                scope=(
+                    "Numerical finite-N toy-model statement for the tested finite-dimensional unitary "
+                    "model at N=1024,2048,4096 (contiguous K=10,11,12) and N=1024,2048 (non-contiguous "
+                    "interleaved K=10,11) with the declared seed counts and p_mix grid only. p_mix is a "
+                    "toy mixing probability, not a physical greybody factor, greybody spectrum, Hawking "
+                    "emission rate, metric, horizon or semiclassical calculation. No quantum-gravity or "
+                    "information-paradox claim is made. H-032 covers both C-PAGE-17 and C-PAGE-18 as a "
+                    "toy-model statement; H-018 and H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-020",
+                hypothesis_id="H-032",
+            ),
+            "checks": as_checks(checks_c17),
+        },
+        {
+            "claim": make_claim(
+                "C-PAGE-18",
+                "Extended-partition and larger-K conditional entropy and mutual information curves grow strictly with p_mix and with step k under toy partial mixing",
+                f"In the finite-dimensional unitary toy model (d=2) with contiguous K={contig_k_text} "
+                f"(N=1024,2048,4096; seeds {seeds_by_k_text}) and interleaved K={inter_k_text} "
+                f"(N=1024,2048, 16 seeds), all steps k=2..K-2 and p_mix in [{p_grid_text}], the "
+                "seed-averaged subset entropies S(A), S(B), S(AB) and mutual information I(A:B) "
+                "increase strictly with p_mix at every (partition,K,k) row: every adjacent "
+                "difference is positive with combined z >= "
+                f"{pc.T020_MIN_ADJACENT_Z:.2f} (smallest observed z={min_adj_z:.3f} at "
+                f"{min_adj_info['partition']} K={min_adj_info['K']} k={min_adj_info['k']} "
+                f"{min_adj_info['quantity']} {min_adj_info['p_low']:.2f}->{min_adj_info['p_high']:.2f}). "
+                f"The p_mix sequences at p_mix=[{p_order_text}] are: {dep_text}. For every "
+                f"p_mix >= {pc.T020_HIGH_P_THRESHOLD:.2f} row S(A), S(B), S(AB) have mean >= "
+                f"{pc.T020_MIN_SUBSET_MEAN} with relative standard error <= "
+                f"{100.0 * pc.T020_MAX_SUBSET_RELATIVE_SEM:.0f}% (observed minimum mean "
+                f"{extra['min_subset_mean']:.4f}, maximum relative SEM "
+                f"{100.0 * extra['max_subset_relative_sem']:.1f}%), and I(A:B) has mean >= "
+                f"{pc.T020_MIN_MI_MEAN} with relative standard error <= "
+                f"{100.0 * pc.T020_MAX_MI_RELATIVE_SEM:.0f}% (observed minimum mean "
+                f"{extra['min_mi_mean']:.4f}, maximum relative SEM "
+                f"{100.0 * extra['max_mi_relative_sem']:.1f}%). At the 0.25 grid point the smaller "
+                "K=12 sample has rare step-1 mixing and larger seed noise, reported explicitly: "
+                f"subset means stay >= {pc.T020_MIN_SUBSET_MEAN_LOW} (observed minimum "
+                f"{extra['low_p_min_subset_mean']:.4f}, maximum relative SEM "
+                f"{100.0 * extra['low_p_max_subset_relative_sem']:.1f}%) and I(A:B) means stay >= "
+                f"{pc.T020_MIN_MI_MEAN_LOW} (observed minimum {extra['low_p_min_mi_mean']:.5f}, "
+                f"maximum relative SEM {100.0 * extra['low_p_max_mi_relative_sem']:.1f}%). At p_mix=1 "
+                "I(A:B) increases strictly with step k for every partition and K: "
+                f"{mi_step_text} (every adjacent step difference has combined z >= "
+                f"{pc.T020_MIN_STEP_MI_Z:.1f}). No claim is made for other partitions, other K, "
+                "continuous k or asymptotically large N. This is a NUMERICALLY_SUPPORTED finite-N "
+                "toy-model result only; p_mix is not a physical greybody factor.",
+                assumptions=[
+                    "Finite-dimensional unitary toy model: N=d^K with d=2; contiguous K=10,11,12 (N=1024,2048,4096, 16 seeds for K=10,11 and 10 seeds for K=12) and interleaved non-contiguous partition K=10,11 (N=1024,2048, 16 seeds each); p_mix grid (1.0,0.75,0.5,0.25,0.0)",
+                    "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2; a uniform draw u in [0,1) from the fixed seed selects a Haar-random unitary on B_{k-1} if u < p_mix, otherwise the diagonal unitary D_k (x) I_{E_k} with iid uniform phases on B_k; both branches are unitary",
+                    f"Fixed seeds are 20261220..20261245 for K=10,11 ({len(pc.T020_SEEDS_BY_K[10])} seeds) and 20261220..20261229 for K=12 ({len(pc.T020_SEEDS_BY_K[12])} seeds); sample means and standard errors (ddof=1) are reported over seeds for each K",
+                    "Contiguous partition: A=first floor(k/2) emitted qubits, B=remaining ceil(k/2) emitted qubits; interleaved partition: A=odd-indexed emitted qubits, B=even-indexed emitted qubits; D=B_k is the remaining black hole; all integer steps k=2..K-2 are used",
+                    "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies use full-basis Lanczos tridiagonalization with deterministic starts and tolerance 1e-12; conditional entropy S(A|B)=S(AB)-S(B) and mutual information I(A:B)=S(A)+S(B)-S(AB)",
+                    f"Predeclared thresholds: adjacent p_mix increase combined z >= {pc.T020_MIN_ADJACENT_Z:.2f}; for p_mix >= {pc.T020_HIGH_P_THRESHOLD:.2f} subset mean >= {pc.T020_MIN_SUBSET_MEAN} and MI mean >= {pc.T020_MIN_MI_MEAN} with relative standard errors <= {100.0 * pc.T020_MAX_SUBSET_RELATIVE_SEM:.0f}% / {100.0 * pc.T020_MAX_MI_RELATIVE_SEM:.0f}%; for 0 < p_mix < {pc.T020_HIGH_P_THRESHOLD:.2f} subset mean >= {pc.T020_MIN_SUBSET_MEAN_LOW} and MI mean >= {pc.T020_MIN_MI_MEAN_LOW} with the observed seed noise reported explicitly; p_mix=1 step-k MI increase combined z >= {pc.T020_MIN_STEP_MI_Z:.1f} for every partition and K",
+                ],
+                scope=(
+                    "Numerical finite-N toy-model statement for the tested finite-dimensional unitary "
+                    "model at N=1024,2048,4096 (contiguous K=10,11,12) and N=1024,2048 (non-contiguous "
+                    "interleaved K=10,11), declared seed counts and p_mix grid only. p_mix is a toy "
+                    "mixing probability, not a physical greybody factor, greybody spectrum, Hawking "
+                    "emission rate, metric, horizon or semiclassical calculation. The 0.25 grid-point "
+                    "seed noise at K=12 is reported explicitly and not hidden. No quantum-gravity or "
+                    "information-paradox claim is made. H-032 covers both C-PAGE-17 and C-PAGE-18 as "
+                    "a toy-model statement; H-018 and H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-020",
+                hypothesis_id="H-032",
+            ),
+            "checks": as_checks(checks_c18),
+        },
+    ]
+
+    hypotheses = [
+        {
+            "id": "H-032",
+            "title": "Toy greybody partial mixing scales conditional entropy and mutual information curves across extended partitions and larger K",
+            "statement": (
+                "In the finite-dimensional unitary toy model at contiguous K=10,11,12 (N=1024,2048,4096) "
+                "and non-contiguous interleaved K=10,11 (N=1024,2048) with d=2 and the declared fixed "
+                "seeds, conditional entropy S(A|B) and mutual information I(A:B) curves satisfy pure-state "
+                "complement identities and dense cross-checks, increase strictly with the declared toy "
+                "p_mix at every (partition,K,k) row, and at p_mix=1 mutual information increases strictly "
+                "with step k for every partition and K; toy-model statement only."
+            ),
+            "claim_id": "C-PAGE-17",
+            "notes": (
+                "Proposed and numerically supported by T-020 for the tested finite-dimensional toy "
+                "model (C-PAGE-17 and C-PAGE-18). Toy-model statement only; p_mix is not a physical "
+                "greybody factor; no physical claim."
+            ),
+        }
+    ]
+
+    theory_md = f"""# T-020 - Extended radiation partitions and larger K for conditional entropy and mutual information curves
+
+**Result:** In the finite-dimensional unitary toy model (d = 2), the extended
+conditional entropy S(A|B) and mutual information I(A:B) curves for contiguous
+blocks at K = {contig_k_text} (N = 1024, 2048, 4096) and non-contiguous
+interleaved blocks at K = {inter_k_text} (N = 1024, 2048) satisfy all pure-state
+complement identities, conditional bounds, mutual-information bounds, dense
+cross-checks and deterministic-subset reruns (C-PAGE-17, H-032,
+**NUMERICALLY_SUPPORTED**). At every (partition,K,k) row the seed-averaged
+subset entropies and mutual information increase strictly with the declared toy
+`p_mix`, and at `p_mix = 1` mutual information increases strictly with step k
+for every partition and K (C-PAGE-18, H-032, **NUMERICALLY_SUPPORTED**). This is
+a toy model only, makes no physical claim and does not resolve the information
+paradox; H-032 is a toy-model hypothesis and H-018 and H-008 remain
+**HYPOTHESIS**. `p_mix` is not a physical greybody factor.
+
+## Setup
+
+- Toy model only: N = d^K, d = 2, initial pure state |0...0> on B_0 and empty
+  radiation. At each step k = 1..K, B_{{k-1}} = B_k (x) E_k with dim E_k = 2.
+- Greybody-inspired control: from the fixed seed, draw u in [0,1). If
+  u < p_mix, apply a Haar-random unitary U_k on B_{{k-1}}; otherwise apply the
+  diagonal unitary D_k (x) I_{{E_k}} with iid uniform phases on B_k. Both
+  branches are exactly unitary. `p_mix` in [{p_grid_text}] is a declared toy
+  mixing probability, not a physical greybody factor, spectrum or Hawking rate.
+- Partitions: contiguous A = first floor(k/2) emitted qubits, B = remaining
+  ceil(k/2) emitted qubits; non-contiguous interleaved A = odd-indexed emitted
+  qubits, B = even-indexed emitted qubits. D = B_k is the remaining black hole.
+- K grid: contiguous K = {contig_k_text} (N = 1024, 2048, 4096; seeds
+  {seeds_by_k_text}) and interleaved K = {inter_k_text} (N = 1024, 2048, 16
+  seeds each). All integer steps k = 2..K-2 are used.
+- Seeds: 20261220..20261235 (16 seeds) for K = 10,11 and 20261220..20261229
+  (10 seeds) for K = 12; means and standard errors use ddof = 1. States are
+  propagated matrix-free as psi_k of shape (dim B_k, dim R_k); reduced-state
+  entropies use full-basis Lanczos tridiagonalization with deterministic starts
+  and tolerance 1e-12. Conditional entropy is S(A|B) = S(AB) - S(B); mutual
+  information is I(A:B) = S(A) + S(B) - S(AB).
+
+## Identities, bounds and dense cross-checks
+
+At every seed, step and p_mix all pure-state complement identities
+S(A)=S(BD), S(B)=S(AD) and S(AB)=S(D), reduced matrix/state errors,
+conditional bounds -S(A) <= S(A|B) <= S(A), mutual-information nonnegativity
+and the Araki-Lieb bound I(A:B) <= 2 min(S_A,S_B) stay within the predeclared
+1e-10 tolerances for both partitions; kernel unitarity and trajectory norm stay
+within 1e-12. At p_mix = 0 all entropies, conditional entropies and mutual
+informations are zero to 1e-12. Conditional entropy is a quantum conditional
+entropy and is not claimed to be nonnegative.
+
+Direct dense diagonalization of all six nonempty proper subsets A, B, D, AB, AD
+and BD for both partitions at K = {dc_k_text} (N = 16..128), steps k = 2..K-2,
+p_mix in [{p_grid_text}] and {len(pc.T020_DENSE_SEEDS)} fixed seeds agrees with
+the full-basis Lanczos pipeline within the predeclared 1e-10 tolerances. An
+independent deterministic rerun on the declared 4-seed subset
+({pc.T020_RERUN_SEEDS_BY_K[10][0]}..{pc.T020_RERUN_SEEDS_BY_K[10][-1]}),
+K = {', '.join(str(int(k)) for k in pc.T020_RERUN_K)} and the full p_mix grid
+for both partitions reproduces all subset means, standard errors and global
+error metrics within 1e-12.
+
+## p_mix dependence
+
+| Partition | K | N | k | seeds | A:B | dim D | S(A) p=0.00 | 0.25 | 0.50 | 0.75 | 1.00 | I(A:B) p=0.00 | 0.25 | 0.50 | 0.75 | 1.00 | min adj z |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+{dep_table_rows}
+
+At every (partition,K,k) row the seed-averaged S(A), S(B), S(AB) and I(A:B)
+increase strictly with p_mix; every adjacent increase is positive with combined
+z >= {pc.T020_MIN_ADJACENT_Z:.2f} (smallest observed z = {min_adj_z:.2f} at
+{min_adj_info['partition']} K={min_adj_info['K']} k={min_adj_info['k']}
+{min_adj_info['quantity']}). At p_mix = 0 all entropies, conditional entropies
+and mutual informations are zero to 1e-12.
+
+For every p_mix >= {pc.T020_HIGH_P_THRESHOLD:.2f} row S(A), S(B), S(AB) have
+mean >= {pc.T020_MIN_SUBSET_MEAN} with relative standard error <=
+{100.0 * pc.T020_MAX_SUBSET_RELATIVE_SEM:.0f}% (observed minimum mean
+{extra['min_subset_mean']:.4f}, maximum relative SEM
+{100.0 * extra['max_subset_relative_sem']:.1f}%), and I(A:B) has mean >=
+{pc.T020_MIN_MI_MEAN} with relative standard error <=
+{100.0 * pc.T020_MAX_MI_RELATIVE_SEM:.0f}% (observed minimum mean
+{extra['min_mi_mean']:.4f}, maximum relative SEM
+{100.0 * extra['max_mi_relative_sem']:.1f}%). At the 0.25 grid point the
+smaller K=12 sample has rare step-1 mixing and larger seed noise, reported
+explicitly: subset means stay >= {pc.T020_MIN_SUBSET_MEAN_LOW} (observed minimum
+{extra['low_p_min_subset_mean']:.4f}, maximum relative SEM
+{100.0 * extra['low_p_max_subset_relative_sem']:.1f}%) and I(A:B) means stay >=
+{pc.T020_MIN_MI_MEAN_LOW} (observed minimum {extra['low_p_min_mi_mean']:.5f},
+maximum relative SEM {100.0 * extra['low_p_max_mi_relative_sem']:.1f}%).
+
+## Step-k mutual information at p_mix = 1
+
+| Partition | K | I(A:B) means across k | min step z |
+|---|---|---|---|
+{step_table_rows}
+
+At p_mix = 1 mutual information increases strictly with step k for every
+partition and K (every adjacent step difference has combined z >=
+{pc.T020_MIN_STEP_MI_Z:.1f}). No claim is made for other partitions, other K,
+continuous k or asymptotically large N.
+
+## Checks
+
+{check_rows}
+
+## Scope and interpretation
+
+This is a finite-dimensional toy-model statement at finite N up to 4096. All
+numbers are toy entropy combinations on pure states under declared unitary
+controlled kernels; `p_mix` is not a physical greybody factor. H-032 is a
+toy-model hypothesis; H-018 and H-008 remain **HYPOTHESIS**. This result is a
+toy model only, does not resolve the information paradox and makes no
+quantum-gravity, semiclassical, horizon or metric claim.
+
+## Runtime
+
+Total runner runtime: {runtime_s:.1f} s (extended-partition and larger-K
+conditional/MI ensembles, deterministic subset reruns and dense cross-check).
+"""
+
+    dependence_compact = [
+        {
+            "partition": r["partition"], "K": r["K"], "N": r["N"], "k": r["k"],
+            "n_seeds": r["n_seeds"], "blocks": list(r["blocks"]), "dim_d": r["dim_d"],
+            "p_order": list(r["p_order"]),
+            "s_a_means": r["quantities"]["s_a"]["means"],
+            "s_b_means": r["quantities"]["s_b"]["means"],
+            "s_ab_means": r["quantities"]["s_ab"]["means"],
+            "i_ab_means": r["quantities"]["i_ab"]["means"],
+            "i_ab_sems": r["quantities"]["i_ab"]["sems"],
+            "min_adjacent_z": min(q["min_z"] for q in r["quantities"].values()),
+        }
+        for r in dep_rows
+    ]
+
+    return {
+        "claims": claims,
+        "theory": {
+            "id": "T-020",
+            "title": "Extended radiation partitions and larger K for conditional entropy and mutual information curves",
+            "markdown": theory_md,
+        },
+        "hypotheses": hypotheses,
+        "failed_approaches": [],
+        "next_ideas": [
+            "Test a three-block radiation split A|B|C for conditional entropy and mutual information curves with matrix-free Lanczos entropies and dense cross-checks at small N.",
+            "Compare alternative fixed-partition kernel phases or non-unitary reset controls for extended-partition conditional entropy and mutual information curves within the toy model only.",
+            "Test larger K or alternative non-contiguous partitions at fixed small seed counts with predeclared statistical power analysis.",
+        ],
+        "metrics": {
+            "t020_contiguous_k_values": a["k_values"],
+            "t020_interleaved_k_values": ai["k_values"],
+            "t020_p_grid": a["p_grid"],
+            "t020_n_seeds_by_k": a["n_seeds_by_k"],
+            "t020_max_complement_identity_error": max_contig_comp,
+            "t020_max_matrix_error": max_contig_matrix,
+            "t020_max_norm_error": max_contig_norm,
+            "t020_max_unitarity_error": max_unitarity,
+            "t020_max_trajectory_norm_error": max_traj_norm,
+            "t020_max_subadditivity_violation": max_subadd,
+            "t020_max_araki_lieb_violation": max_araki,
+            "t020_max_cond_upper_violation": max_cond_up,
+            "t020_max_cond_lower_violation": max_cond_low,
+            "t020_min_i_ab_residual": min(a["min_i_ab_residual"], ai["min_i_ab_residual"]),
+            "t020_min_adjacent_z": min_adj_z,
+            "t020_min_step_mi_z": min_step_mi_z,
+            "t020_max_subset_relative_sem": extra["max_subset_relative_sem"],
+            "t020_max_mi_relative_sem": extra["max_mi_relative_sem"],
+            "t020_min_subset_mean": extra["min_subset_mean"],
+            "t020_min_mi_mean": extra["min_mi_mean"],
+            "t020_low_p_min_subset_mean": extra["low_p_min_subset_mean"],
+            "t020_low_p_min_mi_mean": extra["low_p_min_mi_mean"],
+            "t020_low_p_max_subset_relative_sem": extra["low_p_max_subset_relative_sem"],
+            "t020_low_p_max_mi_relative_sem": extra["low_p_max_mi_relative_sem"],
+            "t020_dependence_rows": dependence_compact,
+            "t020_step_mi_rows": step_rows,
+            "t020_dense_crosscheck_k_values": list(pc.T020_DENSE_K),
+            "t020_dense_crosscheck_p_values": list(pc.T020_DENSE_P),
+            "t020_dense_crosscheck_n_seeds": len(pc.T020_DENSE_SEEDS),
+            "t020_dense_crosscheck_max_lanczos_dense_diff": max(
+                ddoc["max_lanczos_dense_diff"] for ddoc in dc.values()
+            ),
+            "t020_dense_crosscheck_max_complement_identity_error": max(
+                ddoc["max_complement_identity_error"] for ddoc in dc.values()
+            ),
+            "t020_max_rerun_diff": extra["rerun_diff"],
+            "t020_rerun_n_seeds": len(pc.T020_RERUN_SEEDS_BY_K[10]),
+            "t020_rerun_k_values": list(pc.T020_RERUN_K),
+            "runtime_seconds": round(runtime_s, 3),
+        },
+    }
