@@ -21,19 +21,67 @@ MEMORY_FILES = {
 REQUIRED_MEMORY = list(MEMORY_FILES.values()) + ["next_prompt.md"]
 
 
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
+
+
+def safe_path(root: str | Path, target: str | Path) -> Path:
+    """Return target if it stays inside root and uses no symlink components."""
+    root_path = Path(root).resolve()
+    target_path = Path(target)
+    if not target_path.is_absolute():
+        target_path = root_path / target_path
+    try:
+        rel = target_path.relative_to(root_path)
+    except ValueError as exc:
+        raise ValueError(f"path escapes root: {target}") from exc
+    probe = root_path
+    for part in rel.parts:
+        if part in ("", ".", ".."):
+            raise ValueError(f"unsafe path component: {target}")
+        probe = probe / part
+        if probe.is_symlink():
+            raise ValueError(f"refusing symlink path: {rel}")
+    try:
+        resolved = target_path.resolve()
+    except OSError as exc:
+        raise ValueError(f"unsafe path: {target}: {exc}") from exc
+    if not resolved.is_relative_to(root_path):
+        raise ValueError(f"path escapes root: {target}")
+    return target_path
+
+
 def load_json(path: str | Path, default=None):
     path = Path(path)
+    if path.is_symlink():
+        raise ValueError(f"refusing to read symlink: {path.name}")
     if not path.exists():
         return default if default is not None else {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(f"cannot read {path.name}: {exc}") from exc
+    try:
+        return json.loads(text, parse_constant=_reject_constant)
+    except ValueError as exc:
+        raise ValueError(f"cannot parse JSON in {path.name}: {exc}") from exc
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
+    path = Path(path)
+    if path.is_symlink():
+        raise ValueError(f"refusing to write through symlink: {path.name}")
+    if path.parent.is_symlink():
+        raise ValueError(f"refusing to write through symlink directory: {path.parent.name}")
+    if path.exists() and path.is_dir():
+        raise ValueError(f"refusing to write to directory: {path.name}")
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):
@@ -91,21 +139,56 @@ class MemoryStore:
         self.next_prompt: str = ""
 
     def load(self) -> "MemoryStore":
-        missing = [name for name in REQUIRED_MEMORY if not (self.memory_dir / name).exists()]
+        memory_dir = safe_path(self.root, self.memory_dir)
+        if memory_dir.exists() and not memory_dir.is_dir():
+            raise ValueError("memory path is not a directory")
+        missing = []
+        for name in REQUIRED_MEMORY:
+            path = safe_path(self.root, memory_dir / name)
+            if not path.exists():
+                missing.append(name)
+            elif not path.is_file():
+                raise ValueError(f"memory/{name} must be a regular file")
         if missing:
             raise FileNotFoundError(f"missing memory file(s): {', '.join(missing)}")
         for attr, fname in MEMORY_FILES.items():
-            setattr(self, attr, json.loads((self.memory_dir / fname).read_text(encoding="utf-8")))
-        self.next_prompt = (self.memory_dir / "next_prompt.md").read_text(encoding="utf-8")
+            path = safe_path(self.root, memory_dir / fname)
+            try:
+                text = path.read_text(encoding="utf-8")
+                value = json.loads(text, parse_constant=_reject_constant)
+            except (OSError, UnicodeDecodeError, ValueError) as exc:
+                raise ValueError(f"cannot read memory/{fname}: {exc}") from exc
+            setattr(self, attr, value)
+        prompt_path = safe_path(self.root, memory_dir / "next_prompt.md")
+        try:
+            self.next_prompt = prompt_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise ValueError(f"cannot read memory/next_prompt.md: {exc}") from exc
         return self
 
     def save(self, names: list[str] | None = None) -> None:
-        for attr in names or list(MEMORY_FILES.keys()):
-            save_json_atomic(self.memory_dir / MEMORY_FILES[attr], getattr(self, attr))
+        attrs = names or list(MEMORY_FILES.keys())
+        memory_dir = safe_path(self.root, self.memory_dir)
+        if memory_dir.exists() and not memory_dir.is_dir():
+            raise ValueError("memory path is not a directory")
+        targets = []
+        for attr in attrs:
+            if attr not in MEMORY_FILES:
+                raise ValueError(f"unknown memory file: {attr!r}")
+            target = safe_path(self.root, memory_dir / MEMORY_FILES[attr])
+            if target.exists() and not target.is_file():
+                raise ValueError(f"memory/{MEMORY_FILES[attr]} must be a regular file")
+            targets.append((attr, target))
+        for attr, target in targets:
+            save_json_atomic(target, getattr(self, attr))
 
     def save_next_prompt(self, text: str) -> None:
+        memory_dir = safe_path(self.root, self.memory_dir)
+        target = safe_path(self.root, memory_dir / "next_prompt.md")
+        if target.exists() and not target.is_file():
+            raise ValueError("memory/next_prompt.md must be a regular file")
+        save_text_atomic(target, text)
         self.next_prompt = text
-        save_text_atomic(self.memory_dir / "next_prompt.md", text)
 
     def validate(self) -> list[str]:
         errors = []

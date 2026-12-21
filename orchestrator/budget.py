@@ -4,6 +4,8 @@ from __future__ import annotations
 import math
 from datetime import datetime, timezone
 
+from orchestrator.state import json_safe
+
 
 def _as_dict(value) -> dict:
     return value if isinstance(value, dict) else {}
@@ -53,13 +55,16 @@ class Budget:
         for key in ("cycles", "llm_calls", "llm_tokens"):
             self.day[key] = _as_int(self.day.get(key), 0)
         self.day["runtime_seconds"] = _as_float(self.day.get("runtime_seconds"), 0.0)
-        for key in sorted(daily.keys())[:-14]:
+        for key in sorted(daily.keys(), key=str)[:-14]:
             del daily[key]
-        self.usage["limits"] = dict(self.cfg)
+        self.usage["limits"] = json_safe(dict(self.cfg))
         totals = self.usage.get("totals")
         if not isinstance(totals, dict):
             totals = _day_entry()
             self.usage["totals"] = totals
+        for key in ("cycles", "llm_calls", "llm_tokens"):
+            totals[key] = _as_int(totals.get(key), 0)
+        totals["runtime_seconds"] = _as_float(totals.get("runtime_seconds"), 0.0)
         if not isinstance(self.usage.get("history"), list):
             self.usage["history"] = []
 
@@ -118,10 +123,11 @@ class Budget:
         })
         if len(history) > 60:
             del history[:-60]
-        self.usage["limits"] = dict(self.cfg)
+        self.usage["limits"] = json_safe(dict(self.cfg))
         self.usage["updated_at"] = self.now.replace(microsecond=0).isoformat()
 
     def summary(self) -> dict:
+        totals = self.usage.get("totals")
         return {
             "date": self.today,
             "cycles_today": _as_int(self.day.get("cycles", 0), 0),
@@ -132,5 +138,5 @@ class Budget:
             "llm_tokens_today": _as_int(self.day.get("llm_tokens", 0), 0),
             "max_llm_calls_per_cycle": _as_int(self.cfg.get("max_llm_calls_per_cycle", 6), 6),
             "max_llm_tokens_per_cycle": _as_int(self.cfg.get("max_llm_tokens_per_cycle", 3000), 3000),
-            "totals": dict(self.usage.get("totals", {})) if isinstance(self.usage.get("totals"), dict) else {},
+            "totals": json_safe(dict(totals)) if isinstance(totals, dict) else {},
         }

@@ -284,3 +284,174 @@ def test_init_memory_rejects_malformed_configs_and_symlink_paths(tmp_path):
     with pytest.raises(ValueError, match="symlink"):
         initialize_memory(root)
     assert not (outside / "registry.json").exists()
+
+
+def test_memory_store_rejects_symlink_non_utf8_and_non_finite_json(fresh_repo, tmp_path):
+    outside = tmp_path / "outside.json"
+    outside.write_text(json.dumps({"cycle": 5}), encoding="utf-8")
+    state_path = fresh_repo / "memory" / "research_state.json"
+    state_path.unlink()
+    state_path.symlink_to(outside)
+    with pytest.raises(ValueError, match="symlink"):
+        MemoryStore(fresh_repo).load()
+    with pytest.raises(ValueError, match="symlink"):
+        run_cycle(fresh_repo, task_id="T-001")
+    state_path.unlink()
+    state_path.write_bytes(b"\xff\xfe")
+    with pytest.raises(ValueError, match="cannot read memory/research_state.json"):
+        run_cycle(fresh_repo, task_id="T-001")
+    state_path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot read memory/research_state.json"):
+        run_cycle(fresh_repo, task_id="T-001")
+    bad_json = tmp_path / "nan.json"
+    bad_json.write_text('{"x": NaN}', encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid JSON constant"):
+        load_json(bad_json)
+    link_json = tmp_path / "link.json"
+    link_json.symlink_to(bad_json)
+    with pytest.raises(ValueError, match="symlink"):
+        load_json(link_json)
+
+
+def test_memory_save_rejects_symlink_target_without_clobbering(fresh_repo, tmp_path):
+    store = MemoryStore(fresh_repo).load()
+    target = tmp_path / "target.json"
+    target.write_text("keep", encoding="utf-8")
+    state_path = fresh_repo / "memory" / "research_state.json"
+    state_path.unlink()
+    state_path.symlink_to(target)
+    with pytest.raises(ValueError, match="symlink"):
+        store.save()
+    assert target.read_text(encoding="utf-8") == "keep"
+
+
+def test_budget_handles_mixed_daily_keys_and_non_finite_totals():
+    from orchestrator.budget import Budget
+
+    now = datetime(2026, 12, 21, tzinfo=timezone.utc)
+    today = now.date().isoformat()
+    usage = {
+        "daily": {1: {"cycles": 1}, "x": {"cycles": 2}, today: {"cycles": "bad", "runtime_seconds": float("nan")}},
+        "totals": {"cycles": float("inf"), "runtime_seconds": float("nan"), "llm_calls": "bad", "extra": float("inf")},
+        "history": [],
+    }
+    budget = Budget(usage, {"max_cycles_per_day": 12, "extra": float("nan")}, now=now)
+    assert budget.can_run() == (True, "ok")
+    assert budget.day["cycles"] == 0 and budget.day["runtime_seconds"] == 0.0
+    summary = budget.summary()
+    text = json.dumps(summary, allow_nan=False)
+    assert "NaN" not in text and "Infinity" not in text
+    assert summary["totals"]["cycles"] == 0
+    assert summary["totals"]["extra"] == "inf"
+    assert usage["limits"]["extra"] == "nan"
+
+
+def test_planning_cycle_rejects_traversal_prompt_path(fresh_repo):
+    store = MemoryStore(fresh_repo).load()
+    for task in store.task_queue["tasks"]:
+        if task["status"] == "pending":
+            task["status"] = "completed"
+    proposed = next(t for t in store.task_queue["tasks"] if t["status"] == "proposed")
+    proposed["id"] = "../escape"
+    proposed["prompt_generated"] = False
+    proposed["prompt_path"] = "../escape.md"
+    store.save()
+    with pytest.raises(ValueError, match="unsafe prompt path"):
+        run_cycle(fresh_repo, mode="planning")
+    assert not (fresh_repo / "escape.md").exists()
+    assert not (fresh_repo.parent / "escape.md").exists()
+
+
+def test_planning_cycle_rejects_symlink_prompt_file(fresh_repo, tmp_path):
+    store = MemoryStore(fresh_repo).load()
+    for task in store.task_queue["tasks"]:
+        if task["status"] == "pending":
+            task["status"] = "completed"
+    proposed = next(t for t in store.task_queue["tasks"] if t["status"] == "proposed")
+    proposed["id"] = "T-900"
+    proposed["title"] = "Safe"
+    proposed["prompt_generated"] = False
+    proposed["prompt_path"] = ""
+    store.save()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    generated = fresh_repo / "prompts" / "generated"
+    generated.mkdir(parents=True, exist_ok=True)
+    (generated / "T-900-safe.md").symlink_to(outside / "pwn.md")
+    with pytest.raises(ValueError, match="unsafe prompt path"):
+        run_cycle(fresh_repo, mode="planning")
+    assert not (outside / "pwn.md").exists()
+
+
+def _test_tar(path, files, meta):
+    import io
+    import tarfile
+
+    with tarfile.open(path, "w:gz") as tf:
+        data = json.dumps(meta).encode("utf-8")
+        info = tarfile.TarInfo("artifact_meta.json")
+        info.size = len(data)
+        tf.addfile(info, io.BytesIO(data))
+        for name, content in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(content)
+            tf.addfile(info, io.BytesIO(content))
+    return path
+
+
+def test_publish_rejects_symlink_state_meta_and_prevalidates_destinations(fresh_repo, tmp_path):
+    from scripts.publish_cycle import publish
+
+    meta = {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "x", "claims": {}}
+    archive = _test_tar(tmp_path / "ok.tar.gz", {"reports/ok.md": b"ok"}, meta)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (fresh_repo / "reports" / "link.md").symlink_to(outside / "target.md")
+    two = _test_tar(tmp_path / "two.tar.gz", {"reports/ok.md": b"new", "reports/link.md": b"x"}, meta)
+    ok_path = fresh_repo / "reports" / "ok.md"
+    ok_path.write_text("old", encoding="utf-8")
+    with pytest.raises(ValueError, match="symlink"):
+        publish(two, fresh_repo)
+    assert ok_path.read_text(encoding="utf-8") == "old"
+    assert not (outside / "target.md").exists()
+
+    state_path = fresh_repo / "memory" / "research_state.json"
+    original_state = state_path.read_text(encoding="utf-8")
+    state_path.unlink()
+    outside_state = tmp_path / "outside_state.json"
+    outside_state.write_text(json.dumps({"cycle": 0}), encoding="utf-8")
+    state_path.symlink_to(outside_state)
+    with pytest.raises(ValueError, match="symlink"):
+        publish(archive, fresh_repo)
+    state_path.unlink()
+    state_path.write_text(original_state, encoding="utf-8")
+
+    config_path = fresh_repo / "config" / "omega.json"
+    original_config = config_path.read_text(encoding="utf-8")
+    config_path.write_bytes(b"\xff\xfe")
+    with pytest.raises(ValueError, match="cannot read config/omega.json"):
+        publish(archive, fresh_repo)
+    config_path.write_text(original_config, encoding="utf-8")
+
+    meta_path = fresh_repo / "memory" / ".last_publish_meta.json"
+    meta_path.symlink_to(outside / "publish_meta.json")
+    with pytest.raises(ValueError, match="symlink"):
+        publish(archive, fresh_repo)
+    assert not (outside / "publish_meta.json").exists()
+
+
+def test_dashboard_rejects_non_utf8_template_and_writes_atomically(fresh_repo):
+    from scripts.build_dashboard import build_dashboard
+
+    dashboard = fresh_repo / "dashboard"
+    template = dashboard / "template.html"
+    original = template.read_text(encoding="utf-8")
+    template.write_bytes(b"\xff\xfe")
+    with pytest.raises(ValueError, match="cannot read dashboard template"):
+        build_dashboard(fresh_repo)
+    template.write_text(original, encoding="utf-8")
+    summary = build_dashboard(fresh_repo)
+    data_text = (dashboard / "data.json").read_text(encoding="utf-8")
+    json.loads(data_text, parse_constant=lambda token: (_ for _ in ()).throw(ValueError(token)))
+    assert summary["index"].endswith("index.html")
+    assert not list(dashboard.glob("*.tmp"))
