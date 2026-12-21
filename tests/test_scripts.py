@@ -827,3 +827,196 @@ def test_verify_all_cli_reports_invalid_config_json(tmp_path):
     payload = json.loads(proc.stdout)
     assert payload["overall_passed"] is False
     assert "cannot read config/omega.json" in payload["failures"][0]
+
+
+def test_publish_rejects_duplicate_members_float_cycle_non_finite_meta_and_broken_archive(fresh_repo, tmp_path):
+    meta = {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "x", "claims": {}}
+    duplicate = tmp_path / "dup.tar.gz"
+    with tarfile.open(duplicate, "w:gz") as tf:
+        data = json.dumps(meta).encode("utf-8")
+        info = tarfile.TarInfo("artifact_meta.json")
+        info.size = len(data)
+        tf.addfile(info, io.BytesIO(data))
+        for _ in range(2):
+            info = tarfile.TarInfo("reports/cycle-0001.md")
+            info.size = 1
+            tf.addfile(info, io.BytesIO(b"x"))
+    with pytest.raises(ValueError, match="duplicate"):
+        publish(duplicate, fresh_repo)
+    float_cycle = _make_tar(tmp_path / "float.tar.gz", {"reports/cycle-0001.md": b"x"}, dict(meta, cycle=1.5))
+    with pytest.raises(ValueError, match="invalid cycle"):
+        publish(float_cycle, fresh_repo)
+    nan_meta = dict(meta, claims={"C-X": float("nan")})
+    nan_archive = _make_tar(tmp_path / "nan.tar.gz", {"reports/cycle-0001.md": b"x"}, nan_meta)
+    with pytest.raises(ValueError, match="not valid JSON"):
+        publish(nan_archive, fresh_repo)
+    with pytest.raises(ValueError, match="cannot read artifact"):
+        publish(tmp_path / "missing.tar.gz", fresh_repo)
+    broken = tmp_path / "broken.tar.gz"
+    broken.write_bytes(b"not a tar archive")
+    with pytest.raises(ValueError, match="cannot read artifact"):
+        publish(broken, fresh_repo)
+
+
+def test_publish_rejects_symlink_destination(fresh_repo, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (fresh_repo / "reports" / "cycle-0001.md").symlink_to(outside / "target.md")
+    meta = {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "x", "claims": {}}
+    archive = _make_tar(tmp_path / "symlink_dest.tar.gz", {"reports/cycle-0001.md": b"x"}, meta)
+    with pytest.raises(ValueError, match="symlink"):
+        publish(archive, fresh_repo)
+    assert not (outside / "target.md").exists()
+
+
+def test_publish_github_output_sanitizes_newlines(fresh_repo, tmp_path, monkeypatch):
+    out_file = tmp_path / "gh_output.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out_file))
+    meta = {"cycle": 1, "status": "completed", "task_id": "T-001\npwned=1", "title": "line1\nline2", "claims": {}}
+    archive = _make_tar(tmp_path / "meta.tar.gz", {"reports/cycle-0001.md": b"x"}, meta)
+    result = publish(archive, fresh_repo)
+    assert result["publish"] == "applied"
+    lines = out_file.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "publish=applied"
+    assert not any(line == "pwned=1" for line in lines)
+    assert any(line == "task_id=T-001 pwned=1" for line in lines)
+    assert any(line == "title=line1 line2" for line in lines)
+
+
+def test_open_pr_rejects_malformed_inputs(fresh_repo):
+    cfg_path = fresh_repo / "config" / "omega.json"
+    cfg_path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot read config/omega.json"):
+        open_pr(fresh_repo, "1", dry_run=True)
+    cfg_path.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        open_pr(fresh_repo, "1", dry_run=True)
+    save_json_atomic(cfg_path, CONFIG)
+    (fresh_repo / "memory" / "research_state.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="research_state.json"):
+        open_pr(fresh_repo, "1", dry_run=True)
+    save_json_atomic(fresh_repo / "memory" / "research_state.json", {})
+    _set_state(fresh_repo, cycle=1)
+    meta_path = fresh_repo / "memory" / ".last_publish_meta.json"
+    meta_path.write_text("[1, 2]", encoding="utf-8")
+    with pytest.raises(ValueError, match="last_publish_meta.json"):
+        open_pr(fresh_repo, "1", dry_run=True)
+    meta_path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot read memory/.last_publish_meta.json"):
+        open_pr(fresh_repo, "1", dry_run=True)
+
+
+@pytest.mark.parametrize("meta,needle", [
+    ({"cycle": "bad"}, "invalid cycle"),
+    ({"cycle": 1, "status": {"x": 1}}, "invalid status"),
+    ({"cycle": 1, "status": "completed", "task_id": ["x"]}, "invalid task_id"),
+    ({"cycle": 1, "status": "completed", "claims": ["x"]}, "invalid claims"),
+])
+def test_open_pr_rejects_malformed_publish_metadata(fresh_repo, meta, needle):
+    _set_state(fresh_repo, cycle=1)
+    save_json_atomic(fresh_repo / "memory" / ".last_publish_meta.json", meta)
+    with pytest.raises(ValueError, match=needle):
+        open_pr(fresh_repo, "1", dry_run=True)
+
+
+def test_open_pr_rejects_unsafe_branch_prefix(fresh_repo):
+    _set_state(fresh_repo, cycle=1)
+    cfg_path = fresh_repo / "config" / "omega.json"
+    for prefix in ("", "bad prefix", "-leading", "a..b", "bad\nname", "a//b", ".hidden"):
+        cfg = json.loads(json.dumps(CONFIG))
+        cfg.setdefault("github", {})["branch_prefix"] = prefix
+        save_json_atomic(cfg_path, cfg)
+        with pytest.raises(ValueError, match="branch_prefix|branch name"):
+            open_pr(fresh_repo, "1", dry_run=True)
+
+
+def test_pr_body_tolerates_malformed_inputs():
+    body = pr_body_for("bad", {"cycle": "bad", "claims": ["x"], "status": "completed"}, None)
+    assert "research cycle 0000" in body
+    assert "| - | - |" in body
+
+
+def test_open_pr_reports_subprocess_timeout_and_missing_git(fresh_repo, monkeypatch):
+    import scripts.open_research_pr as orp
+
+    def fake_timeout(cmd, **kwargs):
+        assert kwargs.get("timeout") == 120
+        raise subprocess.TimeoutExpired(cmd, timeout=120)
+
+    monkeypatch.setattr(orp.subprocess, "run", fake_timeout)
+    with pytest.raises(RuntimeError, match="timed out"):
+        open_pr(fresh_repo, "1", dry_run=True)
+
+    def fake_oserror(cmd, **kwargs):
+        raise OSError("git not found")
+
+    monkeypatch.setattr(orp.subprocess, "run", fake_oserror)
+    with pytest.raises(RuntimeError, match="cannot run git"):
+        open_pr(fresh_repo, "1", dry_run=True)
+
+
+def test_open_pr_rejects_malformed_gh_pr_list_payload(fresh_repo, monkeypatch):
+    import scripts.open_research_pr as orp
+
+    _set_state(fresh_repo, cycle=1)
+    (fresh_repo / "reports" / "cycle-0001.md").write_text("# r", encoding="utf-8")
+
+    class _Result:
+        def __init__(self, stdout: str = "", stderr: str = "", returncode: int = 0):
+            self.stdout = stdout
+            self.stderr = stderr
+            self.returncode = returncode
+
+    payloads = iter(["{not json", "{}", "[1, 2]"])
+
+    def fake_run(cmd, cwd, check=True, capture=True, timeout=120):
+        if cmd[:2] == ["git", "status"]:
+            return _Result("?? reports/cycle-0001.md\n")
+        if cmd[:2] == ["gh", "pr"]:
+            return _Result(next(payloads))
+        return _Result("")
+
+    monkeypatch.setattr(orp, "_run", fake_run)
+    for needle in ("invalid JSON", "non-list", "malformed PR entries"):
+        with pytest.raises(RuntimeError, match=needle):
+            open_pr(fresh_repo, "1")
+
+
+def test_run_pytest_reports_timeout_and_missing_interpreter(tmp_path, monkeypatch):
+    def fake_timeout(cmd, **kwargs):
+        raise subprocess.TimeoutExpired(cmd, timeout=kwargs.get("timeout"))
+
+    monkeypatch.setattr(verify_all.subprocess, "run", fake_timeout)
+    res = verify_all.run_pytest(tmp_path, timeout=5)
+    assert res["passed"] is False
+    assert res.get("timed_out") is True
+    assert "timed out" in " ".join(res["stderr_tail"])
+
+    def fake_oserror(cmd, **kwargs):
+        raise OSError("no python")
+
+    monkeypatch.setattr(verify_all.subprocess, "run", fake_oserror)
+    res = verify_all.run_pytest(tmp_path)
+    assert res["passed"] is False
+    assert "cannot run pytest" in " ".join(res["stderr_tail"])
+    with pytest.raises(ValueError, match="timeout"):
+        verify_all.run_pytest(tmp_path, timeout=0)
+
+
+def test_reverify_experiments_tolerates_malformed_experiment_outputs(fresh_repo, monkeypatch):
+    def raises(task, ctx):
+        raise RuntimeError("boom")
+
+    def bad_shape(task, ctx):
+        return {"claims": "bad"}
+
+    def bad_entry(task, ctx):
+        claim = make_claim("C-BAD-1", "t", "s", ["a"], "unit test", "T-TEST")
+        return {"claims": ["bad", {"claim": "not-a-claim", "checks": []}, {"claim": claim, "checks": ["bad-check"]}]}
+
+    monkeypatch.setattr(verify_all, "EXPERIMENTS", {"raises": raises, "bad_shape": bad_shape, "bad_entry": bad_entry})
+    out = verify_all.reverify_experiments(fresh_repo, CONFIG)
+    assert any("experiment failed" in e and "boom" in e for e in out["errors"])
+    assert any("mapping with a claims list" in e for e in out["errors"])
+    assert sum("claim entry" in e for e in out["errors"]) >= 3
+    assert out["results"] == []

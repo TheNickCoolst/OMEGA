@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from agents.critic import CriticAgent
 from experiments.exp_causal_set import run
@@ -193,3 +194,65 @@ def test_causal_set_experiment_registered_and_claims_evaluated():
     assert all(e["passed"] for c in evaluated for e in c.evidence), [
         (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
     ]
+
+
+def test_sprinkle_rejects_invalid_parameters():
+    with pytest.raises(ValueError, match="N must be at least 2"):
+        cs.sprinkle_2d_diamond(1, 1)
+    with pytest.raises(ValueError, match="integer"):
+        cs.sprinkle_2d_diamond(10.5, 1)
+    with pytest.raises(ValueError, match="integer"):
+        cs.sprinkle_2d_diamond(True, 1)
+    with pytest.raises(ValueError, match="seed"):
+        cs.sprinkle_2d_diamond(10, "bad")
+    with pytest.raises(ValueError, match="seed"):
+        cs.sprinkle_2d_diamond(10, True)
+    with pytest.raises(ValueError, match="seed"):
+        cs.sprinkle_2d_diamond(10, -1)
+
+
+def test_causal_helpers_reject_malformed_arrays_and_matrices():
+    with pytest.raises(ValueError, match="1D"):
+        cs.causal_matrix_from_lightcone([[0.1]], [0.2])
+    with pytest.raises(ValueError, match="same length"):
+        cs.causal_matrix_from_lightcone([0.1, 0.2], [0.3])
+    with pytest.raises(ValueError, match="finite"):
+        cs.causal_matrix_from_tx([0.0, np.nan], [0.0, 0.0])
+    with pytest.raises(ValueError, match="square"):
+        cs.comparability_adjacency([1, 2])
+    with pytest.raises(ValueError, match="square"):
+        cs.hasse_adjacency(np.zeros((2, 3)))
+    with pytest.raises(ValueError, match="square"):
+        cs.normalized_laplacian(np.array([]))
+    with pytest.raises(ValueError, match="finite"):
+        cs.normalized_laplacian([[0, np.inf], [np.inf, 0]])
+    with pytest.raises(ValueError, match="square"):
+        cs.laplacian_eigenvalues([[0, 1, 2], [1, 0, 3]])
+
+
+def test_probability_and_spectral_helpers_reject_degenerate_inputs():
+    with pytest.raises(ValueError, match="empty"):
+        cs.return_probability([], [1.0])
+    with pytest.raises(ValueError, match="non-negative"):
+        cs.return_probability([0.0, 1.0], [-1.0])
+    ev = np.array([0.0, 1.0])
+    with pytest.raises(ValueError, match="at least 2 sigma"):
+        cs.local_spectral_dimension(ev, [1.0])
+    with pytest.raises(ValueError, match="increasing"):
+        cs.local_spectral_dimension(ev, [2.0, 1.0])
+    with pytest.raises(ValueError, match="positive"):
+        cs.plateau_metrics([2.0, 2.0], [-1.0, 1.0])
+    with pytest.raises(ValueError, match="same length"):
+        cs.plateau_metrics([2.0, 2.0], [1.0, 2.0, 3.0])
+    with pytest.raises(ValueError, match="empty"):
+        cs.stable_peak_index([])
+    with pytest.raises(ValueError, match="finite"):
+        cs.stable_peak_index([np.nan, np.inf])
+    with pytest.raises(ValueError, match="probes"):
+        cs.lanczos_heat_trace(np.eye(2), [1.0], probes=0)
+    with pytest.raises(ValueError, match="steps"):
+        cs.lanczos_heat_trace(np.eye(2), [1.0], steps=0)
+    with pytest.raises(ValueError, match="square"):
+        cs.lanczos_heat_trace([1.0, 2.0], [1.0])
+    with pytest.raises(ValueError, match="at least 2"):
+        cs._er_matched_adjacency(np.zeros((1, 1)), 1)

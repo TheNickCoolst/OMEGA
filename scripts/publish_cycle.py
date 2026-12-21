@@ -33,16 +33,28 @@ def _write_github_output(values: dict) -> None:
         return
     with open(target, "a", encoding="utf-8") as handle:
         for key, value in values.items():
-            handle.write(f"{key}={value}\n")
+            text = str(value).replace("\r", " ").replace("\n", " ")
+            handle.write(f"{key}={text}\n")
 
 
 def _safe_int(value, default: int = 0) -> int:
     if isinstance(value, bool):
         return default
-    try:
-        return int(value)
-    except (TypeError, ValueError, OverflowError):
-        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        body = text[1:] if text[:1] in ("+", "-") else text
+        if body.isdigit():
+            try:
+                return int(text)
+            except ValueError:
+                return default
+    return default
+
+
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
 
 
 def publish(artifact: str | Path, root: str | Path) -> dict:
@@ -65,10 +77,18 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
     if max_total <= 0:
         raise ValueError("artifact_max_bytes must be positive")
 
-    with tarfile.open(artifact, "r:gz") as tf:
+    try:
+        archive = tarfile.open(artifact, "r:gz")
+    except (tarfile.TarError, OSError) as exc:
+        raise ValueError(f"cannot read artifact archive: {exc}") from exc
+    with archive as tf:
         members = tf.getmembers()
         if len(members) > MAX_MEMBERS:
             raise ValueError(f"too many members in artifact: {len(members)}")
+        names = [m.name for m in members]
+        if len(names) != len(set(names)):
+            duplicate = next(name for name in names if names.count(name) > 1)
+            raise ValueError(f"duplicate artifact member: {duplicate!r}")
         meta_member = next((m for m in members if m.name == "artifact_meta.json"), None)
         if meta_member is None or not meta_member.isfile():
             raise ValueError("artifact_meta.json missing from artifact")
@@ -76,7 +96,7 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
         if extracted_meta is None:
             raise ValueError("cannot read artifact_meta.json from artifact")
         try:
-            meta = json.loads(extracted_meta.read().decode("utf-8"))
+            meta = json.loads(extracted_meta.read().decode("utf-8"), parse_constant=_reject_constant)
         except (UnicodeDecodeError, ValueError) as exc:
             raise ValueError(f"artifact_meta.json is not valid JSON: {exc}") from exc
         if not isinstance(meta, dict):
@@ -115,6 +135,13 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
 
     for rel, data in validated:
         dest = root / rel
+        probe = root
+        for part in Path(rel).parts:
+            probe = probe / part
+            if probe.is_symlink():
+                raise ValueError(f"refusing to write through symlink: {rel!r}")
+        if not dest.resolve().is_relative_to(root.resolve()):
+            raise ValueError(f"destination escapes root: {rel!r}")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
 

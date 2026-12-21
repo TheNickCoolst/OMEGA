@@ -55,6 +55,52 @@ PLATEAU_BAND_EPS = 1e-12
 PLATEAU_FACTOR_EPS = 1e-12
 
 
+def _require_int(value, name: str, minimum: int | None = None) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)):
+        raise ValueError(f"{name} must be an integer")
+    value = int(value)
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{name} must be at least {minimum}")
+    return value
+
+
+def _as_1d_array(values, name: str, *, allow_empty: bool = False) -> np.ndarray:
+    try:
+        arr = np.asarray(values, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a numeric 1D array") from exc
+    if arr.ndim != 1:
+        raise ValueError(f"{name} must be a 1D array")
+    if arr.size == 0 and not allow_empty:
+        raise ValueError(f"{name} must not be empty")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must contain only finite values")
+    return arr
+
+
+def _as_square_matrix(values, name: str, *, dtype=float) -> np.ndarray:
+    try:
+        arr = np.asarray(values, dtype=dtype)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a non-empty square matrix") from exc
+    if arr.ndim != 2 or arr.shape[0] != arr.shape[1] or arr.shape[0] == 0:
+        raise ValueError(f"{name} must be a non-empty square matrix")
+    if dtype is float and not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must contain only finite values")
+    return arr
+
+
+def _sigma_grid(sigmas, *, min_points: int = 2) -> np.ndarray:
+    sig = _as_1d_array(sigmas, "sigmas")
+    if sig.size < min_points:
+        raise ValueError(f"at least {min_points} sigma values are required")
+    if np.any(sig <= 0):
+        raise ValueError("sigmas must be positive")
+    if np.any(np.diff(sig) <= 0):
+        raise ValueError("sigmas must be strictly increasing")
+    return sig
+
+
 def sprinkle_2d_diamond(N: int, seed: int) -> dict:
     """Poisson sprinkling of N points into the unit 2D Minkowski diamond.
 
@@ -62,42 +108,46 @@ def sprinkle_2d_diamond(N: int, seed: int) -> dict:
     The diamond {(t,x): |x| <= min(t, 1-t), 0 <= t <= 1} has area 1/2, so
     rho = N / (1/2) = 2N. Transformed back, t = (u+v)/2, x = (u-v)/2.
     """
-    if int(N) < 2:
-        raise ValueError("N must be at least 2")
-    rng = np.random.default_rng(int(seed))
-    u = rng.random(int(N))
-    v = rng.random(int(N))
+    N = _require_int(N, "N", 2)
+    seed = _require_int(seed, "seed", 0)
+    rng = np.random.default_rng(seed)
+    u = rng.random(N)
+    v = rng.random(N)
     t = 0.5 * (u + v)
     x = 0.5 * (u - v)
     return {
-        "N": int(N),
-        "seed": int(seed),
+        "N": N,
+        "seed": seed,
         "u": u,
         "v": v,
         "t": t,
         "x": x,
         "volume": 0.5,
-        "density": float(2 * int(N)),
+        "density": float(2 * N),
     }
 
 
 def causal_matrix_from_lightcone(u: np.ndarray, v: np.ndarray) -> np.ndarray:
     """Strict causal order as 2D product order on light-cone coordinates."""
-    u = np.asarray(u, dtype=float)
-    v = np.asarray(v, dtype=float)
+    u = _as_1d_array(u, "u")
+    v = _as_1d_array(v, "v")
+    if u.shape != v.shape:
+        raise ValueError("u and v must have the same length")
     return (u[:, None] < u[None, :]) & (v[:, None] < v[None, :])
 
 
 def causal_matrix_from_tx(t: np.ndarray, x: np.ndarray) -> np.ndarray:
     """Strict Minkowski causal order: i < j iff t_j - t_i > |x_j - x_i|."""
-    t = np.asarray(t, dtype=float)
-    x = np.asarray(x, dtype=float)
+    t = _as_1d_array(t, "t")
+    x = _as_1d_array(x, "x")
+    if t.shape != x.shape:
+        raise ValueError("t and x must have the same length")
     return (t[None, :] - t[:, None]) > np.abs(x[None, :] - x[:, None])
 
 
 def comparability_adjacency(C: np.ndarray) -> np.ndarray:
     """Symmetric comparability graph: an edge for every causally related pair."""
-    C = np.asarray(C, dtype=bool)
+    C = _as_square_matrix(C, "causal matrix", dtype=bool)
     A = C | C.T
     np.fill_diagonal(A, False)
     return A.astype(float)
@@ -109,7 +159,7 @@ def hasse_adjacency(C: np.ndarray) -> np.ndarray:
     Relation i < j is a cover iff there is no k with i < k < j. The test is
     exact: ``(successors(i) & predecessors(j)) == 0`` using Python bitsets.
     """
-    C = np.asarray(C, dtype=bool)
+    C = _as_square_matrix(C, "causal matrix", dtype=bool)
     N = C.shape[0]
     row_idx = [np.flatnonzero(C[i]) for i in range(N)]
     succ = [0] * N
@@ -136,7 +186,7 @@ def hasse_adjacency(C: np.ndarray) -> np.ndarray:
 
 def normalized_laplacian(A: np.ndarray) -> np.ndarray:
     """Normalised Laplacian L = I - D^(-1/2) A D^(-1/2) of an undirected graph."""
-    A = np.asarray(A, dtype=float)
+    A = _as_square_matrix(A, "adjacency matrix")
     deg = A.sum(axis=1)
     inv_sqrt = np.where(deg > 0, 1.0 / np.sqrt(np.maximum(deg, 1.0)), 0.0)
     L = np.eye(A.shape[0]) - inv_sqrt[:, None] * A * inv_sqrt[None, :]
@@ -158,15 +208,19 @@ def laplacian_eigenvalues(A: np.ndarray) -> np.ndarray:
 
 def return_probability(eigenvalues: np.ndarray, sigmas: np.ndarray) -> np.ndarray:
     """P(sigma) = (1/N) sum_i exp(-sigma mu_i)."""
-    ev = np.asarray(eigenvalues, dtype=float).ravel()
-    sig = np.asarray(sigmas, dtype=float).ravel()
+    ev = _as_1d_array(eigenvalues, "eigenvalues")
+    sig = _as_1d_array(sigmas, "sigmas")
+    if np.any(sig < 0):
+        raise ValueError("sigmas must be non-negative")
     return np.exp(-np.outer(sig, ev)).mean(axis=1)
 
 
 def local_spectral_dimension(eigenvalues: np.ndarray, sigmas: np.ndarray) -> np.ndarray:
     """Local d_s(sigma) = -2 d ln P / d ln sigma on the log-sigma grid."""
-    sig = np.asarray(sigmas, dtype=float).ravel()
+    sig = _sigma_grid(sigmas, min_points=2)
     P = return_probability(eigenvalues, sig)
+    if not np.all(np.isfinite(P)) or np.any(P <= 0):
+        raise ValueError("return probability must be positive and finite")
     return -2.0 * np.gradient(np.log(P), np.log(sig))
 
 
@@ -179,16 +233,21 @@ def stable_peak_index(values: np.ndarray, tie_rtol: float = PEAK_TIE_RTOL) -> in
     a small relative tolerance of the maximum instead. A unique maximum is
     returned unchanged.
     """
+    try:
+        rtol = float(tie_rtol)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("tie_rtol must be a non-negative finite number") from exc
+    if isinstance(tie_rtol, bool) or not np.isfinite(rtol) or rtol < 0:
+        raise ValueError("tie_rtol must be a non-negative finite number")
     vals = np.asarray(values, dtype=float).ravel()
     if vals.size == 0:
         raise ValueError("cannot find a peak in an empty array")
-    max_val = float(np.max(vals))
-    if not np.isfinite(max_val):
-        return int(np.argmax(vals))
-    tol = tie_rtol * max(1.0, abs(max_val))
-    candidates = np.flatnonzero(np.isfinite(vals) & (vals >= max_val - tol))
-    if candidates.size == 0:
-        return int(np.argmax(vals))
+    finite = np.isfinite(vals)
+    if not np.any(finite):
+        raise ValueError("cannot find a peak without finite values")
+    max_val = float(np.max(vals[finite]))
+    tol = rtol * max(1.0, abs(max_val))
+    candidates = np.flatnonzero(finite & (vals >= max_val - tol))
     return int(candidates[candidates.size // 2])
 
 
@@ -204,9 +263,23 @@ def plateau_metrics(
     A stable plateau requires at least ``min_factor`` (default 3) in sigma.
     Grid points are contiguous in the log-sigma grid used for the scan.
     """
-    sig = np.asarray(sigmas, dtype=float)
-    band_eps = PLATEAU_BAND_EPS * max(1.0, abs(float(tol)))
-    ok = np.abs(np.asarray(ds_curve, dtype=float) - target) <= tol + band_eps
+    sig = _sigma_grid(sigmas, min_points=1)
+    ds = _as_1d_array(ds_curve, "ds_curve")
+    if ds.shape != sig.shape:
+        raise ValueError("ds_curve and sigmas must have the same length")
+    try:
+        target_f = float(target)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("target must be a finite number") from exc
+    try:
+        tol_f = float(tol)
+        min_factor_f = float(min_factor)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("tol and min_factor must be finite numbers") from exc
+    if not all(np.isfinite([target_f, tol_f, min_factor_f])) or tol_f < 0 or min_factor_f <= 0:
+        raise ValueError("target, tol and min_factor must be finite; tol >= 0 and min_factor > 0")
+    band_eps = PLATEAU_BAND_EPS * max(1.0, abs(tol_f))
+    ok = np.abs(ds - target_f) <= tol_f + band_eps
     best_factor = 1.0
     best_points = 1 if np.any(ok) else 0
     i = 0
@@ -222,18 +295,20 @@ def plateau_metrics(
             i = j + 1
         else:
             i += 1
-    factor_eps = PLATEAU_FACTOR_EPS * max(1.0, abs(float(min_factor)))
+    factor_eps = PLATEAU_FACTOR_EPS * max(1.0, abs(min_factor_f))
     return {
         "max_factor": best_factor,
         "max_points": best_points,
-        "stable_plateau": bool(best_factor >= min_factor - factor_eps),
+        "stable_plateau": bool(best_factor >= min_factor_f - factor_eps),
     }
 
 
 def analyze_eigenvalues(eigenvalues: np.ndarray, sigmas: np.ndarray = SIGMA_GRID) -> dict:
     """Summarise local d_s, peak and fixed-window fits for one graph spectrum."""
-    sig = np.asarray(sigmas, dtype=float)
+    sig = _sigma_grid(sigmas, min_points=2)
     P = return_probability(eigenvalues, sig)
+    if not np.all(np.isfinite(P)) or np.any(P <= 0):
+        raise ValueError("return probability must be positive and finite")
     ds = -2.0 * np.gradient(np.log(P), np.log(sig))
     peak_idx = stable_peak_index(ds)
     plateau = plateau_metrics(ds, sig)
@@ -269,14 +344,17 @@ def lanczos_heat_trace(
     tridiagonalisation stable. Validated against dense eigenvalues in
     ``run_default_suite``.
     """
-    L = np.asarray(L, dtype=float)
+    L = _as_square_matrix(L, "Laplacian")
+    probes = _require_int(probes, "probes", 1)
+    steps = _require_int(steps, "steps", 1)
+    seed = _require_int(seed, "seed", 0)
+    sig = _sigma_grid(sigmas, min_points=1)
     N = L.shape[0]
-    steps = int(min(max(1, steps), N))
-    rng = np.random.default_rng(int(seed))
-    sig = np.asarray(sigmas, dtype=float).ravel()
+    steps = min(steps, N)
+    rng = np.random.default_rng(seed)
     approx = np.zeros_like(sig)
     Q = np.empty((steps, N), dtype=float)
-    for _ in range(int(probes)):
+    for _ in range(probes):
         z = rng.choice([-1.0, 1.0], size=N)
         z = z - z.mean()
         n2 = float(z @ z)
@@ -304,16 +382,21 @@ def lanczos_heat_trace(
         theta, V = eigh_tridiagonal(alphas, betas)
         weights = V[0, :] ** 2
         approx += (n2 / N) * (np.exp(-np.outer(sig, theta)) @ weights)
-    return approx / max(1, int(probes)) + 1.0 / N
+    return approx / probes + 1.0 / N
 
 
 def _er_matched_adjacency(reference_adjacency: np.ndarray, seed: int) -> np.ndarray:
     """Erdos-Renyi graph with the same N and mean degree as the reference graph."""
-    A = np.asarray(reference_adjacency, dtype=float)
+    A = _as_square_matrix(reference_adjacency, "adjacency matrix")
     N = A.shape[0]
+    if N < 2:
+        raise ValueError("adjacency matrix must contain at least 2 nodes")
+    if np.any(A < 0):
+        raise ValueError("adjacency matrix must be non-negative")
+    seed = _require_int(seed, "seed", 0)
     mean_degree = float(A.sum(axis=1).mean())
     p = min(1.0, mean_degree / (N - 1))
-    rng = np.random.default_rng(int(seed))
+    rng = np.random.default_rng(seed)
     upper = rng.random((N, N)) < p
     upper = np.triu(upper, 1)
     return (upper | upper.T).astype(float)
