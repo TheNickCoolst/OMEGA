@@ -9,30 +9,31 @@ import argparse
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from agents.critic import CriticAgent  # noqa: E402
-from experiments.registry import EXPERIMENTS  # noqa: E402
-from mathematics.property_tests import run_property_checks  # noqa: E402
-from mathematics.status import Check, Claim, utc_now  # noqa: E402
-from orchestrator.state import json_safe, load_json  # noqa: E402
-from scripts.artifact_policy import paths_from_git_status, validate_changed_files  # noqa: E402
-from scripts.check_workflows import validate_all as validate_workflows  # noqa: E402
-from verification.engine import VerificationEngine, verify_reproducibility  # noqa: E402
-from verification.lean import verify_lean_proofs  # noqa: E402
+from agents.critic import CriticAgent
+from experiments.registry import EXPERIMENTS
+from mathematics.property_tests import run_property_checks
+from mathematics.status import Check, Claim, utc_now
+from orchestrator.state import load_json, save_json_atomic, save_text_atomic
+from scripts.artifact_policy import paths_from_git_status, validate_changed_files
+from scripts.check_workflows import validate_all as validate_workflows
+from verification.engine import VerificationEngine, verify_reproducibility
+from verification.lean import verify_lean_proofs
 
 
-def run_pytest(root: Path, timeout: int | float = 600) -> dict:
+def run_pytest(root: Path, timeout: float = 600) -> dict:
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
         raise ValueError("timeout must be a positive number")
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "pytest", "-q"],
+            check=False,
             cwd=str(root),
             capture_output=True,
             text=True,
@@ -56,8 +57,8 @@ def reverify_experiments(root: Path, config: dict | None = None) -> dict:
     hash comparison.
     """
     stored_path = root / "memory" / "verified_results.json"
-    results = []
-    errors = []
+    results: list[dict] = []
+    errors: list[str] = []
     try:
         stored_doc = load_json(stored_path, {"claims": []})
     except (OSError, ValueError) as exc:
@@ -120,7 +121,8 @@ def reverify_experiments(root: Path, config: dict | None = None) -> dict:
                 ),
                 data={"issues": issues, "status_before": fresh.status},
             )
-            fresh = engine.evaluate(fresh, [Check.from_dict(e) for e in fresh.evidence] + [audit_check])
+            audit_checks: list[Check] = [Check.from_dict(e) for e in fresh.evidence] + [audit_check]
+            fresh = engine.evaluate(fresh, audit_checks)  # type: ignore[arg-type]
             old = stored.get(fresh.id)
             old_status = old.get("status") if old else None
             stored_hash = old.get("reproducibility_hash") if old else None
@@ -164,7 +166,7 @@ def reverify_experiments(root: Path, config: dict | None = None) -> dict:
 def check_git_allowlist(root: Path, config: dict) -> dict:
     """Reject uncommitted or PR changes outside the allowlist (used on CI checkouts)."""
     try:
-        proc = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=str(root), capture_output=True, text=True, timeout=30)
+        proc = subprocess.run(["git", "status", "--porcelain", "-uall"], check=False, cwd=str(root), capture_output=True, text=True, timeout=30)
     except Exception as exc:  # noqa: BLE001
         return {"passed": True, "skipped": f"git unavailable: {exc}", "paths": []}
     if proc.returncode != 0:
@@ -183,6 +185,9 @@ def main() -> int:
     parser.add_argument("--skip-git-allowlist", action="store_true")
     args = parser.parse_args()
     root = Path(args.root).resolve()
+    if not root.is_dir():
+        print(json.dumps({"overall_passed": False, "failures": [f"root is not a directory: {root}"]}))
+        return 1
     try:
         config = load_json(root / "config" / "omega.json")
     except (OSError, ValueError) as exc:
@@ -191,6 +196,28 @@ def main() -> int:
     if not isinstance(config, dict):
         print(json.dumps({"overall_passed": False, "failures": ["config/omega.json must be a mapping"]}))
         return 1
+
+    reports = root / "reports"
+    if reports.is_symlink():
+        print(json.dumps({"overall_passed": False, "failures": ["reports directory must not be a symlink"]}))
+        return 1
+    if reports.exists() and not reports.is_dir():
+        print(json.dumps({"overall_passed": False, "failures": ["reports path must be a directory"]}))
+        return 1
+    try:
+        reports.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        print(json.dumps({"overall_passed": False, "failures": [f"cannot create reports directory: {exc}"]}))
+        return 1
+    json_report = reports / "verification-report.json"
+    md_report = reports / "verification-report.md"
+    for report_path in (json_report, md_report):
+        if report_path.is_symlink():
+            print(json.dumps({"overall_passed": False, "failures": [f"report path must not be a symlink: {report_path.name}"]}))
+            return 1
+        if report_path.exists() and report_path.is_dir():
+            print(json.dumps({"overall_passed": False, "failures": [f"report path must be a file: {report_path.name}"]}))
+            return 1
 
     pytest_res = {"passed": True, "skipped": True} if args.skip_pytest else run_pytest(root)
     prop = run_property_checks()
@@ -216,7 +243,7 @@ def main() -> int:
 
     passed = len(failures) == 0
     report = {
-        "date": datetime.now(timezone.utc).date().isoformat(),
+        "date": datetime.now(UTC).date().isoformat(),
         "overall_passed": passed,
         "failures": failures,
         "pytest": pytest_res,
@@ -227,11 +254,11 @@ def main() -> int:
         "git_allowlist": git_check,
         "generated_at": utc_now(),
     }
-    reports = root / "reports"
-    reports.mkdir(parents=True, exist_ok=True)
-    (reports / "verification-report.json").write_text(
-        json.dumps(json_safe(report), indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
+    try:
+        save_json_atomic(json_report, report)
+    except OSError as exc:
+        print(json.dumps({"overall_passed": False, "failures": [f"cannot write verification report: {exc}"]}))
+        return 1
 
     rows = "\n".join(
         f"| {r['experiment']} | {r['claim_id']} | {r['stored_status'] or '-'} | {r['fresh_status']} | {'yes' if r['match'] else 'NO'} | {'yes' if r['hash_match'] else 'NO'} | {r['checks']} |"
@@ -278,12 +305,19 @@ statements or evidence fail even if the status is unchanged.
 - It does not execute untrusted code with write permissions and uses no secrets.
 - A passed sweep is not a physical theory; see SCIENTIFIC_STANDARDS.md.
 """
-    (reports / "verification-report.md").write_text(md, encoding="utf-8")
+    try:
+        save_text_atomic(md_report, md)
+    except OSError as exc:
+        print(json.dumps({"overall_passed": False, "failures": [f"cannot write verification report: {exc}"]}))
+        return 1
+    pytest_tail = pytest_res.get("tail")
+    if not isinstance(pytest_tail, list):
+        pytest_tail = []
     print(json.dumps({
         "overall_passed": passed,
         "failures": failures,
         "pytest": pytest_res.get("passed"),
-        "pytest_tail": pytest_res.get("tail", [])[-3:],
+        "pytest_tail": pytest_tail[-3:],
         "experiments": len(exp["results"]),
         "experiment_errors": exp["errors"][:8],
         "workflows_passed": wf.get("passed"),
