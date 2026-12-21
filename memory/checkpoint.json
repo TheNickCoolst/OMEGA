@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 21,
+  "cycle": 22,
   "status": "completed",
-  "task_id": "T-017",
-  "next_task_id": "T-018",
-  "next_task_title": "Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048",
-  "next_prompt_path": "prompts/generated/T-018-four-party-entropy-residuals-under-toy-greybody.md",
+  "task_id": "T-018",
+  "next_task_id": "T-019",
+  "next_task_title": "Conditional entropy and mutual information curves versus step k under toy greybody partial mixing at N=1024,2048",
+  "next_prompt_path": "prompts/generated/T-019-conditional-entropy-and-mutual-information-curve.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0021.md",
-  "state_hash": "927a4c1b0a54acc57468710f38b9061f38e185b8018d3cf360cdcd4f3aa309e0",
+  "last_report": "reports/cycle-0022.md",
+  "state_hash": "017301840eb25413a6703c2c4713a1095ed04f7e99192497fbed55ddfc85388c",
   "pending_changes": [],
-  "updated_at": "2026-12-21T00:00:24+00:00",
-  "budget_remaining_today": 11,
+  "updated_at": "2026-12-21T06:05:14+00:00",
+  "budget_remaining_today": 9,
   "claims": {
-    "C-PAGE-11": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-12": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-13": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-14": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-017-larger-n-greybody-inspired-emission-and-four-par.md",
-  "runtime_seconds": 115.088,
+  "theory_note": "theories/T-018-four-and-five-party-toy-entropy-residuals-under.md",
+  "runtime_seconds": 117.267,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

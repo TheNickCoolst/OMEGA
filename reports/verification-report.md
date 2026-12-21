@@ -10,7 +10,7 @@
 | --- | --- |
 | pytest | pass |
 | property-based checks | pass |
-| experiment re-verification | pass (38 claims) |
+| experiment re-verification | pass (40 claims) |
 | workflow validation | pass (7 workflows) |
 | Lean 4 proofs | skipped |
 | artifact allowlist | skipped |
@@ -61,6 +61,8 @@ statements or evidence fail even if the status is unchanged.
 | page_curve_greybody_tripartite | C-PAGE-10 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 | page_curve_large_greybody_four_party | C-PAGE-11 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
 | page_curve_large_greybody_four_party | C-PAGE-12 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
+| page_curve_greybody_four_five_party | C-PAGE-13 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 10 |
+| page_curve_greybody_four_five_party | C-PAGE-14 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 9 |
 
 ## Workflow validation errors
 
