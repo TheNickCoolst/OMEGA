@@ -1328,3 +1328,33 @@ def test_find_pr_rejects_missing_base_state_and_bad_files():
     assert "malformed entries" in joined_auto and "unsafe path" in joined_auto
     bad_files = validate_automerge_pr(_automerge_pr_fixture(files="not-a-list"), CONFIG, "c" * 40)
     assert bad_files["eligible"] is False and "files payload must be a list" in " ".join(bad_files["errors"])
+
+
+def test_verify_all_cli_rejects_symlink_reports(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "omega.json").write_text(
+        (ROOT / "config" / "omega.json").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (tmp_path / "reports").symlink_to(outside)
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "verify_all.py"),
+            "--root",
+            str(tmp_path),
+            "--skip-pytest",
+            "--skip-lean",
+            "--skip-git-allowlist",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert any("symlink" in f for f in payload["failures"])
+    assert not (outside / "verification-report.json").exists()
+    assert not (outside / "verification-report.md").exists()
