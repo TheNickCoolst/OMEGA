@@ -7,6 +7,7 @@ from orchestrator.state import REQUIRED_MEMORY
 REQUIRED_WORKFLOWS = [
     "research-cycle.yml",
     "verification.yml",
+    "tests.yml",
     "formal-proofs.yml",
     "simulation.yml",
     "auto-merge.yml",
