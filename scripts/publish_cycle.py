@@ -13,13 +13,14 @@ import json
 import os
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from orchestrator.state import load_json, save_json_atomic  # noqa: E402
+from orchestrator.state import json_safe, load_json, safe_path, save_json_atomic  # noqa: E402
 from scripts.artifact_policy import validate_artifact_member  # noqa: E402
 
 PUBLISHABLE_STATUSES = {"completed", "planning", "failed"}
@@ -57,16 +58,42 @@ def _reject_constant(token: str):
     raise ValueError(f"invalid JSON constant: {token}")
 
 
+def _write_bytes_atomic(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
 def publish(artifact: str | Path, root: str | Path) -> dict:
     root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError(f"root is not a directory: {root}")
+    config_path = root / "config" / "omega.json"
     try:
-        config = load_json(root / "config" / "omega.json", {})
+        safe_path(root, config_path)
+    except ValueError as exc:
+        raise ValueError(f"unsafe config path: {exc}") from exc
+    try:
+        config = load_json(config_path, {})
     except (OSError, ValueError) as exc:
         raise ValueError(f"cannot read config/omega.json: {exc}") from exc
     if not isinstance(config, dict):
         raise ValueError("config/omega.json must contain a JSON object")
+    state_path = root / "memory" / "research_state.json"
     try:
-        state = load_json(root / "memory" / "research_state.json", {})
+        safe_path(root, state_path)
+    except ValueError as exc:
+        raise ValueError(f"unsafe memory path: {exc}") from exc
+    try:
+        state = load_json(state_path, {})
     except (OSError, ValueError) as exc:
         raise ValueError(f"cannot read memory/research_state.json: {exc}") from exc
     if not isinstance(state, dict):
@@ -77,8 +104,13 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
     if max_total <= 0:
         raise ValueError("artifact_max_bytes must be positive")
 
+    artifact_path = Path(artifact)
+    if artifact_path.is_symlink():
+        raise ValueError("artifact path must not be a symlink")
+    if artifact_path.exists() and not artifact_path.is_file():
+        raise ValueError("artifact path must be a regular file")
     try:
-        archive = tarfile.open(artifact, "r:gz")
+        archive = tarfile.open(artifact_path, "r:gz")
     except (tarfile.TarError, OSError) as exc:
         raise ValueError(f"cannot read artifact archive: {exc}") from exc
     with archive as tf:
@@ -92,6 +124,8 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
         meta_member = next((m for m in members if m.name == "artifact_meta.json"), None)
         if meta_member is None or not meta_member.isfile():
             raise ValueError("artifact_meta.json missing from artifact")
+        if meta_member.size > MAX_FILE_BYTES:
+            raise ValueError(f"artifact_meta.json exceeds size limit {MAX_FILE_BYTES} bytes")
         extracted_meta = tf.extractfile(meta_member)
         if extracted_meta is None:
             raise ValueError("cannot read artifact_meta.json from artifact")
@@ -133,17 +167,26 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
                 raise ValueError(f"cannot read artifact member {rel!r}")
             validated.append((rel, extracted.read()))
 
+    destinations = []
     for rel, data in validated:
-        dest = root / rel
-        probe = root
-        for part in Path(rel).parts:
-            probe = probe / part
-            if probe.is_symlink():
-                raise ValueError(f"refusing to write through symlink: {rel!r}")
-        if not dest.resolve().is_relative_to(root.resolve()):
-            raise ValueError(f"destination escapes root: {rel!r}")
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(data)
+        try:
+            dest = safe_path(root, root / rel)
+        except ValueError as exc:
+            raise ValueError(f"unsafe artifact destination {rel!r}: {exc}") from exc
+        if dest.exists() and not dest.is_file():
+            raise ValueError(f"artifact destination is not a regular file: {rel!r}")
+        destinations.append((dest, data))
+
+    meta_path = root / "memory" / ".last_publish_meta.json"
+    try:
+        meta_path = safe_path(root, meta_path)
+    except ValueError as exc:
+        raise ValueError(f"unsafe publish metadata path: {exc}") from exc
+    if meta_path.exists() and not meta_path.is_file():
+        raise ValueError("publish metadata path is not a regular file")
+
+    for dest, data in destinations:
+        _write_bytes_atomic(dest, data)
 
     summary = {
         "publish": "applied",
@@ -156,7 +199,7 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
         "claims": meta.get("claims", {}),
     }
     # keep the applied metadata for the next trusted step (open_research_pr.py)
-    save_json_atomic(root / "memory" / ".last_publish_meta.json", meta)
+    save_json_atomic(meta_path, meta)
     _write_github_output({
         "publish": "applied",
         "status": str(status),
@@ -177,7 +220,7 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"publish": "error", "error": f"{type(exc).__name__}: {exc}"}, indent=2))
         return 1
-    print(json.dumps(result, indent=2))
+    print(json.dumps(json_safe(result), indent=2, allow_nan=False))
     return 0
 
 

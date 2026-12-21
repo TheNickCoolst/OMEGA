@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -172,3 +175,16 @@ def test_run_cycle_llm_backend_rejects_malformed_or_non_utf8_config(tmp_path):
     (config_dir / "omega.json").write_bytes(b"\xff\xfe")
     with pytest.raises(ValueError, match="cannot read config/omega.json"):
         _llm_backend(tmp_path, "deterministic")
+
+
+def test_run_cycle_cli_reports_non_utf8_memory_state(fresh_repo):
+    (fresh_repo / "memory" / "research_state.json").write_bytes(b"\xff\xfe")
+    root = Path(__file__).resolve().parents[1]
+    proc = subprocess.run(
+        [sys.executable, str(root / "scripts" / "run_cycle.py"), "--root", str(fresh_repo), "--task-id", "T-001"],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["status"] == "error"
+    assert "cannot read memory/research_state.json" in payload["error"]

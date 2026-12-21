@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from mathematics.status import utc_now  # noqa: E402
-from orchestrator.state import json_safe, load_json  # noqa: E402
+from orchestrator.state import json_safe, load_json, save_text_atomic  # noqa: E402
 
 STATUSES = ["UNVERIFIED", "HYPOTHESIS", "CONJECTURE", "NUMERICALLY_SUPPORTED", "FORMALLY_VERIFIED", "EMPIRICALLY_SUPPORTED", "REFUTED"]
 VERIFIED_SET = {"FORMALLY_VERIFIED", "NUMERICALLY_SUPPORTED", "EMPIRICALLY_SUPPORTED"}
@@ -115,6 +115,8 @@ def _excerpt(text: str, limit: int = 420) -> str:
 
 def build_data(root: str | Path) -> dict:
     root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError(f"root is not a directory: {root}")
     memory = root / "memory"
     state = _load_doc(memory / "research_state.json", {}, root=root)
     tasks_doc = _load_doc(memory / "task_queue.json", {"tasks": []}, root=root)
@@ -268,10 +270,14 @@ def _safe_json(data: dict) -> str:
 
 def build_dashboard(root: str | Path) -> dict:
     root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError(f"root is not a directory: {root}")
     data = build_data(root)
     dashboard_dir = root / "dashboard"
     if dashboard_dir.is_symlink() or not _is_safe_child(root, dashboard_dir):
         raise ValueError("dashboard directory is unsafe or escapes root")
+    if dashboard_dir.exists() and not dashboard_dir.is_dir():
+        raise ValueError("dashboard directory must be a directory")
     template_path = dashboard_dir / "template.html"
     if not _is_safe_child(root, template_path):
         raise ValueError("dashboard template is unsafe or escapes root")
@@ -279,7 +285,10 @@ def build_dashboard(root: str | Path) -> dict:
         raise FileNotFoundError(f"dashboard template missing: {template_path}")
     if template_path.is_symlink() or not template_path.is_file():
         raise ValueError("dashboard template must be a regular file")
-    template = template_path.read_text(encoding="utf-8")
+    try:
+        template = template_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(f"cannot read dashboard template: {exc}") from exc
     token = "/*__OMEGA_DATA__*/null"
     if token not in template:
         raise ValueError("dashboard template is missing the data placeholder")
@@ -293,7 +302,7 @@ def build_dashboard(root: str | Path) -> dict:
         if dest.exists() and not dest.is_file():
             raise ValueError(f"dashboard output is not a regular file: {dest.name}")
     for dest, content in outputs:
-        dest.write_text(content, encoding="utf-8")
+        save_text_atomic(dest, content)
     return {
         "index": str(dashboard_dir / "index.html"),
         "data": str(dashboard_dir / "data.json"),
@@ -313,7 +322,7 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, indent=2))
         return 1
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, allow_nan=False))
     return 0
 
 

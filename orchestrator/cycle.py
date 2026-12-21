@@ -21,13 +21,13 @@ from agents.discovery import DiscoveryAgent
 from agents.infrastructure import InfrastructureAgent
 from agents.mathematics import MathematicsAgent
 from agents.optimization import OptimizationAgent
-from agents.prompts import build_prompt, write_prompt
+from agents.prompts import build_prompt, prompt_path, write_prompt
 from agents.simulation import SimulationAgent
 from agents.theoretical_physics import TheoreticalPhysicsAgent
 from agents.verification import VerificationAgent
 from models.runtime import get_backend
 from orchestrator.budget import Budget
-from orchestrator.state import MemoryStore, load_json
+from orchestrator.state import MemoryStore, load_json, safe_path
 
 
 def _task_int(value, default: int = 999) -> int:
@@ -47,7 +47,20 @@ def _planning_cycle(ctx: AgentContext, budget: Budget, start: float) -> dict:
         [t for t in tasks if t.get("status") == "proposed" and isinstance(t.get("id"), str)],
         key=lambda t: (_task_int(t.get("priority", 999)), t["id"]),
     )
-    missing = [t for t in proposed if not (t.get("prompt_generated") and (root / str(t.get("prompt_path", ""))).exists())]
+    def _has_prompt(task: dict) -> bool:
+        raw = task.get("prompt_path")
+        if not task.get("prompt_generated") or not isinstance(raw, str) or not raw.strip():
+            return False
+        rel = Path(raw)
+        if rel.is_absolute():
+            return False
+        try:
+            target = safe_path(root, root / rel)
+        except ValueError:
+            return False
+        return target.is_file()
+
+    missing = [t for t in proposed if not _has_prompt(t)]
     if not missing:
         return {
             "status": "idle",
@@ -61,6 +74,13 @@ def _planning_cycle(ctx: AgentContext, budget: Budget, start: float) -> dict:
         to_write.insert(0, proposed[0])
     written = []
     for task in to_write:
+        planned = prompt_path(root, task)
+        try:
+            safe_path(root, planned)
+        except ValueError as exc:
+            raise ValueError(f"unsafe prompt path for task {task.get('id')!r}: {exc}") from exc
+        if planned.exists() and not planned.is_file():
+            raise ValueError(f"prompt path is not a regular file: {planned.relative_to(root)}")
         path = write_prompt(root, task, ctx.store, ctx.cycle + 1, kind="implementation")
         task["prompt_generated"] = True
         task["prompt_path"] = str(path.relative_to(root))
@@ -89,8 +109,15 @@ def run_cycle(
     now: datetime | None = None,
 ) -> dict:
     root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError(f"root is not a directory: {root}")
+    config_path = root / "config" / "omega.json"
     try:
-        config = load_json(root / "config" / "omega.json")
+        safe_path(root, config_path)
+    except ValueError as exc:
+        raise ValueError(f"unsafe config path: {exc}") from exc
+    try:
+        config = load_json(config_path)
     except (OSError, ValueError) as exc:
         raise ValueError(f"cannot read config/omega.json: {exc}") from exc
     if not isinstance(config, dict):
