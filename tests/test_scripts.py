@@ -263,6 +263,11 @@ def test_validate_automerge_pr_accepts_labelled_same_repo_pr_with_verified_sha()
     assert res["eligible"] is True, res["errors"]
     assert res["mode"] == "automerge"
     assert res["head_sha"] == "c" * 40
+    as_string = validate_automerge_pr(_automerge_pr_fixture(labels=[AUTOMERGE_LABEL]), CONFIG, "c" * 40)
+    assert as_string["eligible"] is True, as_string["errors"]
+    missing_sha = validate_automerge_pr(_automerge_pr_fixture(), CONFIG, "")
+    assert missing_sha["eligible"] is False
+    assert any("missing verified head SHA" in e for e in missing_sha["errors"]), missing_sha["errors"]
 
 
 @pytest.mark.parametrize("overrides,head_sha,needle", [
@@ -411,6 +416,22 @@ def test_merge_automerge_mode_rejects_unlabelled_pr(fresh_repo, monkeypatch):
     result = merge_pr(fresh_repo, 9, "c" * 40, "77", mode="automerge")
     assert result["merged"] is False
     assert any("automerge" in e for e in result["errors"])
+    assert not any(a[:2] == ["pr", "merge"] for a in calls)
+
+
+def test_merge_automerge_mode_rejects_empty_expected_sha(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    calls = []
+
+    def fake_gh(args, timeout=120):
+        calls.append(args)
+        return _GhResult(json.dumps(_automerge_pr_fixture()))
+
+    monkeypatch.setattr(mr, "_gh", fake_gh)
+    result = merge_pr(fresh_repo, 9, "", "77", mode="automerge")
+    assert result["merged"] is False
+    assert any("head SHA changed" in e for e in result["errors"])
     assert not any(a[:2] == ["pr", "merge"] for a in calls)
 
 

@@ -90,6 +90,81 @@ def test_reproducibility_hash_tolerates_last_bit_float_jitter():
     assert a.compute_hash() != c.compute_hash()
 
 
+def test_stable_for_hash_boundaries_and_nested_containers():
+    assert stable_for_hash(1.23456789) == 1.23457
+    assert stable_for_hash(1e-14) == 0.0
+    assert stable_for_hash(-1e-14) == 0.0
+    assert stable_for_hash({"x": [1e-15, -0.0], "y": {"z": 2e-13}}) == {"x": [0.0, 0.0], "y": {"z": 2e-13}}
+    assert stable_for_hash(float("nan")) == "nan"
+    assert stable_for_hash(float("inf")) == "inf"
+
+
+def test_reproducibility_hash_exposes_non_canonical_edge_cases():
+    base = make_claim()
+    base.evidence = [{
+        "name": "n",
+        "kind": "numeric",
+        "passed": True,
+        "detail": "counts: 5:61, 6:3; residual 0.0177",
+        "data": {"rows": [{"mean": 0.670345275, "error": 1.5543122344752192e-15}]},
+    }]
+    noisy = make_claim()
+    noisy.evidence = [{
+        "name": "n",
+        "kind": "numeric",
+        "passed": True,
+        "detail": "counts: 5:61, 6:3; residual 0.0177",
+        "data": {"rows": [{"mean": 0.6703452750000001, "error": 1.9984014443252818e-15}]},
+    }]
+    assert base.compute_hash() == noisy.compute_hash()
+    # Integer histograms and raw float text are not normalised: they are known
+    # cross-platform hash hazards, so T-018 must keep them out of evidence.
+    changed_count = make_claim()
+    changed_count.evidence = [{
+        "name": "n",
+        "kind": "numeric",
+        "passed": True,
+        "detail": "counts: 5:62, 6:2; residual 0.0177",
+        "data": {"rows": [{"mean": 0.670345275, "error": 1.5543122344752192e-15}]},
+    }]
+    assert base.compute_hash() != changed_count.compute_hash()
+    changed_text = make_claim()
+    changed_text.evidence = [{
+        "name": "n",
+        "kind": "numeric",
+        "passed": True,
+        "detail": "counts: 5:61, 6:3; residual 0.0177",
+        "data": {"rows": [{"mean": 0.670345275, "error": 1.5543122344752192e-15}], "raw": [0.017651805159658474]},
+    }]
+    raw_variant = make_claim()
+    raw_variant.evidence = [{
+        "name": "n",
+        "kind": "numeric",
+        "passed": True,
+        "detail": "counts: 5:61, 6:3; residual 0.0177",
+        "data": {"rows": [{"mean": 0.670345275, "error": 1.5543122344752192e-15}], "raw": [0.017651805159658362]},
+    }]
+    # Listed raw floats are rounded by stable_for_hash; raw numbers in text are not.
+    assert changed_text.compute_hash() == raw_variant.compute_hash()
+    text_variant = make_claim()
+    text_variant.evidence = [{
+        "name": "n",
+        "kind": "numeric",
+        "passed": True,
+        "detail": "counts: 5:61, 6:3; residual 0.0177",
+        "data": {"rows": [{"mean": 0.670345275, "error": 1.5543122344752192e-15}], "raw_text": "0.017651805159658474"},
+    }]
+    text_variant2 = make_claim()
+    text_variant2.evidence = [{
+        "name": "n",
+        "kind": "numeric",
+        "passed": True,
+        "detail": "counts: 5:61, 6:3; residual 0.0177",
+        "data": {"rows": [{"mean": 0.670345275, "error": 1.5543122344752192e-15}], "raw_text": "0.017651805159658362"},
+    }]
+    assert text_variant.compute_hash() != text_variant2.compute_hash()
+
+
 def test_check_constructors_kinds():
     assert symbolic_check("s", 0).passed is True
     assert symbolic_check("s_bad", 1).passed is False
