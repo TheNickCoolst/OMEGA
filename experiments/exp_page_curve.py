@@ -2143,3 +2143,448 @@ Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
             "runtime_seconds": round(runtime_s, 3),
         },
     }
+
+
+def run_greybody_four_five_party(task: dict, ctx: dict) -> dict:
+    """Run T-018 greybody four-party residual dependence and five-party checks."""
+    start = time.perf_counter()
+    numeric, critic, extra = pc.run_greybody_four_five_party_checks()
+    fp = extra["four_party"]
+    f5 = extra["five_party"]
+    dc = extra["dense"]
+    dep_rows = extra["dependence_rows"]
+    four_sig = extra["four_signal_rows"]
+    five_sig = extra["five_signal_rows"]
+    by_name = {chk.name: chk for chk in numeric + critic}
+    runtime_s = time.perf_counter() - start
+
+    checks_c13 = [
+        by_name["numeric_t018_four_party_identities"],
+        by_name["numeric_t018_four_party_p_mix_dependence"],
+        by_name["numeric_t018_four_party_signal"],
+        by_name["numeric_t018_four_party_dense_crosscheck"],
+        by_name["numeric_t018_standard_errors"],
+        by_name["numeric_t018_deterministic_rerun"],
+        by_name["critic_t018_toy_model_scope"],
+        by_name["critic_t018_fast_first_and_purity"],
+        by_name["critic_t018_four_party_inequality_forms"],
+    ]
+    checks_c14 = [
+        by_name["numeric_t018_five_party_identities"],
+        by_name["numeric_t018_five_party_signal"],
+        by_name["numeric_t018_five_party_dense_crosscheck"],
+        by_name["numeric_t018_standard_errors"],
+        by_name["numeric_t018_deterministic_rerun"],
+        by_name["critic_t018_toy_model_scope"],
+        by_name["critic_t018_fast_first_and_purity"],
+        by_name["critic_t018_five_party_inequality_forms"],
+    ]
+
+    p_grid_text = ", ".join(f"{float(p):.2f}" for p in fp["p_grid"])
+    k_text = ", ".join(str(int(k)) for k in fp["k_values"])
+    k5_text = ", ".join(str(int(k)) for k in f5["k_values"])
+    dc_k_text = ", ".join(str(int(k)) for k in dc["k_values"])
+    dep_text = "; ".join(
+        f"K={r['K']} k={r['k']}: min SSA "
+        + "->".join(f"{v:.4f}" for v in r["min_ssa_means"])
+        + ", min pair MI "
+        + "->".join(f"{v:.4f}" for v in r["min_pair_mi_means"])
+        + ", |I3| "
+        + "->".join(f"{abs(v):.4f}" for v in r["i3_means"])
+        + f", min adjacent z={r['min_adjacent_z']:.2f}"
+        for r in dep_rows
+    )
+    four_one_text = "; ".join(
+        f"K={r['K']} k={r['k']}: min SSA mean={r['min_ssa_mean']:.4f}+-{r['min_ssa_sem']:.4f}, "
+        f"min pair MI mean={r['min_pair_mi_mean']:.4f}+-{r['min_pair_mi_sem']:.4f}, "
+        f"I3 mean={r['i3_mean']:.4f}+-{r['i3_sem']:.4f}"
+        for r in four_sig
+        if r["p_mix"] == 1.0
+    )
+    five_one_text = "; ".join(
+        f"K={r['K']} k={r['k']}: min SSA mean={r['min_ssa_mean']:.4f}+-{r['min_ssa_sem']:.4f}, "
+        f"min pair MI mean={r['min_pair_mi_mean']:.4f}+-{r['min_pair_mi_sem']:.4f}"
+        for r in five_sig
+        if r["p_mix"] == 1.0
+    )
+    five_pos = [r for r in five_sig if r["p_mix"] > 0.0]
+    five_min = min(r["min_ssa_mean"] for r in five_pos)
+    five_max = max(r["min_ssa_mean"] for r in five_pos)
+    max_rel_five = extra["max_relative_sem_five"]
+    min_adj_z = min(r["min_adjacent_z"] for r in dep_rows)
+    four_by_key = {(r["K"], r["k"]): r for r in four_sig if r["p_mix"] == 1.0}
+    dep_table_rows = "\n".join(
+        f"| {r['K']} | {r['N']} | {r['k']} | "
+        f"{':'.join(str(x) for x in four_by_key[(r['K'], r['k'])]['blocks'])} | "
+        f"{four_by_key[(r['K'], r['k'])]['dim_d']} | "
+        + " | ".join(f"{v:.4f}" for v in r["min_ssa_means"])
+        + f" | {r['min_pair_mi_means'][0]:.4f} | {abs(r['i3_means'][0]):.4f} | "
+        f"{r['min_adjacent_z']:.2f} |"
+        for r in dep_rows
+    )
+    five_table_rows = "\n".join(
+        f"| {r['K']} | {r['N']} | {r['k']} | "
+        f"{':'.join(str(x) for x in r['blocks'])} | {r['dim_d']} | {r['p_mix']:.2f} | "
+        f"{r['min_ssa_mean']:.4f} +- {r['min_ssa_sem']:.4f} | "
+        f"{r['min_pair_mi_mean']:.4f} +- {r['min_pair_mi_sem']:.4f} |"
+        for r in five_sig
+    )
+
+    claims = [
+        {
+            "claim": make_claim(
+                "C-PAGE-13",
+                "Four-party toy entropy residuals decrease strictly with p_mix while SSA, purity and complement identities hold at N=128..2048",
+                f"In the finite-dimensional unitary toy model (d=2) with {fp['n_seeds']} fixed seeds at "
+                f"K={k_text} (N=128..2048), even steps k=6..K-2 and p_mix in [{p_grid_text}], split "
+                "the emitted radiation into nonempty contiguous blocks A|B|C with sizes "
+                "a=floor(k/3), b=floor((k-a)/2), c=k-a-b and let D=B_k (dim 2^(K-k)) be the "
+                "remaining black hole. Each step applies a Haar-random unitary on B_{k-1} with "
+                "probability p_mix and the fixed-partition diagonal unitary D_k (x) I_{E_k} "
+                "otherwise; for K=7..11 the k=1 step draws a Haar-random unit vector when mixed "
+                "(same toy distribution as U_1|0...0>). For every seed, step and p_mix all 12 "
+                "strong-subadditivity / weak-monotonicity residuals, pair subadditivity, Araki-Lieb "
+                "bounds, pair complement identities S_AB=S_CD, S_AC=S_BD, S_AD=S_BC, reduced "
+                "trace/hermiticity/state-norm errors, pairwise Lanczos-versus-dense entropies and "
+                "the identity I(A:BC)-I(A:B)-I(A:C) = -I3(A:B:C) stay within the predeclared 1e-10 "
+                f"tolerances, and trajectories stay unitary and pure within {pc.UNITARITY_TOL:.0e} "
+                f"and {pc.STATE_TOL:.0e}. The seed-averaged minimum SSA residual mean, minimum pair "
+                "mutual information mean and |I3(A:B:C)| decrease strictly as p_mix decreases at "
+                f"every (K,k): {dep_text}. Every adjacent drop is positive with combined z >= "
+                f"{pc.T018_MIN_PMIX_GAP_SIGMA:.1f} (smallest observed z={min_adj_z:.2f}); at p_mix=0 "
+                "all four-party residuals, pair mutual informations and I3 are zero to the "
+                "predeclared 1e-12 tolerance. At every p_mix>0 row the seed-averaged signal satisfies "
+                f"min SSA mean >= {pc.T018_MIN_FOUR_SSA_SIGNAL} and min pair MI mean >= "
+                f"{pc.T018_MIN_FOUR_MI_SIGNAL} and |I3| >= {pc.T018_MIN_FOUR_I3_SIGNAL} with "
+                f"relative standard error <= {100.0 * pc.T018_MAX_FOUR_SIGNAL_RELATIVE_SEM:.0f}%; at "
+                f"p_mix=1 the values are: {four_one_text}; every seed at p_mix=1 has I3<0 and "
+                "positive minimum SSA residual. Direct dense cross-checks of all 14 nonempty proper "
+                f"subsets at K={dc_k_text} (N=32,64,128), step k=4, p_mix in [{p_grid_text}] and "
+                f"{dc['n_seeds']} fixed seeds agree with the Lanczos pipeline and complement identities "
+                "within the predeclared 1e-10 tolerance; deterministic reruns reproduce every mean, "
+                "standard error and error metric within 1e-12. This is a NUMERICALLY_SUPPORTED "
+                "finite-N toy-model statement; all quantities are toy entropy combinations and "
+                "p_mix is not a physical greybody factor.",
+                assumptions=[
+                    "Finite-dimensional unitary toy model: N=d^K with d=2, K=7,8,9,10,11 (N=128..2048), initial pure state |0...0> on B_0 with radiation empty, and p_mix grid (1.0,0.75,0.5,0.25,0.0)",
+                    "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2; a uniform draw u in [0,1) from the fixed seed selects a Haar-random unitary on B_{k-1} if u < p_mix, otherwise the diagonal unitary D_k (x) I_{E_k} with iid uniform phases on B_k; both branches are unitary",
+                    f"Fixed seeds are {fp['seeds'][0]}..{fp['seeds'][-1]} ({fp['n_seeds']} seeds); sample means and standard errors (ddof=1) are reported over seeds",
+                    "For K=7..11 the k=1 step samples a Haar-random unit vector in N dimensions when mixed (same toy distribution as U_1|0...0>) and a diagonal product state when suppressed; later steps use explicit Haar or diagonal controlled kernels on B_{k-1} of dimension at most 2^{K-2}",
+                    "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies and purities use full-basis Lanczos tridiagonalization with deterministic starts and tolerance 1e-12; four-party blocks are a=floor(k/3), b=floor((k-a)/2), c=k-a-b for even steps k=6..K-2, with D=B_k",
+                    f"Dense cross-check builds all 14 nonempty proper subsets of A|B|C|D explicitly with dense reduced-matrix diagonalization for K={dc_k_text} (N=32,64,128), k=4, p_mix in [{p_grid_text}] and {dc['n_seeds']} fixed seeds using the same seeded greybody RNG stream",
+                    "Predeclared thresholds: adjacent p_mix drop >= 2.0 combined standard errors, relative standard error <= 20% at p_mix>0, min SSA mean >= 0.05, min pair MI mean >= 0.01, |I3| >= 0.1, identity/violation and dense/Lanczos errors <= 1e-10, p_mix=0 residuals <= 1e-12, rerun difference <= 1e-12",
+                ],
+                scope=(
+                    "Numerical finite-N toy-model statement for the tested finite-dimensional unitary "
+                    "model at N=128..2048 (d=2, K=7..11), 64 fixed seeds and the declared p_mix grid "
+                    "only. p_mix is a toy mixing probability, not a physical greybody factor, greybody "
+                    "spectrum, Hawking emission rate, metric, horizon or semiclassical calculation. "
+                    "No quantum-gravity or information-paradox claim is made. H-030 covers both "
+                    "C-PAGE-13 and C-PAGE-14 as a toy-model statement; H-018 and H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-018",
+                hypothesis_id="H-030",
+            ),
+            "checks": as_checks(checks_c13),
+        },
+        {
+            "claim": make_claim(
+                "C-PAGE-14",
+                "Five-party Shannon-type toy entropy inequalities hold with positive seed-averaged residuals at N=128..2048",
+                f"In the pure finite-dimensional toy model (d=2) with {f5['n_seeds']} fixed seeds at "
+                f"K={k5_text} (N=128..2048), even steps k=6..K-2 and p_mix in [{p_grid_text}], split "
+                "the emitted radiation into nonempty contiguous blocks A|B|C|E with sizes "
+                "a=floor(k/4), b=floor((k-a)/3), c=floor((k-a-b)/2), e=k-a-b-c and let D=B_k "
+                "(dim 2^(K-k)) be the remaining black hole. Trajectories use the same greybody-"
+                "inspired unitary controlled kernels as the four-party run. The marginal subset "
+                "table contains all 15 singles and pairs of A|B|C|E|D with exact pure-state "
+                "complements for triple and quadruple unions. For every seed, step and p_mix all 90 "
+                "disjoint-pair subadditivity residuals, all 195 disjoint strong-subadditivity / "
+                "weak-monotonicity / conditional-mutual-information residuals "
+                "S_XY+S_YZ-S_Y-S_XYZ, all 90 Araki-Lieb bounds and all 195 chain-rule identities "
+                "I(X:YZ)=I(X:Y)+I(X:Z|Y) stay within the predeclared 1e-10 tolerance; reduced matrix "
+                "errors and pairwise Lanczos-versus-dense entropy differences stay within 1e-10, "
+                f"and trajectories stay unitary and pure within {pc.UNITARITY_TOL:.0e} and "
+                f"{pc.STATE_TOL:.0e}. For every p_mix>0 row the seed-averaged minimum SSA/CMI "
+                "residual and minimum pair mutual information are positive with relative standard "
+                f"error <= {100.0 * pc.T018_MAX_FIVE_SIGNAL_RELATIVE_SEM:.0f}%, and all 10 pair mutual "
+                "informations are positive with relative standard error <= "
+                f"{100.0 * pc.T018_MAX_FIVE_SIGNAL_RELATIVE_SEM:.0f}%; across p_mix>0 rows the "
+                f"minimum-mean values range from {five_min:.4f} to {five_max:.4f} and the largest "
+                f"relative standard error is {100.0 * max_rel_five:.1f}%. At p_mix=1 the values are: "
+                f"{five_one_text}. At p_mix=0 all entropies, inequalities and mutual informations are "
+                "zero to the predeclared 1e-12 tolerance. Direct dense cross-checks of all 30 nonempty "
+                f"proper subsets and 15 complement pairs at K={dc_k_text} (N=32,64,128), steps k=4 for "
+                "K=5,6 and k=4,6 for K=7, p_mix in ["
+                f"{p_grid_text}] and {dc['n_seeds']} fixed seeds agree with the Lanczos pipeline and "
+                "complement identities within the predeclared 1e-10 tolerance; deterministic reruns "
+                "reproduce every mean, standard error and error metric within 1e-12. This is a "
+                "NUMERICALLY_SUPPORTED toy-model statement; no physical claim is made.",
+                assumptions=[
+                    "Finite-dimensional unitary toy model: N=d^K with d=2, K=7,8,9,10,11 (N=128..2048), initial pure state |0...0> on B_0 with radiation empty, and p_mix grid (1.0,0.75,0.5,0.25,0.0)",
+                    "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2; a uniform draw u in [0,1) from the fixed seed selects a Haar-random unitary on B_{k-1} if u < p_mix, otherwise the diagonal unitary D_k (x) I_{E_k} with iid uniform phases on B_k; both branches are unitary",
+                    f"Fixed seeds are {f5['seeds'][0]}..{f5['seeds'][-1]} ({f5['n_seeds']} seeds); sample means and standard errors (ddof=1) are reported over seeds",
+                    "For K=7..11 the k=1 step samples a Haar-random unit vector in N dimensions when mixed and a diagonal product state when suppressed; later steps use explicit Haar or diagonal controlled kernels on B_{k-1} of dimension at most 2^{K-2}",
+                    "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies and purities use full-basis Lanczos tridiagonalization with deterministic starts and tolerance 1e-12; five-party blocks are a=floor(k/4), b=floor((k-a)/3), c=floor((k-a-b)/2), e=k-a-b-c for even steps k=6..K-2, with D=B_k",
+                    "Five-party subset table: 15 explicit single and pair entropies S_X for |X|=1,2 on A|B|C|E|D with exact pure-state complements S_X=S_{ABCDE\\X} for triple and quadruple unions; tested set consists of 90 disjoint-pair subadditivity residuals, 195 disjoint triple-mask SSA/weak-monotonicity/CMI residuals S_XY+S_YZ-S_Y-S_XYZ, 90 Araki-Lieb bounds and 195 chain-rule identities I(X:YZ)=I(X:Y)+I(X:Z|Y) over ordered pairs of distinct parties X,Y,Z",
+                    f"Dense cross-check builds all 30 nonempty proper subsets of A|B|C|E|D explicitly with dense reduced-matrix diagonalization for K={dc_k_text} (N=32,64,128), steps k=4 (K=5,6,7) and k=6 (K=7), p_mix in [{p_grid_text}] and {dc['n_seeds']} fixed seeds using the same seeded greybody RNG stream",
+                    "Predeclared thresholds: identity/violation and dense/Lanczos errors <= 1e-10, relative standard error <= 30% at p_mix>0 for min SSA, min pair MI and all 10 pair mutual informations, means positive at p_mix>0, entropies/residuals <= 1e-12 at p_mix=0, rerun difference <= 1e-12",
+                ],
+                scope=(
+                    "Numerical finite-N toy-model statement for the tested finite-dimensional unitary "
+                    "model at N=128..2048 (d=2, K=7..11), 64 fixed seeds and the declared p_mix grid "
+                    "only. p_mix is a toy mixing probability, not a physical greybody factor, greybody "
+                    "spectrum, Hawking emission rate, metric, horizon or semiclassical calculation. "
+                    "Only the declared five-party subset table and its tested Shannon-type forms are "
+                    "checked; no completeness claim beyond this subset table is made. H-030 covers "
+                    "both C-PAGE-13 and C-PAGE-14 as a toy-model statement; H-018 and H-008 remain "
+                    "HYPOTHESIS."
+                ),
+                task_id="T-018",
+                hypothesis_id="H-030",
+            ),
+            "checks": as_checks(checks_c14),
+        },
+    ]
+
+    check_rows = "\n".join(
+        f"- `{chk.name}` ({chk.kind}): {'pass' if chk.passed else 'FAIL'} - {chk.detail}"
+        for chk in numeric + critic
+    )
+    four_signal_compact = [
+        {
+            "K": r["K"], "N": r["N"], "k": r["k"], "block A:B:C": list(r["blocks"]),
+            "dim D": r["dim_d"], "p_mix": r["p_mix"],
+            "min_ssa_mean": r["min_ssa_mean"],
+            "min_ssa_sem": r["min_ssa_sem"],
+            "min_ssa_relative_sem": (
+                r["min_ssa_sem"] / r["min_ssa_mean"] if r["min_ssa_mean"] > 0 else None
+            ),
+            "min_pair_mi_mean": r["min_pair_mi_mean"],
+            "min_pair_mi_sem": r["min_pair_mi_sem"],
+            "min_pair_mi_relative_sem": (
+                r["min_pair_mi_sem"] / r["min_pair_mi_mean"]
+                if r["min_pair_mi_mean"] > 0 else None
+            ),
+            "i3_mean": r["i3_mean"],
+            "i3_sem": r["i3_sem"],
+        }
+        for r in four_sig
+    ]
+    five_signal_compact = [
+        {
+            "K": r["K"], "N": r["N"], "k": r["k"], "blocks": list(r["blocks"]),
+            "dim_d": r["dim_d"], "p_mix": r["p_mix"],
+            "min_ssa_mean": r["min_ssa_mean"],
+            "min_ssa_sem": r["min_ssa_sem"],
+            "min_ssa_relative_sem": (
+                r["min_ssa_sem"] / r["min_ssa_mean"] if r["min_ssa_mean"] > 0 else None
+            ),
+            "min_pair_mi_mean": r["min_pair_mi_mean"],
+            "min_pair_mi_sem": r["min_pair_mi_sem"],
+            "min_pair_mi_relative_sem": (
+                r["min_pair_mi_sem"] / r["min_pair_mi_mean"]
+                if r["min_pair_mi_mean"] > 0 else None
+            ),
+            "min_ssa_residual": r["min_ssa_residual"],
+            "max_ssa_violation": r["max_ssa_violation"],
+        }
+        for r in five_sig
+    ]
+
+    hypotheses = [
+        {
+            "id": "H-030",
+            "title": "Toy greybody partial mixing changes four-party and conditional entropy residuals at N=1024,2048 while preserving SSA and purity",
+            "statement": (
+                "In the finite-dimensional unitary toy model at K=7..11 (N=128..2048, d=2) with "
+                "64 fixed seeds, four-party Shannon-type entropy residuals for the split A|B|C|D "
+                "depend on the declared toy mixing probability p_mix, while all SSA/weak-monotonicity "
+                "inequalities remain nonnegative and every trajectory stays unitary and pure; a "
+                "five-party split satisfies the tested Shannon-type inequalities with nonzero "
+                "seed-averaged residuals."
+            ),
+            "claim_id": "C-PAGE-13",
+            "notes": (
+                "Proposed and numerically supported by T-018 for the tested finite-dimensional toy "
+                "model at K=7..11 (N=128..2048, d=2), 64 fixed seeds and the declared p_mix grid "
+                "(C-PAGE-13 and C-PAGE-14). Toy-model statement only; p_mix is not a physical "
+                "greybody factor; no physical claim."
+            ),
+        }
+    ]
+
+    theory_md = f"""# T-018 - Four- and five-party toy entropy residuals under greybody partial mixing
+
+**Result:** In the finite-dimensional unitary toy model (d = 2), the
+greybody-inspired partial-mixing control gives strictly decreasing four-party
+entropy residuals with `p_mix` at K = 7..11 (N = 128..2048, 64 fixed seeds) while
+all tested SSA/weak-monotonicity inequalities, pair subadditivity, Araki-Lieb
+bounds, complement identities and purity checks remain satisfied (C-PAGE-13,
+H-030, NUMERICALLY_SUPPORTED). Five-party entropy diagnostics on the split
+A|B|C|E|D satisfy all 90 pair-subadditivity, 195 SSA/CMI, 90 Araki-Lieb and 195
+chain-rule identities with positive seed-averaged residuals for p_mix > 0
+(C-PAGE-14, H-030, NUMERICALLY_SUPPORTED). Physical interpretation remains
+**HYPOTHESIS**.
+
+## Setup
+
+- Toy model only: N = d^K, d = 2, initial pure state |0...0> on B_0, radiation
+  empty. At each step k = 1..K, B_{{k-1}} = B_k (x) E_k.
+- Greybody-inspired control: from the fixed seed, draw u in [0,1). If
+  u < p_mix, apply a Haar-random unitary U_k on B_{{k-1}} (full mixing). Else
+  apply the diagonal unitary D_k (x) I_{{E_k}} on B_{{k-1}} with iid uniform
+  phases on B_k (fixed-partition suppression). Both branches are exactly
+  unitary. For K = 7..11 the k = 1 step draws a Haar-random unit vector when
+  mixed and a diagonal product state when suppressed; later steps use explicit
+  Haar or diagonal controlled kernels.
+- `p_mix` in [{p_grid_text}] is a declared toy mixing probability, not a
+  physical greybody factor, spectrum, Hawking rate or semiclassical quantity.
+- Four-party split: radiation blocks A|B|C of sizes a = floor(k/3),
+  b = floor((k-a)/2), c = k-a-b, and D = B_k (remaining black hole). Even steps
+  k = 6..K-2 are used for K = {k_text} (N = 128..2048).
+- Five-party split: radiation blocks A|B|C|E of sizes a = floor(k/4),
+  b = floor((k-a)/3), c = floor((k-a-b)/2), e = k-a-b-c, and D = B_k. Even
+  steps k = 6..K-2 are used for K = {k5_text} (N = 128..2048).
+- Seeds: {fp['seeds'][0]}..{fp['seeds'][-1]} ({fp['n_seeds']} fixed seeds); means
+  and standard errors use ddof = 1. States are propagated matrix-free as
+  psi_k of shape (dim B_k, dim R_k); reduced-state entropies and purities use
+  full-basis Lanczos tridiagonalization with deterministic starts and
+  tolerance 1e-12.
+
+## Four-party residuals and p_mix dependence
+
+At every seed, step and p_mix all 12 SSA/weak-monotonicity residuals, pair
+subadditivity and Araki-Lieb violations, pair complement errors, reduced
+matrix/state errors and pairwise Lanczos-versus-dense differences stay within
+the predeclared 1e-10 tolerances; kernel unitarity and trajectory norm stay
+within 1e-12. There are no violations of the tested inequalities.
+
+| K | N | k | A:B:C | dim D | min SSA 1.00 | 0.75 | 0.50 | 0.25 | 0.00 | min pair MI p=1 | abs(I3) p=1 | min adj z |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+{dep_table_rows}
+
+All seed-averaged residual means decrease strictly with `p_mix` at every row;
+every adjacent drop has combined z >= {pc.T018_MIN_PMIX_GAP_SIGMA:.1f} (smallest
+observed z = {min_adj_z:.2f}). At p_mix = 0 all four-party residuals, mutual
+informations and I3 are zero to 1e-12. At every p_mix > 0 row the seed-averaged
+minimum SSA residual mean is >= {pc.T018_MIN_FOUR_SSA_SIGNAL}, the minimum pair
+mutual information mean is >= {pc.T018_MIN_FOUR_MI_SIGNAL}, and abs(I3) is >=
+{pc.T018_MIN_FOUR_I3_SIGNAL}, each with relative standard error <=
+{100.0 * pc.T018_MAX_FOUR_SIGNAL_RELATIVE_SEM:.0f}%. At p_mix = 1 every seed has
+I3 < 0 and positive minimum SSA residual. The combination
+I(A:BC) - I(A:B) - I(A:C) equals -I3(A:B:C) and is nonzero and positive for
+p_mix > 0; the general inequality I(A:BC) <= I(A:B) + I(A:C) is not a valid
+Shannon inequality and is not claimed.
+
+Direct dense cross-checks of all 14 nonempty proper subsets at K = {dc_k_text}
+(N = 32,64,128), k = 4, p_mix in [{p_grid_text}] and {dc['n_seeds']} fixed seeds
+agree with the Lanczos pipeline, all complement identities and inequality bounds
+within the predeclared 1e-10 tolerances. At p_mix = 1 the values are:
+{four_one_text}.
+
+## Five-party Shannon-type checks
+
+The marginal subset table contains all 15 explicit singles and pairs of
+A|B|C|E|D; triple and quadruple unions use exact pure-state complements. Per
+seed, step and p_mix the run tests 90 disjoint-pair subadditivity residuals,
+195 disjoint SSA/weak-monotonicity/CMI residuals, 90 Araki-Lieb bounds and 195
+chain-rule identities I(X:YZ) = I(X:Y) + I(X:Z|Y). All violations, matrix
+errors and Lanczos-versus-dense differences stay within 1e-10; trajectories
+stay unitary and pure within 1e-12. At p_mix = 0 all entropies, inequalities
+and mutual informations are zero to 1e-12. For every p_mix > 0 row the
+seed-averaged minimum SSA/CMI residual and minimum pair mutual information are
+positive with relative standard error <= {100.0 * pc.T018_MAX_FIVE_SIGNAL_RELATIVE_SEM:.0f}%,
+and all 10 pair mutual informations are positive with relative standard error
+<= {100.0 * pc.T018_MAX_FIVE_SIGNAL_RELATIVE_SEM:.0f}%. Across p_mix > 0 rows the
+minimum-mean values range from {five_min:.4f} to {five_max:.4f}; largest
+relative standard error is {100.0 * max_rel_five:.1f}%. At p_mix = 1 the values
+are: {five_one_text}.
+
+| K | N | k | A:B:C:E | dim D | p_mix | min SSA mean +- SEM | min pair MI mean +- SEM |
+|---|---|---|---|---|---|---|---|
+{five_table_rows}
+
+Direct dense cross-checks of all 30 nonempty proper subsets and 15 complement
+pairs at K = {dc_k_text} (N = 32,64,128), k = 4 for K = 5,6 and k = 4,6 for
+K = 7, p_mix in [{p_grid_text}] and {dc['n_seeds']} fixed seeds agree with the
+Lanczos pipeline and complement identities within 1e-10. Deterministic reruns
+of both analyses reproduce all means, standard errors and error metrics within
+1e-12.
+
+## Checks
+
+{check_rows}
+
+## Scope and interpretation
+
+This is a finite-dimensional toy-model statement at finite N up to 2048. All
+numbers are toy entropy combinations on pure states under declared unitary
+controlled kernels; `p_mix` is not a physical greybody factor. H-030 is a
+toy-model statement; H-018 and H-008 remain **HYPOTHESIS**. This result
+does not resolve the information paradox and makes no quantum-gravity,
+semiclassical, horizon or metric claim.
+
+Next task **T-019** (proposed): measure conditional entropy and mutual
+information curves versus step k at N = 1024, 2048 under toy greybody partial
+mixing, within the toy model only.
+
+## Runtime
+
+Total runner runtime: {runtime_s:.1f} s (four-party ensemble, five-party
+ensemble, deterministic reruns and dense cross-check).
+"""
+
+    return {
+        "claims": claims,
+        "theory": {
+            "id": "T-018",
+            "title": "Four- and five-party toy entropy residuals under greybody partial mixing",
+            "markdown": theory_md,
+        },
+        "hypotheses": hypotheses,
+        "failed_approaches": [],
+        "next_ideas": [
+            "Measure conditional entropy and mutual information curves as functions of step k at N=1024,2048 under toy greybody partial mixing, within the toy model only.",
+            "Extend five-party Shannon-type diagnostics to a six-party split with matrix-free Lanczos entropies and dense cross-checks at small N.",
+            "Test alternative fixed-partition kernel phases or non-unitary controls for four-party and five-party residual scaling at larger N.",
+        ],
+        "metrics": {
+            "four_party_k_values": fp["k_values"],
+            "four_party_n_seeds": fp["n_seeds"],
+            "four_party_p_grid": fp["p_grid"],
+            "four_party_max_ssa_violation": fp["max_ssa_violation"],
+            "four_party_max_subadditivity_violation": fp["max_subadditivity_violation"],
+            "four_party_max_araki_lieb_violation": fp["max_araki_lieb_violation"],
+            "four_party_max_pair_complement_error": fp["max_pair_complement_error"],
+            "four_party_max_lanczos_dense_error": fp["max_lanczos_dense_error"],
+            "four_party_max_unitarity_error": fp["max_unitarity_error"],
+            "four_party_max_trajectory_norm_error": fp["max_trajectory_norm_error"],
+            "four_party_dependence_rows": dep_rows,
+            "four_party_signal_rows": four_signal_compact,
+            "five_party_k_values": f5["k_values"],
+            "five_party_n_seeds": f5["n_seeds"],
+            "five_party_p_grid": f5["p_grid"],
+            "five_party_max_ssa_violation": f5["max_ssa_violation"],
+            "five_party_max_pair_subadditivity_violation": f5["max_pair_subadditivity_violation"],
+            "five_party_max_araki_lieb_violation": f5["max_araki_lieb_violation"],
+            "five_party_max_chain_rule_error": f5["max_chain_rule_error"],
+            "five_party_max_matrix_error": f5["max_matrix_error"],
+            "five_party_max_lanczos_dense_error": f5["max_lanczos_dense_error"],
+            "five_party_max_unitarity_error": f5["max_unitarity_error"],
+            "five_party_max_trajectory_norm_error": f5["max_trajectory_norm_error"],
+            "five_party_signal_rows": five_signal_compact,
+            "dense_crosscheck_k_values": dc["k_values"],
+            "dense_crosscheck_p_values": dc["p_values"],
+            "dense_crosscheck_n_seeds": dc["n_seeds"],
+            "dense_crosscheck_four_max_lanczos_dense_diff": dc["four_max_lanczos_dense_diff"],
+            "dense_crosscheck_four_max_complement_error": dc["four_max_complement_identity_error"],
+            "dense_crosscheck_five_max_lanczos_dense_diff": dc["five_max_lanczos_dense_diff"],
+            "dense_crosscheck_five_max_complement_error": dc["five_max_complement_identity_error"],
+            "dense_crosscheck_five_max_chain_rule_error": dc["five_max_chain_rule_error"],
+            "max_rerun_diff": extra["max_rerun_diff"],
+            "max_relative_sem_four": extra["max_relative_sem_four"],
+            "max_relative_sem_five": extra["max_relative_sem_five"],
+            "runtime_seconds": round(runtime_s, 3),
+        },
+    }

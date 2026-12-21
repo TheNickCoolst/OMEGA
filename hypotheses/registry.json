@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T03:30:31+00:00",
+  "updated_at": "2026-12-21T04:52:29+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -352,12 +352,13 @@
       "id": "H-030",
       "title": "Toy greybody partial mixing changes four-party and conditional entropy residuals at N=1024,2048 while preserving SSA and purity",
       "statement": "In the finite-dimensional unitary toy model at K=7..11 (N=128..2048, d=2) with 64 fixed seeds, four-party Shannon-type entropy residuals for the split A|B|C|D depend on the declared toy mixing probability p_mix, while all SSA/weak-monotonicity inequalities remain nonnegative and every trajectory stays unitary and pure; a five-party split satisfies the tested Shannon-type inequalities with nonzero seed-averaged residuals.",
-      "status": "HYPOTHESIS",
-      "claim_id": null,
-      "task_id": null,
-      "cycle": 0,
-      "notes": "Proposed for T-018. Toy-model statement only; p_mix is not a physical greybody factor; no physical claim.",
-      "updated_at": "2026-12-21T00:00:24+00:00"
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-13",
+      "task_id": "T-018",
+      "cycle": 22,
+      "notes": "Proposed and numerically supported by T-018 for the tested finite-dimensional toy model at K=7..11 (N=128..2048, d=2), 64 fixed seeds and the declared p_mix grid (C-PAGE-13 and C-PAGE-14). Toy-model statement only; p_mix is not a physical greybody factor; no physical claim.",
+      "reproducibility_hash": "a8732a02f172cf8107e07ce373212a43c0152cf357461f868008a93fd816fb0a",
+      "updated_at": "2026-12-21T04:52:29+00:00"
     }
   ]
 }

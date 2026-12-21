@@ -14,8 +14,8 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-017 executed and verified (38 claims: 13
-  FORMALLY_VERIFIED, 23 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
+- Research: T-001..T-018 executed and verified (40 claims: 13
+  FORMALLY_VERIFIED, 25 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
   T-008 (spectral dimension of 2D causal sets) is a negative result: simple
   graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
   [failures/](failures/). T-009 (entanglement first law in a finite-dimensional
@@ -83,8 +83,13 @@ epistemic statuses. Nothing is called a discovery without proof.
   violations; pure-state identities and dense cross-checks hold to numerical
   tolerance (C-PAGE-12, NUMERICALLY_SUPPORTED). p_mix remains a declared toy
   parameter, not a physical greybody factor; physical interpretation remains
-  HYPOTHESIS. T-018 (four-party entropy residuals under toy greybody partial
-  mixing and five-party Shannon checks) is proposed with a complete
+  HYPOTHESIS. T-018 (four- and five-party toy entropy residuals under greybody
+  partial mixing) finds strictly decreasing four-party SSA, pair-MI and |I3|
+  residuals with p_mix at K=7..11 while all Shannon-type inequalities, purity
+  and dense cross-checks hold (C-PAGE-13, NUMERICALLY_SUPPORTED), and positive
+  seed-averaged five-party residuals for p_mix>0 with all tested identities
+  satisfied (C-PAGE-14, NUMERICALLY_SUPPORTED). T-019 (conditional entropy and
+  mutual information curves versus step k) is proposed with a complete
   implementation prompt in [prompts/generated/](prompts/generated/). See
   [reports/](reports/) and
   [memory/verified_results.json](memory/verified_results.json).
@@ -207,4 +212,4 @@ remaining blockers on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-018).
+  agent session implements the next generated prompt (currently T-019).

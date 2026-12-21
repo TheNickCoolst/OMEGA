@@ -15,6 +15,7 @@ from experiments.exp_page_curve import run_subsystems as run_page_curve_subsyste
 from experiments.exp_page_curve import run_asymptotic as run_page_curve_asymptotic
 from experiments.exp_page_curve import run_greybody_tripartite as run_page_curve_greybody_tripartite
 from experiments.exp_page_curve import run_large_greybody_four_party as run_page_curve_large_greybody_four_party
+from experiments.exp_page_curve import run_greybody_four_five_party as run_page_curve_greybody_four_five_party
 from experiments.exp_planck import run as run_planck
 from experiments.exp_sm_parameters import run as run_sm_parameters
 from experiments.exp_spectral import run as run_spectral
@@ -37,6 +38,7 @@ EXPERIMENTS = {
     "page_curve_asymptotic": run_page_curve_asymptotic,
     "page_curve_greybody_tripartite": run_page_curve_greybody_tripartite,
     "page_curve_large_greybody_four_party": run_page_curve_large_greybody_four_party,
+    "page_curve_greybody_four_five_party": run_page_curve_greybody_four_five_party,
 }
 
 

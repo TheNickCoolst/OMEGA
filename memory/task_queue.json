@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T00:00:24+00:00",
+  "updated_at": "2026-12-21T04:52:29+00:00",
   "tasks": [
     {
       "id": "T-001",
@@ -1206,8 +1206,8 @@
       "id": "T-018",
       "title": "Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048",
       "priority": 18,
-      "status": "proposed",
-      "experiment": null,
+      "status": "completed",
+      "experiment": "page_curve_greybody_four_five_party",
       "hypothesis_ids": [
         "H-017",
         "H-018",
@@ -1269,6 +1269,83 @@
       ],
       "prompt_generated": true,
       "prompt_path": "prompts/generated/T-018-four-party-entropy-residuals-under-toy-greybody.md",
+      "prompt_kind": "implementation",
+      "started_at": "2026-12-21T04:49:09+00:00",
+      "completed_at": "2026-12-21T04:52:29+00:00",
+      "completed_cycle": 22,
+      "claim_ids": [
+        "C-PAGE-13",
+        "C-PAGE-14"
+      ],
+      "summary": "C-PAGE-13=NUMERICALLY_SUPPORTED, C-PAGE-14=NUMERICALLY_SUPPORTED"
+    },
+    {
+      "id": "T-019",
+      "title": "Conditional entropy and mutual information curves versus step k under toy greybody partial mixing at N=1024,2048",
+      "priority": 19,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-026",
+        "H-027",
+        "H-028",
+        "H-029",
+        "H-030"
+      ],
+      "objective": "Measure conditional entropies and mutual informations for contiguous radiation splits as functions of step k=2..K-2 at N=1024,2048 (K=10,11) and the declared p_mix grid under toy greybody partial mixing, compare step-k profiles across p_mix and K, and validate them with dense cross-checks at small N; strictly within the finite-dimensional toy model.",
+      "equations": [
+        "Conditional entropy S(A|B)=S(AB)-S(B) and mutual information I(A:B)=S(A)+S(B)-S(AB) for contiguous splits of the toy radiation at each step k=2..K-2",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "Seed-averaged conditional entropy and mutual information curves versus step k at K=10,11 (N=1024,2048), compared across p_mix in [0,1]",
+        "Exact pure-state complement identities and direct dense cross-checks of the curves at small N=16..128"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128",
+        "Direct dense cross-check of conditional entropy and mutual information curves at small N and exact purity-based identities at larger N",
+        "Critic audit of scope, toy-model assumptions and curve definitions; no physical claim"
+      ],
+      "abort_criteria": [
+        "Conditional entropy or mutual information curves versus step k are not stable across seeds or K",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free greybody-inspired trajectories and contiguous radiation-block reductions at K=10,11 (N=1024,2048) across the p_mix grid",
+        "Measure seed-averaged conditional entropy and mutual information curves versus step k and compare their p_mix dependence",
+        "Cross-check the curves against dense reduced-state entropies at small N and exact complement identities at larger N",
+        "Report toy-model results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: step-k conditional entropy and mutual information curves under toy greybody partial mixing at N=1024,2048",
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the p_mix dependence of these curves is stable across seeds and K",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "Under toy greybody partial mixing, seed-averaged conditional entropy and mutual information curves for contiguous radiation splits vary smoothly with step k and depend on p_mix at N=1024,2048 while all identities hold to numerical precision."
+      ],
+      "prompt_generated": true,
+      "prompt_path": "prompts/generated/T-019-conditional-entropy-and-mutual-information-curve.md",
       "prompt_kind": "implementation"
     }
   ]

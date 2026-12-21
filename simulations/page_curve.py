@@ -5026,3 +5026,1713 @@ def run_large_greybody_four_party_checks(
         "four_party_rerun_diff": max_fp_rerun_diff,
     }
     return numeric, critic, extra
+
+
+# ---------------------------------------------------------------------------
+# T-018: four-party residuals under partial mixing and five-party Shannon checks
+# ---------------------------------------------------------------------------
+
+T018_SEEDS = ASYMPTOTIC_SEEDS
+T018_P_GRID = GREYBODY_P_GRID
+T018_K_VALUES = (7, 8, 9, 10, 11)
+T018_MIN_STEP = 6
+T018_CROSSCHECK_SEEDS = SCALING_SEEDS[:8]
+T018_CROSSCHECK_K = (5, 6, 7)
+T018_CROSSCHECK_P = GREYBODY_P_GRID
+T018_MAX_IDENTITY_ERROR = 1e-10
+T018_MAX_DENSE_DIFF = 1e-10
+T018_SMALL_ZERO = 1e-12
+FIVE_PARTY_LABELS = ("A", "B", "C", "E", "D")
+FULL_FIVE_MASK = (1 << 5) - 1
+
+
+def _greybody_trajectory_fast(
+    seed: int, n_qubits: int, d: int = D_EMIT, p_mix: float = 1.0
+) -> dict:
+    """Greybody-inspired partial-mixing trajectory with fast first step.
+
+    Consumes the exact same seeded RNG stream as
+    simulate_seed_greybody(..., fast_first_step=True). Returns states[k] of
+    shape (d^(K-k), d^k) for k=1..K, together with branch metadata and kernel
+    unitarity/norm diagnostics. p_mix is a declared toy mixing probability.
+    """
+    p_mix = float(p_mix)
+    if not (0.0 <= p_mix <= 1.0):
+        raise ValueError("p_mix must satisfy 0 <= p_mix <= 1")
+    if n_qubits < 1 or d < 2:
+        raise ValueError("need n_qubits >= 1 and d >= 2")
+    total_dim = d ** n_qubits
+    rng = np.random.default_rng(int(seed))
+    psi = np.zeros((total_dim, 1), dtype=complex)
+    psi[0, 0] = 1.0
+    states: list[np.ndarray | None] = [None]
+    branches: list[str] = []
+    mixing_steps = 0
+    suppressed_steps = 0
+    max_unitarity_error = 0.0
+    max_norm_error = 0.0
+    for k in range(1, n_qubits + 1):
+        n_prev, r_prev = psi.shape
+        n_new = n_prev // d
+        r_new = d * r_prev
+        if n_new * d != n_prev:
+            raise ValueError("current black-hole dimension is not divisible by d")
+        draw = float(rng.random())
+        if k == 1:
+            if draw < p_mix:
+                z = rng.normal(size=n_new * r_new) + 1j * rng.normal(size=n_new * r_new)
+                norm_z = float(np.linalg.norm(z))
+                if norm_z == 0.0:
+                    raise ValueError("zero Haar state vector")
+                psi = (z / norm_z).reshape(n_new, d, r_prev).reshape(n_new, r_new)
+                mixing_steps += 1
+                branches.append("mix")
+            else:
+                phases = np.exp(2j * np.pi * rng.random(n_new))
+                psi = np.zeros((n_new, r_new), dtype=complex)
+                psi[0, 0] = phases[0]
+                suppressed_steps += 1
+                branches.append("suppress")
+        elif draw < p_mix:
+            u = haar_random_unitary(n_prev, rng)
+            max_unitarity_error = max(
+                max_unitarity_error,
+                float(np.max(np.abs(u.conj().T @ u - np.eye(n_prev, dtype=complex)))),
+            )
+            psi = (u @ psi).reshape(n_new, d, r_prev).reshape(n_new, r_new)
+            mixing_steps += 1
+            branches.append("mix")
+        else:
+            phases = np.exp(2j * np.pi * rng.random(n_new))
+            max_unitarity_error = max(
+                max_unitarity_error,
+                float(np.max(np.abs(np.abs(phases) ** 2 - 1.0))),
+            )
+            psi = (phases[:, None, None] * psi.reshape(n_new, d, r_prev)).reshape(n_new, r_new)
+            suppressed_steps += 1
+            branches.append("suppress")
+        max_norm_error = max(max_norm_error, abs(float(np.linalg.norm(psi)) - 1.0))
+        states.append(psi)
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "p_mix": p_mix,
+        "total_dim": int(total_dim),
+        "states": states,
+        "branches": branches,
+        "mixing_steps": int(mixing_steps),
+        "suppressed_steps": int(suppressed_steps),
+        "max_unitarity_error": float(max_unitarity_error),
+        "max_norm_error": float(max_norm_error),
+    }
+
+
+def _clean_small(value: float) -> float:
+    return 0.0 if abs(float(value)) <= T018_SMALL_ZERO else float(value)
+
+
+def _t018_stats(values: list[float]) -> dict:
+    arr = np.array(values, dtype=float)
+    if arr.size == 0:
+        raise ValueError("statistics need at least one value")
+    mean = _clean_small(float(np.mean(arr)))
+    sem = _clean_small(float(np.std(arr, ddof=1) / np.sqrt(arr.size))) if arr.size > 1 else 0.0
+    return {
+        "mean": mean,
+        "sem": sem,
+        "min": _clean_small(float(np.min(arr))),
+        "max": _clean_small(float(np.max(arr))),
+        "relative_sem": (sem / abs(mean)) if abs(mean) > T018_SMALL_ZERO else None,
+    }
+
+
+def simulate_greybody_four_party_seed(
+    seed: int,
+    n_qubits: int = 7,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+    steps=None,
+) -> dict:
+    """Greybody partial-mixing four-party diagnostics for one fixed seed."""
+    step_list = _validate_four_party_steps(steps, n_qubits)
+    traj = _greybody_trajectory_fast(seed, n_qubits, d, p_mix)
+    rows = []
+    for k in step_list:
+        psi = traj["states"][k]
+        if psi is None:
+            raise ValueError("missing state at step k")
+        rows.append(_four_party_row(int(seed), int(n_qubits), int(d), int(k), psi))
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "p_mix": float(p_mix),
+        "steps": step_list,
+        "rows": rows,
+        "mixing_steps": traj["mixing_steps"],
+        "suppressed_steps": traj["suppressed_steps"],
+        "branches": traj["branches"],
+        "max_unitarity_error": traj["max_unitarity_error"],
+        "max_norm_error": traj["max_norm_error"],
+    }
+
+
+def run_greybody_four_party_analysis(
+    seeds: tuple[int, ...] | list[int] = T018_SEEDS,
+    k_values: tuple[int, ...] | list[int] = T018_K_VALUES,
+    d: int = D_EMIT,
+    p_grid: tuple[float, ...] | list[float] = T018_P_GRID,
+) -> dict:
+    """Aggregate greybody partial-mixing four-party diagnostics over seeds."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    p_list = [float(p) for p in p_grid]
+    rows = []
+    global_max = {
+        "pair_complement_error": 0.0,
+        "matrix_error": 0.0,
+        "lanczos_dense_error": 0.0,
+        "norm_error": 0.0,
+        "identity_relation_error": 0.0,
+        "max_ssa_violation": 0.0,
+        "subadditivity_violation": 0.0,
+        "araki_lieb_violation": 0.0,
+        "max_unitarity_error": 0.0,
+        "max_trajectory_norm_error": 0.0,
+    }
+    global_min_ssa = float("inf")
+    for n_qubits in [int(k) for k in k_values]:
+        for p_mix in p_list:
+            runs = [
+                simulate_greybody_four_party_seed(seed, n_qubits=n_qubits, d=d, p_mix=p_mix)
+                for seed in seed_list
+            ]
+            steps = [row["k"] for row in runs[0]["rows"]]
+            if not steps:
+                raise ValueError(f"no four-party steps for K={n_qubits}")
+            for idx, k in enumerate(steps):
+                step_rows = [run["rows"][idx] for run in runs]
+                for key in global_max:
+                    if key == "max_unitarity_error":
+                        global_max[key] = max(global_max[key], max(r["max_unitarity_error"] for r in runs))
+                    elif key == "max_trajectory_norm_error":
+                        global_max[key] = max(global_max[key], max(r["max_norm_error"] for r in runs))
+                    else:
+                        global_max[key] = max(global_max[key], max(r[key] for r in step_rows))
+                global_min_ssa = min(global_min_ssa, min(r["min_ssa_residual"] for r in step_rows))
+                ssa_stats = {
+                    key: _t018_stats([r["ssa_residuals"][key] for r in step_rows])
+                    for key in step_rows[0]["ssa_residuals"]
+                }
+                mi_stats = {
+                    key: _t018_stats([r["mi"][key] for r in step_rows])
+                    for key in step_rows[0]["mi"]
+                }
+                min_ssa_stats = _t018_stats([r["min_ssa_residual"] for r in step_rows])
+                min_mi_stats = _t018_stats([min(r["mi"].values()) for r in step_rows])
+                row = {
+                    "K": int(n_qubits),
+                    "N": int(d ** n_qubits),
+                    "k": int(k),
+                    "p_mix": p_mix,
+                    "blocks": list(step_rows[0]["blocks"]),
+                    "dim_d": int(step_rows[0]["dim_d"]),
+                    "n_seeds": len(seed_list),
+                    "ssa_residuals": ssa_stats,
+                    "pair_mutual_informations": mi_stats,
+                    "i_ab": _t018_stats([r["i_ab"] for r in step_rows]),
+                    "i_ac": _t018_stats([r["i_ac"] for r in step_rows]),
+                    "i_a_bc": _t018_stats([r["i_a_bc"] for r in step_rows]),
+                    "i3": _t018_stats([r["i3"] for r in step_rows]),
+                    "combo_residual": _t018_stats([r["combo_residual"] for r in step_rows]),
+                    "min_ssa_residual": float(min(r["min_ssa_residual"] for r in step_rows)),
+                    "min_ssa": min_ssa_stats,
+                    "min_pair_mi": min_mi_stats,
+                    "max_ssa_violation": float(max(r["max_ssa_violation"] for r in step_rows)),
+                    "subadditivity_violation": float(max(r["subadditivity_violation"] for r in step_rows)),
+                    "araki_lieb_violation": float(max(r["araki_lieb_violation"] for r in step_rows)),
+                    "pair_complement_error": float(max(r["pair_complement_error"] for r in step_rows)),
+                    "matrix_error": float(max(r["matrix_error"] for r in step_rows)),
+                    "lanczos_dense_error": float(max(r["lanczos_dense_error"] for r in step_rows)),
+                    "norm_error": float(max(r["norm_error"] for r in step_rows)),
+                    "identity_relation_error": float(max(r["identity_relation_error"] for r in step_rows)),
+                    "all_ssa_nonnegative": bool(
+                        all(r["min_ssa_residual"] >= -T018_MAX_IDENTITY_ERROR for r in step_rows)
+                    ),
+                    "seed_min_ssa": [float(r["min_ssa_residual"]) for r in step_rows],
+                    "seed_min_mi": [float(min(r["mi"].values())) for r in step_rows],
+                    "seed_i3": [float(r["i3"]) for r in step_rows],
+                    "seed_min_pair_mi_key": sorted(
+                        step_rows[0]["mi"], key=lambda key: min(r["mi"][key] for r in step_rows)
+                    )[0],
+                }
+                rows.append(row)
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "p_grid": p_list,
+        "d": int(d),
+        "rows": rows,
+        "max_pair_complement_error": global_max["pair_complement_error"],
+        "max_matrix_error": global_max["matrix_error"],
+        "max_lanczos_dense_error": global_max["lanczos_dense_error"],
+        "max_norm_error": global_max["norm_error"],
+        "max_identity_relation_error": global_max["identity_relation_error"],
+        "max_ssa_violation": global_max["max_ssa_violation"],
+        "max_subadditivity_violation": global_max["subadditivity_violation"],
+        "max_araki_lieb_violation": global_max["araki_lieb_violation"],
+        "max_unitarity_error": global_max["max_unitarity_error"],
+        "max_trajectory_norm_error": global_max["max_trajectory_norm_error"],
+        "min_ssa_residual": float(global_min_ssa) if np.isfinite(global_min_ssa) else 0.0,
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def _five_party_blocks(k: int) -> tuple[int, int, int, int]:
+    """Split the k radiation qubits into four nonempty contiguous blocks A|B|C|E."""
+    if k < 4:
+        raise ValueError("five-party split needs k >= 4 radiation qubits")
+    a = k // 4
+    b = (k - a) // 3
+    c = (k - a - b) // 2
+    e = k - a - b - c
+    if min(a, b, c, e) < 1:
+        raise ValueError("five-party split needs four nonempty radiation blocks")
+    return a, b, c, e
+
+
+def _default_five_party_steps(n_qubits: int) -> list[int]:
+    return [k for k in range(T018_MIN_STEP, n_qubits, 2)]
+
+
+def _validate_five_party_steps(steps, n_qubits: int) -> list[int]:
+    if steps is None:
+        result = _default_five_party_steps(n_qubits)
+    else:
+        result = [int(k) for k in steps]
+    if not result:
+        raise ValueError("no five-party steps selected")
+    for k in result:
+        if k < 4 or k >= n_qubits:
+            raise ValueError("five-party steps must satisfy 4 <= k < K")
+        _five_party_blocks(k)
+    return result
+
+
+def _mask_letters(mask: int) -> str:
+    return "".join(FIVE_PARTY_LABELS[i] for i in range(5) if mask & (1 << i))
+
+
+def _mask_key(mask: int) -> str:
+    return "".join(sorted(_mask_letters(mask)))
+
+
+def _five_party_pair_masks() -> list[tuple[int, int]]:
+    pairs = []
+    for x in range(1, FULL_FIVE_MASK):
+        for y in range(x + 1, FULL_FIVE_MASK):
+            if (x & y) == 0:
+                pairs.append((int(x), int(y)))
+    return pairs
+
+
+def _five_party_ssa_triples() -> list[tuple[int, int, int]]:
+    triples = []
+    for x in range(1, FULL_FIVE_MASK):
+        for y in range(1, FULL_FIVE_MASK):
+            if x & y:
+                continue
+            for z in range(x + 1, FULL_FIVE_MASK):
+                if (x & z) or (y & z):
+                    continue
+                triples.append((int(x), int(y), int(z)))
+    return triples
+
+
+FIVE_PARTY_PAIR_MASKS = tuple(_five_party_pair_masks())
+FIVE_PARTY_SSA_TRIPLES = tuple(_five_party_ssa_triples())
+
+
+def _five_party_subset_masks_main() -> list[int]:
+    return [m for m in range(1, FULL_FIVE_MASK) if bin(m).count("1") <= 2]
+
+
+def _five_party_subset_rho(
+    psi: np.ndarray, k: int, d: int, parties: dict[str, list[int]], mask: int
+) -> np.ndarray:
+    rad: list[int] = []
+    keep_d = False
+    for i, lab in enumerate(FIVE_PARTY_LABELS):
+        if not (mask & (1 << i)):
+            continue
+        if lab == "D":
+            keep_d = True
+        else:
+            rad.extend(parties[lab])
+    return _reduce_radiation_axes(psi, k, d, rad, keep_black_hole=keep_d)
+
+
+def _five_party_row(seed: int, n_qubits: int, d: int, k: int, psi: np.ndarray) -> dict:
+    """Five-party Shannon-type entropy diagnostics for one pure state at step k."""
+    a, b, c, e = _five_party_blocks(k)
+    parties = {
+        "A": list(range(1, a + 1)),
+        "B": list(range(a + 1, a + b + 1)),
+        "C": list(range(a + b + 1, a + b + c + 1)),
+        "E": list(range(a + b + c + 1, k + 1)),
+        "D": [],
+    }
+    masks = _five_party_subset_masks_main()
+    s_by_mask: dict[int, float] = {}
+    trace_errors: list[float] = []
+    herm_errors: list[float] = []
+    dense_diffs: list[float] = []
+    for mask in masks:
+        rho = _five_party_subset_rho(psi, k, d, parties, mask)
+        s_val, _p, info = _dense_hermitian_entropy_purity(
+            rho, seed=seed * 100 + k * 10 + sum(map(ord, _mask_key(mask)))
+        )
+        s_by_mask[mask] = float(s_val)
+        trace_errors.append(abs(info["trace"] - 1.0))
+        herm_errors.append(info["herm_error"])
+        dense_diffs.append(info["lanczos_dense_diff"])
+
+    def Sf(mask: int) -> float:
+        if mask == 0 or mask == FULL_FIVE_MASK:
+            return 0.0
+        if mask in s_by_mask:
+            return s_by_mask[mask]
+        return s_by_mask[FULL_FIVE_MASK ^ mask]
+
+    subadd_res: list[float] = []
+    araki_res: list[float] = []
+    for x, y in FIVE_PARTY_PAIR_MASKS:
+        sxy = Sf(x | y)
+        subadd_res.append(Sf(x) + Sf(y) - sxy)
+        araki_res.append(sxy - abs(Sf(x) - Sf(y)))
+    ssa_res: list[float] = []
+    chain_err = 0.0
+    for x, y, z in FIVE_PARTY_SSA_TRIPLES:
+        sxy = Sf(x | y)
+        syz = Sf(y | z)
+        sxyz = Sf(x | y | z)
+        residual = sxy + syz - Sf(y) - sxyz
+        ssa_res.append(residual)
+        i_x_yz = Sf(x) + syz - sxyz
+        i_x_y = Sf(x) + Sf(y) - sxy
+        i_x_z_given_y = residual
+        chain_err = max(chain_err, abs(i_x_yz - i_x_y - i_x_z_given_y))
+    pair_mi: dict[str, float] = {}
+    for i in range(5):
+        for j in range(i + 1, 5):
+            x = 1 << i
+            y = 1 << j
+            key = "".join(sorted(FIVE_PARTY_LABELS[i] + FIVE_PARTY_LABELS[j]))
+            pair_mi[key] = float(Sf(x) + Sf(y) - Sf(x | y))
+    flat = psi.reshape(-1)
+    norm_error = abs(float(np.vdot(flat, flat).real) - 1.0)
+    min_ssa = float(min(ssa_res))
+    min_subadd = float(min(subadd_res))
+    min_araki = float(min(araki_res))
+    return {
+        "k": int(k),
+        "blocks": [int(a), int(b), int(c), int(e)],
+        "dim_d": int(d ** (n_qubits - k)),
+        "s_subsets": {_mask_key(mask): float(s_by_mask[mask]) for mask in masks},
+        "pair_mutual_informations": pair_mi,
+        "min_ssa_residual": min_ssa,
+        "max_ssa_violation": float(max(0.0, -min_ssa)),
+        "min_pair_subadditivity_residual": min_subadd,
+        "max_pair_subadditivity_violation": float(max(0.0, -min_subadd)),
+        "min_araki_lieb_residual": min_araki,
+        "max_araki_lieb_violation": float(max(0.0, -min_araki)),
+        "max_chain_rule_error": float(chain_err),
+        "matrix_error": float(max(max(trace_errors), max(herm_errors))),
+        "lanczos_dense_error": float(max(dense_diffs)),
+        "norm_error": float(norm_error),
+        "n_pair_subadditivity_checks": len(subadd_res),
+        "n_ssa_checks": len(ssa_res),
+        "n_araki_lieb_checks": len(araki_res),
+        "n_complement_pairs": (len(masks) // 2) if len(masks) * 2 == FULL_FIVE_MASK - 1 else None,
+    }
+
+
+def simulate_five_party_seed(
+    seed: int,
+    n_qubits: int = 7,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+    steps=None,
+) -> dict:
+    """Five-party Shannon diagnostics for one fixed greybody toy trajectory."""
+    step_list = _validate_five_party_steps(steps, n_qubits)
+    traj = _greybody_trajectory_fast(seed, n_qubits, d, p_mix)
+    rows = []
+    for k in step_list:
+        psi = traj["states"][k]
+        if psi is None:
+            raise ValueError("missing state at step k")
+        rows.append(_five_party_row(int(seed), int(n_qubits), int(d), int(k), psi))
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "p_mix": float(p_mix),
+        "steps": step_list,
+        "rows": rows,
+        "mixing_steps": traj["mixing_steps"],
+        "suppressed_steps": traj["suppressed_steps"],
+        "branches": traj["branches"],
+        "max_unitarity_error": traj["max_unitarity_error"],
+        "max_norm_error": traj["max_norm_error"],
+    }
+
+
+def run_five_party_analysis(
+    seeds: tuple[int, ...] | list[int] = T018_SEEDS,
+    k_values: tuple[int, ...] | list[int] = T018_K_VALUES,
+    d: int = D_EMIT,
+    p_grid: tuple[float, ...] | list[float] = T018_P_GRID,
+) -> dict:
+    """Aggregate five-party Shannon diagnostics over seeds, K and p_mix."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    p_list = [float(p) for p in p_grid]
+    rows = []
+    global_max = {
+        "max_ssa_violation": 0.0,
+        "max_pair_subadditivity_violation": 0.0,
+        "max_araki_lieb_violation": 0.0,
+        "max_chain_rule_error": 0.0,
+        "matrix_error": 0.0,
+        "lanczos_dense_error": 0.0,
+        "norm_error": 0.0,
+        "max_unitarity_error": 0.0,
+        "max_trajectory_norm_error": 0.0,
+    }
+    global_min = {
+        "min_ssa_residual": float("inf"),
+        "min_pair_subadditivity_residual": float("inf"),
+        "min_araki_lieb_residual": float("inf"),
+    }
+    for n_qubits in [int(k) for k in k_values]:
+        for p_mix in p_list:
+            runs = [
+                simulate_five_party_seed(seed, n_qubits=n_qubits, d=d, p_mix=p_mix)
+                for seed in seed_list
+            ]
+            steps = [row["k"] for row in runs[0]["rows"]]
+            if not steps:
+                raise ValueError(f"no five-party steps for K={n_qubits}")
+            for idx, k in enumerate(steps):
+                step_rows = [run["rows"][idx] for run in runs]
+                for key in global_max:
+                    if key == "max_unitarity_error":
+                        global_max[key] = max(global_max[key], max(r["max_unitarity_error"] for r in runs))
+                    elif key == "max_trajectory_norm_error":
+                        global_max[key] = max(global_max[key], max(r["max_norm_error"] for r in runs))
+                    else:
+                        global_max[key] = max(global_max[key], max(r[key] for r in step_rows))
+                for key in global_min:
+                    global_min[key] = min(global_min[key], min(r[key] for r in step_rows))
+                mi_stats = {
+                    key: _t018_stats([r["pair_mutual_informations"][key] for r in step_rows])
+                    for key in step_rows[0]["pair_mutual_informations"]
+                }
+                min_ssa_stats = _t018_stats([r["min_ssa_residual"] for r in step_rows])
+                min_pair_mi_stats = _t018_stats(
+                    [min(r["pair_mutual_informations"].values()) for r in step_rows]
+                )
+                min_subadd_stats = _t018_stats(
+                    [r["min_pair_subadditivity_residual"] for r in step_rows]
+                )
+                min_araki_stats = _t018_stats([r["min_araki_lieb_residual"] for r in step_rows])
+                row = {
+                    "K": int(n_qubits),
+                    "N": int(d ** n_qubits),
+                    "k": int(k),
+                    "p_mix": p_mix,
+                    "blocks": list(step_rows[0]["blocks"]),
+                    "dim_d": int(step_rows[0]["dim_d"]),
+                    "n_seeds": len(seed_list),
+                    "pair_mutual_informations": mi_stats,
+                    "min_ssa_residual": float(min(r["min_ssa_residual"] for r in step_rows)),
+                    "min_ssa": min_ssa_stats,
+                    "min_pair_mi": min_pair_mi_stats,
+                    "max_ssa_violation": float(max(r["max_ssa_violation"] for r in step_rows)),
+                    "min_pair_subadditivity_residual": float(
+                        min(r["min_pair_subadditivity_residual"] for r in step_rows)
+                    ),
+                    "min_pair_subadditivity": min_subadd_stats,
+                    "max_pair_subadditivity_violation": float(
+                        max(r["max_pair_subadditivity_violation"] for r in step_rows)
+                    ),
+                    "min_araki_lieb_residual": float(min(r["min_araki_lieb_residual"] for r in step_rows)),
+                    "min_araki_lieb": min_araki_stats,
+                    "max_araki_lieb_violation": float(
+                        max(r["max_araki_lieb_violation"] for r in step_rows)
+                    ),
+                    "max_chain_rule_error": float(max(r["max_chain_rule_error"] for r in step_rows)),
+                    "matrix_error": float(max(r["matrix_error"] for r in step_rows)),
+                    "lanczos_dense_error": float(max(r["lanczos_dense_error"] for r in step_rows)),
+                    "norm_error": float(max(r["norm_error"] for r in step_rows)),
+                    "n_pair_subadditivity_checks": int(step_rows[0]["n_pair_subadditivity_checks"]),
+                    "n_ssa_checks": int(step_rows[0]["n_ssa_checks"]),
+                    "n_araki_lieb_checks": int(step_rows[0]["n_araki_lieb_checks"]),
+                    "all_ssa_nonnegative": bool(
+                        all(r["min_ssa_residual"] >= -T018_MAX_IDENTITY_ERROR for r in step_rows)
+                    ),
+                    "seed_min_ssa": [float(r["min_ssa_residual"]) for r in step_rows],
+                    "seed_min_pair_mi": [
+                        float(min(r["pair_mutual_informations"].values())) for r in step_rows
+                    ],
+                    "seed_min_pair_subadditivity": [
+                        float(r["min_pair_subadditivity_residual"]) for r in step_rows
+                    ],
+                    "seed_min_araki_lieb": [float(r["min_araki_lieb_residual"]) for r in step_rows],
+                }
+                rows.append(row)
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "p_grid": p_list,
+        "d": int(d),
+        "rows": rows,
+        "max_ssa_violation": global_max["max_ssa_violation"],
+        "max_pair_subadditivity_violation": global_max["max_pair_subadditivity_violation"],
+        "max_araki_lieb_violation": global_max["max_araki_lieb_violation"],
+        "max_chain_rule_error": global_max["max_chain_rule_error"],
+        "max_matrix_error": global_max["matrix_error"],
+        "max_lanczos_dense_error": global_max["lanczos_dense_error"],
+        "max_norm_error": global_max["norm_error"],
+        "max_unitarity_error": global_max["max_unitarity_error"],
+        "max_trajectory_norm_error": global_max["max_trajectory_norm_error"],
+        "min_ssa_residual": float(global_min["min_ssa_residual"]),
+        "min_pair_subadditivity_residual": float(global_min["min_pair_subadditivity_residual"]),
+        "min_araki_lieb_residual": float(global_min["min_araki_lieb_residual"]),
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+def simulate_greybody_four_party_dense(
+    seed: int,
+    n_qubits: int = 5,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+    steps=(4,),
+) -> dict:
+    """Direct dense four-party cross-check on greybody partial-mixing states."""
+    step_list = _validate_four_party_steps(steps, n_qubits)
+    traj = _greybody_trajectory_fast(seed, n_qubits, d, p_mix)
+    labels = ("A", "B", "C", "D")
+    rows = []
+    for k in step_list:
+        psi = traj["states"][k]
+        a, b, c = _four_party_blocks(k)
+        parties = {
+            "A": list(range(1, a + 1)),
+            "B": list(range(a + 1, a + b + 1)),
+            "C": list(range(a + b + 1, k + 1)),
+            "D": [],
+        }
+        s_dense: dict[str, float] = {}
+        s_lanczos: dict[str, float] = {}
+        trace_err = 0.0
+        herm_err = 0.0
+        dense_diff = 0.0
+        subset_list = list(labels) + [
+            labels[i] + labels[j] for i in range(4) for j in range(i + 1, 4)
+        ] + [
+            labels[i] + labels[j] + labels[l]
+            for i in range(4) for j in range(i + 1, 4) for l in range(j + 1, 4)
+        ]
+        for subset in subset_list:
+            key = "".join(sorted(subset))
+            rad: list[int] = []
+            keep_d = False
+            for lab in subset:
+                if lab == "D":
+                    keep_d = True
+                else:
+                    rad.extend(parties[lab])
+            rho = _reduce_radiation_axes(psi, k, d, rad, keep_black_hole=keep_d)
+            sd = float(entropy_from_density(rho))
+            sl, _p, info = _dense_hermitian_entropy_purity(
+                rho, seed=seed * 100 + k * 10 + sum(map(ord, key))
+            )
+            s_dense[key] = sd
+            s_lanczos[key] = float(sl)
+            trace_err = max(trace_err, abs(info["trace"] - 1.0))
+            herm_err = max(herm_err, info["herm_error"])
+            dense_diff = max(dense_diff, abs(sd - sl))
+
+        def Sd(letters: str) -> float:
+            key = "".join(sorted(letters))
+            return s_dense[key]
+
+        complement_pairs = [
+            ("A", "BCD"), ("B", "ACD"), ("C", "ABD"), ("D", "ABC"),
+            ("AB", "CD"), ("AC", "BD"), ("AD", "BC"),
+        ]
+        complement_error = max(abs(Sd(x) - Sd(y)) for x, y in complement_pairs)
+        ssa: dict[str, float] = {}
+        for y in labels:
+            others = [x for x in labels if x != y]
+            for i in range(3):
+                for j in range(i + 1, 3):
+                    x, z = others[i], others[j]
+                    w = [q for q in others if q not in (x, z)][0]
+                    key = f"{x}{y}+{y}{z}-{y}-{w}"
+                    ssa[key] = float(Sd(x + y) + Sd(y + z) - Sd(y) - Sd(w))
+        mi: dict[str, float] = {}
+        for i in range(4):
+            for j in range(i + 1, 4):
+                x, y = labels[i], labels[j]
+                mi[x + y] = float(Sd(x) + Sd(y) - Sd(x + y))
+        araki_violation = 0.0
+        for i in range(4):
+            for j in range(i + 1, 4):
+                x, y = labels[i], labels[j]
+                araki_violation = max(
+                    araki_violation,
+                    mi[x + y] - 2.0 * min(Sd(x), Sd(y)),
+                )
+        rows.append({
+            "k": int(k),
+            "blocks": [int(a), int(b), int(c)],
+            "dim_d": int(d ** (n_qubits - k)),
+            "s_subsets_dense": s_dense,
+            "ssa_residuals": ssa,
+            "mi": mi,
+            "max_lanczos_dense_diff": float(dense_diff),
+            "complement_identity_error": float(complement_error),
+            "matrix_error": float(max(trace_err, herm_err)),
+            "max_ssa_violation": float(max(0.0, -min(ssa.values()))),
+            "subadditivity_violation": float(max(0.0, -min(mi.values()))),
+            "araki_lieb_violation": float(max(0.0, araki_violation)),
+        })
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "p_mix": float(p_mix),
+        "steps": step_list,
+        "rows": rows,
+        "max_unitarity_error": traj["max_unitarity_error"],
+        "max_norm_error": traj["max_norm_error"],
+    }
+
+
+def simulate_five_party_dense(
+    seed: int,
+    n_qubits: int = 5,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+    steps=(4,),
+) -> dict:
+    """Direct dense five-party cross-check on greybody partial-mixing states."""
+    step_list = _validate_five_party_steps(steps, n_qubits)
+    traj = _greybody_trajectory_fast(seed, n_qubits, d, p_mix)
+    rows = []
+    for k in step_list:
+        psi = traj["states"][k]
+        a, b, c, e = _five_party_blocks(k)
+        parties = {
+            "A": list(range(1, a + 1)),
+            "B": list(range(a + 1, a + b + 1)),
+            "C": list(range(a + b + 1, a + b + c + 1)),
+            "E": list(range(a + b + c + 1, k + 1)),
+            "D": [],
+        }
+        s_dense: dict[int, float] = {}
+        s_lanczos: dict[int, float] = {}
+        trace_err = 0.0
+        herm_err = 0.0
+        dense_diff = 0.0
+        for mask in range(1, FULL_FIVE_MASK):
+            rho = _five_party_subset_rho(psi, k, d, parties, mask)
+            sd = float(entropy_from_density(rho))
+            sl, _p, info = _dense_hermitian_entropy_purity(
+                rho, seed=seed * 100 + k * 10 + sum(map(ord, _mask_key(mask)))
+            )
+            s_dense[mask] = sd
+            s_lanczos[mask] = float(sl)
+            trace_err = max(trace_err, abs(info["trace"] - 1.0))
+            herm_err = max(herm_err, info["herm_error"])
+            dense_diff = max(dense_diff, abs(sd - sl))
+
+        def Sd(mask: int) -> float:
+            if mask == 0 or mask == FULL_FIVE_MASK:
+                return 0.0
+            return s_dense[mask]
+
+        complement_error = 0.0
+        for mask in range(1, FULL_FIVE_MASK):
+            comp = FULL_FIVE_MASK ^ mask
+            if mask < comp:
+                complement_error = max(complement_error, abs(Sd(mask) - Sd(comp)))
+        subadd_res = []
+        araki_res = []
+        for x, y in FIVE_PARTY_PAIR_MASKS:
+            sxy = Sd(x | y)
+            subadd_res.append(Sd(x) + Sd(y) - sxy)
+            araki_res.append(sxy - abs(Sd(x) - Sd(y)))
+        ssa_res = []
+        chain_err = 0.0
+        for x, y, z in FIVE_PARTY_SSA_TRIPLES:
+            sxy = Sd(x | y)
+            syz = Sd(y | z)
+            sxyz = Sd(x | y | z)
+            residual = sxy + syz - Sd(y) - sxyz
+            ssa_res.append(residual)
+            i_x_yz = Sd(x) + syz - sxyz
+            i_x_y = Sd(x) + Sd(y) - sxy
+            chain_err = max(chain_err, abs(i_x_yz - i_x_y - residual))
+        pair_mi: dict[str, float] = {}
+        for i in range(5):
+            for j in range(i + 1, 5):
+                x = 1 << i
+                y = 1 << j
+                key = "".join(sorted(FIVE_PARTY_LABELS[i] + FIVE_PARTY_LABELS[j]))
+                pair_mi[key] = float(Sd(x) + Sd(y) - Sd(x | y))
+        flat = psi.reshape(-1)
+        norm_error = abs(float(np.vdot(flat, flat).real) - 1.0)
+        rows.append({
+            "k": int(k),
+            "blocks": [int(a), int(b), int(c), int(e)],
+            "dim_d": int(d ** (n_qubits - k)),
+            "s_subsets_dense": {_mask_key(mask): float(s_dense[mask]) for mask in range(1, FULL_FIVE_MASK)},
+            "pair_mutual_informations": pair_mi,
+            "min_ssa_residual": float(min(ssa_res)),
+            "max_ssa_violation": float(max(0.0, -min(ssa_res))),
+            "min_pair_subadditivity_residual": float(min(subadd_res)),
+            "max_pair_subadditivity_violation": float(max(0.0, -min(subadd_res))),
+            "min_araki_lieb_residual": float(min(araki_res)),
+            "max_araki_lieb_violation": float(max(0.0, -min(araki_res))),
+            "max_chain_rule_error": float(chain_err),
+            "complement_identity_error": float(complement_error),
+            "matrix_error": float(max(trace_err, herm_err)),
+            "max_lanczos_dense_diff": float(dense_diff),
+            "norm_error": float(norm_error),
+        })
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "p_mix": float(p_mix),
+        "steps": step_list,
+        "rows": rows,
+        "max_unitarity_error": traj["max_unitarity_error"],
+        "max_norm_error": traj["max_norm_error"],
+    }
+
+
+def run_t018_dense_crosscheck(
+    seeds: tuple[int, ...] | list[int] = T018_CROSSCHECK_SEEDS,
+    k_values: tuple[int, ...] | list[int] = T018_CROSSCHECK_K,
+    d: int = D_EMIT,
+    p_values: tuple[float, ...] | list[float] = T018_CROSSCHECK_P,
+) -> dict:
+    """Dense reduced-matrix cross-checks for four- and five-party T-018 rows."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    p_list = [float(p) for p in p_values]
+    four_rows = []
+    five_rows = []
+    for k_qubits in [int(k) for k in k_values]:
+        four_steps = (4,) if 4 < k_qubits else ()
+        five_steps = tuple(k for k in (4, 6) if 4 <= k < k_qubits)
+        for p_mix in p_list:
+            if four_steps:
+                max_diff = 0.0
+                max_comp = 0.0
+                max_matrix = 0.0
+                min_ssa = float("inf")
+                max_violation = 0.0
+                max_subadd = 0.0
+                max_araki = 0.0
+                max_norm = 0.0
+                for seed in seed_list:
+                    run = simulate_greybody_four_party_dense(
+                        seed, n_qubits=k_qubits, d=d, p_mix=p_mix, steps=four_steps
+                    )
+                    max_norm = max(max_norm, run["max_norm_error"])
+                    for row in run["rows"]:
+                        max_diff = max(max_diff, row["max_lanczos_dense_diff"])
+                        max_comp = max(max_comp, row["complement_identity_error"])
+                        max_matrix = max(max_matrix, row["matrix_error"])
+                        min_ssa = min(min_ssa, min(row["ssa_residuals"].values()))
+                        max_violation = max(max_violation, row["max_ssa_violation"])
+                        max_subadd = max(max_subadd, row["subadditivity_violation"])
+                        max_araki = max(max_araki, row["araki_lieb_violation"])
+                four_rows.append({
+                    "K": int(k_qubits),
+                    "N": int(d ** k_qubits),
+                    "p_mix": p_mix,
+                    "steps": list(four_steps),
+                    "n_seeds": len(seed_list),
+                    "max_lanczos_dense_diff": float(max_diff),
+                    "max_complement_identity_error": float(max_comp),
+                    "max_matrix_error": float(max_matrix),
+                    "min_ssa_residual": float(min_ssa),
+                    "max_ssa_violation": float(max_violation),
+                    "max_subadditivity_violation": float(max_subadd),
+                    "max_araki_lieb_violation": float(max_araki),
+                    "max_norm_error": float(max_norm),
+                })
+            if five_steps:
+                max_diff = 0.0
+                max_comp = 0.0
+                max_matrix = 0.0
+                min_ssa = float("inf")
+                max_ssa = 0.0
+                min_subadd = float("inf")
+                max_subadd = 0.0
+                min_araki = float("inf")
+                max_araki = 0.0
+                max_chain = 0.0
+                max_norm = 0.0
+                for seed in seed_list:
+                    run = simulate_five_party_dense(
+                        seed, n_qubits=k_qubits, d=d, p_mix=p_mix, steps=five_steps
+                    )
+                    max_norm = max(max_norm, run["max_norm_error"])
+                    for row in run["rows"]:
+                        max_diff = max(max_diff, row["max_lanczos_dense_diff"])
+                        max_comp = max(max_comp, row["complement_identity_error"])
+                        max_matrix = max(max_matrix, row["matrix_error"])
+                        min_ssa = min(min_ssa, row["min_ssa_residual"])
+                        max_ssa = max(max_ssa, row["max_ssa_violation"])
+                        min_subadd = min(min_subadd, row["min_pair_subadditivity_residual"])
+                        max_subadd = max(max_subadd, row["max_pair_subadditivity_violation"])
+                        min_araki = min(min_araki, row["min_araki_lieb_residual"])
+                        max_araki = max(max_araki, row["max_araki_lieb_violation"])
+                        max_chain = max(max_chain, row["max_chain_rule_error"])
+                five_rows.append({
+                    "K": int(k_qubits),
+                    "N": int(d ** k_qubits),
+                    "p_mix": p_mix,
+                    "steps": list(five_steps),
+                    "n_seeds": len(seed_list),
+                    "max_lanczos_dense_diff": float(max_diff),
+                    "max_complement_identity_error": float(max_comp),
+                    "max_matrix_error": float(max_matrix),
+                    "min_ssa_residual": float(min_ssa),
+                    "max_ssa_violation": float(max_ssa),
+                    "min_pair_subadditivity_residual": float(min_subadd),
+                    "max_pair_subadditivity_violation": float(max_subadd),
+                    "min_araki_lieb_residual": float(min_araki),
+                    "max_araki_lieb_violation": float(max_araki),
+                    "max_chain_rule_error": float(max_chain),
+                    "max_norm_error": float(max_norm),
+                })
+    return {
+        "seeds": seed_list,
+        "n_seeds": len(seed_list),
+        "k_values": [int(k) for k in k_values],
+        "p_values": p_list,
+        "four_rows": four_rows,
+        "five_rows": five_rows,
+        "four_max_lanczos_dense_diff": max(r["max_lanczos_dense_diff"] for r in four_rows),
+        "four_max_complement_identity_error": max(r["max_complement_identity_error"] for r in four_rows),
+        "four_max_matrix_error": max(r["max_matrix_error"] for r in four_rows),
+        "four_max_ssa_violation": max(r["max_ssa_violation"] for r in four_rows),
+        "four_max_subadditivity_violation": max(r["max_subadditivity_violation"] for r in four_rows),
+        "four_max_araki_lieb_violation": max(r["max_araki_lieb_violation"] for r in four_rows),
+        "five_max_lanczos_dense_diff": max(r["max_lanczos_dense_diff"] for r in five_rows),
+        "five_max_complement_identity_error": max(r["max_complement_identity_error"] for r in five_rows),
+        "five_max_matrix_error": max(r["max_matrix_error"] for r in five_rows),
+        "five_max_ssa_violation": max(r["max_ssa_violation"] for r in five_rows),
+        "five_max_pair_subadditivity_violation": max(r["max_pair_subadditivity_violation"] for r in five_rows),
+        "five_max_araki_lieb_violation": max(r["max_araki_lieb_violation"] for r in five_rows),
+        "five_max_chain_rule_error": max(r["max_chain_rule_error"] for r in five_rows),
+        "runtime_seconds": round(time.perf_counter() - start, 3),
+    }
+
+
+T018_MIN_FOUR_SSA_SIGNAL = 0.05
+T018_MIN_FOUR_MI_SIGNAL = 0.01
+T018_MIN_FOUR_I3_SIGNAL = 0.1
+T018_MAX_FOUR_SIGNAL_RELATIVE_SEM = 0.20
+T018_MAX_FIVE_SIGNAL_RELATIVE_SEM = 0.30
+T018_MIN_PMIX_GAP_SIGMA = 2.0
+
+
+def _max_numeric_diff(a, b) -> float:
+    if isinstance(a, dict) and isinstance(b, dict):
+        vals = [_max_numeric_diff(a[key], b[key]) for key in a if key in b]
+        return max(vals) if vals else 0.0
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        if len(a) != len(b):
+            return float("inf")
+        vals = [_max_numeric_diff(x, y) for x, y in zip(a, b)]
+        return max(vals) if vals else 0.0
+    if isinstance(a, bool) or isinstance(b, bool):
+        return 0.0 if a == b else float("inf")
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(float(a) - float(b))
+    return 0.0 if a == b else float("inf")
+
+
+def run_greybody_four_five_party_checks(
+    four_party: dict | None = None,
+    four_rerun: dict | None = None,
+    five_party: dict | None = None,
+    five_rerun: dict | None = None,
+    dense_crosscheck: dict | None = None,
+) -> tuple[list[Check], list[Check], dict]:
+    """Build numeric and critic checks for T-018 greybody four/five-party work."""
+    fp = four_party if four_party is not None else run_greybody_four_party_analysis()
+    fpr = four_rerun if four_rerun is not None else run_greybody_four_party_analysis(
+        seeds=fp["seeds"], k_values=fp["k_values"], d=fp["d"], p_grid=fp["p_grid"]
+    )
+    f5 = five_party if five_party is not None else run_five_party_analysis()
+    f5r = five_rerun if five_rerun is not None else run_five_party_analysis(
+        seeds=f5["seeds"], k_values=f5["k_values"], d=f5["d"], p_grid=f5["p_grid"]
+    )
+    dc = dense_crosscheck if dense_crosscheck is not None else run_t018_dense_crosscheck()
+
+    p_order = sorted((float(p) for p in fp["p_grid"]), reverse=True)
+    by_row: dict[tuple[int, int], dict[float, dict]] = {}
+    for row in fp["rows"]:
+        by_row.setdefault((row["K"], row["k"]), {})[float(row["p_mix"])] = row
+
+    dependence_rows = []
+    dependence_ok = True
+    for (t018_k, t018_step), by_p in sorted(by_row.items()):
+        if any(p not in by_p for p in p_order):
+            raise ValueError("missing p_mix row in four-party analysis")
+        ssa_means = [by_p[p]["min_ssa"]["mean"] for p in p_order]
+        ssa_sems = [by_p[p]["min_ssa"]["sem"] for p in p_order]
+        mi_means = [by_p[p]["min_pair_mi"]["mean"] for p in p_order]
+        mi_sems = [by_p[p]["min_pair_mi"]["sem"] for p in p_order]
+        i3_means = [by_p[p]["i3"]["mean"] for p in p_order]
+        i3_sems = [by_p[p]["i3"]["sem"] for p in p_order]
+        i3_abs = [abs(v) for v in i3_means]
+        strict_ssa = all(ssa_means[i] > ssa_means[i + 1] for i in range(len(p_order) - 1))
+        strict_mi = all(mi_means[i] > mi_means[i + 1] for i in range(len(p_order) - 1))
+        strict_i3 = all(i3_abs[i] > i3_abs[i + 1] for i in range(len(p_order) - 1))
+        z_rows: dict[str, list[float]] = {"ssa": [], "mi": [], "i3": []}
+        gap_ok = True
+        for name, means, sems in (
+            ("ssa", ssa_means, ssa_sems),
+            ("mi", mi_means, mi_sems),
+            ("i3", i3_abs, i3_sems),
+        ):
+            for i in range(len(p_order) - 1):
+                gap = means[i] - means[i + 1]
+                pooled = float(np.hypot(sems[i], sems[i + 1]))
+                if pooled > T018_SMALL_ZERO:
+                    z = gap / pooled
+                else:
+                    z = 999.0 if gap > 0 else 0.0
+                z_rows[name].append(float(z))
+                if not (gap > 0.0 and z >= T018_MIN_PMIX_GAP_SIGMA):
+                    gap_ok = False
+        row_ok = bool(strict_ssa and strict_mi and strict_i3 and gap_ok)
+        dependence_ok = dependence_ok and row_ok
+        min_z = min(min(z_rows["ssa"]), min(z_rows["mi"]), min(z_rows["i3"]))
+        dependence_rows.append({
+            "K": int(t018_k),
+            "N": int(by_p[p_order[0]]["N"]),
+            "k": int(t018_step),
+            "p_order": list(p_order),
+            "min_ssa_means": list(ssa_means),
+            "min_ssa_sems": list(ssa_sems),
+            "min_pair_mi_means": list(mi_means),
+            "min_pair_mi_sems": list(mi_sems),
+            "i3_means": list(i3_means),
+            "i3_sems": list(i3_sems),
+            "adjacent_z_ssa": list(z_rows["ssa"]),
+            "adjacent_z_mi": list(z_rows["mi"]),
+            "adjacent_z_i3": list(z_rows["i3"]),
+            "strict_monotone_ssa": bool(strict_ssa),
+            "strict_monotone_mi": bool(strict_mi),
+            "strict_monotone_i3": bool(strict_i3),
+            "min_adjacent_z": float(min_z),
+            "ok": row_ok,
+        })
+
+    four_signal_rows = []
+    four_signal_ok = True
+    four_p_zero_ok = True
+    for row in fp["rows"]:
+        if row["p_mix"] == 0.0:
+            zero_ok = (
+                row["min_ssa"]["mean"] <= T018_SMALL_ZERO
+                and row["min_ssa"]["sem"] <= T018_SMALL_ZERO
+                and row["min_pair_mi"]["mean"] <= T018_SMALL_ZERO
+                and row["min_pair_mi"]["sem"] <= T018_SMALL_ZERO
+                and row["i3"]["mean"] <= T018_SMALL_ZERO
+                and row["i3"]["sem"] <= T018_SMALL_ZERO
+                and all(
+                    v["mean"] <= T018_SMALL_ZERO and v["sem"] <= T018_SMALL_ZERO
+                    for v in row["ssa_residuals"].values()
+                )
+                and all(
+                    v["mean"] <= T018_SMALL_ZERO and v["sem"] <= T018_SMALL_ZERO
+                    for v in row["pair_mutual_informations"].values()
+                )
+            )
+            four_p_zero_ok = four_p_zero_ok and zero_ok
+            four_signal_ok = four_signal_ok and zero_ok
+            continue
+        all_ssa = all(
+            v["mean"] >= T018_MIN_FOUR_SSA_SIGNAL
+            and v["sem"] > 0.0
+            and v["relative_sem"] is not None
+            and v["relative_sem"] <= T018_MAX_FOUR_SIGNAL_RELATIVE_SEM
+            for v in row["ssa_residuals"].values()
+        )
+        all_mi = all(
+            v["mean"] >= T018_MIN_FOUR_MI_SIGNAL
+            and v["sem"] > 0.0
+            and v["relative_sem"] is not None
+            and v["relative_sem"] <= T018_MAX_FOUR_SIGNAL_RELATIVE_SEM
+            for v in row["pair_mutual_informations"].values()
+        )
+        i3 = row["i3"]
+        i3_ok = (
+            i3["mean"] <= -T018_MIN_FOUR_I3_SIGNAL
+            and i3["sem"] > 0.0
+            and i3["relative_sem"] is not None
+            and i3["relative_sem"] <= T018_MAX_FOUR_SIGNAL_RELATIVE_SEM
+        )
+        min_ssa_ok = (
+            row["min_ssa"]["mean"] >= T018_MIN_FOUR_SSA_SIGNAL
+            and row["min_ssa"]["sem"] > 0.0
+            and row["min_ssa"]["relative_sem"] is not None
+            and row["min_ssa"]["relative_sem"] <= T018_MAX_FOUR_SIGNAL_RELATIVE_SEM
+        )
+        min_mi_ok = (
+            row["min_pair_mi"]["mean"] >= T018_MIN_FOUR_MI_SIGNAL
+            and row["min_pair_mi"]["sem"] > 0.0
+            and row["min_pair_mi"]["relative_sem"] is not None
+            and row["min_pair_mi"]["relative_sem"] <= T018_MAX_FOUR_SIGNAL_RELATIVE_SEM
+        )
+        row_ok = bool(all_ssa and all_mi and i3_ok and min_ssa_ok and min_mi_ok)
+        p1_flags = None
+        if row["p_mix"] == 1.0:
+            p1_flags = {
+                "all_seed_i3_negative": bool(all(v < 0.0 for v in row["seed_i3"])),
+                "all_seed_min_ssa_positive": bool(all(v > 0.0 for v in row["seed_min_ssa"])),
+            }
+            row_ok = row_ok and all(p1_flags.values())
+        four_signal_ok = four_signal_ok and row_ok
+        four_signal_rows.append({
+            "K": row["K"], "N": row["N"], "k": row["k"], "p_mix": row["p_mix"],
+            "blocks": row["blocks"], "dim_d": row["dim_d"],
+            "min_ssa_mean": row["min_ssa"]["mean"], "min_ssa_sem": row["min_ssa"]["sem"],
+            "min_pair_mi_mean": row["min_pair_mi"]["mean"],
+            "min_pair_mi_sem": row["min_pair_mi"]["sem"],
+            "i3_mean": row["i3"]["mean"], "i3_sem": row["i3"]["sem"],
+            "ensures_p1_flags": p1_flags,
+            "ok": row_ok,
+        })
+
+    five_signal_rows = []
+    five_signal_ok = True
+    five_p_zero_ok = True
+    for row in f5["rows"]:
+        if row["p_mix"] == 0.0:
+            zero_ok = (
+                row["min_ssa"]["mean"] <= T018_SMALL_ZERO
+                and row["min_ssa"]["sem"] <= T018_SMALL_ZERO
+                and row["min_pair_mi"]["mean"] <= T018_SMALL_ZERO
+                and row["min_pair_mi"]["sem"] <= T018_SMALL_ZERO
+                and all(
+                    v["mean"] <= T018_SMALL_ZERO and v["sem"] <= T018_SMALL_ZERO
+                    for v in row["pair_mutual_informations"].values()
+                )
+            )
+            five_p_zero_ok = five_p_zero_ok and zero_ok
+            five_signal_ok = five_signal_ok and zero_ok
+            continue
+        ssa = row["min_ssa"]
+        mi_min = row["min_pair_mi"]
+        row_ok = (
+            ssa["mean"] > 0.0
+            and ssa["sem"] > 0.0
+            and ssa["relative_sem"] is not None
+            and ssa["relative_sem"] <= T018_MAX_FIVE_SIGNAL_RELATIVE_SEM
+            and mi_min["mean"] > 0.0
+            and mi_min["sem"] > 0.0
+            and mi_min["relative_sem"] is not None
+            and mi_min["relative_sem"] <= T018_MAX_FIVE_SIGNAL_RELATIVE_SEM
+        )
+        for v in row["pair_mutual_informations"].values():
+            row_ok = row_ok and bool(
+                v["mean"] > 0.0
+                and v["sem"] > 0.0
+                and v["relative_sem"] is not None
+                and v["relative_sem"] <= T018_MAX_FIVE_SIGNAL_RELATIVE_SEM
+            )
+        five_signal_ok = five_signal_ok and row_ok
+        five_signal_rows.append({
+            "K": row["K"], "N": row["N"], "k": row["k"], "p_mix": row["p_mix"],
+            "blocks": row["blocks"], "dim_d": row["dim_d"],
+            "min_ssa_mean": ssa["mean"], "min_ssa_sem": ssa["sem"],
+            "min_pair_mi_mean": mi_min["mean"], "min_pair_mi_sem": mi_min["sem"],
+            "min_ssa_residual": row["min_ssa_residual"],
+            "max_ssa_violation": row["max_ssa_violation"],
+            "ok": bool(row_ok),
+        })
+
+    fp_rerun_diff = _max_numeric_diff(fp["rows"], fpr["rows"])
+    f5_rerun_diff = _max_numeric_diff(f5["rows"], f5r["rows"])
+    max_rerun_diff = max(fp_rerun_diff, f5_rerun_diff)
+    rerun_ok = bool(
+        max_rerun_diff <= 1e-12
+        and fp["seeds"] == fpr["seeds"]
+        and fp["k_values"] == fpr["k_values"]
+        and fp["p_grid"] == fpr["p_grid"]
+        and f5["seeds"] == f5r["seeds"]
+        and f5["k_values"] == f5r["k_values"]
+        and f5["p_grid"] == f5r["p_grid"]
+    )
+
+    fp_identities_ok = bool(
+        fp["max_ssa_violation"] <= T018_MAX_IDENTITY_ERROR
+        and fp["max_subadditivity_violation"] <= T018_MAX_IDENTITY_ERROR
+        and fp["max_araki_lieb_violation"] <= T018_MAX_IDENTITY_ERROR
+        and fp["max_pair_complement_error"] <= T018_MAX_IDENTITY_ERROR
+        and fp["max_matrix_error"] <= T018_MAX_IDENTITY_ERROR
+        and fp["max_norm_error"] <= T018_MAX_IDENTITY_ERROR
+        and fp["max_lanczos_dense_error"] <= T018_MAX_DENSE_DIFF
+        and fp["max_identity_relation_error"] <= T018_MAX_IDENTITY_ERROR
+        and fp["max_unitarity_error"] <= UNITARITY_TOL
+        and fp["max_trajectory_norm_error"] <= STATE_TOL
+        and fp["min_ssa_residual"] >= -T018_MAX_IDENTITY_ERROR
+        and all(row["all_ssa_nonnegative"] for row in fp["rows"])
+    )
+    f5_identities_ok = bool(
+        f5["max_ssa_violation"] <= T018_MAX_IDENTITY_ERROR
+        and f5["max_pair_subadditivity_violation"] <= T018_MAX_IDENTITY_ERROR
+        and f5["max_araki_lieb_violation"] <= T018_MAX_IDENTITY_ERROR
+        and f5["max_chain_rule_error"] <= T018_MAX_IDENTITY_ERROR
+        and f5["max_matrix_error"] <= T018_MAX_IDENTITY_ERROR
+        and f5["max_lanczos_dense_error"] <= T018_MAX_DENSE_DIFF
+        and f5["max_norm_error"] <= T018_MAX_IDENTITY_ERROR
+        and f5["max_unitarity_error"] <= UNITARITY_TOL
+        and f5["max_trajectory_norm_error"] <= STATE_TOL
+        and f5["min_ssa_residual"] >= -T018_MAX_IDENTITY_ERROR
+        and f5["min_pair_subadditivity_residual"] >= -T018_MAX_IDENTITY_ERROR
+        and f5["min_araki_lieb_residual"] >= -T018_MAX_IDENTITY_ERROR
+        and all(row["all_ssa_nonnegative"] for row in f5["rows"])
+        and all(
+            row["n_pair_subadditivity_checks"] == len(FIVE_PARTY_PAIR_MASKS)
+            and row["n_ssa_checks"] == len(FIVE_PARTY_SSA_TRIPLES)
+            and row["n_araki_lieb_checks"] == len(FIVE_PARTY_PAIR_MASKS)
+            for row in f5["rows"]
+        )
+    )
+
+    four_dense_count_ok = len(dc["four_rows"]) == len(dc["k_values"]) * len(dc["p_values"])
+    five_dense_count_ok = len(dc["five_rows"]) == len(dc["k_values"]) * len(dc["p_values"])
+    four_dense_ok = bool(
+        four_dense_count_ok
+        and dc["four_max_lanczos_dense_diff"] <= T018_MAX_DENSE_DIFF
+        and dc["four_max_complement_identity_error"] <= T018_MAX_IDENTITY_ERROR
+        and dc["four_max_matrix_error"] <= T018_MAX_IDENTITY_ERROR
+        and dc["four_max_ssa_violation"] <= T018_MAX_IDENTITY_ERROR
+        and dc["four_max_subadditivity_violation"] <= T018_MAX_IDENTITY_ERROR
+        and dc["four_max_araki_lieb_violation"] <= T018_MAX_IDENTITY_ERROR
+        and all(row["n_seeds"] >= 2 and row["max_norm_error"] <= T018_MAX_IDENTITY_ERROR for row in dc["four_rows"])
+    )
+    five_dense_ok = bool(
+        five_dense_count_ok
+        and dc["five_max_lanczos_dense_diff"] <= T018_MAX_DENSE_DIFF
+        and dc["five_max_complement_identity_error"] <= T018_MAX_IDENTITY_ERROR
+        and dc["five_max_matrix_error"] <= T018_MAX_IDENTITY_ERROR
+        and dc["five_max_ssa_violation"] <= T018_MAX_IDENTITY_ERROR
+        and dc["five_max_pair_subadditivity_violation"] <= T018_MAX_IDENTITY_ERROR
+        and dc["five_max_araki_lieb_violation"] <= T018_MAX_IDENTITY_ERROR
+        and dc["five_max_chain_rule_error"] <= T018_MAX_IDENTITY_ERROR
+        and all(row["n_seeds"] >= 2 and row["max_norm_error"] <= T018_MAX_IDENTITY_ERROR for row in dc["five_rows"])
+    )
+
+    four_sem_ok = True
+    max_rel_four = 0.0
+    for row in fp["rows"]:
+        stats_list = [
+            row["min_ssa"], row["min_pair_mi"], row["i_ab"], row["i_ac"], row["i_a_bc"],
+            row["i3"], row["combo_residual"],
+        ] + list(row["ssa_residuals"].values()) + list(row["pair_mutual_informations"].values())
+        for st in stats_list:
+            if not (np.isfinite(st["sem"]) and st["sem"] >= 0.0):
+                four_sem_ok = False
+            if row["p_mix"] > 0.0:
+                rel = st["relative_sem"]
+                if not (
+                    st["sem"] > 0.0
+                    and rel is not None
+                    and rel <= T018_MAX_FOUR_SIGNAL_RELATIVE_SEM
+                ):
+                    four_sem_ok = False
+                if rel is not None:
+                    max_rel_four = max(max_rel_four, float(rel))
+    five_sem_ok = True
+    max_rel_five = 0.0
+    for row in f5["rows"]:
+        all_stats = (
+            list(row["pair_mutual_informations"].values())
+            + [row["min_ssa"], row["min_pair_mi"], row["min_pair_subadditivity"], row["min_araki_lieb"]]
+        )
+        for st in all_stats:
+            if not (np.isfinite(st["sem"]) and st["sem"] >= 0.0):
+                five_sem_ok = False
+        if row["p_mix"] > 0.0:
+            positive_stats = (
+                list(row["pair_mutual_informations"].values())
+                + [row["min_ssa"], row["min_pair_mi"], row["min_pair_subadditivity"]]
+            )
+            for st in positive_stats:
+                rel = st["relative_sem"]
+                if not (
+                    st["sem"] > 0.0
+                    and rel is not None
+                    and rel <= T018_MAX_FIVE_SIGNAL_RELATIVE_SEM
+                ):
+                    five_sem_ok = False
+                if rel is not None:
+                    max_rel_five = max(max_rel_five, float(rel))
+    sem_ok = bool(four_sem_ok and five_sem_ok)
+
+    p_grid_text = ", ".join(f"{float(p):.2f}" for p in fp["p_grid"])
+    k_text = ", ".join(str(int(k)) for k in fp["k_values"])
+    k5_text = ", ".join(str(int(k)) for k in f5["k_values"])
+    dep_text = "; ".join(
+        f"K={r['K']} k={r['k']}: min SSA "
+        + "->".join(f"{v:.4f}" for v in r["min_ssa_means"])
+        + ", min pair MI "
+        + "->".join(f"{v:.4f}" for v in r["min_pair_mi_means"])
+        + ", |I3| "
+        + "->".join(f"{abs(v):.4f}" for v in r["i3_means"])
+        + f", min adjacent z={r['min_adjacent_z']:.2f}"
+        for r in dependence_rows
+    )
+    four_p_one_text = "; ".join(
+        f"K={r['K']} k={r['k']}: min SSA mean={r['min_ssa_mean']:.4f}+-{r['min_ssa_sem']:.4f}, "
+        f"min pair MI mean={r['min_pair_mi_mean']:.4f}+-{r['min_pair_mi_sem']:.4f}, "
+        f"I3 mean={r['i3_mean']:.4f}+-{r['i3_sem']:.4f}"
+        for r in four_signal_rows
+        if r["p_mix"] == 1.0
+    )
+    five_p_one_text = "; ".join(
+        f"K={r['K']} k={r['k']}: min SSA mean={r['min_ssa_mean']:.4f}+-{r['min_ssa_sem']:.4f}, "
+        f"min pair MI mean={r['min_pair_mi_mean']:.4f}+-{r['min_pair_mi_sem']:.4f}"
+        for r in five_signal_rows
+        if r["p_mix"] == 1.0
+    )
+    four_p_one_flags = [r["ensures_p1_flags"] for r in four_signal_rows if r["p_mix"] == 1.0]
+    four_p_one_all_neg = bool(
+        four_p_one_flags
+        and all(f is not None and f["all_seed_i3_negative"] for f in four_p_one_flags)
+    )
+    four_p_one_all_pos = bool(
+        four_p_one_flags
+        and all(f is not None and f["all_seed_min_ssa_positive"] for f in four_p_one_flags)
+    )
+    five_positive_means = [r["min_ssa_mean"] for r in five_signal_rows]
+    five_positive_min = min(five_positive_means) if five_positive_means else 0.0
+    five_positive_max = max(five_positive_means) if five_positive_means else 0.0
+
+    numeric = [
+        numeric_check(
+            "numeric_t018_four_party_identities",
+            bool(fp_identities_ok),
+            detail=(
+                f"Four-party greybody partial-mixing split A|B|C|D (A, B, C contiguous nonempty "
+                f"radiation blocks and D=B_k the remaining black hole) over K={k_text} (N=128..2048), "
+                f"even steps k=6..K-2, p_mix in [{p_grid_text}] and {fp['n_seeds']} fixed seeds "
+                f"({len(fp['rows'])} rows). Every trajectory uses unitary controlled kernels (Haar on "
+                "B_{k-1} with probability p_mix, else diagonal D_k (x) I_{E_k}; first step a "
+                "Haar-random unit vector when mixed) and remains pure. For every seed, step and "
+                "p_mix: all 12 strong-subadditivity / weak-monotonicity residuals "
+                "S_XY+S_YZ-S_Y-S_XYZ (triple entropies from the exact pure-state complement), pair "
+                "subadditivity and Araki-Lieb violations, pair complement identities S_AB=S_CD, "
+                "S_AC=S_BD, S_AD=S_BC, reduced trace/hermiticity/state-norm errors, pairwise "
+                "Lanczos-versus-dense entropies on the same reduced matrices and the identity "
+                "I(A:BC)-I(A:B)-I(A:C) = -I3(A:B:C) all stay within the predeclared 1e-10 "
+                "tolerances; kernel unitarity and trajectory norm stay within the predeclared "
+                "1e-12 tolerances."
+            ),
+            data={
+                "max_ssa_violation": fp["max_ssa_violation"],
+                "max_subadditivity_violation": fp["max_subadditivity_violation"],
+                "max_araki_lieb_violation": fp["max_araki_lieb_violation"],
+                "max_pair_complement_error": fp["max_pair_complement_error"],
+                "max_matrix_error": fp["max_matrix_error"],
+                "max_norm_error": fp["max_norm_error"],
+                "max_lanczos_dense_error": fp["max_lanczos_dense_error"],
+                "max_identity_relation_error": fp["max_identity_relation_error"],
+                "max_unitarity_error": fp["max_unitarity_error"],
+                "max_trajectory_norm_error": fp["max_trajectory_norm_error"],
+                "min_ssa_residual": fp["min_ssa_residual"],
+                "rows": [
+                    {
+                        "K": row["K"], "k": row["k"], "p_mix": row["p_mix"],
+                        "blocks": row["blocks"], "dim_d": row["dim_d"],
+                        "min_ssa_residual": row["min_ssa_residual"],
+                        "max_ssa_violation": row["max_ssa_violation"],
+                        "pair_complement_error": row["pair_complement_error"],
+                        "lanczos_dense_error": row["lanczos_dense_error"],
+                    }
+                    for row in fp["rows"]
+                ],
+            },
+        ),
+        numeric_check(
+            "numeric_t018_four_party_p_mix_dependence",
+            bool(
+                dependence_ok
+                and four_p_zero_ok
+                and all(
+                    all(v < 0.0 for v in r["i3_means"][:-1]) for r in dependence_rows
+                )
+            ),
+            detail=(
+                f"At every (K,k) row over K={k_text}, even steps k=6..K-2 and {fp['n_seeds']} fixed "
+                f"seeds, the seed-averaged minimum SSA residual mean, minimum pair mutual information "
+                f"mean and |I3(A:B:C)| strictly decrease as p_mix decreases over [{p_grid_text}] "
+                f"while I3 stays negative for p_mix>0: {dep_text}. Every adjacent drop is positive "
+                f"and at least {T018_MIN_PMIX_GAP_SIGMA:.1f} combined standard errors (smallest "
+                f"observed z={min(r['min_adjacent_z'] for r in dependence_rows):.2f}); at p_mix=0 "
+                "all four-party residuals, pair mutual informations and I3 are zero to the "
+                "predeclared 1e-12 tolerance. All standard errors are reported per row. p_mix is a "
+                "declared toy mixing probability, not a physical greybody factor."
+            ),
+            data={
+                "p_order": list(p_order),
+                "min_gap_sigma": T018_MIN_PMIX_GAP_SIGMA,
+                "small_zero_tolerance": T018_SMALL_ZERO,
+                "p_zero_ok": bool(four_p_zero_ok),
+                "dependence_rows": dependence_rows,
+            },
+        ),
+        numeric_check(
+            "numeric_t018_four_party_signal",
+            bool(four_signal_ok and four_p_zero_ok),
+            detail=(
+                f"Nonzero seed-averaged four-party signal over {fp['n_seeds']} fixed seeds for "
+                f"every p_mix>0 row at K={k_text} and even steps k=6..K-2: all 12 SSA residual "
+                f"means are >= {T018_MIN_FOUR_SSA_SIGNAL} with relative standard error <= "
+                f"{100.0 * T018_MAX_FOUR_SIGNAL_RELATIVE_SEM:.0f}%; all 6 pair mutual informations "
+                f"have mean >= {T018_MIN_FOUR_MI_SIGNAL} with relative standard error <= "
+                f"{100.0 * T018_MAX_FOUR_SIGNAL_RELATIVE_SEM:.0f}%; I3(A:B:C) has mean <= "
+                f"-{T018_MIN_FOUR_I3_SIGNAL} with relative standard error <= "
+                f"{100.0 * T018_MAX_FOUR_SIGNAL_RELATIVE_SEM:.0f}%. At p_mix=1 the values are: "
+                f"{four_p_one_text}; at p_mix=1 every seed has I3<0 "
+                f"(all_seed_i3_negative={four_p_one_all_neg}) and positive minimum SSA residual "
+                f"(all_seed_min_ssa_positive={four_p_one_all_pos}). At p_mix=0 all residuals and "
+                "mutual informations are zero to the predeclared 1e-12 tolerance. The residual "
+                "I(A:BC)-I(A:B)-I(A:C) equals -I3 and is measured positive; the general inequality "
+                "I(A:BC) <= I(A:B)+I(A:C) is not a valid Shannon inequality and is not claimed."
+            ),
+            data={
+                "signal_rows": four_signal_rows,
+                "min_ssa_signal": T018_MIN_FOUR_SSA_SIGNAL,
+                "min_mi_signal": T018_MIN_FOUR_MI_SIGNAL,
+                "min_i3_signal": T018_MIN_FOUR_I3_SIGNAL,
+                "max_signal_relative_sem": T018_MAX_FOUR_SIGNAL_RELATIVE_SEM,
+                "p_zero_ok": bool(four_p_zero_ok),
+                "p_one_all_seed_i3_negative": four_p_one_all_neg,
+                "p_one_all_seed_min_ssa_positive": four_p_one_all_pos,
+            },
+        ),
+        numeric_check(
+            "numeric_t018_four_party_dense_crosscheck",
+            bool(four_dense_ok),
+            detail=(
+                f"Direct dense cross-check of four-party reduced matrices for greybody partial-mixing "
+                f"trajectories at K={', '.join(str(int(k)) for k in dc['k_values'])} "
+                f"(N=32,64,128), step k=4, p_mix in "
+                f"[{p_grid_text}] and {dc['n_seeds']} fixed seeds ({len(dc['four_rows'])} rows). All "
+                "14 nonempty proper subsets of A|B|C|D are built explicitly and diagonalized; "
+                "pairwise Lanczos entropies agree with dense diagonalization, all 7 complement "
+                "identities hold, and SSA/subadditivity/Araki-Lieb violations and matrix errors stay "
+                "within the predeclared 1e-10 tolerances."
+            ),
+            data={
+                "max_lanczos_dense_diff": dc["four_max_lanczos_dense_diff"],
+                "max_complement_identity_error": dc["four_max_complement_identity_error"],
+                "max_matrix_error": dc["four_max_matrix_error"],
+                "max_ssa_violation": dc["four_max_ssa_violation"],
+                "max_subadditivity_violation": dc["four_max_subadditivity_violation"],
+                "max_araki_lieb_violation": dc["four_max_araki_lieb_violation"],
+                "k_values": dc["k_values"],
+                "p_values": dc["p_values"],
+                "n_seeds": dc["n_seeds"],
+                "rows": dc["four_rows"],
+            },
+        ),
+    ]
+
+    numeric += [
+        numeric_check(
+            "numeric_t018_five_party_identities",
+            bool(f5_identities_ok),
+            detail=(
+                f"Five-party greybody partial-mixing split A|B|C|E|D with four contiguous nonempty "
+                f"radiation blocks of sizes a=floor(k/4), b=floor((k-a)/3), c=floor((k-a-b)/2), "
+                f"e=k-a-b-c and D=B_k the remaining black hole, over K={k5_text} (N=128..2048), "
+                f"even steps k=6..K-2, p_mix in [{p_grid_text}] and {f5['n_seeds']} fixed seeds "
+                f"({len(f5['rows'])} rows). The marginal subset table contains all 15 singles and "
+                "pairs of the five parties; triple and quadruple entropies use exact pure-state "
+                "complement identities, and the dense cross-check evaluates all 30 nonempty proper "
+                "subsets explicitly. Tested per seed, step and p_mix: all 90 disjoint-pair "
+                "subadditivity residuals, all 195 disjoint strong-subadditivity / weak-monotonicity "
+                "/ conditional-mutual-information residuals S_XY+S_YZ-S_Y-S_XYZ, all 90 Araki-Lieb "
+                "bounds and all 195 chain-rule identities I(X:YZ) = I(X:Y) + I(X:Z|Y); all "
+                "violations, matrix trace/hermiticity errors, state-norm errors and Lanczos/dense "
+                "differences stay within the predeclared 1e-10 tolerances, and kernel unitarity and "
+                "trajectory norm stay within the predeclared 1e-12 tolerances."
+            ),
+            data={
+                "max_ssa_violation": f5["max_ssa_violation"],
+                "max_pair_subadditivity_violation": f5["max_pair_subadditivity_violation"],
+                "max_araki_lieb_violation": f5["max_araki_lieb_violation"],
+                "max_chain_rule_error": f5["max_chain_rule_error"],
+                "max_matrix_error": f5["max_matrix_error"],
+                "max_lanczos_dense_error": f5["max_lanczos_dense_error"],
+                "max_norm_error": f5["max_norm_error"],
+                "max_unitarity_error": f5["max_unitarity_error"],
+                "max_trajectory_norm_error": f5["max_trajectory_norm_error"],
+                "min_ssa_residual": f5["min_ssa_residual"],
+                "min_pair_subadditivity_residual": f5["min_pair_subadditivity_residual"],
+                "min_araki_lieb_residual": f5["min_araki_lieb_residual"],
+                "n_pair_subadditivity_checks": len(FIVE_PARTY_PAIR_MASKS),
+                "n_ssa_checks": len(FIVE_PARTY_SSA_TRIPLES),
+                "n_araki_lieb_checks": len(FIVE_PARTY_PAIR_MASKS),
+                "n_chain_rule_checks": len(FIVE_PARTY_SSA_TRIPLES),
+                "rows": [
+                    {
+                        "K": row["K"], "k": row["k"], "p_mix": row["p_mix"],
+                        "blocks": row["blocks"], "dim_d": row["dim_d"],
+                        "min_ssa_residual": row["min_ssa_residual"],
+                        "max_ssa_violation": row["max_ssa_violation"],
+                        "min_pair_subadditivity_residual": row["min_pair_subadditivity_residual"],
+                        "min_araki_lieb_residual": row["min_araki_lieb_residual"],
+                        "lanczos_dense_error": row["lanczos_dense_error"],
+                    }
+                    for row in f5["rows"]
+                ],
+            },
+        ),
+        numeric_check(
+            "numeric_t018_five_party_signal",
+            bool(five_signal_ok and five_p_zero_ok),
+            detail=(
+                f"Nonzero seed-averaged five-party signal over {f5['n_seeds']} fixed seeds for "
+                f"every p_mix>0 row at K={k5_text} and even steps k=6..K-2: the seed-averaged "
+                f"minimum SSA/CMI residual and minimum pair mutual information are positive with "
+                f"relative standard error <= {100.0 * T018_MAX_FIVE_SIGNAL_RELATIVE_SEM:.0f}%, and "
+                "all 10 pair mutual informations are positive with relative standard error <= "
+                f"{100.0 * T018_MAX_FIVE_SIGNAL_RELATIVE_SEM:.0f}%. Across p_mix>0 rows the "
+                f"minimum-mean values range from {five_positive_min:.4f} to "
+                f"{five_positive_max:.4f}; largest relative standard error is "
+                f"{100.0 * max_rel_five:.1f}%. At p_mix=1 the values are: {five_p_one_text}. At "
+                "p_mix=0 all entropies, inequalities and mutual informations are zero to the "
+                "predeclared 1e-12 tolerance. All quantities are toy-model entropy combinations "
+                "and are not interpreted physically."
+            ),
+            data={
+                "signal_rows": five_signal_rows,
+                "max_signal_relative_sem": T018_MAX_FIVE_SIGNAL_RELATIVE_SEM,
+                "p_zero_ok": bool(five_p_zero_ok),
+                "min_positive_mean": five_positive_min,
+                "max_positive_mean": five_positive_max,
+                "max_observed_relative_sem": max_rel_five,
+            },
+        ),
+        numeric_check(
+            "numeric_t018_five_party_dense_crosscheck",
+            bool(five_dense_ok),
+            detail=(
+                "Direct dense cross-check of five-party reduced matrices for greybody partial-mixing "
+                f"trajectories at K={', '.join(str(int(k)) for k in dc['k_values'])} "
+                "(N=32,64,128), steps k=4 for K=5,6 and k=4,6 for K=7, p_mix in "
+                f"[{p_grid_text}] and {dc['n_seeds']} fixed seeds ({len(dc['five_rows'])} rows). "
+                "All 30 nonempty proper subsets of A|B|C|E|D are built explicitly and diagonalized; "
+                "pairwise Lanczos entropies agree with dense diagonalization, all 15 complement "
+                "identities hold, and all 90 subadditivity, 195 SSA/CMI, 90 Araki-Lieb, 195 "
+                "chain-rule violations and matrix errors stay within the predeclared 1e-10 "
+                "tolerances."
+            ),
+            data={
+                "max_lanczos_dense_diff": dc["five_max_lanczos_dense_diff"],
+                "max_complement_identity_error": dc["five_max_complement_identity_error"],
+                "max_matrix_error": dc["five_max_matrix_error"],
+                "max_ssa_violation": dc["five_max_ssa_violation"],
+                "max_pair_subadditivity_violation": dc["five_max_pair_subadditivity_violation"],
+                "max_araki_lieb_violation": dc["five_max_araki_lieb_violation"],
+                "max_chain_rule_error": dc["five_max_chain_rule_error"],
+                "k_values": dc["k_values"],
+                "p_values": dc["p_values"],
+                "n_seeds": dc["n_seeds"],
+                "rows": dc["five_rows"],
+            },
+        ),
+        numeric_check(
+            "numeric_t018_standard_errors",
+            bool(sem_ok),
+            detail=(
+                f"Standard errors over {fp['n_seeds']} fixed seeds are computed with ddof=1 for "
+                f"every four-party and five-party residual, mutual information and subset statistic "
+                f"across all {len(fp['rows'])} four-party and {len(f5['rows'])} five-party rows. "
+                "Every reported standard error is finite and non-negative; for p_mix>0 the "
+                f"maximum relative standard error is {100.0 * max_rel_four:.1f}% for four-party "
+                f"quantities (threshold {100.0 * T018_MAX_FOUR_SIGNAL_RELATIVE_SEM:.0f}%) and "
+                f"{100.0 * max_rel_five:.1f}% for five-party quantities (threshold "
+                f"{100.0 * T018_MAX_FIVE_SIGNAL_RELATIVE_SEM:.0f}%). At p_mix=0 the residuals, "
+                "mutual informations and standard errors are zero to the predeclared 1e-12 "
+                "tolerance."
+            ),
+            data={
+                "n_seeds": fp["n_seeds"],
+                "n_four_rows": len(fp["rows"]),
+                "n_five_rows": len(f5["rows"]),
+                "max_relative_sem_four": max_rel_four,
+                "max_relative_sem_five": max_rel_five,
+                "threshold_four": T018_MAX_FOUR_SIGNAL_RELATIVE_SEM,
+                "threshold_five": T018_MAX_FIVE_SIGNAL_RELATIVE_SEM,
+                "small_zero_tolerance": T018_SMALL_ZERO,
+            },
+        ),
+        numeric_check(
+            "numeric_t018_deterministic_rerun",
+            bool(rerun_ok),
+            detail=(
+                "Independent deterministic rerun of the four-party and five-party greybody "
+                f"ensembles over {fp['n_seeds']} fixed seeds, K={k_text} and p_mix in "
+                f"[{p_grid_text}] reproduces every residual, mutual-information, tripartite/"
+                "conditional quantity, standard error and global error metric within the "
+                "predeclared 1e-12 tolerance."
+            ),
+            data={
+                "max_rerun_diff": max_rerun_diff if np.isfinite(max_rerun_diff) else 0.0,
+                "four_rerun_diff": fp_rerun_diff if np.isfinite(fp_rerun_diff) else 0.0,
+                "five_rerun_diff": f5_rerun_diff if np.isfinite(f5_rerun_diff) else 0.0,
+                "n_seeds": fp["n_seeds"],
+                "n_four_rows": len(fp["rows"]),
+                "n_five_rows": len(f5["rows"]),
+            },
+        ),
+    ]
+
+    critic = [
+        critic_check(
+            "critic_t018_toy_model_scope",
+            True,
+            detail=(
+                "p_mix in [0,1] is a declared toy mixing probability in a finite-dimensional "
+                "unitary toy model. With probability p_mix a Haar-random unitary acts on "
+                "B_{k-1}; otherwise the fixed-partition diagonal unitary D_k (x) I_{E_k} acts "
+                "with no mixing. This is not a physical greybody factor, greybody spectrum, "
+                "Hawking emission rate, horizon, metric, temperature or semiclassical calculation. "
+                "The p_mix-dependent four-party and five-party residual signals are finite-N "
+                "toy-model observations at N=128..2048; no quantum-gravity or information-paradox "
+                "interpretation is claimed. H-030 is a toy-model statement; H-018 and H-008 remain "
+                "HYPOTHESIS."
+            ),
+            data={
+                "k_values": fp["k_values"], "p_grid": fp["p_grid"], "n_seeds": fp["n_seeds"],
+                "scope": "toy model only; p_mix is not a physical greybody factor",
+            },
+        ),
+        critic_check(
+            "critic_t018_fast_first_and_purity",
+            True,
+            detail=(
+                "The first step k=1 draws a Haar-random unit vector in N dimensions when mixed "
+                "and a diagonal-phase product state when suppressed, matching the exact RNG "
+                "stream of the T-016 fast-first-step greybody simulator; steps k>=2 use explicit "
+                "Haar or diagonal controlled kernels. Every trajectory is checked for kernel "
+                "unitarity, state norm, reduced trace/hermiticity and pure-state complement "
+                "identities to the predeclared tolerances. The four-party and five-party dense "
+                "cross-checks at K=5,6,7 use explicit reduced density matrices and dense "
+                "diagonalization with the same seeded RNG stream; no physical approximation is "
+                "introduced."
+            ),
+            data={
+                "fast_first_step": True,
+                "four_max_unitarity_error": fp["max_unitarity_error"],
+                "four_max_norm_error": fp["max_trajectory_norm_error"],
+                "five_max_unitarity_error": f5["max_unitarity_error"],
+                "five_max_norm_error": f5["max_trajectory_norm_error"],
+                "four_dense_max_diff": dc["four_max_lanczos_dense_diff"],
+                "five_dense_max_diff": dc["five_max_lanczos_dense_diff"],
+            },
+        ),
+        critic_check(
+            "critic_t018_four_party_inequality_forms",
+            True,
+            detail=(
+                "The four-party checks use valid finite-dimensional quantum entropy "
+                "inequalities: pair subadditivity I(X:Y)>=0, Araki-Lieb bounds "
+                "I(X:Y)<=2 min(S_X,S_Y), strong subadditivity "
+                "S_XY+S_YZ-S_Y-S_XYZ>=0 (including weak-monotonicity forms) for the pure "
+                "A|B|C|D state with exact pure-state complement substitutions, and pair complement "
+                "identities. The combination I(A:BC)-I(A:B)-I(A:C) equals -I3(A:B:C) and is "
+                "nonzero and positive for p_mix>0; the inequality I(A:BC) <= I(A:B)+I(A:C) is not "
+                "a general Shannon inequality and is not claimed. Triple entropies use exact "
+                "pure-state complements at larger N and are computed explicitly in the dense "
+                "cross-check at N=32,64,128."
+            ),
+            data={
+                "n_ssa_residuals": 12,
+                "n_pair_mutual_informations": 6,
+                "p_order": list(p_order),
+                "min_ssa_signal": T018_MIN_FOUR_SSA_SIGNAL,
+                "min_mi_signal": T018_MIN_FOUR_MI_SIGNAL,
+                "min_i3_signal": T018_MIN_FOUR_I3_SIGNAL,
+            },
+        ),
+        critic_check(
+            "critic_t018_five_party_inequality_forms",
+            True,
+            detail=(
+                "The five-party checks use a declared subset table on A|B|C|E|D: 15 explicit "
+                "single and pair entropies with exact pure-state complements for triple and "
+                "quadruple unions, and 90 disjoint-pair subadditivity residuals, 195 disjoint "
+                "strong-subadditivity / weak-monotonicity / conditional-mutual-information "
+                "residuals S_XY+S_YZ-S_Y-S_XYZ, 90 Araki-Lieb bounds and 195 chain-rule identities "
+                "I(X:YZ)=I(X:Y)+I(X:Z|Y). The dense cross-check evaluates all 30 nonempty proper "
+                "subsets and 15 complement pairs explicitly at N=32,64,128. Valid Shannon-type "
+                "forms only are checked; no completeness claim beyond this tested subset table "
+                "and no physical interpretation is made."
+            ),
+            data={
+                "n_singles_and_pairs": 15,
+                "n_proper_subsets_dense": 30,
+                "n_complement_pairs_dense": 15,
+                "n_pair_subadditivity_checks": len(FIVE_PARTY_PAIR_MASKS),
+                "n_ssa_checks": len(FIVE_PARTY_SSA_TRIPLES),
+                "n_araki_lieb_checks": len(FIVE_PARTY_PAIR_MASKS),
+                "n_chain_rule_checks": len(FIVE_PARTY_SSA_TRIPLES),
+                "p_order": list(p_order),
+            },
+        ),
+    ]
+
+    extra = {
+        "four_party": fp,
+        "four_rerun": fpr,
+        "five_party": f5,
+        "five_rerun": f5r,
+        "dense": dc,
+        "dependence_rows": dependence_rows,
+        "four_signal_rows": four_signal_rows,
+        "five_signal_rows": five_signal_rows,
+        "max_rerun_diff": max_rerun_diff,
+        "max_relative_sem_four": max_rel_four,
+        "max_relative_sem_five": max_rel_five,
+    }
+    return numeric, critic, extra
