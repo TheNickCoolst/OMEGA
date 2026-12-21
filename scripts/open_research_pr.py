@@ -17,6 +17,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from orchestrator.state import load_json  # noqa: E402
+
+
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
 from scripts.artifact_policy import allowed_artifact_file, paths_from_git_status  # noqa: E402
 
 
@@ -183,8 +187,8 @@ def open_pr(root: str | Path, run_id: str | None, dry_run: bool = False) -> dict
     existing = _run(["gh", "pr", "list", "--head", branch, "--state", "open", "--json", "number,url"], root, check=False)
     if existing.returncode == 0:
         try:
-            open_prs = json.loads(existing.stdout or "[]")
-        except json.JSONDecodeError as exc:
+            open_prs = json.loads(existing.stdout or "[]", parse_constant=_reject_constant)
+        except (ValueError, json.JSONDecodeError) as exc:
             raise RuntimeError("gh pr list returned invalid JSON") from exc
         if not isinstance(open_prs, list):
             raise RuntimeError("gh pr list returned a non-list payload")

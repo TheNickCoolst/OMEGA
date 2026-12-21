@@ -13,6 +13,10 @@ from __future__ import annotations
 import json
 import os
 import time
+
+
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, asdict
@@ -154,7 +158,9 @@ class LlamaCppBackend(ModelBackend):
         )
         t0 = time.perf_counter()
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
+            payload = json.loads(resp.read().decode("utf-8"), parse_constant=_reject_constant)
+        if not isinstance(payload, dict):
+            raise ValueError("llama.cpp response must be a JSON object")
         latency = time.perf_counter() - t0
         choices = payload.get("choices") or []
         if not choices:

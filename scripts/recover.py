@@ -25,6 +25,10 @@ from orchestrator.state import load_json  # noqa: E402
 ACTIVE_STATUSES = {"in_progress", "queued", "waiting", "requested", "pending"}
 
 
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
+
+
 def _safe_int(value, default: int = 0) -> int:
     if isinstance(value, bool):
         return default
@@ -54,7 +58,7 @@ def _parse(ts: str | None):
 
 
 def parse_github_list(text: str) -> list[dict]:
-    data = json.loads(text or "[]")
+    data = json.loads(text or "[]", parse_constant=_reject_constant)
     if not isinstance(data, list):
         raise ValueError("expected a JSON list")
     return [item for item in data if isinstance(item, dict)]
@@ -66,7 +70,7 @@ def checkpoint_problem(path: Path) -> str | None:
     if not path.exists():
         return "checkpoint missing; cannot recover"
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
     except (OSError, ValueError) as exc:
         return f"checkpoint unreadable: {exc}"
     if not isinstance(data, dict):

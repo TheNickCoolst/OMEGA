@@ -31,6 +31,10 @@ def _gh(args: list[str], timeout: int = 120) -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess(["gh"] + args, 1, "", f"gh command failed: {exc}")
 
 
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
+
+
 def _labels(pr: dict) -> list[str]:
     raw = pr.get("labels")
     if not isinstance(raw, list):
@@ -78,7 +82,7 @@ def merge_pr(
     if view.returncode != 0:
         raise RuntimeError(f"gh pr view failed: {(view.stderr or view.stdout).strip()[:300]}")
     try:
-        pr = json.loads(view.stdout or "")
+        pr = json.loads(view.stdout or "", parse_constant=_reject_constant)
     except ValueError as exc:
         raise RuntimeError(f"gh pr view returned invalid JSON: {exc}") from exc
     if not isinstance(pr, dict):
