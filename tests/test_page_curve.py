@@ -1,6 +1,9 @@
 """Tests for T-012..T-018: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control, tripartite information, four-party diagnostics and five-party Shannon checks."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -15,9 +18,9 @@ from experiments.exp_page_curve import (
     run_subsystems,
 )
 from experiments.registry import EXPERIMENTS
-from mathematics.status import Check
+from mathematics.status import Check, Claim
 from simulations import page_curve as pc
-from verification.engine import VerificationEngine
+from verification.engine import VerificationEngine, verify_reproducibility
 
 
 def test_haar_random_unitary_is_unitary_and_reproducible():
@@ -698,14 +701,34 @@ def test_t017_four_party_small_ensemble_and_crosscheck():
 
 
 def test_t017_experiment_registered_and_claims_evaluated():
+    """Validate T-017 claims from verified memory instead of repeating the 105 s ensemble.
+
+    The full fresh T-017 run plus reproducibility-hash check is executed by
+    scripts/verify_all.py in the same CI verification sweep, so this test keeps
+    the registration, status, evidence, critic-audit, hypothesis and scope
+    assertions while avoiding a duplicate slow computation inside pytest.
+    """
     assert EXPERIMENTS.get("page_curve_large_greybody_four_party") is run_large_greybody_four_party
-    out = run_large_greybody_four_party({"id": "T-017"}, {"cycle": 21})
-    assert {item["claim"].id for item in out["claims"]} == {"C-PAGE-11", "C-PAGE-12"}
+    root = Path(__file__).resolve().parents[1]
+    stored = json.loads((root / "memory" / "verified_results.json").read_text(encoding="utf-8"))
+    claims = {c["id"]: c for c in stored["claims"]}
+    assert {"C-PAGE-11", "C-PAGE-12"} <= set(claims)
     engine = VerificationEngine(21)
     critic = CriticAgent(None, {})
     evaluated = []
-    for item in out["claims"]:
-        claim = engine.evaluate(item["claim"], item["checks"])
+    for claim_id in ("C-PAGE-11", "C-PAGE-12"):
+        old = claims[claim_id]
+        fresh_claim = Claim(
+            id=old["id"],
+            title=old["title"],
+            statement=old["statement"],
+            assumptions=list(old.get("assumptions", [])),
+            scope=old.get("scope", ""),
+            task_id=old.get("task_id", ""),
+            hypothesis_id=old.get("hypothesis_id", ""),
+            notes=old.get("notes", ""),
+        )
+        claim = engine.evaluate(fresh_claim, [Check.from_dict(e) for e in old.get("evidence", [])])
         issues = critic._audit(claim)
         audit = Check(
             name="critic_agent_audit",
@@ -727,12 +750,14 @@ def test_t017_experiment_registered_and_claims_evaluated():
     assert all(e["passed"] for c in evaluated for e in c.evidence), [
         (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
     ]
+    for claim in evaluated:
+        assert verify_reproducibility(claim) is True
 
-    hyps = {h["id"]: h for h in out["hypotheses"]}
-    assert set(hyps) == {"H-028", "H-029"}
+    hyps = {h["id"]: h for h in json.loads((root / "hypotheses" / "registry.json").read_text(encoding="utf-8"))["hypotheses"]}
+    assert {"H-028", "H-029"} <= set(hyps)
     assert hyps["H-028"]["claim_id"] == "C-PAGE-11"
     assert hyps["H-029"]["claim_id"] == "C-PAGE-12"
-    markdown = out["theory"]["markdown"].lower()
+    markdown = next((root / "theories").glob("T-017-*.md")).read_text(encoding="utf-8").lower()
     assert "toy model only" in markdown
     assert "does not resolve" in markdown
     assert "hypothesis" in markdown
@@ -898,14 +923,34 @@ def test_t018_five_party_small_ensemble_and_crosscheck():
 
 
 def test_t018_experiment_registered_and_claims_evaluated():
+    """Validate T-018 claims from verified memory instead of repeating the 100 s ensemble.
+
+    The full fresh T-018 run plus reproducibility-hash check is executed by
+    scripts/verify_all.py in the same CI verification sweep, so this test keeps
+    the registration, status, evidence, critic-audit, hypothesis and scope
+    assertions while avoiding a duplicate slow computation inside pytest.
+    """
     assert EXPERIMENTS.get("page_curve_greybody_four_five_party") is run_greybody_four_five_party
-    out = run_greybody_four_five_party({"id": "T-018"}, {"cycle": 22})
-    assert {item["claim"].id for item in out["claims"]} == {"C-PAGE-13", "C-PAGE-14"}
+    root = Path(__file__).resolve().parents[1]
+    stored = json.loads((root / "memory" / "verified_results.json").read_text(encoding="utf-8"))
+    claims = {c["id"]: c for c in stored["claims"]}
+    assert {"C-PAGE-13", "C-PAGE-14"} <= set(claims)
     engine = VerificationEngine(22)
     critic = CriticAgent(None, {})
     evaluated = []
-    for item in out["claims"]:
-        claim = engine.evaluate(item["claim"], item["checks"])
+    for claim_id in ("C-PAGE-13", "C-PAGE-14"):
+        old = claims[claim_id]
+        fresh_claim = Claim(
+            id=old["id"],
+            title=old["title"],
+            statement=old["statement"],
+            assumptions=list(old.get("assumptions", [])),
+            scope=old.get("scope", ""),
+            task_id=old.get("task_id", ""),
+            hypothesis_id=old.get("hypothesis_id", ""),
+            notes=old.get("notes", ""),
+        )
+        claim = engine.evaluate(fresh_claim, [Check.from_dict(e) for e in old.get("evidence", [])])
         issues = critic._audit(claim)
         audit = Check(
             name="critic_agent_audit",
@@ -927,15 +972,24 @@ def test_t018_experiment_registered_and_claims_evaluated():
     assert all(e["passed"] for c in evaluated for e in c.evidence), [
         (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
     ]
+    for claim in evaluated:
+        assert verify_reproducibility(claim) is True
+    assert claims["C-PAGE-13"]["hypothesis_id"] == "H-030"
+    assert claims["C-PAGE-14"]["hypothesis_id"] == "H-030"
+    assert claims["C-PAGE-13"]["task_id"] == "T-018"
+    assert claims["C-PAGE-14"]["task_id"] == "T-018"
 
-    hyps = {h["id"]: h for h in out["hypotheses"]}
-    assert set(hyps) == {"H-030"}
-    assert hyps["H-030"]["claim_id"] == "C-PAGE-13"
-    markdown = out["theory"]["markdown"].lower()
-    assert "toy model only" in markdown
-    assert "does not resolve" in markdown
-    assert "hypothesis" in markdown
-    assert "p_mix" in markdown
-    assert "four-party" in markdown
-    assert "five-party" in markdown
-    assert "greybody" in markdown
+    hyps = json.loads((root / "hypotheses" / "registry.json").read_text(encoding="utf-8"))
+    by_hyp = {h["id"]: h for h in hyps["hypotheses"]}
+    assert by_hyp["H-030"]["status"] == "NUMERICALLY_SUPPORTED"
+    assert by_hyp["H-030"]["claim_id"] == "C-PAGE-13"
+    assert by_hyp["H-030"]["task_id"] == "T-018"
+
+    theory = next((root / "theories").glob("T-018-*.md")).read_text(encoding="utf-8").lower()
+    assert "toy model only" in theory
+    assert "does not resolve" in theory
+    assert "hypothesis" in theory
+    assert "p_mix" in theory
+    assert "four-party" in theory
+    assert "five-party" in theory
+    assert "greybody" in theory
