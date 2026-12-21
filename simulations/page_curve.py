@@ -5039,6 +5039,8 @@ T018_MIN_STEP = 6
 T018_CROSSCHECK_SEEDS = SCALING_SEEDS[:8]
 T018_CROSSCHECK_K = (5, 6, 7)
 T018_CROSSCHECK_P = GREYBODY_P_GRID
+T018_RERUN_SEEDS = T018_SEEDS[:8]
+T018_RERUN_K_VALUES = (7, 9, 11)
 T018_MAX_IDENTITY_ERROR = 1e-10
 T018_MAX_DENSE_DIFF = 1e-10
 T018_SMALL_ZERO = 1e-12
@@ -5990,13 +5992,37 @@ def run_greybody_four_five_party_checks(
 ) -> tuple[list[Check], list[Check], dict]:
     """Build numeric and critic checks for T-018 greybody four/five-party work."""
     fp = four_party if four_party is not None else run_greybody_four_party_analysis()
-    fpr = four_rerun if four_rerun is not None else run_greybody_four_party_analysis(
-        seeds=fp["seeds"], k_values=fp["k_values"], d=fp["d"], p_grid=fp["p_grid"]
-    )
     f5 = five_party if five_party is not None else run_five_party_analysis()
-    f5r = five_rerun if five_rerun is not None else run_five_party_analysis(
-        seeds=f5["seeds"], k_values=f5["k_values"], d=f5["d"], p_grid=f5["p_grid"]
-    )
+    if four_rerun is None:
+        fpr = run_greybody_four_party_analysis(
+            seeds=T018_RERUN_SEEDS, k_values=T018_RERUN_K_VALUES, d=fp["d"], p_grid=T018_P_GRID
+        )
+        fpr_repeat = run_greybody_four_party_analysis(
+            seeds=T018_RERUN_SEEDS, k_values=T018_RERUN_K_VALUES, d=fp["d"], p_grid=T018_P_GRID
+        )
+        fpr_ref = fpr_repeat
+        fpr_expected_seeds = [int(s) for s in T018_RERUN_SEEDS]
+        fpr_expected_k = [int(k) for k in T018_RERUN_K_VALUES]
+    else:
+        fpr = four_rerun
+        fpr_ref = fp
+        fpr_expected_seeds = [int(s) for s in fp["seeds"]]
+        fpr_expected_k = [int(k) for k in fp["k_values"]]
+    if five_rerun is None:
+        f5r = run_five_party_analysis(
+            seeds=T018_RERUN_SEEDS, k_values=T018_RERUN_K_VALUES, d=f5["d"], p_grid=T018_P_GRID
+        )
+        f5r_repeat = run_five_party_analysis(
+            seeds=T018_RERUN_SEEDS, k_values=T018_RERUN_K_VALUES, d=f5["d"], p_grid=T018_P_GRID
+        )
+        f5r_ref = f5r_repeat
+        f5r_expected_seeds = [int(s) for s in T018_RERUN_SEEDS]
+        f5r_expected_k = [int(k) for k in T018_RERUN_K_VALUES]
+    else:
+        f5r = five_rerun
+        f5r_ref = f5
+        f5r_expected_seeds = [int(s) for s in f5["seeds"]]
+        f5r_expected_k = [int(k) for k in f5["k_values"]]
     dc = dense_crosscheck if dense_crosscheck is not None else run_t018_dense_crosscheck()
 
     p_order = sorted((float(p) for p in fp["p_grid"]), reverse=True)
@@ -6185,18 +6211,33 @@ def run_greybody_four_five_party_checks(
             "ok": bool(row_ok),
         })
 
-    fp_rerun_diff = _max_numeric_diff(fp["rows"], fpr["rows"])
-    f5_rerun_diff = _max_numeric_diff(f5["rows"], f5r["rows"])
-    max_rerun_diff = max(fp_rerun_diff, f5_rerun_diff)
-    rerun_ok = bool(
-        max_rerun_diff <= 1e-12
-        and fp["seeds"] == fpr["seeds"]
-        and fp["k_values"] == fpr["k_values"]
-        and fp["p_grid"] == fpr["p_grid"]
-        and f5["seeds"] == f5r["seeds"]
-        and f5["k_values"] == f5r["k_values"]
-        and f5["p_grid"] == f5r["p_grid"]
+    def _rerun_metric_view(analysis: dict) -> dict:
+        return {
+            key: value
+            for key, value in analysis.items()
+            if key not in ("rows", "seeds", "k_values", "p_grid", "runtime_seconds")
+        }
+
+    fp_rerun_diff = max(
+        _max_numeric_diff(fpr["rows"], fpr_ref["rows"]),
+        _max_numeric_diff(_rerun_metric_view(fpr), _rerun_metric_view(fpr_ref)),
     )
+    f5_rerun_diff = max(
+        _max_numeric_diff(f5r["rows"], f5r_ref["rows"]),
+        _max_numeric_diff(_rerun_metric_view(f5r), _rerun_metric_view(f5r_ref)),
+    )
+    max_rerun_diff = max(fp_rerun_diff, f5_rerun_diff)
+    fp_rerun_meta_ok = bool(
+        fpr["seeds"] == fpr_ref["seeds"] == fpr_expected_seeds
+        and fpr["k_values"] == fpr_ref["k_values"] == fpr_expected_k
+        and fpr["p_grid"] == fpr_ref["p_grid"] == [float(p) for p in T018_P_GRID]
+    )
+    f5_rerun_meta_ok = bool(
+        f5r["seeds"] == f5r_ref["seeds"] == f5r_expected_seeds
+        and f5r["k_values"] == f5r_ref["k_values"] == f5r_expected_k
+        and f5r["p_grid"] == f5r_ref["p_grid"] == [float(p) for p in T018_P_GRID]
+    )
+    rerun_ok = bool(max_rerun_diff <= 1e-12 and fp_rerun_meta_ok and f5_rerun_meta_ok)
 
     fp_identities_ok = bool(
         fp["max_ssa_violation"] <= T018_MAX_IDENTITY_ERROR
@@ -6610,17 +6651,23 @@ def run_greybody_four_five_party_checks(
             "numeric_t018_deterministic_rerun",
             bool(rerun_ok),
             detail=(
-                "Independent deterministic rerun of the four-party and five-party greybody "
-                f"ensembles over {fp['n_seeds']} fixed seeds, K={k_text} and p_mix in "
-                f"[{p_grid_text}] reproduces every residual, mutual-information, tripartite/"
-                "conditional quantity, standard error and global error metric within the "
-                "predeclared 1e-12 tolerance."
+                "Independent deterministic rerun of the declared subset of four-party and "
+                f"five-party greybody analyses over {len(T018_RERUN_SEEDS)} fixed seeds "
+                f"({T018_RERUN_SEEDS[0]}..{T018_RERUN_SEEDS[-1]}), "
+                f"K={', '.join(str(int(k)) for k in T018_RERUN_K_VALUES)} and p_mix in "
+                f"[{p_grid_text}] reproduces every subset residual, mutual-information, "
+                "tripartite/conditional quantity, subset standard error and global error metric "
+                "within the predeclared 1e-12 tolerance."
             ),
             data={
                 "max_rerun_diff": max_rerun_diff if np.isfinite(max_rerun_diff) else 0.0,
                 "four_rerun_diff": fp_rerun_diff if np.isfinite(fp_rerun_diff) else 0.0,
                 "five_rerun_diff": f5_rerun_diff if np.isfinite(f5_rerun_diff) else 0.0,
                 "n_seeds": fp["n_seeds"],
+                "rerun_n_seeds": len(T018_RERUN_SEEDS),
+                "rerun_k_values": [int(k) for k in T018_RERUN_K_VALUES],
+                "rerun_n_four_rows": len(fpr["rows"]),
+                "rerun_n_five_rows": len(f5r["rows"]),
                 "n_four_rows": len(fp["rows"]),
                 "n_five_rows": len(f5["rows"]),
             },

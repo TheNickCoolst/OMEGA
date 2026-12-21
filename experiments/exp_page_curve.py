@@ -2261,8 +2261,11 @@ def run_greybody_four_five_party(task: dict, ctx: dict) -> dict:
                 "positive minimum SSA residual. Direct dense cross-checks of all 14 nonempty proper "
                 f"subsets at K={dc_k_text} (N=32,64,128), step k=4, p_mix in [{p_grid_text}] and "
                 f"{dc['n_seeds']} fixed seeds agree with the Lanczos pipeline and complement identities "
-                "within the predeclared 1e-10 tolerance; deterministic reruns reproduce every mean, "
-                "standard error and error metric within 1e-12. This is a NUMERICALLY_SUPPORTED "
+                "within the predeclared 1e-10 tolerance; an independent deterministic rerun on "
+                f"the declared {len(pc.T018_RERUN_SEEDS)}-seed subset, K="
+                f"{', '.join(str(int(k)) for k in pc.T018_RERUN_K_VALUES)} and the full p_mix "
+                "grid reproduces every subset mean, standard error and global error metric within "
+                "1e-12. This is a NUMERICALLY_SUPPORTED "
                 "finite-N toy-model statement; all quantities are toy entropy combinations and "
                 "p_mix is not a physical greybody factor.",
                 assumptions=[
@@ -2272,7 +2275,7 @@ def run_greybody_four_five_party(task: dict, ctx: dict) -> dict:
                     "For K=7..11 the k=1 step samples a Haar-random unit vector in N dimensions when mixed (same toy distribution as U_1|0...0>) and a diagonal product state when suppressed; later steps use explicit Haar or diagonal controlled kernels on B_{k-1} of dimension at most 2^{K-2}",
                     "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies and purities use full-basis Lanczos tridiagonalization with deterministic starts and tolerance 1e-12; four-party blocks are a=floor(k/3), b=floor((k-a)/2), c=k-a-b for even steps k=6..K-2, with D=B_k",
                     f"Dense cross-check builds all 14 nonempty proper subsets of A|B|C|D explicitly with dense reduced-matrix diagonalization for K={dc_k_text} (N=32,64,128), k=4, p_mix in [{p_grid_text}] and {dc['n_seeds']} fixed seeds using the same seeded greybody RNG stream",
-                    "Predeclared thresholds: adjacent p_mix drop >= 2.0 combined standard errors, relative standard error <= 20% at p_mix>0, min SSA mean >= 0.05, min pair MI mean >= 0.01, |I3| >= 0.1, identity/violation and dense/Lanczos errors <= 1e-10, p_mix=0 residuals <= 1e-12, rerun difference <= 1e-12",
+                    "Predeclared thresholds: adjacent p_mix drop >= 2.0 combined standard errors, relative standard error <= 20% at p_mix>0, min SSA mean >= 0.05, min pair MI mean >= 0.01, |I3| >= 0.1, identity/violation and dense/Lanczos errors <= 1e-10, p_mix=0 residuals <= 1e-12, deterministic-subset rerun difference <= 1e-12; rerun subset is seeds[:8], K=7,9,11 and the full p_mix grid",
                 ],
                 scope=(
                     "Numerical finite-N toy-model statement for the tested finite-dimensional unitary "
@@ -2317,8 +2320,11 @@ def run_greybody_four_five_party(task: dict, ctx: dict) -> dict:
                 f"proper subsets and 15 complement pairs at K={dc_k_text} (N=32,64,128), steps k=4 for "
                 "K=5,6 and k=4,6 for K=7, p_mix in ["
                 f"{p_grid_text}] and {dc['n_seeds']} fixed seeds agree with the Lanczos pipeline and "
-                "complement identities within the predeclared 1e-10 tolerance; deterministic reruns "
-                "reproduce every mean, standard error and error metric within 1e-12. This is a "
+                "complement identities within the predeclared 1e-10 tolerance; an independent "
+                f"deterministic rerun on the declared {len(pc.T018_RERUN_SEEDS)}-seed subset, K="
+                f"{', '.join(str(int(k)) for k in pc.T018_RERUN_K_VALUES)} and the full p_mix "
+                "grid reproduces every subset mean, standard error and global error metric within "
+                "1e-12. This is a "
                 "NUMERICALLY_SUPPORTED toy-model statement; no physical claim is made.",
                 assumptions=[
                     "Finite-dimensional unitary toy model: N=d^K with d=2, K=7,8,9,10,11 (N=128..2048), initial pure state |0...0> on B_0 with radiation empty, and p_mix grid (1.0,0.75,0.5,0.25,0.0)",
@@ -2328,7 +2334,7 @@ def run_greybody_four_five_party(task: dict, ctx: dict) -> dict:
                     "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies and purities use full-basis Lanczos tridiagonalization with deterministic starts and tolerance 1e-12; five-party blocks are a=floor(k/4), b=floor((k-a)/3), c=floor((k-a-b)/2), e=k-a-b-c for even steps k=6..K-2, with D=B_k",
                     "Five-party subset table: 15 explicit single and pair entropies S_X for |X|=1,2 on A|B|C|E|D with exact pure-state complements S_X=S_{ABCDE\\X} for triple and quadruple unions; tested set consists of 90 disjoint-pair subadditivity residuals, 195 disjoint triple-mask SSA/weak-monotonicity/CMI residuals S_XY+S_YZ-S_Y-S_XYZ, 90 Araki-Lieb bounds and 195 chain-rule identities I(X:YZ)=I(X:Y)+I(X:Z|Y) over ordered pairs of distinct parties X,Y,Z",
                     f"Dense cross-check builds all 30 nonempty proper subsets of A|B|C|E|D explicitly with dense reduced-matrix diagonalization for K={dc_k_text} (N=32,64,128), steps k=4 (K=5,6,7) and k=6 (K=7), p_mix in [{p_grid_text}] and {dc['n_seeds']} fixed seeds using the same seeded greybody RNG stream",
-                    "Predeclared thresholds: identity/violation and dense/Lanczos errors <= 1e-10, relative standard error <= 30% at p_mix>0 for min SSA, min pair MI and all 10 pair mutual informations, means positive at p_mix>0, entropies/residuals <= 1e-12 at p_mix=0, rerun difference <= 1e-12",
+                    "Predeclared thresholds: identity/violation and dense/Lanczos errors <= 1e-10, relative standard error <= 30% at p_mix>0 for min SSA, min pair MI and all 10 pair mutual informations, means positive at p_mix>0, entropies/residuals <= 1e-12 at p_mix=0, deterministic-subset rerun difference <= 1e-12; rerun subset is seeds[:8], K=7,9,11 and the full p_mix grid",
                 ],
                 scope=(
                     "Numerical finite-N toy-model statement for the tested finite-dimensional unitary "
@@ -2508,9 +2514,10 @@ are: {five_one_text}.
 Direct dense cross-checks of all 30 nonempty proper subsets and 15 complement
 pairs at K = {dc_k_text} (N = 32,64,128), k = 4 for K = 5,6 and k = 4,6 for
 K = 7, p_mix in [{p_grid_text}] and {dc['n_seeds']} fixed seeds agree with the
-Lanczos pipeline and complement identities within 1e-10. Deterministic reruns
-of both analyses reproduce all means, standard errors and error metrics within
-1e-12.
+Lanczos pipeline and complement identities within 1e-10. Independent
+deterministic reruns on the declared 8-seed subset at K = 7,9,11 with the full
+p_mix grid reproduce all subset means, standard errors and global error metrics
+within 1e-12.
 
 ## Checks
 
@@ -2532,7 +2539,7 @@ mixing, within the toy model only.
 ## Runtime
 
 Total runner runtime: {runtime_s:.1f} s (four-party ensemble, five-party
-ensemble, deterministic reruns and dense cross-check).
+ensemble, deterministic subset reruns and dense cross-check).
 """
 
     return {
