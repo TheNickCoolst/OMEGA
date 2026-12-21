@@ -114,6 +114,52 @@ def test_lanczos_heat_trace_agrees_with_dense_small_graph():
     assert abs(sig[ds_slq.argmax()] - sig[ds_exact.argmax()]) < 1.0
 
 
+def test_stable_peak_index_is_invariant_to_last_bit_ties():
+    base = np.array([0.0, 2.0, 2.0, 0.0])
+    plus = np.array([0.0, 2.0 + 1e-15, 2.0, 0.0])
+    minus = np.array([0.0, 2.0, 2.0 - 1e-15, 0.0])
+    idx = cs.stable_peak_index(base)
+    assert cs.stable_peak_index(plus) == idx
+    assert cs.stable_peak_index(minus) == idx
+    assert idx == 2
+    plateau = np.array([0.0, 2.0, 2.0, 2.0, 0.0])
+    jittered = plateau.copy()
+    jittered[1] += 1e-15
+    jittered[3] -= 1e-15
+    assert cs.stable_peak_index(plateau) == cs.stable_peak_index(jittered) == 2
+    unique = np.array([0.0, 1.0, 3.0, 2.0, 0.0])
+    assert cs.stable_peak_index(unique) == 2
+
+
+def test_plateau_metrics_boundary_is_last_bit_stable():
+    sig = np.geomspace(0.05, 100.0, 160)
+    ds = np.full_like(sig, 3.0)
+    ds[20:81] = 2.0
+    ds[20] = 2.0 + cs.PLATEAU_TOL + 5e-13
+    base = cs.plateau_metrics(ds, sig)
+    for delta in (-1e-15, 1e-15):
+        changed = ds.copy()
+        changed[20] += delta
+        changed[80] -= delta
+        assert cs.plateau_metrics(changed, sig) == base
+    ds[20] = 3.0
+    factor = float(sig[80] / sig[21])
+    stable = cs.plateau_metrics(ds, sig, min_factor=factor + 5e-13)
+    jittered = ds.copy()
+    jittered[21:81] += 1e-15
+    assert stable["stable_plateau"] == cs.plateau_metrics(jittered, sig, min_factor=factor + 5e-13)["stable_plateau"]
+
+
+def test_analyze_eigenvalues_uses_stable_peak_index():
+    sp = cs.sprinkle_2d_diamond(80, 20261218)
+    C = cs.causal_matrix_from_lightcone(sp["u"], sp["v"])
+    ev = cs.laplacian_eigenvalues(cs.comparability_adjacency(C))
+    summary = cs.analyze_eigenvalues(ev)
+    idx = cs.stable_peak_index(summary["ds_curve"])
+    assert summary["peak_sigma"] == float(cs.SIGMA_GRID[idx])
+    assert summary["peak_ds"] == float(summary["ds_curve"][idx])
+
+
 def test_causal_set_experiment_registered_and_claims_evaluated():
     assert EXPERIMENTS.get("causal_set") is run
     out = run({"id": "T-008"}, {"cycle": 9})

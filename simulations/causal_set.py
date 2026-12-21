@@ -48,6 +48,11 @@ MIN_PLATEAU_FACTOR = 3.0
 LANCZOS_PROBES = 32
 LANCZOS_STEPS = 60
 LANCZOS_SEED = 20261218
+# Boundary guards so last-bit platform differences cannot flip tie-breaks,
+# plateau membership or the stable-window threshold.
+PEAK_TIE_RTOL = 1e-12
+PLATEAU_BAND_EPS = 1e-12
+PLATEAU_FACTOR_EPS = 1e-12
 
 
 def sprinkle_2d_diamond(N: int, seed: int) -> dict:
@@ -165,6 +170,28 @@ def local_spectral_dimension(eigenvalues: np.ndarray, sigmas: np.ndarray) -> np.
     return -2.0 * np.gradient(np.log(P), np.log(sig))
 
 
+def stable_peak_index(values: np.ndarray, tie_rtol: float = PEAK_TIE_RTOL) -> int:
+    """Return a deterministic peak index even when the maximum is tied.
+
+    ``np.argmax`` selects the first index of a flat or near-tied maximum, so a
+    last-bit difference between two adjacent grid points can move the reported
+    peak to another sigma value. Choose the middle index of all entries within
+    a small relative tolerance of the maximum instead. A unique maximum is
+    returned unchanged.
+    """
+    vals = np.asarray(values, dtype=float).ravel()
+    if vals.size == 0:
+        raise ValueError("cannot find a peak in an empty array")
+    max_val = float(np.max(vals))
+    if not np.isfinite(max_val):
+        return int(np.argmax(vals))
+    tol = tie_rtol * max(1.0, abs(max_val))
+    candidates = np.flatnonzero(np.isfinite(vals) & (vals >= max_val - tol))
+    if candidates.size == 0:
+        return int(np.argmax(vals))
+    return int(candidates[candidates.size // 2])
+
+
 def plateau_metrics(
     ds_curve: np.ndarray,
     sigmas: np.ndarray = SIGMA_GRID,
@@ -178,7 +205,8 @@ def plateau_metrics(
     Grid points are contiguous in the log-sigma grid used for the scan.
     """
     sig = np.asarray(sigmas, dtype=float)
-    ok = np.abs(np.asarray(ds_curve, dtype=float) - target) <= tol
+    band_eps = PLATEAU_BAND_EPS * max(1.0, abs(float(tol)))
+    ok = np.abs(np.asarray(ds_curve, dtype=float) - target) <= tol + band_eps
     best_factor = 1.0
     best_points = 1 if np.any(ok) else 0
     i = 0
@@ -194,10 +222,11 @@ def plateau_metrics(
             i = j + 1
         else:
             i += 1
+    factor_eps = PLATEAU_FACTOR_EPS * max(1.0, abs(float(min_factor)))
     return {
         "max_factor": best_factor,
         "max_points": best_points,
-        "stable_plateau": bool(best_factor >= min_factor),
+        "stable_plateau": bool(best_factor >= min_factor - factor_eps),
     }
 
 
@@ -206,7 +235,7 @@ def analyze_eigenvalues(eigenvalues: np.ndarray, sigmas: np.ndarray = SIGMA_GRID
     sig = np.asarray(sigmas, dtype=float)
     P = return_probability(eigenvalues, sig)
     ds = -2.0 * np.gradient(np.log(P), np.log(sig))
-    peak_idx = int(np.argmax(ds))
+    peak_idx = stable_peak_index(ds)
     plateau = plateau_metrics(ds, sig)
     fits = {}
     for lo, hi in FIT_WINDOWS:
@@ -434,7 +463,7 @@ def run_default_suite() -> dict:
         L_large = normalized_laplacian(adjacency)
         P_large = lanczos_heat_trace(L_large, SIGMA_GRID)
         ds_large = -2.0 * np.gradient(np.log(P_large), np.log(SIGMA_GRID))
-        peak_idx = int(np.argmax(ds_large))
+        peak_idx = stable_peak_index(ds_large)
         plat = plateau_metrics(ds_large, SIGMA_GRID)
         large[walk] = {
             "peak_ds": float(ds_large[peak_idx]),

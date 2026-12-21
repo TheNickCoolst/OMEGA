@@ -24,6 +24,7 @@ from mathematics.dimensions import (
 )
 from mathematics.numerics import power_law_fit, spectral_dimension_from_return_probability
 from mathematics.property_tests import run_property_checks
+from simulations import spectral_dimension as sd
 
 BASIS = {"G": DIM_GRAVITY_G, "hbar": DIM_HBAR, "c": DIM_SPEED_C}
 
@@ -94,3 +95,14 @@ def test_property_checks_pass_deterministically():
     assert res1["passed"] is True
     assert len(res1["checks"]) == 3
     assert res1 == res2
+
+
+def test_spectral_dimension_suite_is_deterministic_and_bounded():
+    first = sd.lattice_spectral_dimension(3, 16)
+    second = sd.lattice_spectral_dimension(3, 16)
+    assert first == second
+    assert first["window"] == [10.0, first["window"][1]]
+    assert abs(first["d_s"] - 3.0) < 0.2
+    small = sd.er_graph_control(N=120, mean_degree=8.0, seed=7)
+    again = sd.er_graph_control(N=120, mean_degree=8.0, seed=7)
+    assert small == again

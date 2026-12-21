@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+import sympy as sp
 
 from mathematics.status import Check, Claim, Status
 from verification.checks import critic_check, exact_check, interval_check, numeric_check, symbolic_check, z3_checks_for_task
@@ -87,6 +88,26 @@ def test_check_constructors_kinds():
     assert interval_check("i", True).kind == "interval"
     assert numeric_check("n", True).kind == "numeric"
     assert critic_check("c", True).kind == "critic"
+
+
+def test_check_constructor_evidence_hashes_ignore_last_bit_float_jitter():
+    a = make_claim()
+    a.evidence = [numeric_check("n", True, detail="fixed detail", data={"x": 1.234567890123456, "tiny": 1e-16}).to_dict()]
+    b = make_claim()
+    b.evidence = [numeric_check("n", True, detail="fixed detail", data={"x": 1.234567890123457, "tiny": -2e-16}).to_dict()]
+    assert a.compute_hash() == b.compute_hash()
+
+
+def test_symbolic_check_residual_text_is_canonical_for_floats():
+    x = sp.Symbol("x")
+    exact = symbolic_check("s_exact", (x + 1) ** 2 - x**2 - 2 * x - 1)
+    assert exact.passed is True
+    assert exact.data["residual"] == "0"
+    a = symbolic_check("s_float", sp.Float("1.0000000000000001e-16"))
+    b = symbolic_check("s_float", sp.Float("1.0000000000000002e-16"))
+    assert a.passed is False and b.passed is False
+    assert a.data["residual"] == b.data["residual"] == "1e-16"
+    assert a.detail == b.detail == "nonzero residual: 1e-16"
 
 
 def test_z3_proofs_pass():
