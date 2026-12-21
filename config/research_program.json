@@ -17,7 +17,7 @@
     {
       "id": "H-009",
       "title": "The Einstein equations follow from horizon thermodynamics",
-      "statement": "Requiring \u03b4Q = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
+      "statement": "Requiring δQ = T dS at local Rindler horizons with Unruh temperature and Bekenstein-Hawking entropy implies the Einstein equations with a cosmological constant, up to an undetermined constant.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-007. Needs an exact symbolic re-derivation and a critic audit of the non-equilibrium and equation-of-state assumptions."
     },
@@ -167,6 +167,13 @@
       "statement": "In the finite-dimensional unitary toy model at K=7..11 (N=128..2048, d=2) with 64 fixed seeds, four-party Shannon-type entropy residuals for the split A|B|C|D depend on the declared toy mixing probability p_mix, while all SSA/weak-monotonicity inequalities remain nonnegative and every trajectory stays unitary and pure; a five-party split satisfies the tested Shannon-type inequalities with nonzero seed-averaged residuals.",
       "status": "HYPOTHESIS",
       "notes": "Proposed for T-018. Toy-model statement only; p_mix is not a physical greybody factor; no physical claim."
+    },
+    {
+      "id": "H-031",
+      "title": "Toy greybody partial mixing scales conditional entropy and mutual information curves with p_mix while preserving purity at N=1024,2048",
+      "statement": "In the finite-dimensional unitary toy model at K=10,11 (N=1024,2048, d=2) with 32 fixed seeds, step-k conditional entropy S(A|B) and mutual information I(A:B) curves for contiguous radiation blocks A|B satisfy pure-state complement identities and dense cross-checks, increase strictly with the declared toy p_mix, and at p_mix=1 show positive early-step and negative late-step conditional entropy with increasing mutual information across k; toy-model statement only.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-019. Toy-model statement only; p_mix is not a physical greybody factor; no physical claim."
     }
   ],
   "tasks": [
@@ -1253,8 +1260,8 @@
       "id": "T-019",
       "title": "Conditional entropy and mutual information curves versus step k under toy greybody partial mixing at N=1024,2048",
       "priority": 19,
-      "status": "proposed",
-      "experiment": null,
+      "status": "pending",
+      "experiment": "page_curve_conditional_information_curves",
       "hypothesis_ids": [
         "H-017",
         "H-018",
@@ -1264,7 +1271,8 @@
         "H-027",
         "H-028",
         "H-029",
-        "H-030"
+        "H-030",
+        "H-031"
       ],
       "objective": "Measure conditional entropies and mutual informations for contiguous radiation splits as functions of step k=2..K-2 at N=1024,2048 (K=10,11) and the declared p_mix grid under toy greybody partial mixing, compare step-k profiles across p_mix and K, and validate them with dense cross-checks at small N; strictly within the finite-dimensional toy model.",
       "equations": [
@@ -1313,6 +1321,74 @@
       ],
       "hypothesis_seed": [
         "Under toy greybody partial mixing, seed-averaged conditional entropy and mutual information curves for contiguous radiation splits vary smoothly with step k and depend on p_mix at N=1024,2048 while all identities hold to numerical precision."
+      ],
+      "prompt_generated": false
+    },
+    {
+      "id": "T-020",
+      "title": "Conditional entropy and mutual information curves for extended radiation partitions and larger K under toy greybody partial mixing",
+      "priority": 20,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-026",
+        "H-027",
+        "H-028",
+        "H-029",
+        "H-030",
+        "H-031"
+      ],
+      "objective": "Extend the T-019 toy conditional entropy and mutual information curve analysis to non-contiguous radiation partitions or a larger K grid under toy greybody partial mixing, validate them with dense cross-checks at small N, and keep all physical interpretation HYPOTHESIS; strictly within the finite-dimensional toy model.",
+      "equations": [
+        "Conditional entropy S(A|B)=S(AB)-S(B) and mutual information I(A:B)=S(A)+S(B)-S(AB) for non-contiguous radiation partitions or extended step grids",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "Seed-averaged conditional entropy and mutual information curves versus step k and p_mix at N=1024,2048 and at least one larger finite N",
+        "Exact pure-state complement identities and direct dense cross-checks of the extended curves at small N=16..128"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128",
+        "Direct dense cross-check of extended conditional entropy and mutual information curves at small N and exact purity-based identities at larger N",
+        "Critic audit of scope, toy-model assumptions and partition definitions; no physical claim"
+      ],
+      "abort_criteria": [
+        "Extended conditional entropy or mutual information curves are not stable across seeds or K",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement matrix-free greybody-inspired trajectories and non-contiguous or extended radiation splits at N=1024,2048 and at least one larger finite N",
+        "Measure seed-averaged conditional entropy and mutual information curves versus step k and their p_mix dependence",
+        "Cross-check the curves against dense reduced-state entropies at small N and exact complement identities at larger N",
+        "Report toy-model results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: extended step-k conditional entropy and mutual information curves under toy greybody partial mixing",
+        "NUMERICALLY_SUPPORTED or REFUTED: whether the p_mix dependence of these extended curves is stable across seeds and K",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "Under toy greybody partial mixing, seed-averaged conditional entropy and mutual information curves for extended radiation partitions vary with step k and p_mix at N=1024,2048 and larger finite N while all identities hold to numerical precision."
       ],
       "prompt_generated": false
     }

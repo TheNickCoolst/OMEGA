@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 22,
+  "cycle": 23,
   "status": "completed",
-  "task_id": "T-018",
-  "next_task_id": "T-019",
-  "next_task_title": "Conditional entropy and mutual information curves versus step k under toy greybody partial mixing at N=1024,2048",
-  "next_prompt_path": "prompts/generated/T-019-conditional-entropy-and-mutual-information-curve.md",
+  "task_id": "T-019",
+  "next_task_id": "T-020",
+  "next_task_title": "Conditional entropy and mutual information curves for extended radiation partitions and larger K under toy greybody partial mixing",
+  "next_prompt_path": "prompts/generated/T-020-conditional-entropy-and-mutual-information-curve.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0022.md",
-  "state_hash": "017301840eb25413a6703c2c4713a1095ed04f7e99192497fbed55ddfc85388c",
+  "last_report": "reports/cycle-0023.md",
+  "state_hash": "b0d366733013b0f59e2fbec1da1581b4f4f4fe462cda0cebd0e7c890a57d499e",
   "pending_changes": [],
-  "updated_at": "2026-12-21T06:05:14+00:00",
-  "budget_remaining_today": 9,
+  "updated_at": "2026-12-21T07:48:20+00:00",
+  "budget_remaining_today": 8,
   "claims": {
-    "C-PAGE-13": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-14": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-15": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-16": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-018-four-and-five-party-toy-entropy-residuals-under.md",
-  "runtime_seconds": 117.267,
+  "theory_note": "theories/T-019-conditional-entropy-and-mutual-information-curve.md",
+  "runtime_seconds": 37.258,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

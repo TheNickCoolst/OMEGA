@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T06:05:14+00:00",
+  "updated_at": "2026-12-21T07:48:20+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -359,6 +359,18 @@
       "notes": "Proposed and numerically supported by T-018 for the tested finite-dimensional toy model at K=7..11 (N=128..2048, d=2), 64 fixed seeds and the declared p_mix grid (C-PAGE-13 and C-PAGE-14). Toy-model statement only; p_mix is not a physical greybody factor; no physical claim.",
       "reproducibility_hash": "a0304159f360686867d25bf7fbdb373e5bd897d2d439fa2cb90a72191ac2382f",
       "updated_at": "2026-12-21T06:05:14+00:00"
+    },
+    {
+      "id": "H-031",
+      "title": "Toy greybody partial mixing scales conditional entropy and mutual information curves with p_mix while preserving purity at N=1024,2048",
+      "statement": "In the finite-dimensional unitary toy model at K=10,11 (N=1024,2048, d=2) with 32 fixed seeds, step-k conditional entropy S(A|B) and mutual information I(A:B) curves for contiguous radiation blocks A|B satisfy pure-state complement identities and dense cross-checks, increase strictly with the declared toy p_mix, and at p_mix=1 show positive early-step and negative late-step conditional entropy with increasing mutual information across k; toy-model statement only.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-15",
+      "task_id": "T-019",
+      "cycle": 23,
+      "notes": "Proposed and numerically supported by T-019 for the tested finite-dimensional toy model at K=10,11 (N=1024,2048, d=2), 32 fixed seeds and the declared p_mix grid (C-PAGE-15 and C-PAGE-16). Toy-model statement only; p_mix is not a physical greybody factor; no physical claim.",
+      "reproducibility_hash": "a9d377adffc840a7c05ef06a0cc9f2e727bb73c245288dbe56684091f249187b",
+      "updated_at": "2026-12-21T07:48:20+00:00"
     }
   ]
 }

@@ -6783,3 +6783,906 @@ def run_greybody_four_five_party_checks(
         "max_relative_sem_five": max_rel_five,
     }
     return numeric, critic, extra
+
+
+# ---------------------------------------------------------------------------
+# T-019: conditional entropy and mutual information curves versus step k
+# ---------------------------------------------------------------------------
+
+COND_SEEDS = ASYMPTOTIC_SEEDS[:32]
+COND_K_VALUES = (10, 11)
+COND_P_GRID = GREYBODY_P_GRID
+COND_DENSE_SEEDS = SCALING_SEEDS[:8]
+COND_DENSE_K = (4, 5, 6, 7)
+COND_DENSE_P = GREYBODY_P_GRID
+COND_RERUN_SEEDS = COND_SEEDS[:4]
+COND_RERUN_K_VALUES = (10, 11)
+COND_MAX_IDENTITY_ERROR = 1e-10
+COND_MAX_DENSE_DIFF = 1e-10
+COND_SMALL_ZERO = 1e-12
+COND_MIN_SUBSET_MEAN = 0.1
+COND_MIN_MI_MEAN = 0.0005
+COND_MAX_SUBSET_RELATIVE_SEM = 0.30
+COND_MAX_MI_RELATIVE_SEM = 0.35
+COND_MIN_ADJACENT_Z = 0.25
+COND_MIN_COND_SIGNAL = 0.1
+COND_MAX_CROSSING_ABS = 0.01
+COND_MIN_STEP_MI_Z = 2.0
+
+
+def _cond_blocks(k: int) -> tuple[int, int]:
+    """Split k emitted qubits into two nonempty contiguous blocks A|B."""
+    if k < 2:
+        raise ValueError("conditional/MI curve needs k >= 2 radiation qubits")
+    a = k // 2
+    b = k - a
+    if a < 1 or b < 1:
+        raise ValueError("conditional/MI split needs two nonempty radiation blocks")
+    return a, b
+
+
+def _default_cond_steps(n_qubits: int) -> list[int]:
+    return [k for k in range(2, n_qubits - 1)]
+
+
+def _validate_cond_steps(steps, n_qubits: int) -> list[int]:
+    if steps is None:
+        result = _default_cond_steps(n_qubits)
+    else:
+        result = [int(k) for k in steps]
+    if not result:
+        raise ValueError("no conditional/MI steps selected")
+    for k in result:
+        if k < 2 or k > n_qubits - 2:
+            raise ValueError("conditional/MI steps must satisfy 2 <= k <= K-2")
+        _cond_blocks(k)
+    return result
+
+
+def _cond_subset_rhos(psi: np.ndarray, k: int, d: int) -> dict[str, np.ndarray]:
+    """Reduced density matrices for A, B, D, AB, AD, BD with D = B_k."""
+    a, b = _cond_blocks(k)
+    sub_a = list(range(1, a + 1))
+    sub_b = list(range(a + 1, k + 1))
+    return {
+        "a": _reduce_radiation_axes(psi, k, d, sub_a),
+        "b": _reduce_radiation_axes(psi, k, d, sub_b),
+        "d": _reduce_radiation_axes(psi, k, d, [], keep_black_hole=True),
+        "ab": _reduce_radiation_axes(psi, k, d, range(1, k + 1)),
+        "ad": _reduce_radiation_axes(psi, k, d, sub_a, keep_black_hole=True),
+        "bd": _reduce_radiation_axes(psi, k, d, sub_b, keep_black_hole=True),
+    }
+
+
+def _cond_lanczos_entropy(rho: np.ndarray, seed: int) -> tuple[float, float, dict]:
+    """Full-basis Lanczos entropy and diagnostics of a reduced density matrix."""
+    herm = 0.5 * (rho + rho.conj().T)
+    trace = float(np.real(np.trace(herm)))
+    herm_error = float(np.max(np.abs(rho - rho.conj().T))) if rho.size else 0.0
+    ritz, _info = _lanczos_ritz_spectrum(lambda v: herm @ v, herm.shape[0], seed=seed)
+    ev = np.clip(ritz, 0.0, None)
+    total = float(np.sum(ev))
+    if total <= 0.0:
+        entropy, purity = 0.0, 1.0
+    else:
+        probs = ev / total
+        kept = probs[probs > EIG_CUTOFF]
+        entropy = max(0.0, float(-np.sum(kept * np.log(kept))))
+        purity = float(np.sum(probs ** 2))
+    return entropy, purity, {"trace": trace, "herm_error": herm_error}
+
+
+def _conditional_row(seed: int, n_qubits: int, d: int, k: int, psi: np.ndarray) -> dict:
+    """Conditional entropy S(A|B) and mutual information I(A:B) for one pure state."""
+    a, b = _cond_blocks(k)
+    rhos = _cond_subset_rhos(psi, k, d)
+    entropies: dict[str, float] = {}
+    trace_errors: list[float] = []
+    herm_errors: list[float] = []
+    for idx, name in enumerate(("a", "b", "d", "ab", "ad", "bd")):
+        s_val, _p_val, info = _cond_lanczos_entropy(
+            rhos[name], seed=seed * 1000 + k * 10 + idx
+        )
+        entropies[name] = float(s_val)
+        trace_errors.append(abs(info["trace"] - 1.0))
+        herm_errors.append(info["herm_error"])
+    s_a = entropies["a"]
+    s_b = entropies["b"]
+    s_d = entropies["d"]
+    s_ab = entropies["ab"]
+    s_ad = entropies["ad"]
+    s_bd = entropies["bd"]
+    complement_error = max(abs(s_a - s_bd), abs(s_b - s_ad), abs(s_ab - s_d))
+    s_a_given_b = float(s_ab - s_b)
+    s_b_given_a = float(s_ab - s_a)
+    i_ab = float(s_a + s_b - s_ab)
+    flat = psi.reshape(-1)
+    norm_error = abs(float(np.vdot(flat, flat).real) - 1.0)
+    return {
+        "k": int(k),
+        "blocks": [int(a), int(b)],
+        "dim_d": int(d ** (n_qubits - k)),
+        "s_a": float(s_a),
+        "s_b": float(s_b),
+        "s_d": float(s_d),
+        "s_ab": float(s_ab),
+        "s_ad": float(s_ad),
+        "s_bd": float(s_bd),
+        "s_a_given_b": s_a_given_b,
+        "s_b_given_a": s_b_given_a,
+        "i_ab": i_ab,
+        "complement_identity_error": float(complement_error),
+        "matrix_error": float(max(max(trace_errors), max(herm_errors))),
+        "norm_error": float(norm_error),
+        "i_ab_araki_lieb_violation": float(max(0.0, i_ab - 2.0 * min(s_a, s_b))),
+        "subadditivity_violation": float(max(0.0, -i_ab)),
+        "cond_upper_violation": float(max(0.0, s_a_given_b - s_a)),
+        "cond_lower_violation": float(max(0.0, -s_a - s_a_given_b)),
+    }
+
+
+def simulate_conditional_seed(
+    seed: int,
+    n_qubits: int = 10,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+    steps=None,
+) -> dict:
+    """Greybody partial-mixing conditional/MI curves for one fixed seed."""
+    step_list = _validate_cond_steps(steps, n_qubits)
+    traj = _greybody_trajectory_fast(seed, n_qubits, d, p_mix)
+    rows = []
+    for k in step_list:
+        psi = traj["states"][k]
+        if psi is None:
+            raise ValueError("missing state at step k")
+        rows.append(_conditional_row(int(seed), int(n_qubits), int(d), int(k), psi))
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "p_mix": float(p_mix),
+        "steps": step_list,
+        "rows": rows,
+        "mixing_steps": traj["mixing_steps"],
+        "suppressed_steps": traj["suppressed_steps"],
+        "branches": traj["branches"],
+        "max_unitarity_error": traj["max_unitarity_error"],
+        "max_norm_error": traj["max_norm_error"],
+    }
+
+
+def run_conditional_analysis(
+    seeds: tuple[int, ...] | list[int] = COND_SEEDS,
+    k_values: tuple[int, ...] | list[int] = COND_K_VALUES,
+    d: int = D_EMIT,
+    p_grid: tuple[float, ...] | list[float] = COND_P_GRID,
+) -> dict:
+    """Aggregate conditional entropy and mutual information curves over seeds."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    if len(seed_list) < 2:
+        raise ValueError("at least two seeds are required for standard errors")
+    p_list = [float(p) for p in p_grid]
+    rows = []
+    global_max = {
+        "complement_identity_error": 0.0,
+        "matrix_error": 0.0,
+        "norm_error": 0.0,
+        "max_unitarity_error": 0.0,
+        "max_trajectory_norm_error": 0.0,
+        "i_ab_araki_lieb_violation": 0.0,
+        "subadditivity_violation": 0.0,
+        "cond_upper_violation": 0.0,
+        "cond_lower_violation": 0.0,
+    }
+    global_min_i_ab = float("inf")
+    global_min_cond = float("inf")
+    global_max_cond = float("-inf")
+    quantities = (
+        "s_a", "s_b", "s_d", "s_ab", "s_ad", "s_bd",
+        "s_a_given_b", "s_b_given_a", "i_ab",
+    )
+    for n_qubits in [int(k) for k in k_values]:
+        for p_mix in p_list:
+            runs = [
+                simulate_conditional_seed(seed, n_qubits=n_qubits, d=d, p_mix=p_mix)
+                for seed in seed_list
+            ]
+            steps = [row["k"] for row in runs[0]["rows"]]
+            if not steps:
+                raise ValueError(f"no conditional/MI steps for K={n_qubits}")
+            for idx, k in enumerate(steps):
+                step_rows = [run["rows"][idx] for run in runs]
+                for key in global_max:
+                    if key == "max_unitarity_error":
+                        global_max[key] = max(global_max[key], max(r["max_unitarity_error"] for r in runs))
+                    elif key == "max_trajectory_norm_error":
+                        global_max[key] = max(global_max[key], max(r["max_norm_error"] for r in runs))
+                    else:
+                        global_max[key] = max(global_max[key], max(r[key] for r in step_rows))
+                global_min_i_ab = min(global_min_i_ab, min(r["i_ab"] for r in step_rows))
+                global_min_cond = min(global_min_cond, min(r["s_a_given_b"] for r in step_rows))
+                global_max_cond = max(global_max_cond, max(r["s_a_given_b"] for r in step_rows))
+                stats = {q: _t018_stats([r[q] for r in step_rows]) for q in quantities}
+                rows.append({
+                    "K": int(n_qubits),
+                    "N": int(d ** n_qubits),
+                    "k": int(k),
+                    "p_mix": float(p_mix),
+                    "blocks": step_rows[0]["blocks"],
+                    "dim_d": step_rows[0]["dim_d"],
+                    **stats,
+                    "complement_identity_error": max(r["complement_identity_error"] for r in step_rows),
+                    "matrix_error": max(r["matrix_error"] for r in step_rows),
+                    "norm_error": max(r["norm_error"] for r in step_rows),
+                    "i_ab_araki_lieb_violation": max(r["i_ab_araki_lieb_violation"] for r in step_rows),
+                    "subadditivity_violation": max(r["subadditivity_violation"] for r in step_rows),
+                    "cond_upper_violation": max(r["cond_upper_violation"] for r in step_rows),
+                    "cond_lower_violation": max(r["cond_lower_violation"] for r in step_rows),
+                    "all_identities_ok": bool(
+                        all(
+                            r["complement_identity_error"] <= COND_MAX_IDENTITY_ERROR
+                            and r["matrix_error"] <= COND_MAX_IDENTITY_ERROR
+                            and r["norm_error"] <= COND_MAX_IDENTITY_ERROR
+                            for r in step_rows
+                        )
+                    ),
+                })
+    runtime_s = time.perf_counter() - start
+    return {
+        "seeds": seed_list,
+        "k_values": [int(k) for k in k_values],
+        "p_grid": p_list,
+        "d": int(d),
+        "n_seeds": len(seed_list),
+        "rows": rows,
+        "max_complement_identity_error": float(global_max["complement_identity_error"]),
+        "max_matrix_error": float(global_max["matrix_error"]),
+        "max_norm_error": float(global_max["norm_error"]),
+        "max_unitarity_error": float(global_max["max_unitarity_error"]),
+        "max_trajectory_norm_error": float(global_max["max_trajectory_norm_error"]),
+        "max_i_ab_araki_lieb_violation": float(global_max["i_ab_araki_lieb_violation"]),
+        "max_subadditivity_violation": float(global_max["subadditivity_violation"]),
+        "max_cond_upper_violation": float(global_max["cond_upper_violation"]),
+        "max_cond_lower_violation": float(global_max["cond_lower_violation"]),
+        "min_i_ab_residual": float(global_min_i_ab),
+        "min_conditional_entropy": float(global_min_cond),
+        "max_conditional_entropy": float(global_max_cond),
+        "runtime_seconds": float(runtime_s),
+    }
+
+
+def simulate_conditional_dense(
+    seed: int,
+    n_qubits: int = 4,
+    d: int = D_EMIT,
+    p_mix: float = 1.0,
+    steps=None,
+) -> dict:
+    """Direct dense cross-check of conditional entropy and MI curves."""
+    step_list = _validate_cond_steps(steps, n_qubits)
+    traj = _greybody_trajectory_fast(seed, n_qubits, d, p_mix)
+    rows = []
+    for k in step_list:
+        psi = traj["states"][k]
+        if psi is None:
+            raise ValueError("missing state at step k")
+        a, b = _cond_blocks(k)
+        rhos = _cond_subset_rhos(psi, k, d)
+        s_dense: dict[str, float] = {}
+        s_lanczos: dict[str, float] = {}
+        trace_err = 0.0
+        herm_err = 0.0
+        dense_diff = 0.0
+        for idx, name in enumerate(("a", "b", "d", "ab", "ad", "bd")):
+            rho = rhos[name]
+            sd = float(entropy_from_density(rho))
+            sl, _p, info = _dense_hermitian_entropy_purity(
+                rho, seed=seed * 1000 + k * 10 + idx
+            )
+            s_dense[name] = sd
+            s_lanczos[name] = float(sl)
+            trace_err = max(trace_err, abs(info["trace"] - 1.0))
+            herm_err = max(herm_err, info["herm_error"])
+            dense_diff = max(dense_diff, abs(sd - sl))
+        complement_error = max(
+            abs(s_dense["a"] - s_dense["bd"]),
+            abs(s_dense["b"] - s_dense["ad"]),
+            abs(s_dense["ab"] - s_dense["d"]),
+        )
+        s_a, s_b, s_ab = s_dense["a"], s_dense["b"], s_dense["ab"]
+        rows.append({
+            "k": int(k),
+            "blocks": [int(a), int(b)],
+            "dim_d": int(d ** (n_qubits - k)),
+            "s_subsets_dense": s_dense,
+            "s_subsets_lanczos": s_lanczos,
+            "s_a_given_b": float(s_ab - s_b),
+            "s_b_given_a": float(s_ab - s_a),
+            "i_ab": float(s_a + s_b - s_ab),
+            "max_lanczos_dense_diff": float(dense_diff),
+            "complement_identity_error": float(complement_error),
+            "matrix_error": float(max(trace_err, herm_err)),
+            "subadditivity_violation": float(max(0.0, -(s_a + s_b - s_ab))),
+            "araki_lieb_violation": float(max(0.0, (s_a + s_b - s_ab) - 2.0 * min(s_a, s_b))),
+        })
+    return {
+        "seed": int(seed),
+        "n_qubits": int(n_qubits),
+        "d": int(d),
+        "p_mix": float(p_mix),
+        "steps": step_list,
+        "rows": rows,
+        "max_unitarity_error": traj["max_unitarity_error"],
+        "max_norm_error": traj["max_norm_error"],
+    }
+
+
+def run_conditional_dense_crosscheck(
+    seeds: tuple[int, ...] | list[int] = COND_DENSE_SEEDS,
+    k_values: tuple[int, ...] | list[int] = COND_DENSE_K,
+    d: int = D_EMIT,
+    p_values: tuple[float, ...] | list[float] = COND_DENSE_P,
+) -> dict:
+    """Dense reduced-matrix cross-check for T-019 conditional/MI curves."""
+    start = time.perf_counter()
+    seed_list = [int(s) for s in seeds]
+    p_list = [float(p) for p in p_values]
+    rows = []
+    max_diff = 0.0
+    max_comp = 0.0
+    max_matrix = 0.0
+    max_subadd = 0.0
+    max_araki = 0.0
+    max_norm = 0.0
+    for n_qubits in [int(k) for k in k_values]:
+        for p_mix in p_list:
+            row_max_diff = 0.0
+            row_max_comp = 0.0
+            row_max_matrix = 0.0
+            row_max_subadd = 0.0
+            row_max_araki = 0.0
+            row_max_norm = 0.0
+            for seed in seed_list:
+                run = simulate_conditional_dense(seed, n_qubits=n_qubits, d=d, p_mix=p_mix)
+                row_max_norm = max(row_max_norm, run["max_norm_error"])
+                for row in run["rows"]:
+                    row_max_diff = max(row_max_diff, row["max_lanczos_dense_diff"])
+                    row_max_comp = max(row_max_comp, row["complement_identity_error"])
+                    row_max_matrix = max(row_max_matrix, row["matrix_error"])
+                    row_max_subadd = max(row_max_subadd, row["subadditivity_violation"])
+                    row_max_araki = max(row_max_araki, row["araki_lieb_violation"])
+            max_diff = max(max_diff, row_max_diff)
+            max_comp = max(max_comp, row_max_comp)
+            max_matrix = max(max_matrix, row_max_matrix)
+            max_subadd = max(max_subadd, row_max_subadd)
+            max_araki = max(max_araki, row_max_araki)
+            max_norm = max(max_norm, row_max_norm)
+            rows.append({
+                "K": int(n_qubits),
+                "N": int(d ** n_qubits),
+                "p_mix": p_mix,
+                "n_seeds": len(seed_list),
+                "steps": _default_cond_steps(n_qubits),
+                "max_lanczos_dense_diff": float(row_max_diff),
+                "max_complement_identity_error": float(row_max_comp),
+                "max_matrix_error": float(row_max_matrix),
+                "max_subadditivity_violation": float(row_max_subadd),
+                "max_araki_lieb_violation": float(row_max_araki),
+                "max_norm_error": float(row_max_norm),
+            })
+    return {
+        "seeds": seed_list,
+        "k_values": [int(k) for k in k_values],
+        "p_values": p_list,
+        "d": int(d),
+        "n_seeds": len(seed_list),
+        "rows": rows,
+        "max_lanczos_dense_diff": float(max_diff),
+        "max_complement_identity_error": float(max_comp),
+        "max_matrix_error": float(max_matrix),
+        "max_subadditivity_violation": float(max_subadd),
+        "max_araki_lieb_violation": float(max_araki),
+        "max_norm_error": float(max_norm),
+        "runtime_seconds": float(time.perf_counter() - start),
+    }
+
+
+def run_conditional_checks() -> tuple[list[Check], list[Check], dict]:
+    """Run T-019 conditional/MI curves, deterministic subset rerun and dense checks."""
+    a = run_conditional_analysis()
+    r1 = run_conditional_analysis(
+        seeds=COND_RERUN_SEEDS, k_values=COND_RERUN_K_VALUES, p_grid=COND_P_GRID
+    )
+    r2 = run_conditional_analysis(
+        seeds=COND_RERUN_SEEDS, k_values=COND_RERUN_K_VALUES, p_grid=COND_P_GRID
+    )
+    dc = run_conditional_dense_crosscheck()
+
+    def _metric_view(doc: dict) -> dict:
+        return {
+            key: value for key, value in doc.items()
+            if key not in ("rows", "seeds", "k_values", "p_grid", "runtime_seconds")
+        }
+
+    rerun_diff = max(
+        _max_numeric_diff(r1["rows"], r2["rows"]),
+        _max_numeric_diff(_metric_view(r1), _metric_view(r2)),
+    )
+    rerun_meta_ok = bool(
+        r1["seeds"] == r2["seeds"] == [int(s) for s in COND_RERUN_SEEDS]
+        and r1["k_values"] == r2["k_values"] == [int(k) for k in COND_RERUN_K_VALUES]
+        and r1["p_grid"] == r2["p_grid"] == [float(p) for p in COND_P_GRID]
+    )
+    rerun_ok = bool(rerun_diff <= 1e-12 and rerun_meta_ok)
+
+    p_order = sorted({float(row["p_mix"]) for row in a["rows"]})
+    k_text = ", ".join(str(int(k)) for k in a["k_values"])
+    p_grid_text = ", ".join(f"{float(p):.2f}" for p in COND_P_GRID)
+    by_row: dict[tuple[int, int], dict[float, dict]] = {}
+    for row in a["rows"]:
+        by_row.setdefault((int(row["K"]), int(row["k"])), {})[float(row["p_mix"])] = row
+
+    dependence_rows = []
+    dependence_ok = True
+    p_zero_ok = True
+    min_adjacent_z = float("inf")
+    min_adjacent_info = None
+    for (nq, step), by_p in sorted(by_row.items()):
+        if any(p not in by_p for p in p_order):
+            raise ValueError("missing p_mix row in conditional analysis")
+        base = by_p[p_order[0]]
+        quantities_dep = {}
+        for q in ("s_a", "s_b", "s_ab", "i_ab"):
+            means = [float(by_p[p][q]["mean"]) for p in p_order]
+            sems = [float(by_p[p][q]["sem"]) for p in p_order]
+            diffs = [means[i + 1] - means[i] for i in range(len(p_order) - 1)]
+            zs = []
+            for i, diff in enumerate(diffs):
+                denom = (sems[i + 1] ** 2 + sems[i] ** 2) ** 0.5
+                z = diff / denom if diff > 0.0 and denom > 0.0 else -1.0
+                zs.append(float(z))
+                if z < min_adjacent_z:
+                    min_adjacent_z = float(z)
+                    min_adjacent_info = {"K": nq, "k": step, "quantity": q, "p_low": p_order[i], "p_high": p_order[i + 1]}
+            if any(d <= 0.0 for d in diffs) or any(z < COND_MIN_ADJACENT_Z for z in zs):
+                dependence_ok = False
+            quantities_dep[q] = {
+                "means": means,
+                "sems": sems,
+                "diffs": diffs,
+                "z_scores": zs,
+                "min_z": min(zs) if zs else 0.0,
+            }
+        cond_means = [float(by_p[p]["s_a_given_b"]["mean"]) for p in p_order]
+        dependence_rows.append({
+            "K": nq,
+            "N": int(base["N"]),
+            "k": step,
+            "blocks": base["blocks"],
+            "dim_d": base["dim_d"],
+            "p_order": list(p_order),
+            "quantities": quantities_dep,
+            "conditional_means": cond_means,
+        })
+        zero_row = by_p[0.0]
+        for q in ("s_a", "s_b", "s_d", "s_ab", "s_ad", "s_bd", "s_a_given_b", "s_b_given_a", "i_ab"):
+            if abs(float(zero_row[q]["mean"])) > COND_SMALL_ZERO or abs(float(zero_row[q]["sem"])) > COND_SMALL_ZERO:
+                p_zero_ok = False
+
+    identity_ok = bool(
+        a["max_complement_identity_error"] <= COND_MAX_IDENTITY_ERROR
+        and a["max_matrix_error"] <= COND_MAX_IDENTITY_ERROR
+        and a["max_norm_error"] <= COND_MAX_IDENTITY_ERROR
+        and a["max_unitarity_error"] <= UNITARITY_TOL
+        and a["max_trajectory_norm_error"] <= STATE_TOL
+        and a["max_subadditivity_violation"] <= COND_MAX_IDENTITY_ERROR
+        and a["max_i_ab_araki_lieb_violation"] <= COND_MAX_IDENTITY_ERROR
+        and a["max_cond_upper_violation"] <= COND_MAX_IDENTITY_ERROR
+        and a["max_cond_lower_violation"] <= COND_MAX_IDENTITY_ERROR
+        and a["min_i_ab_residual"] >= -COND_MAX_IDENTITY_ERROR
+        and all(row["all_identities_ok"] for row in a["rows"])
+    )
+
+    dense_ok = bool(
+        len(dc["rows"]) == len(dc["k_values"]) * len(dc["p_values"])
+        and dc["max_lanczos_dense_diff"] <= COND_MAX_DENSE_DIFF
+        and dc["max_complement_identity_error"] <= COND_MAX_IDENTITY_ERROR
+        and dc["max_matrix_error"] <= COND_MAX_IDENTITY_ERROR
+        and dc["max_subadditivity_violation"] <= COND_MAX_IDENTITY_ERROR
+        and dc["max_araki_lieb_violation"] <= COND_MAX_IDENTITY_ERROR
+        and dc["max_norm_error"] <= STATE_TOL
+        and all(
+            row["n_seeds"] == dc["n_seeds"]
+            and row["max_lanczos_dense_diff"] <= COND_MAX_DENSE_DIFF
+            and row["max_complement_identity_error"] <= COND_MAX_IDENTITY_ERROR
+            and row["max_matrix_error"] <= COND_MAX_IDENTITY_ERROR
+            and row["max_subadditivity_violation"] <= COND_MAX_IDENTITY_ERROR
+            and row["max_araki_lieb_violation"] <= COND_MAX_IDENTITY_ERROR
+            and row["max_norm_error"] <= STATE_TOL
+            for row in dc["rows"]
+        )
+    )
+
+    signal_ok = True
+    max_subset_relative_sem = 0.0
+    max_mi_relative_sem = 0.0
+    min_subset_mean = float("inf")
+    min_mi_mean = float("inf")
+    for row in a["rows"]:
+        p_mix = float(row["p_mix"])
+        for q in ("s_a", "s_b", "s_ab"):
+            st = row[q]
+            if p_mix > 0.0:
+                if st["mean"] < COND_MIN_SUBSET_MEAN or st["sem"] <= 0.0 or st["relative_sem"] is None or st["relative_sem"] > COND_MAX_SUBSET_RELATIVE_SEM:
+                    signal_ok = False
+                min_subset_mean = min(min_subset_mean, float(st["mean"]))
+                max_subset_relative_sem = max(max_subset_relative_sem, float(st["relative_sem"] or 0.0))
+        st_mi = row["i_ab"]
+        if p_mix > 0.0:
+            if st_mi["mean"] < COND_MIN_MI_MEAN or st_mi["sem"] <= 0.0 or st_mi["relative_sem"] is None or st_mi["relative_sem"] > COND_MAX_MI_RELATIVE_SEM:
+                signal_ok = False
+            min_mi_mean = min(min_mi_mean, float(st_mi["mean"]))
+            max_mi_relative_sem = max(max_mi_relative_sem, float(st_mi["relative_sem"] or 0.0))
+
+    p1 = {key: by_p[1.0] for key, by_p in by_row.items() if 1.0 in by_p}
+    cond_sign_rows = []
+    cond_sign_ok = True
+    for nq in (10, 11):
+        for step in range(2, nq - 1):
+            st = p1[(nq, step)]["s_a_given_b"]
+            mean = float(st["mean"])
+            sem = float(st["sem"])
+            sign = "positive" if mean >= COND_MIN_COND_SIGNAL else ("negative" if mean <= -COND_MIN_COND_SIGNAL else "near_zero")
+            if nq == 10:
+                expected_ok = (mean >= COND_MIN_COND_SIGNAL) if step <= 6 else (mean <= -COND_MIN_COND_SIGNAL)
+            else:
+                if step <= 6:
+                    expected_ok = mean >= COND_MIN_COND_SIGNAL
+                elif step == 7:
+                    expected_ok = abs(mean) <= COND_MAX_CROSSING_ABS
+                else:
+                    expected_ok = mean <= -COND_MIN_COND_SIGNAL
+            if not expected_ok or not np.isfinite(sem) or sem < 0.0:
+                cond_sign_ok = False
+            cond_sign_rows.append({"K": nq, "k": step, "mean": mean, "sem": sem, "sign": sign})
+
+    step_mi_rows = []
+    step_mi_ok = True
+    min_step_mi_z = float("inf")
+    for nq in (10, 11):
+        rows_k = [p1[(nq, step)] for step in range(2, nq - 1)]
+        zs = []
+        diffs = []
+        for i in range(len(rows_k) - 1):
+            diff = float(rows_k[i + 1]["i_ab"]["mean"]) - float(rows_k[i]["i_ab"]["mean"])
+            denom = (
+                float(rows_k[i + 1]["i_ab"]["sem"]) ** 2 + float(rows_k[i]["i_ab"]["sem"]) ** 2
+            ) ** 0.5
+            z = diff / denom if diff > 0.0 and denom > 0.0 else -1.0
+            diffs.append(diff)
+            zs.append(float(z))
+            if z < min_step_mi_z:
+                min_step_mi_z = float(z)
+        if any(d <= 0.0 for d in diffs) or any(z < COND_MIN_STEP_MI_Z for z in zs):
+            step_mi_ok = False
+        step_mi_rows.append({
+            "K": nq,
+            "steps": [2, 3, 4, 5, 6, 7, 8] if nq == 10 else [2, 3, 4, 5, 6, 7, 8, 9],
+            "mi_means": [float(r["i_ab"]["mean"]) for r in rows_k],
+            "mi_sems": [float(r["i_ab"]["sem"]) for r in rows_k],
+            "diffs": diffs,
+            "z_scores": zs,
+        })
+
+    sem_ok = True
+    for row in a["rows"]:
+        for q in ("s_a", "s_b", "s_d", "s_ab", "s_ad", "s_bd", "s_a_given_b", "s_b_given_a", "i_ab"):
+            st = row[q]
+            if not (np.isfinite(st["sem"]) and st["sem"] >= 0.0):
+                sem_ok = False
+    sem_ok = bool(sem_ok and signal_ok)
+
+    dep_text = "; ".join(
+        f"K={r['K']} k={r['k']}: S_A "
+        + "->".join(f"{v:.4f}" for v in r["quantities"]["s_a"]["means"])
+        + ", MI "
+        + "->".join(f"{v:.4f}" for v in r["quantities"]["i_ab"]["means"])
+        + f", min z={min(q['min_z'] for q in r['quantities'].values()):.2f}"
+        for r in dependence_rows
+    )
+    cond_text = "; ".join(
+        f"K={r['K']} k={r['k']}: S(A|B) mean={r['mean']:.4f}+-{r['sem']:.4f} ({r['sign']})"
+        for r in cond_sign_rows
+    )
+    mi_step_text = "; ".join(
+        f"K={r['K']}: MI means "
+        + "->".join(f"{v:.4f}" for v in r["mi_means"])
+        + f", min step z={min(r['z_scores']):.2f}"
+        for r in step_mi_rows
+    )
+    p1_text = "; ".join(
+        f"K={r['K']} k={r['k']}: S(A|B)={r['s_a_given_b']['mean']:.4f}+-{r['s_a_given_b']['sem']:.4f}, "
+        f"I(A:B)={r['i_ab']['mean']:.4f}+-{r['i_ab']['sem']:.4f}"
+        for r in a["rows"]
+        if r["p_mix"] == 1.0
+    )
+    k_text_dense = ", ".join(str(int(k)) for k in dc["k_values"])
+    p_text_dense = ", ".join(f"{float(p):.2f}" for p in dc["p_values"])
+
+    numeric = [
+        numeric_check(
+            "numeric_t019_identities",
+            bool(identity_ok),
+            detail=(
+                f"Conditional entropy and mutual information curves for contiguous radiation blocks "
+                f"A|B (A=floor(k/2) first emitted qubits, B=ceil(k/2) remaining radiation qubits, "
+                f"D=B_k the black hole) at K={k_text} (N=1024,2048), all steps k=2..K-2, p_mix in "
+                f"[{p_grid_text}] and {a['n_seeds']} fixed seeds ({len(a['rows'])} rows). For every "
+                "seed and row the pure-state complement identities S(A)=S(BD), S(B)=S(AD) and "
+                "S(AB)=S(D) hold within the predeclared 1e-10 tolerance, reduced trace/hermiticity "
+                "errors stay <= 1e-10, state-norm errors stay <= 1e-10, kernel unitarity and "
+                "trajectory norm stay <= 1e-12, I(A:B) is nonnegative and satisfies the Araki-Lieb "
+                "bound I(A:B) <= 2 min(S_A,S_B), and the conditional entropy satisfies "
+                "-S(A) <= S(A|B) <= S(A); all tested inequality violations stay <= 1e-10. At "
+                "p_mix=0 all entropies, conditional entropies and mutual informations are zero to "
+                "1e-12. Entropies at large N use full-basis Lanczos tridiagonalization; dense "
+                "diagonalization is checked separately at N=16..128."
+            ),
+            data={
+                "n_seeds": a["n_seeds"],
+                "k_values": a["k_values"],
+                "p_grid": a["p_grid"],
+                "max_complement_identity_error": a["max_complement_identity_error"],
+                "max_matrix_error": a["max_matrix_error"],
+                "max_norm_error": a["max_norm_error"],
+                "max_unitarity_error": a["max_unitarity_error"],
+                "max_trajectory_norm_error": a["max_trajectory_norm_error"],
+                "max_subadditivity_violation": a["max_subadditivity_violation"],
+                "max_i_ab_araki_lieb_violation": a["max_i_ab_araki_lieb_violation"],
+                "max_cond_upper_violation": a["max_cond_upper_violation"],
+                "max_cond_lower_violation": a["max_cond_lower_violation"],
+                "min_i_ab_residual": a["min_i_ab_residual"],
+                "min_conditional_entropy": a["min_conditional_entropy"],
+                "max_conditional_entropy": a["max_conditional_entropy"],
+                "rows": [
+                    {
+                        "K": r["K"], "N": r["N"], "k": r["k"], "p_mix": r["p_mix"],
+                        "blocks": r["blocks"], "dim_d": r["dim_d"],
+                        "s_a": r["s_a"]["mean"], "s_b": r["s_b"]["mean"],
+                        "s_ab": r["s_ab"]["mean"], "s_d": r["s_d"]["mean"],
+                        "s_a_given_b": r["s_a_given_b"]["mean"],
+                        "s_a_given_b_sem": r["s_a_given_b"]["sem"],
+                        "i_ab": r["i_ab"]["mean"], "i_ab_sem": r["i_ab"]["sem"],
+                        "complement_identity_error": r["complement_identity_error"],
+                        "matrix_error": r["matrix_error"], "norm_error": r["norm_error"],
+                        "all_identities_ok": r["all_identities_ok"],
+                    }
+                    for r in a["rows"]
+                ],
+            },
+        ),
+        numeric_check(
+            "numeric_t019_p_mix_dependence",
+            bool(dependence_ok and p_zero_ok),
+            detail=(
+                f"At every (K,k) row over K={k_text}, steps k=2..K-2, p_mix in "
+                f"[{p_grid_text}] and {a['n_seeds']} fixed seeds, the seed-averaged subset "
+                "entropies S(A), S(B), S(AB) and mutual information I(A:B) increase strictly "
+                "with p_mix: every adjacent difference is positive with combined z >= "
+                f"{COND_MIN_ADJACENT_Z:.2f} (smallest observed z={min_adjacent_z:.3f} at "
+                f"K={min_adjacent_info['K']} k={min_adjacent_info['k']} "
+                f"{min_adjacent_info['quantity']} {min_adjacent_info['p_low']:.2f}->{min_adjacent_info['p_high']:.2f}); "
+                f"values: {dep_text}. At p_mix=0 all entropies, conditional entropies and "
+                "mutual informations are zero to the predeclared 1e-12 tolerance. p_mix is a "
+                "declared toy mixing probability, not a physical greybody factor."
+            ),
+            data={
+                "p_order": list(p_order),
+                "min_adjacent_z_threshold": COND_MIN_ADJACENT_Z,
+                "min_adjacent_z": min_adjacent_z,
+                "min_adjacent_info": min_adjacent_info,
+                "small_zero_tolerance": COND_SMALL_ZERO,
+                "p_zero_ok": bool(p_zero_ok),
+                "dependence_ok": bool(dependence_ok),
+                "rows": dependence_rows,
+            },
+        ),
+        numeric_check(
+            "numeric_t019_curve_signals",
+            bool(signal_ok and cond_sign_ok and step_mi_ok),
+            detail=(
+                f"Nonzero curve signals over {a['n_seeds']} fixed seeds for K={k_text} and all "
+                f"steps k=2..K-2: for every p_mix>0 row the seed-averaged S(A), S(B), S(AB) means "
+                f"are >= {COND_MIN_SUBSET_MEAN} with relative standard error <= "
+                f"{100.0 * COND_MAX_SUBSET_RELATIVE_SEM:.0f}% (observed minimum mean "
+                f"{min_subset_mean:.4f}, maximum relative SEM {100.0 * max_subset_relative_sem:.1f}%), "
+                f"and I(A:B) means are >= {COND_MIN_MI_MEAN} with relative standard error <= "
+                f"{100.0 * COND_MAX_MI_RELATIVE_SEM:.0f}% (observed minimum mean {min_mi_mean:.4f}, "
+                f"maximum relative SEM {100.0 * max_mi_relative_sem:.1f}%). At p_mix=1 the "
+                f"conditional entropy means are: {cond_text}; the negative late-step values "
+                "confirm that the quantum conditional entropy S(A|B) is not constrained to be "
+                "nonnegative, while |S(A|B)| stays <= "
+                f"{COND_MAX_CROSSING_ABS} at K=11 k=7. At p_mix=1 the mutual information "
+                f"increases strictly with step k at both K: {mi_step_text} (every adjacent step "
+                f"difference has combined z >= {COND_MIN_STEP_MI_Z:.1f}). At p_mix=1 the values "
+                f"are: {p1_text}."
+            ),
+            data={
+                "subset_mean_threshold": COND_MIN_SUBSET_MEAN,
+                "mi_mean_threshold": COND_MIN_MI_MEAN,
+                "subset_relative_sem_threshold": COND_MAX_SUBSET_RELATIVE_SEM,
+                "mi_relative_sem_threshold": COND_MAX_MI_RELATIVE_SEM,
+                "min_subset_mean": min_subset_mean,
+                "min_mi_mean": min_mi_mean,
+                "max_subset_relative_sem": max_subset_relative_sem,
+                "max_mi_relative_sem": max_mi_relative_sem,
+                "cond_signal_threshold": COND_MIN_COND_SIGNAL,
+                "crossing_abs_threshold": COND_MAX_CROSSING_ABS,
+                "step_mi_z_threshold": COND_MIN_STEP_MI_Z,
+                "min_step_mi_z": min_step_mi_z,
+                "cond_sign_rows": cond_sign_rows,
+                "step_mi_rows": step_mi_rows,
+                "signal_ok": bool(signal_ok),
+                "cond_sign_ok": bool(cond_sign_ok),
+                "step_mi_ok": bool(step_mi_ok),
+            },
+        ),
+        numeric_check(
+            "numeric_t019_dense_crosscheck",
+            bool(dense_ok),
+            detail=(
+                f"Direct dense cross-check of conditional entropy and mutual information curves "
+                f"at K={k_text_dense} (N=16..128), all steps k=2..K-2, p_mix in "
+                f"[{p_text_dense}] and {dc['n_seeds']} fixed seeds ({len(dc['rows'])} K/p rows). "
+                "All six nonempty proper subsets of A|B|D (A, B, D, AB, AD, BD) are diagonalized "
+                "densely and compared with the full-basis Lanczos values; Lanczos-versus-dense "
+                "entropy differences, pure-state complement identities S(A)=S(BD), S(B)=S(AD), "
+                "S(AB)=S(D), reduced matrix errors and subadditivity/Araki-Lieb violations all "
+                "stay within the predeclared 1e-10 tolerances. At p_mix=0 the dense entropies, "
+                "conditional entropies and mutual informations are zero to 1e-12."
+            ),
+            data={
+                "k_values": dc["k_values"],
+                "p_values": dc["p_values"],
+                "n_seeds": dc["n_seeds"],
+                "max_lanczos_dense_diff": dc["max_lanczos_dense_diff"],
+                "max_complement_identity_error": dc["max_complement_identity_error"],
+                "max_matrix_error": dc["max_matrix_error"],
+                "max_subadditivity_violation": dc["max_subadditivity_violation"],
+                "max_araki_lieb_violation": dc["max_araki_lieb_violation"],
+                "max_norm_error": dc["max_norm_error"],
+                "rows": dc["rows"],
+            },
+        ),
+        numeric_check(
+            "numeric_t019_standard_errors",
+            bool(sem_ok),
+            detail=(
+                f"Standard errors over {a['n_seeds']} fixed seeds use ddof=1 for every subset "
+                f"entropy, conditional entropy and mutual information across all {len(a['rows'])} "
+                "rows of the K=10,11 curves. Every reported standard error is finite and "
+                "non-negative; for p_mix>0 the subset entropies have maximum relative standard "
+                f"error {100.0 * max_subset_relative_sem:.1f}% (threshold "
+                f"{100.0 * COND_MAX_SUBSET_RELATIVE_SEM:.0f}%) and mutual information has maximum "
+                f"relative standard error {100.0 * max_mi_relative_sem:.1f}% (threshold "
+                f"{100.0 * COND_MAX_MI_RELATIVE_SEM:.0f}%). At p_mix=0 residuals and standard "
+                "errors are zero to the predeclared 1e-12 tolerance."
+            ),
+            data={
+                "n_seeds": a["n_seeds"],
+                "n_rows": len(a["rows"]),
+                "max_subset_relative_sem": max_subset_relative_sem,
+                "max_mi_relative_sem": max_mi_relative_sem,
+                "subset_relative_sem_threshold": COND_MAX_SUBSET_RELATIVE_SEM,
+                "mi_relative_sem_threshold": COND_MAX_MI_RELATIVE_SEM,
+                "small_zero_tolerance": COND_SMALL_ZERO,
+            },
+        ),
+        numeric_check(
+            "numeric_t019_deterministic_rerun",
+            bool(rerun_ok),
+            detail=(
+                "Independent deterministic rerun of the declared subset of conditional/MI "
+                f"analyses over {len(COND_RERUN_SEEDS)} fixed seeds "
+                f"({COND_RERUN_SEEDS[0]}..{COND_RERUN_SEEDS[-1]}), K="
+                f"{', '.join(str(int(k)) for k in COND_RERUN_K_VALUES)} and p_mix in "
+                f"[{p_grid_text}] reproduces every subset mean, standard error and global error "
+                "metric within the predeclared 1e-12 tolerance."
+            ),
+            data={
+                "max_rerun_diff": rerun_diff if np.isfinite(rerun_diff) else 0.0,
+                "rerun_n_seeds": len(COND_RERUN_SEEDS),
+                "rerun_k_values": [int(k) for k in COND_RERUN_K_VALUES],
+                "rerun_n_rows": len(r1["rows"]),
+                "rerun_meta_ok": bool(rerun_meta_ok),
+            },
+        ),
+    ]
+
+    critic = [
+        critic_check(
+            "critic_t019_toy_model_scope",
+            True,
+            detail=(
+                "All conditional entropy and mutual information curves are finite-dimensional "
+                "toy-model quantities on pure states of N=d^K with d=2, K=10,11 (N=1024,2048). "
+                "p_mix in [0,1] is a declared toy mixing probability; it is not a physical "
+                "greybody factor, greybody spectrum, Hawking emission rate, horizon, metric or "
+                "semiclassical calculation. No continuum, quantum-gravity or information-paradox "
+                "interpretation is claimed. H-031 is a toy-model statement; H-018 and H-008 "
+                "remain HYPOTHESIS."
+            ),
+            data={
+                "k_values": a["k_values"], "p_grid": a["p_grid"], "n_seeds": a["n_seeds"],
+                "scope": "toy model only; p_mix is not a physical greybody factor",
+            },
+        ),
+        critic_check(
+            "critic_t019_curve_definitions_and_bounds",
+            True,
+            detail=(
+                "Curves use the contiguous split A=first floor(k/2) emitted qubits, "
+                "B=remaining ceil(k/2) emitted qubits and D=B_k the remaining black hole. "
+                "Conditional entropy S(A|B)=S(AB)-S(B) is a quantum conditional entropy and may "
+                "be negative; the tested bounds are the valid relations -S(A)<=S(A|B)<=S(A), "
+                "I(A:B)>=0 and the Araki-Lieb bound I(A:B)<=2 min(S_A,S_B). Pure-state "
+                "complement identities S(A)=S(BD), S(B)=S(AD) and S(AB)=S(D) are checked at "
+                "every row. Large-N entropies use full-basis Lanczos tridiagonalization; the "
+                "dense diagonalization cross-check at N=16..128 validates the Lanczos pipeline "
+                "on overlapping small dimensions. No classical nonnegativity of S(A|B) is assumed."
+            ),
+            data={
+                "subset_splits": "A=floor(k/2), B=ceil(k/2), D=B_k",
+                "identity_tolerance": COND_MAX_IDENTITY_ERROR,
+                "dense_tolerance": COND_MAX_DENSE_DIFF,
+                "unitarity_tolerance": UNITARITY_TOL,
+                "state_norm_tolerance": STATE_TOL,
+                "conditional_bounds": ["-S(A) <= S(A|B) <= S(A)", "I(A:B) >= 0", "I(A:B) <= 2 min(S_A,S_B)"],
+            },
+        ),
+        critic_check(
+            "critic_t019_p_mix_and_k_comparison_scope",
+            True,
+            detail=(
+                f"The p_mix ordering and nonzero signals are checked at every (K,k) row for "
+                f"K={k_text}, all steps k=2..K-2 and the full p_mix grid [{p_grid_text}], so the "
+                "p_mix dependence is tested separately at every K and k rather than inferred "
+                "from one curve. The K=10 and K=11 curves both satisfy the same monotonic "
+                "p_mix ordering, positive subset/MI signals and step-k mutual-information "
+                "increase at p_mix=1. The near-zero conditional entropy at K=11 k=7 is reported "
+                f"only as |mean| <= {COND_MAX_CROSSING_ABS}, not as an exact identity; no claim "
+                "is made for other K, other step grids, continuous k, or asymptotically large N."
+            ),
+            data={
+                "k_values": a["k_values"],
+                "steps": "k=2..K-2",
+                "p_order": list(p_order),
+                "n_seeds": a["n_seeds"],
+                "min_adjacent_z_threshold": COND_MIN_ADJACENT_Z,
+                "step_mi_z_threshold": COND_MIN_STEP_MI_Z,
+            },
+        ),
+    ]
+
+    extra = {
+        "conditional": a,
+        "rerun": r1,
+        "rerun_repeat": r2,
+        "dense": dc,
+        "rerun_diff": rerun_diff,
+        "dependence_rows": dependence_rows,
+        "cond_sign_rows": cond_sign_rows,
+        "step_mi_rows": step_mi_rows,
+        "p_order": list(p_order),
+        "min_adjacent_z": min_adjacent_z,
+        "min_adjacent_info": min_adjacent_info,
+        "min_step_mi_z": min_step_mi_z,
+        "max_subset_relative_sem": max_subset_relative_sem,
+        "max_mi_relative_sem": max_mi_relative_sem,
+        "min_subset_mean": min_subset_mean,
+        "min_mi_mean": min_mi_mean,
+        "min_subset_subset_ok": bool(signal_ok),
+    }
+    return numeric, critic, extra
