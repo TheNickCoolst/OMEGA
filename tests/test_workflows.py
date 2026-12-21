@@ -101,3 +101,61 @@ def test_publish_job_running_research_code_is_rejected(tmp_path):
     )
     errors = validate_all(tmp_path)["errors"]
     assert any("runs research code" in e for e in errors)
+
+
+def _workflow_data(name: str) -> dict:
+    return yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
+
+
+def _on_block(data: dict):
+    return data.get("on", data.get(True))
+
+
+def test_verification_triggers_on_labeled_pull_requests_read_only():
+    data = _workflow_data("verification.yml")
+    on_block = _on_block(data)
+    assert "pull_request" in on_block
+    types = set(on_block["pull_request"].get("types", []))
+    assert {"opened", "synchronize", "reopened", "labeled", "ready_for_review"} <= types
+    assert data["permissions"]["contents"] == "read"
+    assert data["jobs"]["verify"]["permissions"]["contents"] == "read"
+
+
+def test_auto_merge_labeled_pr_separation_of_read_and_write_jobs():
+    data = _workflow_data("auto-merge.yml")
+    wr = _on_block(data)["workflow_run"]
+    assert {"research-cycle", "verification"} <= set(wr["workflows"])
+    jobs = data["jobs"]
+    assert "head_repository.full_name == github.repository" in str(jobs["find-pr"].get("if", ""))
+    verify_job = jobs["verify-pr"]
+    assert verify_job["permissions"]["contents"] == "read"
+    verify_checkouts = [s for s in verify_job["steps"] if str(s.get("uses", "")).startswith("actions/checkout")]
+    assert verify_checkouts and all("head_sha" in str((s.get("with") or {}).get("ref", "")) for s in verify_checkouts)
+    merge_job = jobs["merge"]
+    assert merge_job["permissions"]["contents"] == "write"
+    merge_checkouts = [s for s in merge_job["steps"] if str(s.get("uses", "")).startswith("actions/checkout")]
+    assert merge_checkouts and all("head_sha" not in str((s.get("with") or {}).get("ref", "")) for s in merge_checkouts)
+    merge_runs = " ".join(str(s.get("run", "")) for s in merge_job["steps"])
+    assert "merge_research_pr.py" in merge_runs and "--mode" in merge_runs
+
+
+def test_auto_merge_requires_verification_trigger(tmp_path):
+    wf = _copy_workflows(tmp_path)
+    path = wf / "auto-merge.yml"
+    text = path.read_text(encoding="utf-8")
+    old = 'workflows: ["research-cycle", "verification"]'
+    assert old in text
+    path.write_text(text.replace(old, 'workflows: ["research-cycle"]', 1), encoding="utf-8")
+    errors = validate_all(tmp_path)["errors"]
+    assert any("verification" in e and "auto-merge.yml" in e for e in errors), errors
+
+
+def test_auto_merge_requires_mode_passthrough(tmp_path):
+    wf = _copy_workflows(tmp_path)
+    path = wf / "auto-merge.yml"
+    text = path.read_text(encoding="utf-8")
+    old = ' --mode "$MODE"'
+    assert old in text
+    path.write_text(text.replace(old, "", 1), encoding="utf-8")
+    errors = validate_all(tmp_path)["errors"]
+    assert any("merge mode" in e and "auto-merge.yml" in e for e in errors), errors
