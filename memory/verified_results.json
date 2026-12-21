@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T00:09:02+00:00",
+  "updated_at": "2026-12-21T03:30:31+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -1675,7 +1675,7 @@
           "name": "symbolic_global_invariance",
           "kind": "symbolic",
           "passed": true,
-          "detail": "constant U(1) phase rotation: \u03b4L = 0",
+          "detail": "constant U(1) phase rotation: δL = 0",
           "data": {
             "residual": "0"
           },
@@ -1686,7 +1686,7 @@
           "name": "symbolic_divergence_identity",
           "kind": "symbolic",
           "passed": true,
-          "detail": "\u2202_t j^t + \u2202_x j^x = phi1 EOM2 - phi2 EOM1 exactly",
+          "detail": "∂_t j^t + ∂_x j^x = phi1 EOM2 - phi2 EOM1 exactly",
           "data": {
             "residual": "0"
           },
@@ -1697,7 +1697,7 @@
           "name": "symbolic_on_shell_conservation",
           "kind": "symbolic",
           "passed": true,
-          "detail": "on-shell EOM1 = EOM2 = 0 implies \u2202_\u03bc j^\u03bc = 0",
+          "detail": "on-shell EOM1 = EOM2 = 0 implies ∂_μ j^μ = 0",
           "data": {
             "residual": "0"
           },
@@ -1708,7 +1708,7 @@
           "name": "exact_rotating_wave_solution",
           "kind": "exact",
           "passed": true,
-          "detail": "\u03c61=A cos(kx-\u03c9t), \u03c62=A sin(kx-\u03c9t) with \u03c9\u00b2=k\u00b2+m\u00b2 solves the EOM and has constant j^t=A\u00b2\u03c9, j^x=A\u00b2k",
+          "detail": "φ1=A cos(kx-ωt), φ2=A sin(kx-ωt) with ω²=k²+m² solves the EOM and has constant j^t=A²ω, j^x=A²k",
           "data": {
             "eom1": "0",
             "eom2": "0",
@@ -1764,7 +1764,7 @@
           "name": "symbolic_gauged_local_invariance",
           "kind": "symbolic",
           "passed": true,
-          "detail": "gauged Lagrangian is invariant under \u03b4\u03c6 = q \u03b1 J \u03c6, \u03b4A_\u03bc = -\u2202_\u03bc \u03b1 with arbitrary \u03b1(t,x)",
+          "detail": "gauged Lagrangian is invariant under δφ = q α J φ, δA_μ = -∂_μ α with arbitrary α(t,x)",
           "data": {
             "residual": "0"
           },
@@ -1784,7 +1784,7 @@
           "name": "symbolic_global_invariance_again",
           "kind": "symbolic",
           "passed": true,
-          "detail": "when \u03b1 is constant the derivative terms vanish and the ungauged Lagrangian is invariant",
+          "detail": "when α is constant the derivative terms vanish and the ungauged Lagrangian is invariant",
           "data": {
             "residual": "0"
           },
@@ -1795,7 +1795,7 @@
           "name": "critic_gauge_scope",
           "kind": "critic",
           "passed": true,
-          "detail": "Scope: 1+1D Abelian Higgs model with real scalar doublet. The check demonstrates minimal coupling: local phase invariance requires a connection A_\u03bc. It does not explain why the Standard Model gauge group is SU(3)xSU(2)xU(1), nor charge quantisation or coupling values.",
+          "detail": "Scope: 1+1D Abelian Higgs model with real scalar doublet. The check demonstrates minimal coupling: local phase invariance requires a connection A_μ. It does not explain why the Standard Model gauge group is SU(3)xSU(2)xU(1), nor charge quantisation or coupling values.",
           "data": {},
           "refutes": false,
           "essential": true
@@ -5886,7 +5886,7 @@
                 "central_mean_entropy": 3.4694469519536138e-18,
                 "central_sem": 2.433721191284077e-18,
                 "deficit_residual": 1.588533760848626,
-                "deficit_z": 6.527180543677996e+17,
+                "deficit_z": null,
                 "turnover_seed_count": 0
               },
               {
@@ -6344,8 +6344,8 @@
       "task_id": "T-017",
       "hypothesis_id": "H-028",
       "cycle": 21,
-      "updated_at": "2026-12-21T00:00:24+00:00",
-      "reproducibility_hash": "e480b2ea2e237837471baa77afde149e87b9e43de813fc9ac06ff06529621c0a",
+      "updated_at": "2026-12-21T03:30:31+00:00",
+      "reproducibility_hash": "f29bd448be2839468ce5ed3ed7d0c872a676c921e4aae6ccbc41e564db5528bb",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -8546,7 +8546,7 @@
           "name": "numeric_deficit_residual_decrease",
           "kind": "numeric",
           "passed": true,
-          "detail": "Two-point comparison per parity: absolute deficit residual decreases along even K [0.017651805159658474, 0.0035634460642819388] (decreasing=True) and along odd K [0.012133165642445043, 0.004145653926137083] (decreasing=True); maximum |residual|=0.0177. This is a finite-size observation only; no asymptotic trend or exponent is claimed.",
+          "detail": "Two-point comparison per parity: absolute deficit residual decreases along even K [0.0177, 0.0036] (decreasing=True) and along odd K [0.0121, 0.0041] (decreasing=True); maximum |residual|=0.0177. This is a finite-size observation only; no asymptotic trend or exponent is claimed.",
           "data": {
             "even_abs_residuals": [
               0.017651805159658474,
@@ -8628,8 +8628,8 @@
       "task_id": "T-013",
       "hypothesis_id": "H-019",
       "cycle": 17,
-      "updated_at": "2026-12-21T00:09:02+00:00",
-      "reproducibility_hash": "e0a74c89ace955ebf4050f534458f9abfa9befab20cc6f3f28a0427cfad44084",
+      "updated_at": "2026-12-21T03:30:31+00:00",
+      "reproducibility_hash": "f263341d107a52894ed4abed7d9d52e00affa121235fc9aea74bc61a18bc8d1c",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -8675,8 +8675,7 @@
             "final_mean_entropy": 2.782215507738004,
             "final_sem_entropy": 0.02539771865653169,
             "peak_index_counts": {
-              "5": 61,
-              "6": 3
+              "5": 64
             }
           },
           "refutes": false,
@@ -8762,8 +8761,8 @@
       "task_id": "T-013",
       "hypothesis_id": "H-020",
       "cycle": 17,
-      "updated_at": "2026-12-21T00:09:02+00:00",
-      "reproducibility_hash": "68cdd8186055bb57d204ea2dfa8ae9704274ad4db80526df698e87593cfdf893",
+      "updated_at": "2026-12-21T03:30:31+00:00",
+      "reproducibility_hash": "54fc580fb1ad6e41ed0d54624515b1e373f2231c14d5b3828be10b4454b8ebb2",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -8881,7 +8880,7 @@
                   "sem": 2.7167666091694864e-17,
                   "min": 1.8873791418627645e-15,
                   "max": 2.997602166487918e-15,
-                  "relative_sem": 0.01199164872400203
+                  "relative_sem": null
                 }
               }
             ],
@@ -9036,8 +9035,8 @@
       "task_id": "T-014",
       "hypothesis_id": "H-021",
       "cycle": 18,
-      "updated_at": "2026-12-20T22:50:02+00:00",
-      "reproducibility_hash": "5cc13098e19aba5ea12d291b910b9ba18be9f9463b77036c9857689c13bf010f",
+      "updated_at": "2026-12-21T03:30:31+00:00",
+      "reproducibility_hash": "9d774a688c27de544007f5dd91a1fa5c2886bb508a5bcfb28eebfeacbbfaead7",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -9090,7 +9089,7 @@
                   "sem": 1.8810938689641e-17,
                   "min": -2.220446049250313e-16,
                   "max": 4.440892098500626e-16,
-                  "relative_sem": 0.38727742387728664
+                  "relative_sem": null
                 },
                 "ctrl_i_abs_max": 4.440892098500626e-16
               },
@@ -9126,7 +9125,7 @@
                   "sem": 4.917430265175294e-17,
                   "min": -4.440892098500626e-16,
                   "max": 1.3322676295501878e-15,
-                  "relative_sem": 0.10123948393080619
+                  "relative_sem": null
                 },
                 "ctrl_i_abs_max": 1.3322676295501878e-15
               }
@@ -9148,7 +9147,7 @@
                   "sem": 4.040305853673533e-17,
                   "min": -7.771561172376096e-16,
                   "max": 8.881784197001252e-16,
-                  "relative_sem": 0.7513154038530873
+                  "relative_sem": null
                 },
                 "ctrl_i_abs_max": 8.881784197001252e-16,
                 "p_a": {
@@ -9208,7 +9207,7 @@
                   "sem": 4.917430265175294e-17,
                   "min": -4.440892098500626e-16,
                   "max": 1.3322676295501878e-15,
-                  "relative_sem": 0.10123948393080619
+                  "relative_sem": null
                 },
                 "ctrl_i_abs_max": 1.3322676295501878e-15,
                 "p_a": {
@@ -9238,7 +9237,7 @@
                   "sem": 5.314788097156787e-17,
                   "min": -8.881784197001252e-16,
                   "max": 1.3322676295501878e-15,
-                  "relative_sem": 0.6382847385042254
+                  "relative_sem": null
                 },
                 "ctrl_i_abs_max": 1.3322676295501878e-15,
                 "p_a": {
@@ -9325,8 +9324,8 @@
       "task_id": "T-014",
       "hypothesis_id": "H-022",
       "cycle": 18,
-      "updated_at": "2026-12-20T22:50:02+00:00",
-      "reproducibility_hash": "695be3e3ecfb639e7108a635b0efd7729a886f81893063b9d713afc9882b1e36",
+      "updated_at": "2026-12-21T03:30:31+00:00",
+      "reproducibility_hash": "40f92a561e7cc3f7041b1031154e37ef1953361c0949a54911581edfcfcdcf82",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -9384,8 +9383,7 @@
             ],
             "max_abs_entropy_diff": 3.774758283725525e-15,
             "max_pure_state_purity_diff": 2.220446049250313e-16,
-            "max_krylov_dim": 18,
-            "total_krylov_steps": 25172
+            "max_krylov_dim": 18
           },
           "refutes": false,
           "essential": true
@@ -9667,7 +9665,6 @@
           "detail": "Full-basis Lanczos tridiagonalization with two-pass reorthogonalization and a deterministic random start vector is used; the Krylov iteration runs until invariance or dimension reduction (maximum Krylov dimension observed 18). Ritz-trace error is at most 1e-10, the complement check |S_B-S_R| is at most 1e-10, and the dense/Lanczos entropy agreement on the overlap N=16..128 is at most 1e-10. The method uses exact dense Haar unitaries in the state update; the matrix-free property refers to never forming global N x N operators or the total density matrix. No truncated Lanczos or stochastic trace approximation is used, so no convergence threshold beyond double precision is claimed.",
           "data": {
             "max_krylov_dim": 18,
-            "total_krylov_steps": 25172,
             "max_trace_error": 2.4424906541753444e-15,
             "max_entropy_complement_error": 8.881784197001252e-16,
             "crosscheck_max_diff": 3.774758283725525e-15
@@ -9691,8 +9688,8 @@
       "task_id": "T-015",
       "hypothesis_id": "H-023",
       "cycle": 19,
-      "updated_at": "2026-12-20T23:06:23+00:00",
-      "reproducibility_hash": "b0083bd8cf453f1270a522ebf49e4cdf45703f7875fb5abd83f5e6afebfe2271",
+      "updated_at": "2026-12-21T03:30:31+00:00",
+      "reproducibility_hash": "888fdc2023546441080ed1520b892d53721433d037bd0c434a830a6e01991257",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {

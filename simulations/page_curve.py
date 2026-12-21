@@ -58,6 +58,25 @@ STATE_TOL = 1e-12
 ENTROPY_TOL = 1e-10
 EIG_CUTOFF = 1e-15
 MAX_PEAK_SEM_FRACTION = 0.10
+PEAK_TIE_TOL = 1e-12
+
+
+def _peak_index(curve) -> int:
+    """Return the earliest index within PEAK_TIE_TOL of the curve maximum.
+
+    ``np.argmax`` breaks near-ties by tiny floating-point rounding noise, which
+    makes peak-index counts platform dependent for plateaued or symmetric
+    curves.  Choosing the earliest index within a small entropy tolerance keeps
+    the reported peak deterministic across CPUs and BLAS kernels.
+    """
+    arr = np.asarray(curve, dtype=float)
+    if arr.size == 0:
+        return 0
+    max_value = float(np.max(arr))
+    for idx, value in enumerate(arr):
+        if float(value) >= max_value - PEAK_TIE_TOL:
+            return int(idx)
+    return int(np.argmax(arr))
 
 
 def haar_random_unitary(dim: int, rng: np.random.Generator) -> np.ndarray:
@@ -263,7 +282,7 @@ def run_analysis(
         sem = np.zeros_like(mean)
         sem_valid = False
 
-    peaks = [int(np.argmax(c)) for c in curves]
+    peaks = [_peak_index(c) for c in curves]
     page_k = n_qubits // 2 if n_qubits % 2 == 0 else None
     dims_b = runs[0]["dims_black_hole"]
     dims_r = runs[0]["dims_radiation"]
@@ -271,11 +290,11 @@ def run_analysis(
     page_dim_r = dims_r[page_k] if page_k is not None else None
 
     rises = [
-        all(c[i] <= c[i + 1] + 1e-12 for i in range(int(np.argmax(c))))
+        all(c[i] <= c[i + 1] + 1e-12 for i in range(_peak_index(c)))
         for c in curves
     ]
     falls = [
-        all(c[i] >= c[i + 1] - 1e-12 for i in range(int(np.argmax(c)), n_qubits))
+        all(c[i] >= c[i + 1] - 1e-12 for i in range(_peak_index(c), n_qubits))
         for c in curves
     ]
     turnovers = [
@@ -283,7 +302,7 @@ def run_analysis(
         for p, c in zip(peaks, curves)
     ]
     ideal_bound = [min(k, n_qubits - k) * float(np.log(d)) for k in k_values]
-    peak_idx_mean = int(np.argmax(mean))
+    peak_idx_mean = _peak_index(mean)
     peak_mean = float(mean[peak_idx_mean])
     peak_sem = float(sem[peak_idx_mean])
     final_mean = float(mean[-1])
@@ -312,7 +331,7 @@ def run_analysis(
         "turnover_seed_count": int(sum(turnovers)),
         "peak_mean_entropy": peak_mean,
         "peak_sem": peak_sem,
-        "peak_relative_sem": (peak_sem / peak_mean) if peak_mean > 0 else None,
+        "peak_relative_sem": (peak_sem / peak_mean) if abs(peak_mean) > 1e-12 else None,
         "peak_ideal_bound": float(ideal_bound[peak_idx_mean]),
         "peak_page_correction": float(ideal_bound[peak_idx_mean] - peak_mean),
         "final_mean_entropy": final_mean,
@@ -674,18 +693,18 @@ def run_scaling_analysis(
         page_entropy = page_average_entropy(m, n)
         page_deficit = bound - page_entropy
         residual = observed_deficit - page_deficit
-        z_score = residual / central_sem if central_sem > 0 else None
-        peaks = [int(np.argmax(c)) for c in curves]
+        z_score = residual / central_sem if central_sem > 1e-12 else None
+        peaks = [_peak_index(c) for c in curves]
         turnovers = [
             bool(0 < p < k_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
             for p, c in zip(peaks, curves)
         ]
         rises = [
-            all(c[i] <= c[i + 1] + 1e-12 for i in range(int(np.argmax(c))))
+            all(c[i] <= c[i + 1] + 1e-12 for i in range(_peak_index(c)))
             for c in curves
         ]
         falls = [
-            all(c[i] >= c[i + 1] - 1e-12 for i in range(int(np.argmax(c)), k_qubits))
+            all(c[i] >= c[i + 1] - 1e-12 for i in range(_peak_index(c), k_qubits))
             for c in curves
         ]
         peak_counts: dict[str, int] = {}
@@ -701,7 +720,7 @@ def run_scaling_analysis(
             "central_indices": central_indices,
             "central_mean_entropy": central_mean,
             "central_sem": central_sem,
-            "central_relative_sem": central_sem / central_mean if central_mean > 0 else None,
+            "central_relative_sem": central_sem / central_mean if abs(central_mean) > 1e-12 else None,
             "schmidt_bound": bound,
             "observed_deficit": observed_deficit,
             "page_average_entropy": page_entropy,
@@ -797,7 +816,7 @@ def run_control_analysis(
     sem = np.std(curves, axis=0, ddof=1) / np.sqrt(len(seed_list))
     purity_mean = np.mean(purities, axis=0)
     purity_sem = np.std(purities, axis=0, ddof=1) / np.sqrt(len(seed_list))
-    peaks = [int(np.argmax(c)) for c in curves]
+    peaks = [_peak_index(c) for c in curves]
     turnovers = [
         bool(0 < p < n_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
         for p, c in zip(peaks, curves)
@@ -824,7 +843,7 @@ def run_control_analysis(
         "turnover_seed_count": int(sum(turnovers)),
         "final_mean_entropy": float(mean[-1]),
         "final_sem_entropy": float(sem[-1]),
-        "final_relative_sem": float(sem[-1] / mean[-1]) if mean[-1] > 0 else None,
+        "final_relative_sem": float(sem[-1] / mean[-1]) if abs(mean[-1]) > 1e-12 else None,
         "final_mean_purity": float(np.mean(final_purities)),
         "final_min_purity": float(np.min(final_purities)),
         "final_max_purity": float(np.max(final_purities)),
@@ -999,8 +1018,10 @@ def run_scaling_checks(
             bool(convergence_ok),
             detail=(
                 f"Two-point comparison per parity: absolute deficit residual decreases along even K "
-                f"{s['even_abs_residuals']} (decreasing={s['even_residual_decreasing']}) and along odd K "
-                f"{s['odd_abs_residuals']} (decreasing={s['odd_residual_decreasing']}); maximum "
+                f"[{', '.join(f'{x:.4f}' for x in s['even_abs_residuals'])}] "
+                f"(decreasing={s['even_residual_decreasing']}) and along odd K "
+                f"[{', '.join(f'{x:.4f}' for x in s['odd_abs_residuals'])}] "
+                f"(decreasing={s['odd_residual_decreasing']}); maximum "
                 f"|residual|={s['max_abs_deficit_residual']:.4f}. This is a finite-size observation only; "
                 "no asymptotic trend or exponent is claimed."
             ),
@@ -1372,7 +1393,7 @@ def run_subsystem_analysis(
                 "sem": sem,
                 "min": float(np.min(arr)),
                 "max": float(np.max(arr)),
-                "relative_sem": (sem / mean) if mean > 0 else None,
+                "relative_sem": (sem / mean) if abs(mean) > 1e-12 else None,
             }
 
         s_a = stats("s_a")
@@ -1516,7 +1537,7 @@ def run_subsystem_scan_analysis(
                 "sem": sem,
                 "min": float(np.min(arr)),
                 "max": float(np.max(arr)),
-                "relative_sem": (sem / mean) if mean > 0 else None,
+                "relative_sem": (sem / mean) if abs(mean) > 1e-12 else None,
             }
 
         unit_i_s = summarize(unit_i)
@@ -2257,14 +2278,14 @@ def run_asymptotic_analysis(
         page_entropy = page_average_entropy(m, n)
         page_deficit = bound - page_entropy
         residual = observed_deficit - page_deficit
-        z_score = residual / central_sem if central_sem > 0 else None
-        peaks = [int(np.argmax(c)) for c in curves]
+        z_score = residual / central_sem if central_sem > 1e-12 else None
+        peaks = [_peak_index(c) for c in curves]
         turnovers = [
             bool(0 < p < k_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
             for p, c in zip(peaks, curves)
         ]
-        rises = [all(c[i] <= c[i + 1] + 1e-12 for i in range(int(np.argmax(c)))) for c in curves]
-        falls = [all(c[i] >= c[i + 1] - 1e-12 for i in range(int(np.argmax(c)), k_qubits)) for c in curves]
+        rises = [all(c[i] <= c[i + 1] + 1e-12 for i in range(_peak_index(c))) for c in curves]
+        falls = [all(c[i] >= c[i + 1] - 1e-12 for i in range(_peak_index(c), k_qubits)) for c in curves]
         peak_counts: dict[str, int] = {}
         for p in peaks:
             peak_counts[str(p)] = peak_counts.get(str(p), 0) + 1
@@ -2278,7 +2299,7 @@ def run_asymptotic_analysis(
             "central_indices": central_indices,
             "central_mean_entropy": central_mean,
             "central_sem": central_sem,
-            "central_relative_sem": central_sem / central_mean if central_mean > 0 else None,
+            "central_relative_sem": central_sem / central_mean if abs(central_mean) > 1e-12 else None,
             "schmidt_bound": bound,
             "observed_deficit": observed_deficit,
             "page_average_entropy": page_entropy,
@@ -2564,7 +2585,6 @@ def run_asymptotic_checks(
                 "max_abs_entropy_diff": x["max_abs_entropy_diff"],
                 "max_pure_state_purity_diff": x["max_pure_state_purity_diff"],
                 "max_krylov_dim": a["max_krylov_dim"],
-                "total_krylov_steps": a["total_krylov_steps"],
             },
         ),
         numeric_check(
@@ -2812,7 +2832,6 @@ def run_asymptotic_checks(
             ),
             data={
                 "max_krylov_dim": a["max_krylov_dim"],
-                "total_krylov_steps": a["total_krylov_steps"],
                 "max_trace_error": a["max_trace_error"],
                 "max_entropy_complement_error": a["max_entropy_complement_error"],
                 "crosscheck_max_diff": x["max_abs_entropy_diff"],
@@ -3145,7 +3164,7 @@ def run_greybody_analysis(
             residual = observed_deficit - page_deficit
             peaking = [
                 bool(0 < p < k_qubits and c[p] > c[0] + 0.1 and c[p] > c[-1] + 0.1 and abs(c[-1]) <= ENTROPY_TOL)
-                for p, c in zip([int(np.argmax(c)) for c in curves], curves)
+                for p, c in zip([_peak_index(c) for c in curves], curves)
             ]
             final_purities = purities[:, -1]
             mixed = np.array([r["mixing_steps"] for r in runs], dtype=float)
@@ -3162,13 +3181,13 @@ def run_greybody_analysis(
                 "central_indices": central_indices,
                 "central_mean_entropy": central_mean,
                 "central_sem": central_sem,
-                "central_relative_sem": central_sem / central_mean if central_mean > 1e-12 else None,
+                "central_relative_sem": central_sem / central_mean if abs(central_mean) > 1e-12 else None,
                 "schmidt_bound": bound,
                 "observed_deficit": observed_deficit,
                 "page_average_entropy": page_entropy,
                 "page_deficit": page_deficit,
                 "deficit_residual": residual,
-                "deficit_z": residual / central_sem if central_sem > 0 else None,
+                "deficit_z": residual / central_sem if central_sem > 1e-12 else None,
                 "final_mean_entropy": float(mean[-1]),
                 "max_final_entropy": float(np.max(np.abs(curves[:, -1]))),
                 "final_mean_purity": float(np.mean(final_purities)),
@@ -3373,7 +3392,7 @@ def run_tripartite_analysis(
                     "sem": sem,
                     "min": float(np.min(arr)),
                     "max": float(np.max(arr)),
-                    "relative_sem": (sem / mean) if mean > 0 else None,
+                    "relative_sem": (sem / mean) if abs(mean) > 1e-12 else None,
                 }
 
             row = {
