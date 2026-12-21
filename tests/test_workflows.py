@@ -159,3 +159,49 @@ def test_auto_merge_requires_mode_passthrough(tmp_path):
     path.write_text(text.replace(old, "", 1), encoding="utf-8")
     errors = validate_all(tmp_path)["errors"]
     assert any("merge mode" in e and "auto-merge.yml" in e for e in errors), errors
+
+
+def test_malformed_and_non_utf8_workflows_are_reported(tmp_path):
+    wf = _copy_workflows(tmp_path)
+    path = wf / "research-cycle.yml"
+    path.write_text("on: [\n", encoding="utf-8")
+    result = validate_all(tmp_path)
+    assert result["passed"] is False
+    assert any("research-cycle.yml" in e and "invalid YAML" in e for e in result["errors"])
+    path.write_bytes(b"\xff\xfe")
+    result = validate_all(tmp_path)
+    assert result["passed"] is False
+    assert any("research-cycle.yml" in e and "cannot read workflow" in e for e in result["errors"])
+
+
+def test_malformed_job_shapes_do_not_crash_validation(tmp_path):
+    wf = _copy_workflows(tmp_path)
+    path = wf / "auto-merge.yml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data["jobs"]["find-pr"] = "not-a-dict"
+    data["jobs"]["verify-pr"]["steps"] = ["not-a-step", {"uses": "actions/checkout", "with": "not-a-mapping"}]
+    data["jobs"]["merge"]["steps"] = [{"uses": "actions/checkout", "with": "bad"}, "bad"]
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    result = validate_all(tmp_path)
+    assert result["passed"] is False
+    assert any("auto-merge.yml" in e for e in result["errors"])
+
+
+def test_symlink_workflow_file_and_directory_are_rejected(tmp_path):
+    wf = _copy_workflows(tmp_path)
+    outside = tmp_path / "outside.yml"
+    outside.write_text((wf / "recovery.yml").read_text(encoding="utf-8"), encoding="utf-8")
+    (wf / "recovery.yml").unlink()
+    (wf / "recovery.yml").symlink_to(outside)
+    result = validate_all(tmp_path)
+    assert result["passed"] is False
+    assert any("recovery.yml" in e and "symlink" in e for e in result["errors"])
+
+    root2 = tmp_path / "repo2"
+    outside_dir = tmp_path / "outside_wf"
+    outside_dir.mkdir()
+    (root2 / ".github").mkdir(parents=True)
+    (root2 / ".github" / "workflows").symlink_to(outside_dir)
+    result = validate_all(root2)
+    assert result["passed"] is False
+    assert any("workflow directory" in e for e in result["errors"])

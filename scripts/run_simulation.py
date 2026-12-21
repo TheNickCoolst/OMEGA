@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +23,8 @@ def run_simulation(experiment: str, seed: int) -> dict:
         raise ValueError(f"unknown simulation experiment: {experiment!r}")
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ValueError(f"seed must be an integer, got {seed!r}")
+    if seed < 0:
+        raise ValueError(f"seed must be a non-negative integer, got {seed!r}")
     out = {
         "experiment": experiment,
         "seed": seed,
@@ -39,15 +42,27 @@ def run_simulation(experiment: str, seed: int) -> dict:
     return out
 
 
+def _finite_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--experiment", choices=list(EXPERIMENTS), default="all")
     parser.add_argument("--seed", type=int, default=20261218)
     parser.add_argument("--out", default=str(ROOT / "reports" / "simulation-result.json"))
     args = parser.parse_args()
-    result = run_simulation(args.experiment, args.seed)
-    out = Path(args.out)
-    save_json_atomic(out, result)
+    try:
+        result = run_simulation(args.experiment, args.seed)
+        out = Path(args.out)
+        if out.is_symlink():
+            raise ValueError("output path must not be a symlink")
+        if out.exists() and out.is_dir():
+            raise ValueError("output path must be a file, not a directory")
+        save_json_atomic(out, result)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, indent=2))
+        return 1
     summary = {"out": str(out), "experiment": args.experiment, "seed": args.seed}
     suite = result.get("spectral_dimension")
     if isinstance(suite, dict):
@@ -55,10 +70,10 @@ def main() -> int:
         if isinstance(lattices, dict):
             summary["lattice_d_s"] = {
                 k: round(v["d_s"], 4) for k, v in lattices.items()
-                if isinstance(v, dict) and isinstance(v.get("d_s"), (int, float))
+                if isinstance(v, dict) and _finite_number(v.get("d_s"))
             }
         er_control = suite.get("er_control")
-        if isinstance(er_control, dict) and isinstance(er_control.get("window_spread"), (int, float)):
+        if isinstance(er_control, dict) and _finite_number(er_control.get("window_spread")):
             summary["er_window_spread"] = round(er_control["window_spread"], 4)
     bounce = result.get("lqc_bounce")
     if isinstance(bounce, dict):

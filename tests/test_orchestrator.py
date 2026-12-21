@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 
@@ -11,6 +14,8 @@ from orchestrator.checkpoint import build_checkpoint
 from orchestrator.cycle import run_cycle
 from orchestrator.state import MemoryStore, load_json, save_json_atomic
 from verification.engine import verify_reproducibility
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_first_cycle_completes_planck_units(fresh_repo):
@@ -196,3 +201,86 @@ def test_run_cycle_rejects_non_object_memory_file(fresh_repo):
     save_json_atomic(fresh_repo / "memory" / "task_queue.json", ["not", "an", "object"])
     with pytest.raises(ValueError, match="task_queue"):
         run_cycle(fresh_repo, task_id="T-001")
+
+
+def test_run_cycle_cli_reports_malformed_and_non_utf8_config(tmp_path):
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    (config_dir / "omega.json").write_text("{not json", encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "run_cycle.py"), "--root", str(tmp_path), "--task-id", "T-001"],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["status"] == "error" and "config/omega.json" in payload["error"]
+
+    (config_dir / "omega.json").write_bytes(b"\xff\xfe")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "run_cycle.py"), "--root", str(tmp_path), "--llm-mode", "deterministic"],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["status"] == "error" and "config/omega.json" in payload["error"]
+
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "run_cycle.py"), "--root", str(tmp_path / "missing")],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    assert "root is not a directory" in json.loads(proc.stdout)["error"]
+
+
+def test_run_simulation_cli_rejects_negative_seed_and_symlink_output(tmp_path):
+    from scripts.run_simulation import run_simulation
+
+    with pytest.raises(ValueError, match="non-negative"):
+        run_simulation("lqc_bounce", -1)
+
+    target = tmp_path / "target.json"
+    target.write_text("keep", encoding="utf-8")
+    link = tmp_path / "out.json"
+    link.symlink_to(target)
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "run_simulation.py"), "--experiment", "lqc_bounce", "--seed", "1", "--out", str(link)],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    assert "symlink" in json.loads(proc.stdout)["error"]
+    assert target.read_text(encoding="utf-8") == "keep"
+
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "run_simulation.py"), "--experiment", "lqc_bounce", "--seed", "-1", "--out", str(tmp_path / "out.json")],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    assert "non-negative" in json.loads(proc.stdout)["error"]
+
+
+def test_init_memory_rejects_malformed_configs_and_symlink_paths(tmp_path):
+    from scripts.init_memory import initialize_memory
+
+    root = tmp_path / "repo"
+    (root / "config").mkdir(parents=True)
+    (root / "config" / "research_program.json").write_text("{not json", encoding="utf-8")
+    (root / "config" / "omega.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="research_program.json"):
+        initialize_memory(root)
+    (root / "config" / "research_program.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        initialize_memory(root)
+    (root / "config" / "research_program.json").write_text(json.dumps({"tasks": [1, 2]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="objects"):
+        initialize_memory(root)
+    (root / "config" / "research_program.json").write_text(json.dumps({"tasks": []}), encoding="utf-8")
+    (root / "config" / "omega.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="omega.json"):
+        initialize_memory(root)
+    (root / "config" / "omega.json").write_text("{}", encoding="utf-8")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (root / "hypotheses").symlink_to(outside)
+    with pytest.raises(ValueError, match="symlink"):
+        initialize_memory(root)
+    assert not (outside / "registry.json").exists()

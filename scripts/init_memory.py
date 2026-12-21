@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -23,15 +24,51 @@ ROLES = [
 ]
 
 
+def _check_no_symlink_components(root: Path, target: Path) -> None:
+    try:
+        rel = target.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"path escapes root: {target}") from exc
+    probe = root
+    for part in rel.parts:
+        probe = probe / part
+        if probe.is_symlink():
+            raise ValueError(f"refusing to use symlink path: {probe.relative_to(root)}")
+
+
+def _ensure_dir(root: Path, directory: Path) -> None:
+    _check_no_symlink_components(root, directory)
+    if directory.exists() and not directory.is_dir():
+        raise ValueError(f"path is not a directory: {directory.relative_to(root)}")
+    directory.mkdir(parents=True, exist_ok=True)
+
+
 def initialize_memory(root: str | Path, force: bool = False) -> list[str]:
     root = Path(root).resolve()
+    if root.exists() and not root.is_dir():
+        raise ValueError(f"root is not a directory: {root}")
     memory_dir = root / "memory"
-    memory_dir.mkdir(parents=True, exist_ok=True)
-    program = load_json(root / "config" / "research_program.json")
-    config = load_json(root / "config" / "omega.json")
+    _ensure_dir(root, memory_dir)
+    try:
+        program = load_json(root / "config" / "research_program.json")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read config/research_program.json: {exc}") from exc
+    if not isinstance(program, dict):
+        raise ValueError("config/research_program.json must contain a JSON object")
+    try:
+        config = load_json(root / "config" / "omega.json")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read config/omega.json: {exc}") from exc
+    if not isinstance(config, dict):
+        raise ValueError("config/omega.json must contain a JSON object")
     now = utc_now()
-    tasks = copy.deepcopy(program.get("tasks", []))
+    raw_tasks = program.get("tasks", [])
+    if not isinstance(raw_tasks, list):
+        raise ValueError("config/research_program.json tasks must be a list")
+    tasks = copy.deepcopy(raw_tasks)
     for task in tasks:
+        if not isinstance(task, dict):
+            raise ValueError("config/research_program.json tasks must contain objects")
         task.setdefault("prompt_generated", False)
 
     initial = {
@@ -81,17 +118,26 @@ def initialize_memory(root: str | Path, force: bool = False) -> list[str]:
             "daily": {},
             "totals": {"cycles": 0, "runtime_seconds": 0.0, "llm_calls": 0, "llm_tokens": 0},
             "history": [],
-            "limits": config.get("budget", {}),
+            "limits": config.get("budget", {}) if isinstance(config.get("budget"), dict) else {},
             "updated_at": now,
         },
     }
+    hyp_path = root / "hypotheses" / "registry.json"
+    prompt_path = memory_dir / "next_prompt.md"
+    targets = [memory_dir / name for name in initial] + [prompt_path]
+    if force or not hyp_path.exists():
+        _ensure_dir(root, hyp_path.parent)
+        targets.append(hyp_path)
+    for target in targets:
+        _check_no_symlink_components(root, target)
+        if target.is_symlink():
+            raise ValueError(f"refusing to write through symlink: {target.relative_to(root)}")
     written = []
     for name, data in initial.items():
         path = memory_dir / name
         if force or not path.exists():
             save_json_atomic(path, data)
             written.append(name)
-    prompt_path = memory_dir / "next_prompt.md"
     if force or not prompt_path.exists():
         save_text_atomic(
             prompt_path,
@@ -102,7 +148,6 @@ def initialize_memory(root: str | Path, force: bool = False) -> list[str]:
             "prompts/generated/.\n",
         )
         written.append("next_prompt.md")
-    hyp_path = root / "hypotheses" / "registry.json"
     if force or not hyp_path.exists():
         save_json_atomic(hyp_path, {"schema_version": 1, "updated_at": now, "hypotheses": []})
         written.append("hypotheses/registry.json")
@@ -114,7 +159,11 @@ def main() -> int:
     parser.add_argument("--root", default=str(ROOT))
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
-    written = initialize_memory(args.root, force=args.force)
+    try:
+        written = initialize_memory(args.root, force=args.force)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, indent=2))
+        return 1
     print(f"initialised {len(written)} file(s): {', '.join(written) if written else 'none (already present)'}")
     return 0
 
