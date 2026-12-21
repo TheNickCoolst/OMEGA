@@ -6,8 +6,10 @@ expected theorem names are present, and no forbidden escape token appears.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -66,26 +68,97 @@ def check_lean_file(path: Path, lean_bin: str | None = None, timeout: int = 180)
         }
     if not lean_bin:
         return {"path": str(path), "passed": False, "detail": "Lean binary not found", "available": False}
+    # Track artifact files that may be partially created by the verifier so we
+    # can remove leftovers if the process is killed on timeout.
+    artifact_candidates = (path.with_suffix(".olean"), path.with_suffix(".ilean"))
+    artifact_before = {}
+    for candidate in artifact_candidates:
+        try:
+            if candidate.exists():
+                artifact_before[candidate] = candidate.stat().st_mtime_ns
+        except OSError:
+            pass
+    proc = None
+    stdout = ""
+    stderr = ""
+    timed_out = False
     try:
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             [lean_bin, str(path)],
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=timeout,
-            check=False,
+            start_new_session=True,
         )
-    except subprocess.TimeoutExpired:
-        return {"path": str(path), "passed": False, "detail": f"Lean timed out after {timeout}s", "available": True}
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            # Kill the whole process group so grandchildren cannot keep running.
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                try:
+                    proc.kill()
+                except (ProcessLookupError, OSError):
+                    pass
+            try:
+                stdout, stderr = proc.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                try:
+                    proc.kill()
+                except (ProcessLookupError, OSError):
+                    pass
+                stdout, stderr = proc.communicate()
     except Exception as exc:  # noqa: BLE001
+        if proc is not None:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                try:
+                    proc.kill()
+                except (ProcessLookupError, OSError):
+                    pass
+            try:
+                proc.wait(timeout=5)
+            except (subprocess.TimeoutExpired, OSError):
+                pass
         return {"path": str(path), "passed": False, "detail": f"Lean execution error: {exc}", "available": True}
-    passed = proc.returncode == 0 and "error" not in (proc.stderr or "").lower() and "error" not in (proc.stdout or "").lower()
+    if timed_out:
+        # Remove partial proof artifacts created during the timed-out run.
+        for candidate in artifact_candidates:
+            try:
+                if candidate.exists():
+                    mtime = candidate.stat().st_mtime_ns
+                    if candidate not in artifact_before or mtime != artifact_before[candidate]:
+                        candidate.unlink(missing_ok=True)
+            except OSError:
+                pass
+        # Ensure the process is fully reaped.
+        try:
+            proc.wait(timeout=5)
+        except (subprocess.TimeoutExpired, OSError):
+            try:
+                proc.kill()
+                proc.wait(timeout=5)
+            except (ProcessLookupError, OSError, subprocess.TimeoutExpired):
+                pass
+        return {
+            "path": str(path),
+            "passed": False,
+            "detail": f"Lean timed out after {timeout}s",
+            "available": True,
+            "stdout": (stdout or "")[-2000:],
+            "stderr": (stderr or "")[-2000:],
+        }
+    passed = proc.returncode == 0 and "error" not in (stderr or "").lower() and "error" not in (stdout or "").lower()
     return {
         "path": str(path),
         "passed": passed,
         "available": True,
         "returncode": proc.returncode,
-        "stdout": (proc.stdout or "")[-2000:],
-        "stderr": (proc.stderr or "")[-2000:],
+        "stdout": (stdout or "")[-2000:],
+        "stderr": (stderr or "")[-2000:],
         "detail": "compiled" if passed else "Lean reported an error",
     }
 
