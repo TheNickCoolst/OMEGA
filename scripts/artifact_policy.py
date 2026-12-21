@@ -11,6 +11,8 @@ def normalize_rel(path: str) -> str:
         raise ValueError(f"empty path: {path!r}")
     if "\x00" in path:
         raise ValueError(f"NUL byte in path: {path!r}")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in path):
+        raise ValueError(f"control character in path: {path!r}")
     if "\\" in path:
         raise ValueError(f"backslash in path: {path!r}")
     if path.startswith("/") or path.startswith("./") or "//" in path or path.endswith("/"):
@@ -60,6 +62,8 @@ def validate_artifact_member(name: str, size: int, config: dict, max_file_bytes:
         raise ValueError(f"path not allowed by artifact policy: {name!r}")
     if isinstance(size, bool) or not isinstance(size, int):
         raise ValueError(f"invalid file size: {size!r}")
+    if isinstance(max_file_bytes, bool) or not isinstance(max_file_bytes, int) or max_file_bytes <= 0:
+        raise ValueError(f"invalid max_file_bytes: {max_file_bytes!r}")
     if size < 0 or size > max_file_bytes:
         raise ValueError(f"file too large ({size} bytes): {name!r}")
     return rel
@@ -96,8 +100,8 @@ def paths_from_git_status(porcelain: str) -> list[str]:
 
 
 def existing_allowed_paths(root: Path, config: dict) -> list[Path]:
-    root = Path(root)
-    root_resolved = root.resolve()
+    root = Path(root).resolve()
+    root_resolved = root
     out: list[Path] = []
     seen = set()
 
@@ -122,9 +126,16 @@ def existing_allowed_paths(root: Path, config: dict) -> list[Path]:
 
     for prefix in _string_list(config, "allowed_artifact_prefixes"):
         base = root / prefix.rstrip("/")
-        if not base.exists():
+        try:
+            if base.is_symlink() or not base.exists():
+                continue
+            base_resolved = base.resolve()
+            if not base_resolved.is_relative_to(root_resolved):
+                continue
+            entries = sorted(base.rglob("*"))
+        except OSError:
             continue
-        for path in sorted(base.rglob("*")):
+        for path in entries:
             # Reject any path reached through a symlinked directory component.
             rel_parts = path.relative_to(root).parts
             probe = root

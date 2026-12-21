@@ -19,20 +19,30 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from orchestrator.state import load_json  # noqa: E402
-from scripts.artifact_policy import validate_changed_files  # noqa: E402
+from scripts.artifact_policy import normalize_rel, validate_changed_files  # noqa: E402
 
 
 def _gh(args: list[str], timeout: int = 120) -> subprocess.CompletedProcess:
-    return subprocess.run(["gh"] + args, capture_output=True, text=True, check=False, timeout=timeout)
+    try:
+        return subprocess.run(["gh"] + args, capture_output=True, text=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(["gh"] + args, 1, "", f"gh command timed out after {timeout}s")
+    except OSError as exc:
+        return subprocess.CompletedProcess(["gh"] + args, 1, "", f"gh command failed: {exc}")
 
 
 def _labels(pr: dict) -> list[str]:
+    raw = pr.get("labels")
+    if not isinstance(raw, list):
+        return []
     labels = []
-    for item in pr.get("labels") or []:
+    for item in raw:
         if isinstance(item, dict):
-            labels.append(str(item.get("name", "")))
-        else:
-            labels.append(str(item))
+            name = item.get("name")
+            if isinstance(name, str):
+                labels.append(name)
+        elif isinstance(item, str):
+            labels.append(item)
     return labels
 
 
@@ -44,18 +54,39 @@ def merge_pr(
     dry_run: bool = False,
     mode: str = "research",
 ) -> dict:
-    config = load_json(root / "config" / "omega.json")
-    github_cfg = config.get("github") or {}
+    if isinstance(pr_number, bool) or not isinstance(pr_number, int) or pr_number <= 0:
+        raise ValueError("pr_number must be a positive integer")
+    try:
+        config = load_json(root / "config" / "omega.json")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read config/omega.json: {exc}") from exc
+    if not isinstance(config, dict):
+        raise ValueError("config/omega.json must contain a JSON object")
+    github_cfg = config.get("github")
+    if github_cfg is None:
+        github_cfg = {}
+    if not isinstance(github_cfg, dict):
+        raise ValueError("config github section must be an object")
     prefix = github_cfg.get("branch_prefix", "research/cycle-")
     main = github_cfg.get("main_branch", "main")
+    if not isinstance(prefix, str) or not prefix:
+        raise ValueError("github.branch_prefix must be a non-empty string")
+    if not isinstance(main, str) or not main:
+        raise ValueError("github.main_branch must be a non-empty string")
 
     view = _gh(["pr", "view", str(pr_number), "--json", "number,headRefName,headRefOid,baseRefName,state,files,mergeable,isCrossRepository,body,url,labels"])
     if view.returncode != 0:
         raise RuntimeError(f"gh pr view failed: {(view.stderr or view.stdout).strip()[:300]}")
-    pr = json.loads(view.stdout)
+    try:
+        pr = json.loads(view.stdout or "")
+    except ValueError as exc:
+        raise RuntimeError(f"gh pr view returned invalid JSON: {exc}") from exc
+    if not isinstance(pr, dict):
+        raise RuntimeError("gh pr view returned a non-object payload")
     errors = []
-    head_sha = pr.get("headRefOid") or ""
-    if not expected_sha or head_sha != expected_sha:
+    expected = expected_sha if isinstance(expected_sha, str) else ""
+    head_sha = pr.get("headRefOid") if isinstance(pr.get("headRefOid"), str) else ""
+    if not expected or head_sha != expected:
         errors.append(f"PR head SHA changed: expected {expected_sha}, found {head_sha}")
     if pr.get("baseRefName") != main:
         errors.append(f"PR base is {pr.get('baseRefName')!r}, expected {main!r}")
@@ -63,8 +94,22 @@ def merge_pr(
         errors.append(f"PR state is {pr.get('state')!r}")
     if pr.get("isCrossRepository"):
         errors.append("PR is from a fork/cross-repository branch")
-    head_ref = str(pr.get("headRefName", ""))
-    files = [f.get("path") if isinstance(f, dict) else str(f) for f in (pr.get("files") or [])]
+    raw_head = pr.get("headRefName")
+    head_ref = raw_head if isinstance(raw_head, str) else ""
+    if raw_head is not None and not isinstance(raw_head, str):
+        errors.append("PR head branch is malformed")
+    raw_files = pr.get("files")
+    files = []
+    if not isinstance(raw_files, list):
+        errors.append("PR files payload must be a list")
+    else:
+        for item in raw_files:
+            if isinstance(item, dict) and isinstance(item.get("path"), str) and item.get("path"):
+                files.append(item["path"])
+            elif isinstance(item, str) and item:
+                files.append(item)
+            else:
+                errors.append("PR files payload contains malformed entry")
     if mode == "research":
         if not head_ref.startswith(prefix):
             errors.append(f"head branch {head_ref!r} is not a research branch")
@@ -76,6 +121,11 @@ def merge_pr(
             errors.append("PR is missing the 'automerge' label")
         if not files:
             errors.append("PR has no changed files")
+        for path in files:
+            try:
+                normalize_rel(path)
+            except ValueError as exc:
+                errors.append(str(exc))
     else:
         errors.append(f"unknown merge mode {mode!r}")
     if errors:
@@ -90,7 +140,8 @@ def merge_pr(
         if merge.returncode == 0:
             break
         last_err = (merge.stderr or merge.stdout).strip()[:500]
-        time.sleep(10)
+        if attempt < 2:
+            time.sleep(10)
     else:
         return {"merged": False, "errors": [f"gh pr merge failed after 3 attempts: {last_err}"], "pr_number": pr_number, "head_sha": head_sha}
 

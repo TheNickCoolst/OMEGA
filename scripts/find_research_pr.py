@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from orchestrator.state import load_json  # noqa: E402
-from scripts.artifact_policy import validate_changed_files  # noqa: E402
+from scripts.artifact_policy import normalize_rel, validate_changed_files  # noqa: E402
 
 AUTOMERGE_LABEL = "automerge"
 GH_TIMEOUT = 120
@@ -42,6 +42,13 @@ def _github_cfg(config) -> dict:
         return {}
     github = config.get("github")
     return github if isinstance(github, dict) else {}
+
+
+def _config_str(github_cfg: dict, key: str, default: str) -> str | None:
+    value = github_cfg.get(key, default)
+    if not isinstance(value, str) or not value.strip():
+        return None
+    return value
 
 
 def _labels(pr: dict) -> list[str]:
@@ -73,10 +80,17 @@ def _files(pr: dict) -> list:
 def _safe_int(value, default: int = 0) -> int:
     if isinstance(value, bool):
         return default
-    try:
-        return int(value)
-    except (TypeError, ValueError, OverflowError):
-        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        body = text[1:] if text[:1] in ("+", "-") else text
+        if body.isdigit():
+            try:
+                return int(text)
+            except ValueError:
+                return default
+    return default
 
 
 def _load_prs(pr_json: str) -> tuple[list[dict] | None, str | None]:
@@ -104,25 +118,38 @@ def validate_automerge_pr(pr: dict, config: dict, head_sha: str | None) -> dict:
         return {"eligible": False, "errors": ["PR payload must be a JSON object"], "pr_number": None, "head_sha": None, "mode": "automerge"}
     errors = []
     github_cfg = _github_cfg(config)
-    main = github_cfg.get("main_branch", "main")
-    if not head_sha:
+    main = _config_str(github_cfg, "main_branch", "main") or "main"
+    if not isinstance(head_sha, str) or not head_sha:
         errors.append("missing verified head SHA")
     elif pr.get("headRefOid") != head_sha:
         errors.append(f"PR head SHA {pr.get('headRefOid')!r} does not match verified SHA {head_sha!r}")
-    if pr.get("baseRefName") not in (None, main):
+    if pr.get("baseRefName") != main:
         errors.append(f"PR base is {pr.get('baseRefName')!r}, expected {main!r}")
     if pr.get("isCrossRepository"):
         errors.append("PR comes from a fork or cross-repository branch")
     state = str(pr.get("state", "")).upper()
-    if state and state != "OPEN":
-        errors.append(f"PR state is {state}, expected OPEN")
+    if state != "OPEN":
+        errors.append(f"PR state is {state or None!r}, expected OPEN")
     raw_head_ref = pr.get("headRefName")
     head_ref = raw_head_ref if isinstance(raw_head_ref, str) else ""
     if not head_ref or head_ref == main:
         errors.append(f"head branch {head_ref!r} is not allowed for auto-merge")
     if AUTOMERGE_LABEL not in _labels(pr):
         errors.append(f"PR is missing the {AUTOMERGE_LABEL!r} label")
-    files = _files(pr)
+    raw_files = pr.get("files")
+    if not isinstance(raw_files, list):
+        errors.append("PR files payload must be a list")
+        files = []
+    else:
+        files = _files(pr)
+        if len(files) != len(raw_files) or any(not isinstance(path, str) or not path for path in files):
+            errors.append("PR files payload contains malformed entries")
+        for path in files:
+            if isinstance(path, str) and path:
+                try:
+                    normalize_rel(path)
+                except ValueError as exc:
+                    errors.append(str(exc))
     if not files:
         errors.append("PR has no changed files")
     return {
@@ -142,8 +169,8 @@ def validate_pr(pr: dict, config: dict, run_id: str | None) -> dict:
         return {"eligible": False, "errors": ["PR payload must be a JSON object"], "pr_number": None, "head_sha": None, "mode": "research"}
     errors = []
     github_cfg = _github_cfg(config)
-    prefix = github_cfg.get("branch_prefix", "research/cycle-")
-    main = github_cfg.get("main_branch", "main")
+    prefix = _config_str(github_cfg, "branch_prefix", "research/cycle-") or "research/cycle-"
+    main = _config_str(github_cfg, "main_branch", "main") or "main"
     raw_body = pr.get("body")
     body = raw_body if isinstance(raw_body, str) else ""
     if run_id and f"Run-ID: {run_id}" not in body:
@@ -152,13 +179,13 @@ def validate_pr(pr: dict, config: dict, run_id: str | None) -> dict:
     head_ref = raw_head_ref if isinstance(raw_head_ref, str) else ""
     if not head_ref.startswith(prefix):
         errors.append(f"head branch {head_ref!r} does not start with {prefix!r}")
-    if pr.get("baseRefName") not in (None, main):
+    if pr.get("baseRefName") != main:
         errors.append(f"PR base is {pr.get('baseRefName')!r}, expected {main!r}")
     if pr.get("isCrossRepository"):
         errors.append("PR comes from a fork or cross-repository branch")
     state = str(pr.get("state", "")).upper()
-    if state and state != "OPEN":
-        errors.append(f"PR state is {state}, expected OPEN")
+    if state != "OPEN":
+        errors.append(f"PR state is {state or None!r}, expected OPEN")
     files = _files(pr)
     if not files:
         errors.append("PR has no changed files")
@@ -190,7 +217,12 @@ def find_pr(
     if not isinstance(config, dict):
         return _error(["config/omega.json must contain a JSON object"], mode)
     github_cfg = _github_cfg(config)
-    main = github_cfg.get("main_branch", "main")
+    main = _config_str(github_cfg, "main_branch", "main")
+    prefix = _config_str(github_cfg, "branch_prefix", "research/cycle-")
+    if main is None:
+        return _error(["config github.main_branch must be a non-empty string"], mode)
+    if prefix is None:
+        return _error(["config github.branch_prefix must be a non-empty string"], mode)
 
     if mode == "automerge":
         if event != "pull_request":
@@ -231,7 +263,7 @@ def find_pr(
         if problem:
             return _error([problem], mode)
     else:
-        code, out, err = _gh(["pr", "list", "--state", "open", "--base", "main", "--limit", "50", "--json", "number,headRefName,headRefOid,body,isCrossRepository,url"])
+        code, out, err = _gh(["pr", "list", "--state", "open", "--base", main, "--limit", "50", "--json", "number,headRefName,headRefOid,body,isCrossRepository,url"])
         if code != 0:
             return _error([f"gh pr list failed: {err.strip()[:300]}"], mode)
         listed, problem = _parse_gh_prs(out)
@@ -255,7 +287,6 @@ def find_pr(
                 prs.append(viewed)
     if not prs:
         return _error(["no open research PR found for this run"], mode)
-    prefix = github_cfg.get("branch_prefix", "research/cycle-")
     candidates = [p for p in prs if isinstance(p.get("headRefName"), str) and p.get("headRefName", "").startswith(prefix)]
     if not candidates:
         return _error(["open PR is not a research branch"], mode)
@@ -271,7 +302,8 @@ def _write_github_output(values: dict) -> None:
         return
     with open(target, "a", encoding="utf-8") as handle:
         for key, value in values.items():
-            handle.write(f"{key}={value}\n")
+            text = str(value).replace("\r", " ").replace("\n", " ")
+            handle.write(f"{key}={text}\n")
 
 
 def main() -> int:

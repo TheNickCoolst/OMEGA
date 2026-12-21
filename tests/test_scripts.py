@@ -18,6 +18,7 @@ from mathematics.status import Check
 from orchestrator.state import MemoryStore, load_json, save_json_atomic
 from scripts.artifact_policy import (
     allowed_artifact_file,
+    existing_allowed_paths,
     normalize_rel,
     paths_from_git_status,
     validate_artifact_member,
@@ -1020,3 +1021,238 @@ def test_reverify_experiments_tolerates_malformed_experiment_outputs(fresh_repo,
     assert any("mapping with a claims list" in e for e in out["errors"])
     assert sum("claim entry" in e for e in out["errors"]) >= 3
     assert out["results"] == []
+
+
+def test_artifact_policy_rejects_control_chars_invalid_limits_and_escaping_prefixes(fresh_repo, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.json").write_text("{}", encoding="utf-8")
+    config = json.loads(json.dumps(CONFIG))
+    config["allowed_artifact_prefixes"] = list(config.get("allowed_artifact_prefixes", [])) + ["../outside"]
+    paths = existing_allowed_paths(fresh_repo, config)
+    assert all("secret.json" not in str(p) for p in paths)
+    with pytest.raises(ValueError):
+        normalize_rel("reports/a\nb.md")
+    with pytest.raises(ValueError):
+        validate_artifact_member("reports/a.md", 1, CONFIG, max_file_bytes=0)
+    with pytest.raises(ValueError):
+        validate_artifact_member("reports/a.md", 1, CONFIG, max_file_bytes="bad")
+
+
+def test_package_artifacts_rejects_symlink_output_missing_root_and_float_cycle(fresh_repo, tmp_path):
+    target = tmp_path / "target.tar.gz"
+    target.write_text("keep", encoding="utf-8")
+    link = tmp_path / "link.tar.gz"
+    link.symlink_to(target)
+    with pytest.raises(ValueError, match="symlink"):
+        package_artifacts(fresh_repo, link)
+    assert target.read_text(encoding="utf-8") == "keep"
+    with pytest.raises(ValueError, match="directory"):
+        package_artifacts(tmp_path / "missing-root", tmp_path / "out.tar.gz")
+    save_json_atomic(fresh_repo / "memory" / "research_state.json", {
+        "cycle": 1.5,
+        "last_cycle": {"status": "completed", "task_id": "T-001", "title": "t", "claims": {}},
+    })
+    summary = package_artifacts(fresh_repo, tmp_path / "out.tar.gz")
+    assert summary["cycle"] == 0
+
+
+def test_dashboard_ignores_symlinked_data_and_rejects_symlink_outputs(fresh_repo, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "state.json").write_text(json.dumps({"cycle": 99}), encoding="utf-8")
+    secret = outside / "secret.md"
+    secret.write_text("# Secret\nSECRET\n", encoding="utf-8")
+    state_path = fresh_repo / "memory" / "research_state.json"
+    state_path.unlink()
+    state_path.symlink_to(outside / "state.json")
+    (fresh_repo / "reports" / "cycle-0001.md").symlink_to(secret)
+    (fresh_repo / "theories" / "T-001-x.md").symlink_to(secret)
+    build_dashboard(fresh_repo)
+    data = json.loads((fresh_repo / "dashboard" / "data.json").read_text(encoding="utf-8"))
+    assert data["stats"]["cycles_completed"] == 0
+    assert data["reports"] == [] and data["theories"] == []
+    assert "SECRET" not in (fresh_repo / "dashboard" / "index.html").read_text(encoding="utf-8")
+    target = outside / "dashboard-data.json"
+    target.write_text("keep", encoding="utf-8")
+    out_link = fresh_repo / "dashboard" / "data.json"
+    out_link.unlink()
+    out_link.symlink_to(target)
+    with pytest.raises(ValueError, match="symlink"):
+        build_dashboard(fresh_repo)
+    assert target.read_text(encoding="utf-8") == "keep"
+    outside_template = outside / "template.html"
+    outside_template.write_text("<html>/*__OMEGA_DATA__*/null</html>", encoding="utf-8")
+    template = fresh_repo / "dashboard" / "template.html"
+    template.unlink()
+    template.symlink_to(outside_template)
+    with pytest.raises(ValueError, match="template"):
+        build_dashboard(fresh_repo)
+
+
+def test_recover_rejects_symlink_checkpoint_and_handles_gh_timeout(tmp_path, monkeypatch):
+    outside = tmp_path / "outside.json"
+    outside.write_text("{}", encoding="utf-8")
+    link = tmp_path / "checkpoint.json"
+    link.symlink_to(outside)
+    assert "symlink" in recover.checkpoint_problem(link)
+    import scripts.recover as rec
+
+    def fake_timeout(cmd, **kwargs):
+        assert kwargs.get("timeout") == 120
+        raise subprocess.TimeoutExpired(cmd, timeout=120)
+
+    monkeypatch.setattr(rec.subprocess, "run", fake_timeout)
+    code, out, err = rec._gh(["run", "list"])
+    assert code == 1 and "timed out" in err
+
+    def fake_oserror(cmd, **kwargs):
+        raise OSError("gh missing")
+
+    monkeypatch.setattr(rec.subprocess, "run", fake_oserror)
+    code, out, err = rec._gh(["pr", "list"])
+    assert code == 1 and "gh command failed" in err
+
+
+def test_decide_action_normalizes_naive_now_and_malformed_config():
+    now = datetime(2026, 12, 18, 12, 0)
+    runs = [{
+        "status": "completed",
+        "conclusion": "failure",
+        "createdAt": "2026-12-18T11:50:00",
+        "updatedAt": "2026-12-18T11:50:00",
+    }]
+    d = recover.decide_action(
+        runs,
+        [],
+        {"daily": {}},
+        {"github": {"branch_prefix": 5}, "budget": {"max_cycles_per_day": True}},
+        now=now,
+    )
+    assert d["dispatch"] is False and "last hour" in d["reason"]
+
+
+def test_recover_cli_reports_invalid_workflow_name(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "omega.json").write_text(
+        json.dumps({"github": {"research_workflow": "../evil.yml"}}), encoding="utf-8"
+    )
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "recover.py"), "--root", str(tmp_path), "--dry-run"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["dispatch"] is False and "research_workflow" in payload["reason"]
+
+
+def test_merge_pr_rejects_malformed_config_pr_number_and_gh_payloads(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    with pytest.raises(ValueError, match="pr_number"):
+        merge_pr(fresh_repo, 0, "a" * 40, "42")
+    (fresh_repo / "config" / "omega.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot read config/omega.json"):
+        merge_pr(fresh_repo, 7, "a" * 40, "42")
+    (fresh_repo / "config" / "omega.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        merge_pr(fresh_repo, 7, "a" * 40, "42")
+    save_json_atomic(fresh_repo / "config" / "omega.json", {"github": {"branch_prefix": 5}})
+    with pytest.raises(ValueError, match="branch_prefix"):
+        merge_pr(fresh_repo, 7, "a" * 40, "42")
+    save_json_atomic(fresh_repo / "config" / "omega.json", CONFIG)
+    monkeypatch.setattr(mr, "_gh", lambda args, timeout=120: _GhResult("{not json"))
+    with pytest.raises(RuntimeError, match="invalid JSON"):
+        merge_pr(fresh_repo, 7, "a" * 40, "42")
+    monkeypatch.setattr(mr, "_gh", lambda args, timeout=120: _GhResult("[]"))
+    with pytest.raises(RuntimeError, match="non-object"):
+        merge_pr(fresh_repo, 7, "a" * 40, "42")
+
+
+def test_merge_pr_rejects_malformed_pr_file_payloads_and_paths(fresh_repo, monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    bad_files = _automerge_pr_fixture(files="not-a-list")
+    monkeypatch.setattr(mr, "_gh", lambda args, timeout=120: _GhResult(json.dumps(bad_files)))
+    res = merge_pr(fresh_repo, 9, "c" * 40, "77", mode="automerge")
+    joined = " ".join(res["errors"])
+    assert res["merged"] is False
+    assert "files payload must be a list" in joined and "no changed files" in joined
+
+    traversal = _automerge_pr_fixture(files=[{"path": "../evil.md"}, {"path": 5}])
+    monkeypatch.setattr(mr, "_gh", lambda args, timeout=120: _GhResult(json.dumps(traversal)))
+    res2 = merge_pr(fresh_repo, 9, "c" * 40, "77", mode="automerge")
+    joined2 = " ".join(res2["errors"])
+    assert res2["merged"] is False
+    assert "malformed entry" in joined2 and "unsafe path" in joined2
+
+    malformed_labels = _automerge_pr_fixture(labels="automerge", files=[{"path": "scripts/x.py"}])
+    monkeypatch.setattr(mr, "_gh", lambda args, timeout=120: _GhResult(json.dumps(malformed_labels)))
+    res3 = merge_pr(fresh_repo, 9, "c" * 40, "77", mode="automerge")
+    assert res3["merged"] is False and "label" in " ".join(res3["errors"])
+
+
+def test_merge_gh_handles_timeout_and_missing_binary(monkeypatch):
+    import scripts.merge_research_pr as mr
+
+    def fake_timeout(cmd, **kwargs):
+        assert kwargs.get("timeout") == 120
+        raise subprocess.TimeoutExpired(cmd, timeout=120)
+
+    monkeypatch.setattr(mr.subprocess, "run", fake_timeout)
+    proc = mr._gh(["pr", "view", "7"])
+    assert proc.returncode == 1 and "timed out" in proc.stderr
+
+    def fake_oserror(cmd, **kwargs):
+        raise OSError("gh missing")
+
+    monkeypatch.setattr(mr.subprocess, "run", fake_oserror)
+    proc = mr._gh(["pr", "view", "7"])
+    assert proc.returncode == 1 and "gh command failed" in proc.stderr
+
+
+def test_find_pr_sanitizes_github_output_and_validates_config_fields(tmp_path, monkeypatch):
+    import scripts.find_research_pr as frp
+
+    out_file = tmp_path / "gh_output.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out_file))
+    frp._write_github_output({"eligible": "true", "errors": "a\npwned=1"})
+    assert out_file.read_text(encoding="utf-8").splitlines() == ["eligible=true", "errors=a pwned=1"]
+
+    root = tmp_path / "repo"
+    (root / "config").mkdir(parents=True)
+    cfg = json.loads(json.dumps(CONFIG))
+    cfg["github"] = {"branch_prefix": 5, "main_branch": "main"}
+    (root / "config" / "omega.json").write_text(json.dumps(cfg), encoding="utf-8")
+    bad_prefix = find_pr(root, run_id="42")
+    assert bad_prefix["eligible"] is False and "branch_prefix" in bad_prefix["errors"][0]
+    cfg["github"] = {"branch_prefix": "research/cycle-", "main_branch": []}
+    (root / "config" / "omega.json").write_text(json.dumps(cfg), encoding="utf-8")
+    bad_main = find_pr(root, run_id="42")
+    assert bad_main["eligible"] is False and "main_branch" in bad_main["errors"][0]
+    (root / "config" / "omega.json").write_text(json.dumps(CONFIG), encoding="utf-8")
+    monkeypatch.setattr(frp, "_gh", lambda args: (0, "{}", ""))
+    non_list = find_pr(root, run_id="42")
+    assert non_list["eligible"] is False and "JSON array" in non_list["errors"][0]
+
+
+def test_find_pr_rejects_missing_base_state_and_bad_files():
+    research = validate_pr(_pr_fixture(baseRefName=None, state=None), CONFIG, "42")
+    joined = " ".join(research["errors"])
+    assert research["eligible"] is False and "base" in joined and "state" in joined
+    research_files = validate_pr(_pr_fixture(files=[{"path": None}, 123]), CONFIG, "42")
+    assert research_files["eligible"] is False
+    assert "empty path" in " ".join(research_files["errors"])
+    auto = validate_automerge_pr(
+        _automerge_pr_fixture(baseRefName=None, state=None, files=[{"path": "../evil.md"}, {"path": 5}]),
+        CONFIG,
+        "c" * 40,
+    )
+    joined_auto = " ".join(auto["errors"])
+    assert auto["eligible"] is False
+    assert "base" in joined_auto and "state" in joined_auto
+    assert "malformed entries" in joined_auto and "unsafe path" in joined_auto
+    bad_files = validate_automerge_pr(_automerge_pr_fixture(files="not-a-list"), CONFIG, "c" * 40)
+    assert bad_files["eligible"] is False and "files payload must be a list" in " ".join(bad_files["errors"])

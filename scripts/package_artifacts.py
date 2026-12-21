@@ -24,14 +24,23 @@ from scripts.artifact_policy import existing_allowed_paths  # noqa: E402
 def _safe_int(value, default: int = 0) -> int:
     if isinstance(value, bool):
         return default
-    try:
-        return int(value)
-    except (TypeError, ValueError, OverflowError):
-        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        body = text[1:] if text[:1] in ("+", "-") else text
+        if body.isdigit():
+            try:
+                return int(text)
+            except ValueError:
+                return default
+    return default
 
 
 def package_artifacts(root: str | Path, out: str | Path, run_id: str | None = None) -> dict:
     root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError(f"root is not a directory: {root}")
     try:
         config = load_json(root / "config" / "omega.json", {})
     except (OSError, ValueError) as exc:
@@ -66,6 +75,10 @@ def package_artifacts(root: str | Path, out: str | Path, run_id: str | None = No
     included = []
     for path in files:
         try:
+            if path.is_symlink() or not path.is_file():
+                continue
+            if not path.resolve().is_relative_to(root):
+                continue
             size = path.stat().st_size
         except OSError:
             continue
@@ -74,6 +87,10 @@ def package_artifacts(root: str | Path, out: str | Path, run_id: str | None = No
         total += size
         included.append(path)
     out_path = Path(out)
+    if out_path.is_symlink():
+        raise ValueError("output path must not be a symlink")
+    if out_path.exists() and out_path.is_dir():
+        raise ValueError("output path must be a file, not a directory")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with tarfile.open(out_path, "w:gz") as tf:
         for path in included:
