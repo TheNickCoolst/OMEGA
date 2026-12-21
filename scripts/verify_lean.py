@@ -32,6 +32,7 @@ def main() -> int:
         "passed": ok,
         "available": result.get("available"),
         "lean_bin": result.get("lean_bin"),
+        "errors": result.get("errors", []),
         "files": [{k: f.get(k) for k in ("path", "passed", "detail")} for f in result.get("files", [])],
         "report": str(out),
     }, indent=2))

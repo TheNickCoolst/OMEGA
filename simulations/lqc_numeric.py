@@ -20,6 +20,30 @@ import math
 import numpy as np
 from scipy import integrate
 
+UNIMODAL_ATOL = 1e-12
+UNIMODAL_RTOL = 1e-12
+BOUNCE_ATOL = 1e-10
+RHO_BOUND_EPS = 1e-10
+SIGN_EPS = 1e-12
+GR_LIMIT_TOL = 1e-15
+
+
+def is_unimodal_minimum(values, atol: float = UNIMODAL_ATOL, rtol: float = UNIMODAL_RTOL) -> bool:
+    """Return True if values decrease to a minimum and then increase.
+
+    The check uses the actual minimum index instead of assuming the bounce is
+    at the grid midpoint. The tolerance scales with the value magnitude so
+    last-bit platform jitter near the minimum cannot flip the result.
+    """
+    arr = np.asarray(values, dtype=float)
+    if arr.size < 3:
+        return False
+    diffs = np.diff(arr)
+    min_index = int(np.argmin(arr))
+    scale = max(1.0, float(np.max(np.abs(arr))))
+    tol = max(float(atol), float(rtol) * scale)
+    return bool(np.all(diffs[:min_index] <= tol) and np.all(diffs[min_index:] >= -tol))
+
 
 def analytic_x(tau):
     tau = np.asarray(tau, dtype=float)
@@ -61,9 +85,7 @@ def solve_bounce(tau_max: float = 5.0, n_points: int = 401, rtol: float = 1e-11,
     H_err = np.max(np.abs(H_num - H_ana))
     invariant = u_num**2 - x_num**3 + 1.0
     x_min_num = float(np.min(x_num))
-    diffs = np.diff(x_num)
-    half = len(diffs) // 2
-    unimodal_min = bool(np.all(diffs[:half] <= 1e-12) and np.all(diffs[half:] >= -1e-12))
+    unimodal_min = is_unimodal_minimum(x_num)
     rho_max = float(np.max(x_num**-3))
     H_before = float(H_ana[0])
     H_after = float(H_ana[-1])
@@ -83,6 +105,8 @@ def solve_bounce(tau_max: float = 5.0, n_points: int = 401, rtol: float = 1e-11,
     lqc_h2 = x_gr**-3 - x_gr**-6
     gr_h2 = x_gr**-3
     gr_rel_dev = abs(lqc_h2 - gr_h2) / gr_h2
+    gr_expected = x_gr**-3
+    gr_tol = GR_LIMIT_TOL * max(1.0, abs(gr_expected))
     return {
         "units": "Planck units G=c=hbar=1; tau = sqrt(8 pi rho_c/3)(t - t_bounce); both branches integrated across tau=0",
         "tau_max": tau_max,
@@ -94,13 +118,13 @@ def solve_bounce(tau_max: float = 5.0, n_points: int = 401, rtol: float = 1e-11,
         "max_H_error_difference": float(H_err),
         "max_invariant_violation": float(np.max(np.abs(invariant))),
         "x_min_numerical": x_min_num,
-        "bounce_located": bool(abs(x_min_num - 1.0) < 1e-10),
+        "bounce_located": bool(abs(x_min_num - 1.0) <= BOUNCE_ATOL),
         "x_unimodal_minimum": unimodal_min,
         "rho_max_over_rho_c": rho_max,
-        "rho_bounded_by_rho_c": bool(rho_max <= 1.0 + 1e-10),
+        "rho_bounded_by_rho_c": bool(rho_max <= 1.0 + RHO_BOUND_EPS),
         "H_before_bounce": H_before,
         "H_after_bounce": H_after,
-        "H_sign_change": bool(H_before < 0 < H_after),
+        "H_sign_change": bool(H_before <= -SIGN_EPS and H_after >= SIGN_EPS),
         "a_ddot_over_a_at_bounce_in_rho_c_units": float(4.0 * math.pi),
         "quadrature_tau_at_x20": float(quad_val),
         "quadrature_tau_exact": float(tau_exact),
@@ -108,8 +132,8 @@ def solve_bounce(tau_max: float = 5.0, n_points: int = 401, rtol: float = 1e-11,
         "quadrature_error_estimate": float(quad_err),
         "gr_limit_x": x_gr,
         "gr_limit_relative_deviation_H2": float(gr_rel_dev),
-        "gr_limit_expected_deviation": float(x_gr**-3),
-        "gr_limit_ok": bool(abs(gr_rel_dev - x_gr**-3) < 1e-15),
+        "gr_limit_expected_deviation": float(gr_expected),
+        "gr_limit_ok": bool(abs(gr_rel_dev - gr_expected) <= gr_tol),
         "sample_tau": [float(v) for v in tau[::80]],
         "sample_x": [float(v) for v in x_num[::80]],
     }
