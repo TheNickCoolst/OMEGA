@@ -9,6 +9,8 @@ MAX_FILE_BYTES = 2_000_000
 def normalize_rel(path: str) -> str:
     if not isinstance(path, str) or not path:
         raise ValueError(f"empty path: {path!r}")
+    if "\x00" in path:
+        raise ValueError(f"NUL byte in path: {path!r}")
     if "\\" in path:
         raise ValueError(f"backslash in path: {path!r}")
     if path.startswith("/") or path.startswith("./") or "//" in path or path.endswith("/"):
@@ -19,24 +21,45 @@ def normalize_rel(path: str) -> str:
     return str(pure)
 
 
+def _config_dict(config) -> dict:
+    return config if isinstance(config, dict) else {}
+
+
+def _string_list(config: dict, key: str) -> list[str]:
+    value = _config_dict(config).get(key, [])
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [item for item in value if isinstance(item, str) and item]
+
+
+def _prefix_matches(rel: str, prefix: str) -> bool:
+    if prefix.endswith("/"):
+        return rel.startswith(prefix)
+    return rel == prefix or rel.startswith(prefix + "/")
+
+
 def allowed_artifact_file(rel: str, config: dict) -> bool:
     """True if rel is an allowed generated data path under the FreePath policy."""
     try:
         rel = normalize_rel(rel)
     except ValueError:
         return False
-    exact = set(config.get("allowed_exact_files", []))
+    exact = set(_string_list(config, "allowed_exact_files"))
     if rel in exact:
         return True
-    prefixes = tuple(config.get("allowed_artifact_prefixes", []))
-    suffixes = tuple(config.get("allowed_artifact_suffixes", []))
-    return any(rel.startswith(p) for p in prefixes) and rel.endswith(suffixes)
+    prefixes = _string_list(config, "allowed_artifact_prefixes")
+    suffixes = tuple(_string_list(config, "allowed_artifact_suffixes"))
+    if not suffixes:
+        return False
+    return any(_prefix_matches(rel, p) for p in prefixes) and rel.endswith(suffixes)
 
 
 def validate_artifact_member(name: str, size: int, config: dict, max_file_bytes: int = MAX_FILE_BYTES) -> str:
     rel = normalize_rel(name)
     if not allowed_artifact_file(rel, config):
         raise ValueError(f"path not allowed by artifact policy: {name!r}")
+    if isinstance(size, bool) or not isinstance(size, int):
+        raise ValueError(f"invalid file size: {size!r}")
     if size < 0 or size > max_file_bytes:
         raise ValueError(f"file too large ({size} bytes): {name!r}")
     return rel
@@ -44,6 +67,8 @@ def validate_artifact_member(name: str, size: int, config: dict, max_file_bytes:
 
 def validate_changed_files(files: list[str], config: dict) -> list[str]:
     errors = []
+    if not isinstance(files, (list, tuple)):
+        return [f"changed files must be a list, got {type(files).__name__}"]
     for f in files:
         try:
             rel = normalize_rel(f)
@@ -56,6 +81,8 @@ def validate_changed_files(files: list[str], config: dict) -> list[str]:
 
 
 def paths_from_git_status(porcelain: str) -> list[str]:
+    if not isinstance(porcelain, str):
+        return []
     paths = []
     for line in porcelain.splitlines():
         if len(line) < 4:
@@ -70,27 +97,48 @@ def paths_from_git_status(porcelain: str) -> list[str]:
 
 def existing_allowed_paths(root: Path, config: dict) -> list[Path]:
     root = Path(root)
+    root_resolved = root.resolve()
     out: list[Path] = []
-    for prefix in config.get("allowed_artifact_prefixes", []):
+    seen = set()
+
+    def _add(path: Path) -> None:
+        try:
+            if path.is_symlink() or not path.is_file():
+                return
+            resolved = path.resolve()
+            if not resolved.is_relative_to(root_resolved):
+                return
+            rel = str(path.relative_to(root))
+            if not allowed_artifact_file(rel, config):
+                return
+            size = path.stat().st_size
+        except (OSError, ValueError):
+            return
+        if size > MAX_FILE_BYTES:
+            return
+        if rel not in seen:
+            seen.add(rel)
+            out.append(path)
+
+    for prefix in _string_list(config, "allowed_artifact_prefixes"):
         base = root / prefix.rstrip("/")
         if not base.exists():
             continue
         for path in sorted(base.rglob("*")):
-            if path.is_symlink() or not path.is_file():
+            # Reject any path reached through a symlinked directory component.
+            rel_parts = path.relative_to(root).parts
+            probe = root
+            escaped = False
+            for part in rel_parts:
+                probe = probe / part
+                if probe.is_symlink():
+                    escaped = True
+                    break
+            if escaped:
                 continue
-            rel = str(path.relative_to(root))
-            if allowed_artifact_file(rel, config) and path.stat().st_size <= MAX_FILE_BYTES:
-                out.append(path)
-    for rel in config.get("allowed_exact_files", []):
-        path = root / rel
-        if path.exists() and path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_FILE_BYTES:
-            out.append(path)
-    # de-duplicate while preserving order
-    seen = set()
-    unique = []
-    for p in out:
-        key = str(p.relative_to(root))
-        if key not in seen:
-            seen.add(key)
-            unique.append(p)
-    return unique
+            _add(path)
+    for rel in _string_list(config, "allowed_exact_files"):
+        if normalize_rel(rel) != rel:
+            continue
+        _add(root / rel)
+    return out

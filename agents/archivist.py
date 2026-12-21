@@ -31,9 +31,17 @@ class ArchivistAgent(BaseAgent):
     # ---------- shared helpers ----------
 
     def _merge_verified_results(self, claims: list[dict], now: str) -> None:
-        registry = {c["id"]: c for c in self.store.verified_results.get("claims", [])}
+        current = self.store.verified_results if isinstance(self.store.verified_results, dict) else {}
+        raw_claims = current.get("claims", [])
+        if not isinstance(raw_claims, list):
+            raw_claims = []
+        registry = {
+            c["id"]: c for c in raw_claims
+            if isinstance(c, dict) and isinstance(c.get("id"), str) and c["id"]
+        }
         for claim in claims:
-            registry[claim["id"]] = claim
+            if isinstance(claim, dict) and isinstance(claim.get("id"), str) and claim["id"]:
+                registry[claim["id"]] = claim
         self.store.verified_results = {
             "schema_version": 1,
             "updated_at": now,
@@ -42,10 +50,32 @@ class ArchivistAgent(BaseAgent):
 
     def _merge_hypotheses(self, ctx: AgentContext, result: dict, claims_by_id: dict, now: str) -> dict:
         path = ctx.root / "hypotheses" / "registry.json"
-        registry = load_json(path, {"schema_version": 1, "hypotheses": []})
-        by_id = {h["id"]: h for h in registry.get("hypotheses", [])}
-        program = load_json(ctx.root / "config" / "research_program.json", {})
-        for h in program.get("open_hypotheses", []):
+        default_registry = {"schema_version": 1, "hypotheses": []}
+        try:
+            registry = load_json(path, default_registry)
+        except (OSError, ValueError):
+            registry = default_registry
+        if not isinstance(registry, dict):
+            registry = default_registry
+        raw_hypotheses = registry.get("hypotheses", [])
+        if not isinstance(raw_hypotheses, list):
+            raw_hypotheses = []
+        by_id = {
+            h["id"]: h for h in raw_hypotheses
+            if isinstance(h, dict) and isinstance(h.get("id"), str) and h["id"]
+        }
+        try:
+            program = load_json(ctx.root / "config" / "research_program.json", {})
+        except (OSError, ValueError):
+            program = {}
+        if not isinstance(program, dict):
+            program = {}
+        open_hypotheses = program.get("open_hypotheses", [])
+        if not isinstance(open_hypotheses, list):
+            open_hypotheses = []
+        for h in open_hypotheses:
+            if not isinstance(h, dict) or not isinstance(h.get("id"), str) or not h["id"]:
+                continue
             if h["id"] not in by_id:
                 by_id[h["id"]] = {
                     "id": h["id"],
@@ -58,9 +88,14 @@ class ArchivistAgent(BaseAgent):
                     "notes": h.get("notes", ""),
                     "updated_at": now,
                 }
-        for h in result.get("hypotheses", []):
+        result_hypotheses = result.get("hypotheses", [])
+        if not isinstance(result_hypotheses, list):
+            result_hypotheses = []
+        for h in result_hypotheses:
+            if not isinstance(h, dict) or not isinstance(h.get("id"), str) or not h["id"]:
+                continue
             claim_id = h.get("claim_id")
-            claim = claims_by_id.get(claim_id)
+            claim = claims_by_id.get(claim_id) if isinstance(claim_id, str) else None
             by_id[h["id"]] = {
                 "id": h["id"],
                 "title": h.get("title", ""),
@@ -79,9 +114,14 @@ class ArchivistAgent(BaseAgent):
         return registry
 
     def _merge_failures(self, ctx: AgentContext, result: dict, claims: list[dict], now: str, task_id: str | None) -> list[dict]:
+        if not isinstance(self.store.failed_approaches, dict):
+            self.store.failed_approaches = {}
         store = self.store.failed_approaches
-        approaches = store.setdefault("approaches", [])
-        ids = {a.get("id") for a in approaches}
+        approaches = store.get("approaches")
+        if not isinstance(approaches, list):
+            approaches = []
+            store["approaches"] = approaches
+        ids = {a.get("id") for a in approaches if isinstance(a, dict)}
 
         def _add(entry: dict) -> None:
             if entry.get("id") in ids:

@@ -56,7 +56,10 @@ class VerificationEngine:
         normalized: list[Check] = []
         for c in checks:
             if isinstance(c, dict):
-                normalized.append(Check.from_dict(c))
+                try:
+                    normalized.append(Check.from_dict(c))
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise VerificationError(f"invalid check dict: {exc}") from exc
             elif isinstance(c, Check):
                 normalized.append(c)
             else:

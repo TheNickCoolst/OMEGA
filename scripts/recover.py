@@ -26,19 +26,59 @@ ACTIVE_STATUSES = {"in_progress", "queued", "waiting", "requested", "pending"}
 
 
 def _parse(ts: str | None):
-    if not ts:
+    if not isinstance(ts, str) or not ts:
         return None
     try:
-        return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(ts.replace("Z", "+00:00"))
     except ValueError:
         return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def parse_github_list(text: str) -> list[dict]:
+    data = json.loads(text or "[]")
+    if not isinstance(data, list):
+        raise ValueError("expected a JSON list")
+    return [item for item in data if isinstance(item, dict)]
+
+
+def checkpoint_problem(path: Path) -> str | None:
+    if not path.exists():
+        return "checkpoint missing; cannot recover"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return f"checkpoint unreadable: {exc}"
+    if not isinstance(data, dict):
+        return "checkpoint incomplete: expected a JSON object"
+    required = ("schema_version", "cycle", "status", "next_step", "next_task_id", "last_report", "pending_changes", "updated_at")
+    missing = [key for key in required if key not in data]
+    if missing:
+        return f"checkpoint incomplete: missing {', '.join(missing)}"
+    if not isinstance(data.get("cycle"), int) or isinstance(data.get("cycle"), bool):
+        return "checkpoint incomplete: cycle must be an integer"
+    if not isinstance(data.get("status"), str) or not data["status"].strip():
+        return "checkpoint incomplete: status must be a non-empty string"
+    if not isinstance(data.get("pending_changes"), list):
+        return "checkpoint incomplete: pending_changes must be a list"
+    return None
 
 
 def decide_action(runs: list[dict], open_prs: list[dict], usage: dict, config: dict, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
-    github_cfg = config.get("github") or {}
+    runs = [r for r in runs if isinstance(r, dict)] if isinstance(runs, list) else []
+    open_prs = [p for p in open_prs if isinstance(p, dict)] if isinstance(open_prs, list) else []
+    usage = usage if isinstance(usage, dict) else {}
+    config = config if isinstance(config, dict) else {}
+    github_cfg = config.get("github") if isinstance(config.get("github"), dict) else {}
     prefix = github_cfg.get("branch_prefix", "research/cycle-")
-    max_cycles = int((config.get("budget") or {}).get("max_cycles_per_day", 12))
+    budget_cfg = config.get("budget") if isinstance(config.get("budget"), dict) else {}
+    try:
+        max_cycles = int(budget_cfg.get("max_cycles_per_day", 12))
+    except (TypeError, ValueError):
+        max_cycles = 12
 
     active = [r for r in runs if str(r.get("status", "")).lower() in ACTIVE_STATUSES]
     if active:
@@ -51,13 +91,19 @@ def decide_action(runs: list[dict], open_prs: list[dict], usage: dict, config: d
     if success_times and now - max(success_times) < timedelta(minutes=150):
         return {"dispatch": False, "reason": "recent successful research cycle (<150 min)"}
     today = now.date().isoformat()
-    used = int((usage.get("daily") or {}).get(today, {}).get("cycles", 0))
+    daily = usage.get("daily") if isinstance(usage.get("daily"), dict) else {}
+    today_usage = daily.get(today) if isinstance(daily.get(today), dict) else {}
+    try:
+        used = int(today_usage.get("cycles", 0))
+    except (TypeError, ValueError):
+        used = 0
     if used >= max_cycles:
         return {"dispatch": False, "reason": f"daily budget exhausted ({used}/{max_cycles})"}
-    started_recently = [
-        r for r in runs
-        if (_parse(r.get("createdAt")) is not None and now - _parse(r.get("createdAt")) < timedelta(hours=1))
-    ]
+    started_recently = []
+    for r in runs:
+        created = _parse(r.get("createdAt"))
+        if created is not None and now - created < timedelta(hours=1):
+            started_recently.append(r)
     if started_recently:
         return {"dispatch": False, "reason": "a research run started within the last hour"}
     return {"dispatch": True, "reason": "loop stalled or last run failed; dispatch research-cycle.yml"}
@@ -74,24 +120,41 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     root = Path(args.root)
-    config = load_json(root / "config" / "omega.json")
-    usage = load_json(root / "memory" / "resource_usage.json", {})
-    workflow = (config.get("github") or {}).get("research_workflow", "research-cycle.yml")
+    try:
+        config = load_json(root / "config" / "omega.json")
+        usage = load_json(root / "memory" / "resource_usage.json", {})
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"dispatch": False, "reason": f"cannot read recovery inputs: {exc}"}))
+        return 1
+    if not isinstance(config, dict) or not isinstance(usage, dict):
+        print(json.dumps({"dispatch": False, "reason": "recovery config and usage must be JSON objects"}))
+        return 1
+    github_cfg = config.get("github") if isinstance(config.get("github"), dict) else {}
+    workflow = github_cfg.get("research_workflow", "research-cycle.yml")
     marker_path = root / "memory" / "checkpoint.json"
-    if not marker_path.exists():
-        print(json.dumps({"dispatch": False, "reason": "checkpoint missing; cannot recover"}))
+    problem = checkpoint_problem(marker_path)
+    if problem:
+        print(json.dumps({"dispatch": False, "reason": problem}))
         return 0
 
     code_runs, out_runs, err_runs = _gh(["run", "list", "--workflow", workflow, "--limit", "20", "--json", "databaseId,status,conclusion,createdAt,updatedAt,headSha"])
     if code_runs != 0:
         print(json.dumps({"dispatch": False, "reason": f"gh run list failed: {err_runs.strip()[:300]}"}))
         return 1
-    runs = json.loads(out_runs or "[]")
+    try:
+        runs = parse_github_list(out_runs)
+    except ValueError as exc:
+        print(json.dumps({"dispatch": False, "reason": f"invalid gh run list JSON: {exc}"}))
+        return 1
     code_prs, out_prs, err_prs = _gh(["pr", "list", "--state", "open", "--limit", "20", "--json", "number,headRefName,createdAt"])
     if code_prs != 0:
         print(json.dumps({"dispatch": False, "reason": f"gh pr list failed: {err_prs.strip()[:300]}"}))
         return 1
-    open_prs = json.loads(out_prs or "[]")
+    try:
+        open_prs = parse_github_list(out_prs)
+    except ValueError as exc:
+        print(json.dumps({"dispatch": False, "reason": f"invalid gh pr list JSON: {exc}"}))
+        return 1
     decision = decide_action(runs, open_prs, usage, config)
     decision["runs_checked"] = len(runs)
     decision["open_prs_checked"] = len(open_prs)

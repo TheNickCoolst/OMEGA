@@ -30,12 +30,22 @@ from orchestrator.budget import Budget
 from orchestrator.state import MemoryStore, load_json
 
 
+def _task_int(value, default: int = 999) -> int:
+    if isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
 def _planning_cycle(ctx: AgentContext, budget: Budget, start: float) -> dict:
     root = ctx.root
-    tasks = ctx.store.task_queue.get("tasks", [])
+    queue = ctx.store.task_queue if isinstance(ctx.store.task_queue, dict) else {}
+    tasks = [t for t in queue.get("tasks", []) if isinstance(t, dict)] if isinstance(queue.get("tasks"), list) else []
     proposed = sorted(
-        [t for t in tasks if t.get("status") == "proposed"],
-        key=lambda t: (int(t.get("priority", 999)), t["id"]),
+        [t for t in tasks if t.get("status") == "proposed" and isinstance(t.get("id"), str)],
+        key=lambda t: (_task_int(t.get("priority", 999)), t["id"]),
     )
     missing = [t for t in proposed if not (t.get("prompt_generated") and (root / str(t.get("prompt_path", ""))).exists())]
     if not missing:
@@ -79,9 +89,17 @@ def run_cycle(
     now: datetime | None = None,
 ) -> dict:
     root = Path(root).resolve()
-    config = load_json(root / "config" / "omega.json")
+    try:
+        config = load_json(root / "config" / "omega.json")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read config/omega.json: {exc}") from exc
+    if not isinstance(config, dict):
+        raise ValueError("config/omega.json must contain a JSON object")
     store = MemoryStore(root).load()
-    current_cycle = int(store.research_state.get("cycle", 0))
+    for attr in ("research_state", "task_queue", "failed_approaches", "verified_results", "checkpoint", "resource_usage", "agent_memory"):
+        if not isinstance(getattr(store, attr), dict):
+            raise ValueError(f"memory file for {attr} must contain a JSON object")
+    current_cycle = _task_int(store.research_state.get("cycle", 0), 0)
     next_cycle = current_cycle + 1
     budget = Budget(store.resource_usage, config.get("budget", {}), now=now)
     allowed, reason = budget.can_run()

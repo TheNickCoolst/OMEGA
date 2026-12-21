@@ -79,30 +79,69 @@ def check_lean_file(path: Path, lean_bin: str | None = None, timeout: int = 180)
     }
 
 
+def _load_manifest(path: Path) -> tuple[dict, list[str]]:
+    if not path.exists():
+        return {"files": []}, []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"files": []}, [f"cannot read Lean manifest: {exc}"]
+    if not isinstance(data, dict) or not isinstance(data.get("files", []), list):
+        return {"files": []}, ["Lean manifest must be a mapping with a 'files' list"]
+    return data, []
+
+
 def verify_lean_proofs(root: Path, run: bool = True) -> dict:
     root = Path(root)
     manifest_path = root / "proofs" / "lean" / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {"files": []}
+    manifest, errors = _load_manifest(manifest_path)
     lean_bin = find_lean()
     results = []
     for entry in manifest.get("files", []):
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
+            errors.append(f"invalid Lean manifest entry: {entry!r}")
+            results.append({
+                "path": str(entry.get("path") if isinstance(entry, dict) else entry),
+                "passed": False,
+                "available": bool(lean_bin),
+                "detail": "invalid manifest entry",
+                "theorems_present": {},
+            })
+            continue
         rel = entry["path"]
         path = root / rel
         name_checks = {}
-        if path.exists():
-            source = path.read_text(encoding="utf-8")
+        source = path.read_text(encoding="utf-8") if path.exists() else None
+        if source is not None:
+            clean = strip_lean_comments(source)
             for theorem in entry.get("theorems", []):
-                name_checks[theorem] = bool(re.search(rf"\btheorem\s+{re.escape(theorem)}\b", source))
+                name_checks[theorem] = bool(re.search(rf"\btheorem\s+{re.escape(theorem)}\b", clean))
+        theorem_error = None
+        if not all(name_checks.values()):
+            theorem_error = f"missing expected theorem(s): {[k for k, v in name_checks.items() if not v]}"
         if not run:
-            results.append({"path": rel, "passed": True, "available": bool(lean_bin), "detail": "skipped by request", "theorems_present": name_checks})
+            res = {"path": rel, "passed": True, "available": bool(lean_bin), "detail": "skipped by request", "theorems_present": name_checks}
+            if source is None:
+                res["passed"] = False
+                res["detail"] = "file missing"
+            else:
+                forbidden = scan_source(source)
+                if forbidden:
+                    res["passed"] = False
+                    res["detail"] = f"forbidden proof escape token(s): {', '.join(forbidden)}"
+                    res["forbidden_tokens"] = forbidden
+            if theorem_error:
+                res["passed"] = False
+                res["detail"] = theorem_error
+            results.append(res)
             continue
         res = check_lean_file(path, lean_bin)
         res["theorems_present"] = name_checks
-        if not all(name_checks.values()):
+        if theorem_error:
             res["passed"] = False
-            res["detail"] = f"missing expected theorem(s): {[k for k, v in name_checks.items() if not v]}"
+            res["detail"] = theorem_error
         results.append(res)
-    passed = bool(results) and all(r["passed"] for r in results)
+    passed = not errors and bool(results) and all(r["passed"] for r in results)
     return {
         "tool": "Lean 4",
         "toolchain_tested": manifest.get("toolchain_tested", ""),
@@ -110,6 +149,7 @@ def verify_lean_proofs(root: Path, run: bool = True) -> dict:
         "available": bool(lean_bin),
         "run": run,
         "files": results,
-        "passed": passed if run else all(r["passed"] for r in results),
+        "errors": errors,
+        "passed": passed,
         "checked_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
     }

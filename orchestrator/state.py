@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
 from pathlib import Path
@@ -39,8 +40,28 @@ def _atomic_write_text(path: Path, text: str) -> None:
             os.unlink(tmp)
 
 
+def json_safe(obj):
+    """Return a strict-JSON-safe copy with non-finite floats as canonical strings.
+
+    Python writes bare NaN/Infinity by default, which is not valid JSON. Match
+    stable_for_hash by mapping non-finite floats to "nan", "inf" and "-inf".
+    """
+    if isinstance(obj, float):
+        if math.isnan(obj):
+            return "nan"
+        if math.isinf(obj):
+            return "inf" if obj > 0 else "-inf"
+        return obj
+    if isinstance(obj, dict):
+        return {k: json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [json_safe(v) for v in obj]
+    return obj
+
+
 def save_json_atomic(path: str | Path, data) -> None:
-    _atomic_write_text(Path(path), json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    safe = json_safe(data)
+    _atomic_write_text(Path(path), json.dumps(safe, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def save_text_atomic(path: str | Path, text: str) -> None:

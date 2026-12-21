@@ -7,18 +7,31 @@ from mathematics.status import Check
 from .z3_checks import run_z3_checks
 
 
+def _stable_symbolic_text(expr) -> str:
+    """Hash-safe text for a symbolic residual.
+
+    Exact symbolic expressions keep their exact string. Inexact SymPy Floats
+    are formatted to 6 significant digits so last-bit platform differences do
+    not leak raw float text into evidence strings.
+    """
+    if getattr(expr, "is_Float", False):
+        return f"{float(expr):.6g}"
+    return str(expr)
+
+
 def symbolic_check(name: str, expr, detail: str = "", data: dict | None = None) -> Check:
     """Pass if expr simplifies exactly to 0."""
     simplified = sp.simplify(sp.expand(sp.sympify(expr)))
     if simplified != 0:
         simplified = sp.simplify(sp.cancel(sp.together(sp.sympify(expr))))
     passed = simplified == 0
+    residual_text = _stable_symbolic_text(simplified)
     return Check(
         name=name,
         kind="symbolic",
         passed=bool(passed),
-        detail=detail or ("residual simplifies to 0" if passed else f"nonzero residual: {simplified}"),
-        data={"residual": str(simplified), **(data or {})},
+        detail=detail or ("residual simplifies to 0" if passed else f"nonzero residual: {residual_text}"),
+        data={"residual": residual_text, **(data or {})},
     )
 
 

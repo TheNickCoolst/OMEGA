@@ -20,7 +20,7 @@ from agents.critic import CriticAgent  # noqa: E402
 from experiments.registry import EXPERIMENTS  # noqa: E402
 from mathematics.property_tests import run_property_checks  # noqa: E402
 from mathematics.status import Check, Claim, utc_now  # noqa: E402
-from orchestrator.state import load_json  # noqa: E402
+from orchestrator.state import json_safe, load_json  # noqa: E402
 from scripts.artifact_policy import paths_from_git_status, validate_changed_files  # noqa: E402
 from scripts.check_workflows import validate_all as validate_workflows  # noqa: E402
 from verification.engine import VerificationEngine, verify_reproducibility  # noqa: E402
@@ -48,11 +48,30 @@ def reverify_experiments(root: Path, config: dict | None = None) -> dict:
     evidence was rewritten (even with a recomputed self-hash) fails the fresh
     hash comparison.
     """
-    stored_doc = load_json(root / "memory" / "verified_results.json", {"claims": []})
-    stored = {c["id"]: c for c in stored_doc.get("claims", [])}
-    critic = CriticAgent(None, config or {})
+    stored_path = root / "memory" / "verified_results.json"
     results = []
     errors = []
+    try:
+        stored_doc = load_json(stored_path, {"claims": []})
+    except (OSError, ValueError) as exc:
+        stored_doc = {"claims": []}
+        errors.append(f"cannot read stored verified_results.json: {exc}")
+    if not isinstance(stored_doc, dict):
+        errors.append("stored verified_results.json must be a mapping")
+        stored_doc = {"claims": []}
+    raw_stored = stored_doc.get("claims", [])
+    if not isinstance(raw_stored, list):
+        errors.append("stored verified_results.json claims must be a list")
+        raw_stored = []
+    stored = {}
+    for old_claim in raw_stored:
+        if not isinstance(old_claim, dict) or not isinstance(old_claim.get("id"), str) or not old_claim.get("id"):
+            errors.append(f"stored claim entry is malformed: {old_claim!r}")
+            continue
+        stored[old_claim["id"]] = old_claim
+    critic = CriticAgent(None, config or {})
+    results = []
+    errors = list(errors)
     for name, fn in EXPERIMENTS.items():
         task = {"id": f"VERIFY-{name}", "title": name, "objective": "read-only verification sweep"}
         out = fn(task, {"cycle": 0, "root": str(root)})
@@ -135,7 +154,14 @@ def main() -> int:
     parser.add_argument("--skip-git-allowlist", action="store_true")
     args = parser.parse_args()
     root = Path(args.root).resolve()
-    config = load_json(root / "config" / "omega.json")
+    try:
+        config = load_json(root / "config" / "omega.json")
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"overall_passed": False, "failures": [f"cannot read config/omega.json: {exc}"]}))
+        return 1
+    if not isinstance(config, dict):
+        print(json.dumps({"overall_passed": False, "failures": ["config/omega.json must be a mapping"]}))
+        return 1
 
     pytest_res = {"passed": True, "skipped": True} if args.skip_pytest else run_pytest(root)
     prop = run_property_checks()
@@ -174,7 +200,9 @@ def main() -> int:
     }
     reports = root / "reports"
     reports.mkdir(parents=True, exist_ok=True)
-    (reports / "verification-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (reports / "verification-report.json").write_text(
+        json.dumps(json_safe(report), indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
 
     rows = "\n".join(
         f"| {r['experiment']} | {r['claim_id']} | {r['stored_status'] or '-'} | {r['fresh_status']} | {'yes' if r['match'] else 'NO'} | {'yes' if r['hash_match'] else 'NO'} | {r['checks']} |"

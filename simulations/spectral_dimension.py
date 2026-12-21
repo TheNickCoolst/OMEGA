@@ -18,6 +18,9 @@ import numpy as np
 
 from mathematics.numerics import spectral_dimension_from_return_probability
 
+# Boundary guard so last-bit platform differences cannot flip boolean flags.
+THRESHOLD_EPS = 1e-12
+
 
 def lattice_eigenvalues(d: int, L: int) -> np.ndarray:
     lam = np.zeros([L] * d, dtype=float)
@@ -85,7 +88,7 @@ def er_graph_control(N: int = 1200, mean_degree: float = 10.0, seed: int = 20261
         "fits": fits,
         "d_s_values": d_values,
         "window_spread": float(max(d_values) - min(d_values)),
-        "stable_finite_dimension": bool(max(d_values) - min(d_values) < 0.25),
+        "stable_finite_dimension": bool(max(d_values) - min(d_values) < 0.25 - THRESHOLD_EPS),
         "spectral_gap": float(ev[1]) if len(ev) > 1 else 0.0,
         "smallest_eigenvalues": [float(v) for v in ev[:5]],
     }
@@ -94,7 +97,11 @@ def er_graph_control(N: int = 1200, mean_degree: float = 10.0, seed: int = 20261
 def lattice_convergence(d: int, L_values: list[int], sigma_min: float = 10.0, upper_divisor: float = 25.0) -> dict:
     results = [lattice_spectral_dimension(d, L, sigma_min=sigma_min, upper_divisor=upper_divisor) for L in L_values]
     d_s = [r["d_s"] for r in results]
-    monotone_toward_d = all(abs(b - d) <= abs(a - d) + 1e-9 for a, b in zip(d_s, d_s[1:])) if len(d_s) > 1 else True
+    monotone_toward_d = (
+        all(abs(b - d) <= abs(a - d) + 1e-9 - THRESHOLD_EPS for a, b in zip(d_s, d_s[1:]))
+        if len(d_s) > 1
+        else True
+    )
     return {
         "d": d,
         "L_values": L_values,

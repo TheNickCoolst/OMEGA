@@ -12,15 +12,19 @@ class CriticAgent(BaseAgent):
 
     def _audit(self, claim: Claim) -> list[str]:
         issues: list[str] = []
-        evidence = claim.evidence
+        raw_evidence = claim.evidence if isinstance(claim.evidence, (list, tuple)) else []
+        evidence = [e for e in raw_evidence if isinstance(e, dict)]
         passed = [e for e in evidence if e.get("passed")]
         failed = [e for e in evidence if e.get("essential", True) and not e.get("passed")]
         kinds = {e.get("kind") for e in passed}
-        if not claim.statement.strip():
+        statement = claim.statement if isinstance(claim.statement, str) else ""
+        scope = claim.scope if isinstance(claim.scope, str) else ""
+        assumptions = claim.assumptions if isinstance(claim.assumptions, (list, tuple)) else []
+        if not statement.strip():
             issues.append("empty statement")
-        if not claim.assumptions:
+        if not assumptions:
             issues.append("missing assumptions")
-        if not claim.scope.strip():
+        if not scope.strip():
             issues.append("missing scope")
         if failed:
             issues.append(f"essential check(s) failed: {[e.get('name') for e in failed]}")
@@ -52,7 +56,9 @@ class CriticAgent(BaseAgent):
         engine = VerificationEngine(ctx.cycle)
         updated: list[Claim] = []
         report: dict = {"claims": {}, "refutations": [], "total_issues": 0}
-        for claim in claims:
+        raw_claims = claims if isinstance(claims, (list, tuple)) else []
+        claim_list = [claim for claim in raw_claims if isinstance(claim, Claim)]
+        for claim in claim_list:
             issues = self._audit(claim)
             status_before = claim.status
             detail = (
@@ -68,7 +74,15 @@ class CriticAgent(BaseAgent):
                 detail=detail,
                 data={"issues": issues, "status_before": status_before},
             )
-            checks = [Check.from_dict(e) for e in claim.evidence] + [audit_check]
+            raw_evidence = claim.evidence if isinstance(claim.evidence, (list, tuple)) else []
+            existing_checks = []
+            for entry in raw_evidence:
+                if isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry.get("name"):
+                    try:
+                        existing_checks.append(Check.from_dict(entry))
+                    except (KeyError, TypeError, ValueError):
+                        continue
+            checks = existing_checks + [audit_check]
             new_claim = engine.evaluate(claim, checks)
             report["claims"][claim.id] = {
                 "issues": issues,
@@ -80,10 +94,11 @@ class CriticAgent(BaseAgent):
                 report["refutations"].append(claim.id)
             report["total_issues"] += len(issues)
             updated.append(new_claim)
+        task_id = task.get("id") if isinstance(task, dict) else None
         ctx.log(self.role, f"audited {len(updated)} claims; issues={report['total_issues']}; refuted={report['refutations']}")
         self.remember(
             ctx,
-            notes=[f"{task['id']}: audited {len(updated)} claims, issues={report['total_issues']}, refuted={report['refutations']}"],
+            notes=[f"{task_id}: audited {len(updated)} claims, issues={report['total_issues']}, refuted={report['refutations']}"],
             stats={"audits": 1},
         )
         return {"claims": updated, "report": report}

@@ -11,10 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from orchestrator.state import json_safe, save_json_atomic  # noqa: E402
 from simulations import lqc_numeric, spectral_dimension  # noqa: E402
+
+EXPERIMENTS = ("all", "spectral_dimension", "lqc_bounce")
 
 
 def run_simulation(experiment: str, seed: int) -> dict:
+    if experiment not in EXPERIMENTS:
+        raise ValueError(f"unknown simulation experiment: {experiment!r}")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError(f"seed must be an integer, got {seed!r}")
     out = {
         "experiment": experiment,
         "seed": seed,
@@ -34,22 +41,29 @@ def run_simulation(experiment: str, seed: int) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--experiment", choices=["all", "spectral_dimension", "lqc_bounce"], default="all")
+    parser.add_argument("--experiment", choices=list(EXPERIMENTS), default="all")
     parser.add_argument("--seed", type=int, default=20261218)
     parser.add_argument("--out", default=str(ROOT / "reports" / "simulation-result.json"))
     args = parser.parse_args()
     result = run_simulation(args.experiment, args.seed)
     out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    save_json_atomic(out, result)
     summary = {"out": str(out), "experiment": args.experiment, "seed": args.seed}
-    if "spectral_dimension" in result:
-        lat = result["spectral_dimension"]["lattices"]
-        summary["lattice_d_s"] = {k: round(v["d_s"], 4) for k, v in lat.items()}
-        summary["er_window_spread"] = round(result["spectral_dimension"]["er_control"]["window_spread"], 4)
-    if "lqc_bounce" in result:
-        summary["lqc_max_relative_error"] = result["lqc_bounce"]["max_relative_error_vs_analytic"]
-    print(json.dumps(summary, indent=2))
+    suite = result.get("spectral_dimension")
+    if isinstance(suite, dict):
+        lattices = suite.get("lattices")
+        if isinstance(lattices, dict):
+            summary["lattice_d_s"] = {
+                k: round(v["d_s"], 4) for k, v in lattices.items()
+                if isinstance(v, dict) and isinstance(v.get("d_s"), (int, float))
+            }
+        er_control = suite.get("er_control")
+        if isinstance(er_control, dict) and isinstance(er_control.get("window_spread"), (int, float)):
+            summary["er_window_spread"] = round(er_control["window_spread"], 4)
+    bounce = result.get("lqc_bounce")
+    if isinstance(bounce, dict):
+        summary["lqc_max_relative_error"] = bounce.get("max_relative_error_vs_analytic")
+    print(json.dumps(json_safe(summary), indent=2, allow_nan=False))
     return 0
 
 
