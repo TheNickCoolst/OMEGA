@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T23:25:32+00:00",
+  "updated_at": "2026-12-21T00:09:02+00:00",
   "claims": [
     {
       "id": "C-BH-1",
@@ -1034,7 +1034,7 @@
     {
       "id": "C-ENT-1",
       "title": "Entanglement first law holds to first order for small perturbations of canonical thermal states in 2x2 and 2x3 toy systems",
-      "statement": "For the bipartite finite-dimensional systems with dim A=2, dim B in {2,3} and fixed canonical thermal reference states rho_AB = exp(-beta H_AB)/Z (beta=1), the entanglement entropy change Delta S_A and the modular energy change Delta <K_A> = Tr[(rho_A(eps)-rho_A) K_A] with K_A = -ln rho_A agree to first order in the perturbation amplitude eps for all six tested curves: Hamiltonian perturbations H + eps V (two directions) and affine state mixing (1-eps) rho + eps sigma. With central-difference step 1e-5 the maximum relative mismatch |dS/deps - d<K>/deps| / max(|dS/deps|, |d<K>/deps|) is 4.85e-10 (threshold 1e-4).",
+      "statement": "For the bipartite finite-dimensional systems with dim A=2, dim B in {2,3} and fixed canonical thermal reference states rho_AB = exp(-beta H_AB)/Z (beta=1), the entanglement entropy change Delta S_A and the modular energy change Delta <K_A> = Tr[(rho_A(eps)-rho_A) K_A] with K_A = -ln rho_A agree to first order in the perturbation amplitude eps for all six tested curves: Hamiltonian perturbations H + eps V (two directions) and affine state mixing (1-eps) rho + eps sigma. With central-difference step 1e-5 the maximum relative mismatch |dS/deps - d<K>/deps| / max(|dS/deps|, |d<K>/deps|) is below the predeclared threshold 1e-4.",
       "status": "NUMERICALLY_SUPPORTED",
       "assumptions": [
         "Finite-dimensional toy systems: A is a qubit (dim 2), B is a qubit or qutrit (dim 2 or 3)",
@@ -1049,7 +1049,7 @@
           "name": "numeric_thermal_reference_states",
           "kind": "numeric",
           "passed": true,
-          "detail": "Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised (max trace error 6.66e-16) and positive (minimum eigenvalue -1.21e-04 tolerance).",
+          "detail": "Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised within the predeclared 1e-12 tolerance and positive within the predeclared tolerance.",
           "data": {
             "max_trace_error": 6.661338147750939e-16,
             "min_eigenvalue": 0.000121
@@ -1061,9 +1061,9 @@
           "name": "numeric_first_law_small_perturbation",
           "kind": "numeric",
           "passed": true,
-          "detail": "Across 6 curves (2x2 and 2x3; Hamiltonian directions v1, v2 and affine mixing), central-difference derivatives at zero amplitude satisfy dS/deps = d<K>/deps with maximum relative mismatch 4.85e-10 (threshold 1e-04) and minimum |derivative| 0.023.",
+          "detail": "Across 6 curves (2x2 and 2x3; Hamiltonian directions v1, v2 and affine mixing), central-difference derivatives at zero amplitude satisfy dS/deps = d<K>/deps with maximum relative mismatch below the predeclared threshold 1e-04 and minimum |derivative| 0.023.",
           "data": {
-            "max_relative_derivative_mismatch": 4.852713451223969e-10,
+            "max_relative_derivative_mismatch_below_threshold": true,
             "min_abs_derivative": 0.0229
           },
           "refutes": false,
@@ -1073,11 +1073,11 @@
           "name": "numeric_numerical_stability",
           "kind": "numeric",
           "passed": true,
-          "detail": "Eigendecomposition residuals stay far below 1e-10: maximum identity error 1.67e-16, maximum trace error 6.66e-16, minimum eigenvalue 1.21e-04.",
+          "detail": "Eigendecomposition residuals stay far below the predeclared 1e-10 tolerance: maximum identity error and maximum trace error are within the 1e-12 tolerance, and the minimum eigenvalue is positive within tolerance.",
           "data": {
             "max_identity_error": 1.6653345369377348e-16,
             "max_trace_error": 6.661338147750939e-16,
-            "min_eigenvalue": 0.00012093194306410371
+            "min_eigenvalue": 0.00012093194306412606
           },
           "refutes": false,
           "essential": true
@@ -1116,14 +1116,14 @@
       "task_id": "T-009",
       "hypothesis_id": "H-011",
       "cycle": 11,
-      "updated_at": "2026-12-18T17:05:43+00:00",
-      "reproducibility_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+      "updated_at": "2026-12-21T00:09:02+00:00",
+      "reproducibility_hash": "6e2704e6e02798e1270a7e7b3afcad6738c48c67e0875917e7761f0aeca7d28a",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
       "id": "C-ENT-2",
       "title": "The entanglement first-law remainder equals minus the relative entropy, scales quadratically, and leaves the linear regime at mapped finite amplitudes",
-      "statement": "For the same six toy-model curves, the remainder Delta S_A - Delta <K_A> equals the negative quantum relative entropy -S(rho_A(eps)||rho_A) on all sampled amplitudes with maximum identity error 1.67e-16 and is non-positive. Over eps in [0.0001, 0.0003, 0.001, 0.003] the log-log fits of |remainder| give exponents between 2.000 and 2.000 (consistent with 2). With the pre-declared failure criterion S(rho_A(eps)||rho_A) / |Delta <K_A>| >= 10%, every curve leaves the linear regime: the first crossing amplitudes lie between 0.03 and 0.3 (largest relative deviation at eps=1: 9.94 for 2x3/affine/mix_v1). Numerically the eigendecomposition residuals stay below 1e-10 (minimum eigenvalue 1.21e-04).",
+      "statement": "For the same six toy-model curves, the remainder Delta S_A - Delta <K_A> equals the negative quantum relative entropy -S(rho_A(eps)||rho_A) on all sampled amplitudes within the predeclared 1e-10 threshold and is non-positive. Over eps in [0.0001, 0.0003, 0.001, 0.003] the log-log fits of |remainder| give exponents inside the predeclared acceptance range [1.8, 2.2] (consistent with 2). With the pre-declared failure criterion S(rho_A(eps)||rho_A) / |Delta <K_A>| >= 10%, every curve leaves the linear regime: the first crossing amplitudes lie between 0.03 and 0.3 (largest relative deviation at eps=1: 9.94 for 2x3/affine/mix_v1). Numerically the eigendecomposition residuals stay below the predeclared 1e-10 tolerance and the minimum sampled eigenvalue stays positive.",
       "status": "NUMERICALLY_SUPPORTED",
       "assumptions": [
         "Same finite-dimensional toy systems, canonical thermal states and perturbation families as C-ENT-1",
@@ -1137,7 +1137,7 @@
           "name": "numeric_thermal_reference_states",
           "kind": "numeric",
           "passed": true,
-          "detail": "Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised (max trace error 6.66e-16) and positive (minimum eigenvalue -1.21e-04 tolerance).",
+          "detail": "Reference and perturbed reduced states for 2x2 and 2x3 are Hermitian, trace-normalised within the predeclared 1e-12 tolerance and positive within the predeclared tolerance.",
           "data": {
             "max_trace_error": 6.661338147750939e-16,
             "min_eigenvalue": 0.000121
@@ -1149,7 +1149,7 @@
           "name": "numeric_remainder_equals_minus_relative_entropy",
           "kind": "numeric",
           "passed": true,
-          "detail": "The numerical identity remainder = Delta S_A - Delta <K_A> = -S(rho_A'||rho_A) holds on all sampled amplitudes with maximum error 1.67e-16 (threshold 1e-10); the remainder is non-positive within tolerance on every curve.",
+          "detail": "The numerical identity remainder = Delta S_A - Delta <K_A> = -S(rho_A'||rho_A) holds on all sampled amplitudes within the predeclared threshold 1e-10; the remainder is non-positive within tolerance on every curve.",
           "data": {
             "max_identity_error": 1.6653345369377348e-16,
             "remainder_non_positive": true
@@ -1161,7 +1161,7 @@
           "name": "numeric_quadratic_remainder_scaling",
           "kind": "numeric",
           "passed": true,
-          "detail": "Log-log fits of |remainder| over amplitudes [0.0001, 0.0003, 0.001, 0.003] give exponents between 2.000 and 2.000 (acceptance [1.8, 2.2]), consistent with the quadratic second-order remainder S(rho_A'||rho_A) >= 0.",
+          "detail": "Log-log fits of |remainder| over amplitudes [0.0001, 0.0003, 0.001, 0.003] give exponents inside the predeclared acceptance range [1.8, 2.2], consistent with the quadratic second-order remainder S(rho_A'||rho_A) >= 0.",
           "data": {
             "exponent_min": 1.9998,
             "exponent_max": 2.0001,
@@ -1193,12 +1193,12 @@
               "2x3/affine/mix_v1": 0.03
             },
             "rel_dev_at_eps_1": {
-              "2x2/hamiltonian/v1": 1.0792383855750207,
-              "2x2/hamiltonian/v2": 0.6202183080830037,
-              "2x2/affine/mix_v1": 1.4975011724540142,
-              "2x3/hamiltonian/v1": 4.950740645280072,
-              "2x3/hamiltonian/v2": 0.3943745891777257,
-              "2x3/affine/mix_v1": 9.9353327125866
+              "2x2/hamiltonian/v1": 1.079238385575034,
+              "2x2/hamiltonian/v2": 0.6202183080830046,
+              "2x2/affine/mix_v1": 1.4975011724540168,
+              "2x3/hamiltonian/v1": 4.9507406452800495,
+              "2x3/hamiltonian/v2": 0.3943745891777223,
+              "2x3/affine/mix_v1": 9.935332712586614
             }
           },
           "refutes": false,
@@ -1208,11 +1208,11 @@
           "name": "numeric_numerical_stability",
           "kind": "numeric",
           "passed": true,
-          "detail": "Eigendecomposition residuals stay far below 1e-10: maximum identity error 1.67e-16, maximum trace error 6.66e-16, minimum eigenvalue 1.21e-04.",
+          "detail": "Eigendecomposition residuals stay far below the predeclared 1e-10 tolerance: maximum identity error and maximum trace error are within the 1e-12 tolerance, and the minimum eigenvalue is positive within tolerance.",
           "data": {
             "max_identity_error": 1.6653345369377348e-16,
             "max_trace_error": 6.661338147750939e-16,
-            "min_eigenvalue": 0.00012093194306410371
+            "min_eigenvalue": 0.00012093194306412606
           },
           "refutes": false,
           "essential": true
@@ -1251,8 +1251,8 @@
       "task_id": "T-009",
       "hypothesis_id": "H-011",
       "cycle": 11,
-      "updated_at": "2026-12-18T17:05:43+00:00",
-      "reproducibility_hash": "86776e81d11a300d3501b8a2475093b9accc73c0f081574fea3468df9fd42700",
+      "updated_at": "2026-12-21T00:09:02+00:00",
+      "reproducibility_hash": "64b768a9e6e4d121c2adbc8f82cc21ff0cace439328cd8afd71facace99d06ff",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -1343,7 +1343,7 @@
       "task_id": "T-009",
       "hypothesis_id": "H-011",
       "cycle": 11,
-      "updated_at": "2026-12-18T17:05:43+00:00",
+      "updated_at": "2026-12-21T00:09:02+00:00",
       "reproducibility_hash": "414bc60cefcdf0374ebf77f43c57ba2151f720e7861ffeaa5727c107512d1bef",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -1453,7 +1453,7 @@
       "task_id": "T-010",
       "hypothesis_id": "",
       "cycle": 13,
-      "updated_at": "2026-12-19T11:58:43+00:00",
+      "updated_at": "2026-12-21T00:09:02+00:00",
       "reproducibility_hash": "ffb291ca86a6effb746e3469381c3c252b3d0ac456b85d5f75765db5f58cc03c",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
@@ -1534,14 +1534,14 @@
       "task_id": "T-010",
       "hypothesis_id": "",
       "cycle": 13,
-      "updated_at": "2026-12-19T11:58:43+00:00",
+      "updated_at": "2026-12-21T00:09:02+00:00",
       "reproducibility_hash": "1b0b7c1084d8835e62be8e840379b1efe7579a8ebaf0a23ac3cb5d4950f7091e",
       "notes": "engine: exact symbolic derivation with independent exact/interval confirmation"
     },
     {
       "id": "C-ENV-3",
       "title": "Finite-dimensional numerical checks confirm equal-amplitude envariance, unequal-amplitude defects and rational counting",
-      "statement": "For n in {2,3,4} equal-amplitude states with fixed phases and all 10 tested branch swaps, the phase-adjusted U_E is unitary and ||U_E U_S psi - psi|| <= 1.69e-16; the reduced state equals I/n with maximum error 1.67e-16 and is swap-invariant. For unequal positive amplitudes in n=2 and n=3, every tested unequal swap changes the reduced state with minimum Frobenius defect 0.099 over 4 swaps. Equal-amplitude reduced states with different phase sets agree to 5.55e-17. On rational branch counts [[1, 3], [2, 3, 4], [1, 1, 2, 4]], grouped weights n_i/N equal |sqrt(n_i/N)|^2 to 1.18e-16, while the symmetric alternative p^2/sum(p^2) deviates by up to 0.227.",
+      "statement": "For n in {2,3,4} equal-amplitude states with fixed phases and all 10 tested branch swaps, the phase-adjusted U_E is unitary and ||U_E U_S psi - psi|| stays within the predeclared 1e-12 tolerance; the reduced state equals I/n within that tolerance and is swap-invariant. For unequal positive amplitudes in n=2 and n=3, every tested unequal swap changes the reduced state with minimum Frobenius defect 0.099 over 4 swaps. Equal-amplitude reduced states with different phase sets agree within the predeclared 1e-12 tolerance. On rational branch counts [[1, 3], [2, 3, 4], [1, 1, 2, 4]], grouped weights n_i/N equal |sqrt(n_i/N)|^2 within that tolerance, while the symmetric alternative p^2/sum(p^2) deviates by up to 0.227.",
       "status": "NUMERICALLY_SUPPORTED",
       "assumptions": [
         "Numerical finite-dimensional states with n in {2,3,4}, fixed deterministic phase sets PHASE_SETS and fixed unequal amplitude tuples",
@@ -1554,9 +1554,9 @@
           "name": "numeric_equal_amplitude_envariance",
           "kind": "numeric",
           "passed": true,
-          "detail": "For n in {2,3,4} equal-amplitude states with fixed phases and all 10 branch swaps, the phase-adjusted U_E is unitary, ||U_E U_S psi - psi|| <= 1.69e-16, the reduced state stays I/n and is swap-invariant (max error 1.67e-16).",
+          "detail": "For n in {2,3,4} equal-amplitude states with fixed phases and all 10 branch swaps, the phase-adjusted U_E is unitary, ||U_E U_S psi - psi|| stays within the predeclared 1e-12 tolerance, the reduced state stays I/n and is swap-invariant within the predeclared 1e-12 tolerance.",
           "data": {
-            "equal_env_error": 1.6883057536160649e-16,
+            "equal_env_error": 1.3877787807814457e-16,
             "equal_reduced_error": 1.6653345369377348e-16,
             "equal_pairs": 10
           },
@@ -1579,7 +1579,7 @@
           "name": "numeric_phase_independence_reduced_state",
           "kind": "numeric",
           "passed": true,
-          "detail": "Equal-amplitude states with zero phases and with the fixed nonzero phase sets in PHASE_SETS give the same reduced state I/n with maximum error 5.55e-17.",
+          "detail": "Equal-amplitude states with zero phases and with the fixed nonzero phase sets in PHASE_SETS give the same reduced state I/n within the predeclared 1e-12 tolerance.",
           "data": {
             "phase_error": 5.551115123125783e-17
           },
@@ -1590,7 +1590,7 @@
           "name": "numeric_rational_counting_matches_born",
           "kind": "numeric",
           "passed": true,
-          "detail": "On rational branch-count cases [[1, 3], [2, 3, 4], [1, 1, 2, 4]], grouped weights n_i/N equal |sqrt(n_i/N)|^2 with maximum error 1.18e-16; the symmetric alternative p^2/sum(p^2) deviates by up to 0.227.",
+          "detail": "On rational branch-count cases [[1, 3], [2, 3, 4], [1, 1, 2, 4]], grouped weights n_i/N equal |sqrt(n_i/N)|^2 within the predeclared 1e-12 tolerance; the symmetric alternative p^2/sum(p^2) deviates by up to 0.227.",
           "data": {
             "counting_error": 1.1775693440128312e-16,
             "alternative_deviation": 0.2272727272727273
@@ -1602,9 +1602,9 @@
           "name": "numeric_numerical_stability",
           "kind": "numeric",
           "passed": true,
-          "detail": "Numeric residuals stay below 1e-12: maximum envariance error 1.69e-16, maximum reduced-state error 1.67e-16, minimum sampled eigenvalue 2.50e-01, maximum trace error 2.22e-16.",
+          "detail": "Numeric residuals stay below the predeclared 1e-12 tolerance for the envariance error, reduced-state error, minimum sampled eigenvalue and trace error.",
           "data": {
-            "equal_env_error": 1.6883057536160649e-16,
+            "equal_env_error": 1.3877787807814457e-16,
             "equal_reduced_error": 1.6653345369377348e-16,
             "equal_min_eigenvalue": 0.24999999999999997,
             "equal_trace_error": 2.220446049250313e-16
@@ -1655,8 +1655,8 @@
       "task_id": "T-010",
       "hypothesis_id": "",
       "cycle": 13,
-      "updated_at": "2026-12-19T11:58:43+00:00",
-      "reproducibility_hash": "eb3fad95bc243faf82c9a836fa63f1aa2df13aa6dcea7b92931d86e9dcb8f5cc",
+      "updated_at": "2026-12-21T00:09:02+00:00",
+      "reproducibility_hash": "f8aa0dd1784aecd5936f97cf25dbe5b4ca8bf04eeb696b0767baddb5315d6e4b",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -1675,7 +1675,7 @@
           "name": "symbolic_global_invariance",
           "kind": "symbolic",
           "passed": true,
-          "detail": "constant U(1) phase rotation: δL = 0",
+          "detail": "constant U(1) phase rotation: \u03b4L = 0",
           "data": {
             "residual": "0"
           },
@@ -1686,7 +1686,7 @@
           "name": "symbolic_divergence_identity",
           "kind": "symbolic",
           "passed": true,
-          "detail": "∂_t j^t + ∂_x j^x = phi1 EOM2 - phi2 EOM1 exactly",
+          "detail": "\u2202_t j^t + \u2202_x j^x = phi1 EOM2 - phi2 EOM1 exactly",
           "data": {
             "residual": "0"
           },
@@ -1697,7 +1697,7 @@
           "name": "symbolic_on_shell_conservation",
           "kind": "symbolic",
           "passed": true,
-          "detail": "on-shell EOM1 = EOM2 = 0 implies ∂_μ j^μ = 0",
+          "detail": "on-shell EOM1 = EOM2 = 0 implies \u2202_\u03bc j^\u03bc = 0",
           "data": {
             "residual": "0"
           },
@@ -1708,7 +1708,7 @@
           "name": "exact_rotating_wave_solution",
           "kind": "exact",
           "passed": true,
-          "detail": "φ1=A cos(kx-ωt), φ2=A sin(kx-ωt) with ω²=k²+m² solves the EOM and has constant j^t=A²ω, j^x=A²k",
+          "detail": "\u03c61=A cos(kx-\u03c9t), \u03c62=A sin(kx-\u03c9t) with \u03c9\u00b2=k\u00b2+m\u00b2 solves the EOM and has constant j^t=A\u00b2\u03c9, j^x=A\u00b2k",
           "data": {
             "eom1": "0",
             "eom2": "0",
@@ -1764,7 +1764,7 @@
           "name": "symbolic_gauged_local_invariance",
           "kind": "symbolic",
           "passed": true,
-          "detail": "gauged Lagrangian is invariant under δφ = q α J φ, δA_μ = -∂_μ α with arbitrary α(t,x)",
+          "detail": "gauged Lagrangian is invariant under \u03b4\u03c6 = q \u03b1 J \u03c6, \u03b4A_\u03bc = -\u2202_\u03bc \u03b1 with arbitrary \u03b1(t,x)",
           "data": {
             "residual": "0"
           },
@@ -1784,7 +1784,7 @@
           "name": "symbolic_global_invariance_again",
           "kind": "symbolic",
           "passed": true,
-          "detail": "when α is constant the derivative terms vanish and the ungauged Lagrangian is invariant",
+          "detail": "when \u03b1 is constant the derivative terms vanish and the ungauged Lagrangian is invariant",
           "data": {
             "residual": "0"
           },
@@ -1795,7 +1795,7 @@
           "name": "critic_gauge_scope",
           "kind": "critic",
           "passed": true,
-          "detail": "Scope: 1+1D Abelian Higgs model with real scalar doublet. The check demonstrates minimal coupling: local phase invariance requires a connection A_μ. It does not explain why the Standard Model gauge group is SU(3)xSU(2)xU(1), nor charge quantisation or coupling values.",
+          "detail": "Scope: 1+1D Abelian Higgs model with real scalar doublet. The check demonstrates minimal coupling: local phase invariance requires a connection A_\u03bc. It does not explain why the Standard Model gauge group is SU(3)xSU(2)xU(1), nor charge quantisation or coupling values.",
           "data": {},
           "refutes": false,
           "essential": true
@@ -2188,7 +2188,7 @@
     {
       "id": "C-PAGE-1",
       "title": "Radiation entanglement entropy in the random-unitary toy model follows a Page-like turnover",
-      "statement": "In the finite-dimensional toy model with N=64=2^6 and 24 fixed seeds, the radiation entanglement entropy S_R(k) averaged over seeds rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3 and falls to 2.90e-15 at complete evaporation k=6. The mean curve for k=0..6 is [0.0000 +- 0.0000, 0.6694 +- 0.0041, 1.2604 +- 0.0090, 1.5874 +- 0.0104, 1.2650 +- 0.0073, 0.6680 +- 0.0033, 0.0000 +- 0.0000]. Every one of the 24 seeds has its maximum at k=3 and turns over, rising monotonically before and falling monotonically after the peak. At the Page time k=3 the remaining black-hole dimension equals the radiation dimension, 8=8=sqrt(N), at emitted fraction 0.5. Each curve obeys the Schmidt bound 0 <= S_R(k) <= min(k,K-k) ln 2 with maximum violation 3.22e-15. This is a NUMERICALLY_SUPPORTED toy-model result only.",
+      "statement": "In the finite-dimensional toy model with N=64=2^6 and 24 fixed seeds, the radiation entanglement entropy S_R(k) averaged over seeds rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3 and falls to zero within the predeclared 1e-10 tolerance at complete evaporation k=6. The mean curve for k=0..6 is [0.0000 +- 0.0000, 0.6694 +- 0.0041, 1.2604 +- 0.0090, 1.5874 +- 0.0104, 1.2650 +- 0.0073, 0.6680 +- 0.0033, 0.0000 +- 0.0000]. Every one of the 24 seeds has its maximum at k=3 and turns over, rising monotonically before and falling monotonically after the peak. At the Page time k=3 the remaining black-hole dimension equals the radiation dimension, 8=8=sqrt(N), at emitted fraction 0.5. Each curve obeys the Schmidt bound 0 <= S_R(k) <= min(k,K-k) ln 2 within the predeclared 1e-10 tolerance. This is a NUMERICALLY_SUPPORTED toy-model result only.",
       "status": "NUMERICALLY_SUPPORTED",
       "assumptions": [
         "Finite-dimensional toy Hilbert space: N=64=2^6; black hole B_0 has dimension N and starts in the pure state |0...0>, radiation starts empty (a pure product spectator register of dimension N would not change any entropy)",
@@ -2203,7 +2203,7 @@
           "name": "numeric_page_curve_turnover",
           "kind": "numeric",
           "passed": true,
-          "detail": "Over 24 fixed seeds the mean radiation entropy S_R(k) rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3, then falls to 2.90e-15 at k=6; all 24/24 seeds have their maximum at k=3 and turn over, with monotone rise before and monotone fall after the peak.",
+          "detail": "Over 24 fixed seeds the mean radiation entropy S_R(k) rises from 0 at k=0 to a maximum of 1.5874 +- 0.0104 at k=3, then falls to zero within the predeclared 1e-10 tolerance at k=6; all 24/24 seeds have their maximum at k=3 and turn over, with monotone rise before and monotone fall after the peak.",
           "data": {
             "n_seeds": 24,
             "mean_curve": [
@@ -2212,17 +2212,17 @@
               1.260374437714233,
               1.5873630281058368,
               1.264975795460477,
-              0.6679680041887338,
-              2.895831722563946e-15
+              0.667968004188734,
+              2.294460917558655e-15
             ],
             "sem_curve": [
               0.0,
-              0.004093204842293391,
-              0.009011481877069752,
-              0.010392996152740488,
-              0.0073213621617656014,
-              0.0032595921344500283,
-              4.625929269271472e-17
+              0.004093204842293393,
+              0.009011481877069741,
+              0.010392996152740476,
+              0.0073213621617655746,
+              0.003259592134450024,
+              2.9636101071425075e-17
             ],
             "peak_indices": [
               3,
@@ -2252,8 +2252,8 @@
             ],
             "peak_index_mean": 3,
             "peak_mean_entropy": 1.5873630281058368,
-            "peak_sem": 0.010392996152740488,
-            "final_mean_entropy": 2.895831722563946e-15,
+            "peak_sem": 0.010392996152740476,
+            "final_mean_entropy": 2.294460917558655e-15,
             "all_peak_at_page_time": true,
             "all_turn_over": true
           },
@@ -2284,16 +2284,16 @@
           "data": {
             "n_seeds": 24,
             "peak_mean_entropy": 1.5873630281058368,
-            "peak_sem": 0.010392996152740488,
-            "peak_relative_sem": 0.006547334143936947,
+            "peak_sem": 0.010392996152740476,
+            "peak_relative_sem": 0.006547334143936939,
             "sem_curve": [
               0.0,
-              0.004093204842293391,
-              0.009011481877069752,
-              0.010392996152740488,
-              0.0073213621617656014,
-              0.0032595921344500283,
-              4.625929269271472e-17
+              0.004093204842293393,
+              0.009011481877069741,
+              0.010392996152740476,
+              0.0073213621617655746,
+              0.003259592134450024,
+              2.9636101071425075e-17
             ]
           },
           "refutes": false,
@@ -2303,7 +2303,7 @@
           "name": "numeric_entropy_schmidt_bound",
           "kind": "numeric",
           "passed": true,
-          "detail": "Every seed and step satisfies 0 <= S_R(k) <= min(k,K-k) ln 2 within tolerance: maximum bound violation 3.22e-15; dense eigenvalue and SVD Schmidt entropies agree within 3.22e-15.",
+          "detail": "Every seed and step satisfies 0 <= S_R(k) <= min(k,K-k) ln 2 within the predeclared 1e-10 tolerance; dense eigenvalue and SVD Schmidt entropies agree within the predeclared 1e-10 tolerance.",
           "data": {
             "ideal_bound": [
               0.0,
@@ -2314,8 +2314,8 @@
               0.6931471805599453,
               0.0
             ],
-            "max_schmidt_bound_violation": 3.219646771412949e-15,
-            "max_schmidt_entropy_error": 3.219646771412949e-15
+            "max_schmidt_bound_violation": 2.664535259100372e-15,
+            "max_schmidt_entropy_error": 2.664535259100372e-15
           },
           "refutes": false,
           "essential": true
@@ -2361,8 +2361,8 @@
       "task_id": "T-012",
       "hypothesis_id": "H-017",
       "cycle": 16,
-      "updated_at": "2026-12-20T13:27:58+00:00",
-      "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+      "updated_at": "2026-12-21T00:09:02+00:00",
+      "reproducibility_hash": "0db243f54d0f51f028c97385739229eaa78cd40b3fed1bd1453720460c08e5b8",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
@@ -5545,9 +5545,2737 @@
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
+      "id": "C-PAGE-11",
+      "title": "Greybody-inspired p_mix entropy decrease persists at N=1024,2048 with fast-first-step matrix-free trajectories",
+      "statement": "In the finite-dimensional toy model (d=2) with 64 fixed seeds at K=[6, 8, 10, 11] (N=64,256,1024,2048) and p_mix in [1.0, 0.75, 0.5, 0.25, 0.0], each step applies the full Haar-random unitary on B_{k-1} with probability p_mix and the fixed-partition diagonal unitary D_k (x) I_{E_k} otherwise. For K=10,11 the first step draws a Haar-random unit vector in N dimensions (the exact distribution of U_1|0...0> for Haar U_1); later steps use explicit Haar or diagonal controlled kernels. The seed-averaged central radiation entropy decreases strictly as p_mix decreases at every K: K=6 (N=64): 1.5786 -> 1.4432 -> 1.1609 -> 0.7283 -> 0.0000; K=8 (N=256): 2.2695 -> 2.1225 -> 1.9024 -> 1.2290 -> 0.0000; K=10 (N=1024): 2.9673 -> 2.8222 -> 2.4875 -> 1.7765 -> 0.0000; K=11 (N=2048): 3.2156 -> 3.0268 -> 2.7250 -> 2.0209 -> 0.0000 (p_mix order 1.00, 0.75, 0.50, 0.25, 0.00), with every adjacent drop positive and at least 2.5 combined standard errors. At p_mix=1 the central entropies are K=6 (N=64): 1.5786+-0.0077; K=8 (N=256): 2.2695+-0.0033; K=10 (N=1024): 2.9673+-0.0021; K=11 (N=2048): 3.2156+-0.0011; at p_mix=0.5 they are K=6 (N=64): 1.1609+-0.0685; K=8 (N=256): 1.9024+-0.0627; K=10 (N=1024): 2.4875+-0.0845; K=11 (N=2048): 2.7250+-0.0903; at p_mix=0 the entropy curve is zero to numerical precision. At p_mix=1 every one of the 64 seeds turns over at a central step at each K, and the exact finite-size Haar Page-average deficit is matched within predeclared |residual| <= 0.05 and |z| <= 3.0: K=6: residual=+0.0099, z=+1.30; K=8: residual=+0.0054, z=+1.65; K=10: residual=-0.0010, z=-0.46; K=11: residual=+0.0004, z=+0.36. Every trajectory stays exactly unitary and pure: maximum unitarity error <= 1e-12, maximum state-norm error <= 1e-12, maximum rho_B-rho_R entropy complement error <= 1e-10, maximum reduced trace/purity identity error <= 1e-10, maximum final entropy <= 1e-10, final purity equal to 1 to <= 1e-10, and maximum Schmidt-bound violation <= 1e-10. The fast-first-step trajectories agree with explicit dense Kronecker step operators and dense reduced-state entropies at K=4..7 (N=16..128), p_mix in [1.0, 0.5, 0.25] and 16 fixed seeds (K=4 (N=16): max |dS| <= 1e-10; K=5 (N=32): max |dS| <= 1e-10; K=6 (N=64): max |dS| <= 1e-10; K=7 (N=128): max |dS| <= 1e-10; maximum difference <= 1e-10); a deterministic rerun reproduces all curves, central means, standard errors and mixing counts to <= 1e-12. This is a NUMERICALLY_SUPPORTED toy-model statement at finite N up to 2048; p_mix is a declared toy mixing probability, not a physical greybody factor.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite-dimensional unitary toy model: N=d^K with d=2, K=6,8,10,11 (N=64..2048) and p_mix grid (1.0,0.75,0.5,0.25,0.0); initial state |0...0> on B_0 with radiation empty",
+        "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2; a uniform draw u in [0,1) from the fixed seed selects a Haar-random unitary on B_{k-1} if u < p_mix, otherwise the diagonal unitary D_k (x) I_{E_k} with iid uniform phases on B_k",
+        "Fixed seeds are 20261220..20261283 (64 seeds); mean and standard error use sample standard deviation with ddof=1",
+        "For K=10,11 the k=1 step samples a Haar-random unit vector in N dimensions instead of forming and multiplying the N x N matrix U_1; this has the same toy distribution as U_1|0...0> for Haar U_1. Later steps use explicit Haar unitaries or diagonal phases on B_{k-1} of dimension at most 2^{K-2}",
+        "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies and purities use full-basis Lanczos tridiagonalization with deterministic random starts and tolerance 1e-12",
+        "Dense cross-check uses explicit Kronecker step operators and dense reduced-state diagonalization with the same seeded RNG stream and fast-first-step branch for K=4..7 (N=16..128), p_mix in {1.0,0.5,0.25} and 16 seeds",
+        "Predeclared thresholds: adjacent central-entropy drop >= 2.5 combined standard errors, relative SEM <= 15% for p_mix > 0, p=1 Page-deficit |residual| <= 0.05 and |z| <= 3.0, error tolerances <= 1e-10 (unitarity <= 1e-12), dense/Lanczos difference <= 1e-10"
+      ],
+      "scope": "Numerical finite-N toy-model statement for the tested finite-dimensional unitary model at N=64..2048 (d=2, K=6,8,10,11), 64 fixed seeds and the declared p_mix grid only. p_mix is a toy mixing probability, not a physical greybody factor, greybody spectrum, Hawking rate or semiclassical calculation. No continuum, quantum-gravity or information-paradox claim is made. H-028 is a toy-model statement; H-018 and H-008 remain HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_large_greybody_dense_crosscheck",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Fast-first-step greybody trajectories are cross-checked against explicit dense Kronecker step operators and dense reduced-state entropies for K=[4, 5, 6, 7] (N=16,32,64,128), p_mix=[1.0, 0.5, 0.25] and 16 fixed seeds on both rho_B and rho_R, using the same seeded RNG stream. Example rows: K=4 (N=16): max |dS| <= 1e-10; K=5 (N=32): max |dS| <= 1e-10; K=6 (N=64): max |dS| <= 1e-10; K=7 (N=128): max |dS| <= 1e-10. The maximum absolute entropy difference across all rows is <= 1e-10. The first step samples a Haar-random unit vector in N dimensions (same distribution as U_1|0...0>) and later steps use explicit Haar or diagonal controlled kernels.",
+          "data": {
+            "rows": [
+              {
+                "K": 4,
+                "N": 16,
+                "p_mix": 1.0,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 8.881784197001252e-16
+              },
+              {
+                "K": 4,
+                "N": 16,
+                "p_mix": 0.5,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 8.881784197001252e-16
+              },
+              {
+                "K": 4,
+                "N": 16,
+                "p_mix": 0.25,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 4.440892098500626e-16
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "p_mix": 1.0,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 4.440892098500626e-16
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "p_mix": 0.5,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 6.661338147750939e-16
+              },
+              {
+                "K": 5,
+                "N": 32,
+                "p_mix": 0.25,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 6.661338147750939e-16
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 1.0,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 2.886579864025403e-15
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.5,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 2.331468351712826e-15
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.25,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 2.664535259100372e-15
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "p_mix": 1.0,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 3.330669073875464e-15
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "p_mix": 0.5,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 3.5527136788004946e-15
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "p_mix": 0.25,
+                "n_seeds": 16,
+                "max_abs_entropy_diff": 2.997602166487918e-15
+              }
+            ],
+            "max_abs_entropy_diff": 3.5527136788004946e-15,
+            "n_seeds": 16,
+            "k_values": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "p_values": [
+              1.0,
+              0.5,
+              0.25
+            ],
+            "fast_first_step": true
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_greybody_monotone_deficit",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Greybody-inspired partial mixing decreases the seed-averaged central toy radiation entropy monotonically as p_mix decreases over [1.0, 0.75, 0.5, 0.25, 0.0] at each fixed K in [6, 8, 10, 11] (N=64,256,1024,2048) with 64 fixed seeds: K=6 (N=64): 1.5786 -> 1.4432 -> 1.1609 -> 0.7283 -> 0.0000; K=8 (N=256): 2.2695 -> 2.1225 -> 1.9024 -> 1.2290 -> 0.0000; K=10 (N=1024): 2.9673 -> 2.8222 -> 2.4875 -> 1.7765 -> 0.0000; K=11 (N=2048): 3.2156 -> 3.0268 -> 2.7250 -> 2.0209 -> 0.0000. Each adjacent central decrease is positive and at least 2.5 combined standard errors (smallest z=2.92). At p_mix=1 every seed turns over at a central step and the exact Haar Page-average deficit is matched within maximum |residual| <= 0.05 and maximum |z| <= 3.0; at p_mix=0 the entropy curve is zero to numerical precision. Central values for all rows: K=6 (N=64): p=1.00: 1.5786+-0.0077, p=0.75: 1.4432+-0.0305, p=0.50: 1.1609+-0.0685, p=0.25: 0.7283+-0.0842; K=8 (N=256): p=1.00: 2.2695+-0.0033, p=0.75: 2.1225+-0.0391, p=0.50: 1.9024+-0.0627, p=0.25: 1.2290+-0.1146; K=10 (N=1024): p=1.00: 2.9673+-0.0021, p=0.75: 2.8222+-0.0331, p=0.50: 2.4875+-0.0845, p=0.25: 1.7765+-0.1417; K=11 (N=2048): p=1.00: 3.2156+-0.0011, p=0.75: 3.0268+-0.0506, p=0.50: 2.7250+-0.0903, p=0.25: 2.0209+-0.1479; p_mix=0 rows are zero. p_mix is a declared toy mixing probability, not a physical greybody factor.",
+          "data": {
+            "gap_rows": [
+              {
+                "K": 6,
+                "p_high": 1.0,
+                "p_low": 0.75,
+                "gap": 0.1354074410601529,
+                "pooled_sem": 0.03140362934474114,
+                "z": 4.311840506512292,
+                "ok": true
+              },
+              {
+                "K": 6,
+                "p_high": 0.75,
+                "p_low": 0.5,
+                "gap": 0.282238792963069,
+                "pooled_sem": 0.07496952283683399,
+                "z": 3.764713743441349,
+                "ok": true
+              },
+              {
+                "K": 6,
+                "p_high": 0.5,
+                "p_low": 0.25,
+                "gap": 0.4326932212290554,
+                "pooled_sem": 0.10852212393540399,
+                "z": 3.9871429487189998,
+                "ok": true
+              },
+              {
+                "K": 6,
+                "p_high": 0.25,
+                "p_low": 0.0,
+                "gap": 0.728251168936077,
+                "pooled_sem": 0.08416803264864856,
+                "z": 8.652348712676845,
+                "ok": true
+              },
+              {
+                "K": 8,
+                "p_high": 1.0,
+                "p_low": 0.75,
+                "gap": 0.1470189166294702,
+                "pooled_sem": 0.039218273226986754,
+                "z": 3.748735080164213,
+                "ok": true
+              },
+              {
+                "K": 8,
+                "p_high": 0.75,
+                "p_low": 0.5,
+                "gap": 0.2200813059543405,
+                "pooled_sem": 0.07386295307804862,
+                "z": 2.9795898590973966,
+                "ok": true
+              },
+              {
+                "K": 8,
+                "p_high": 0.5,
+                "p_low": 0.25,
+                "gap": 0.6733545392492064,
+                "pooled_sem": 0.13065463460061924,
+                "z": 5.1536980782005495,
+                "ok": true
+              },
+              {
+                "K": 8,
+                "p_high": 0.25,
+                "p_low": 0.0,
+                "gap": 1.2290272478393063,
+                "pooled_sem": 0.11463984133046001,
+                "z": 10.72076891921475,
+                "ok": true
+              },
+              {
+                "K": 10,
+                "p_high": 1.0,
+                "p_low": 0.75,
+                "gap": 0.14511556820469051,
+                "pooled_sem": 0.033200672024779346,
+                "z": 4.370862375809243,
+                "ok": true
+              },
+              {
+                "K": 10,
+                "p_high": 0.75,
+                "p_low": 0.5,
+                "gap": 0.3346804492592015,
+                "pooled_sem": 0.09075215537877397,
+                "z": 3.687851245651846,
+                "ok": true
+              },
+              {
+                "K": 10,
+                "p_high": 0.5,
+                "p_low": 0.25,
+                "gap": 0.7109960970809137,
+                "pooled_sem": 0.16498817655094636,
+                "z": 4.309376053146249,
+                "ok": true
+              },
+              {
+                "K": 10,
+                "p_high": 0.25,
+                "p_low": 0.0,
+                "gap": 1.7764765103769724,
+                "pooled_sem": 0.14171491695799618,
+                "z": 12.535564699258257,
+                "ok": true
+              },
+              {
+                "K": 11,
+                "p_high": 1.0,
+                "p_low": 0.75,
+                "gap": 0.18878586523031426,
+                "pooled_sem": 0.05058372381500685,
+                "z": 3.7321464493348846,
+                "ok": true
+              },
+              {
+                "K": 11,
+                "p_high": 0.75,
+                "p_low": 0.5,
+                "gap": 0.3017743640028687,
+                "pooled_sem": 0.10347645816136355,
+                "z": 2.9163576852647477,
+                "ok": true
+              },
+              {
+                "K": 11,
+                "p_high": 0.5,
+                "p_low": 0.25,
+                "gap": 0.7040898886689488,
+                "pooled_sem": 0.1733139940952407,
+                "z": 4.062510314556784,
+                "ok": true
+              },
+              {
+                "K": 11,
+                "p_high": 0.25,
+                "p_low": 0.0,
+                "gap": 2.0209486194850115,
+                "pooled_sem": 0.14794537690990542,
+                "z": 13.660099840197862,
+                "ok": true
+              }
+            ],
+            "p_zero_ok": true,
+            "p_one_ok": true,
+            "p_grid": [
+              1.0,
+              0.75,
+              0.5,
+              0.25,
+              0.0
+            ],
+            "k_values": [
+              6,
+              8,
+              10,
+              11
+            ],
+            "n_seeds": 64,
+            "central_rows": [
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 1.0,
+                "central_mean_entropy": 1.5785906241883543,
+                "central_sem": 0.00765194388025212,
+                "deficit_residual": 0.0099431366602718,
+                "deficit_z": 1.299426239381174,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.75,
+                "central_mean_entropy": 1.4431831831282014,
+                "central_sem": 0.030457112320037158,
+                "deficit_residual": 0.1453505777204247,
+                "deficit_z": 4.772303302857813,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.5,
+                "central_mean_entropy": 1.1609443901651324,
+                "central_sem": 0.06850396823182738,
+                "deficit_residual": 0.4275893706834937,
+                "deficit_z": 6.241819002900228,
+                "turnover_seed_count": 63
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.25,
+                "central_mean_entropy": 0.728251168936077,
+                "central_sem": 0.08416803264864856,
+                "deficit_residual": 0.8602825919125492,
+                "deficit_z": 10.221013428028156,
+                "turnover_seed_count": 48
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.0,
+                "central_mean_entropy": 3.4694469519536138e-18,
+                "central_sem": 2.433721191284077e-18,
+                "deficit_residual": 1.588533760848626,
+                "deficit_z": 6.527180543677996e+17,
+                "turnover_seed_count": 0
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 1.0,
+                "central_mean_entropy": 2.2694820096723234,
+                "central_sem": 0.0032676352068213435,
+                "deficit_residual": 0.005383959915963743,
+                "deficit_z": 1.6476624761308947,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.75,
+                "central_mean_entropy": 2.122463093042853,
+                "central_sem": 0.03908190777152169,
+                "deficit_residual": 0.15240287654543394,
+                "deficit_z": 3.8995761782255487,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.5,
+                "central_mean_entropy": 1.9023817870885127,
+                "central_sem": 0.06267647343579794,
+                "deficit_residual": 0.37248418249977444,
+                "deficit_z": 5.942966508499001,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.25,
+                "central_mean_entropy": 1.2290272478393063,
+                "central_sem": 0.11463984133046001,
+                "deficit_residual": 1.0458387217489808,
+                "deficit_z": 9.122820736765096,
+                "turnover_seed_count": 59
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.0,
+                "central_mean_entropy": 0.0,
+                "central_sem": 0.0,
+                "deficit_residual": 2.274865969588287,
+                "deficit_z": null,
+                "turnover_seed_count": 0
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 1.0,
+                "central_mean_entropy": 2.967268624921778,
+                "central_sem": 0.0020764465315361576,
+                "deficit_residual": -0.0009631480801641779,
+                "deficit_z": -0.46384439258912186,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.75,
+                "central_mean_entropy": 2.8221530567170876,
+                "central_sem": 0.033135675528026244,
+                "deficit_residual": 0.14415242012452634,
+                "deficit_z": 4.350369136207947,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.5,
+                "central_mean_entropy": 2.487472607457886,
+                "central_sem": 0.0844865712003659,
+                "deficit_residual": 0.4788328693837278,
+                "deficit_z": 5.667561869070786,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.25,
+                "central_mean_entropy": 1.7764765103769724,
+                "central_sem": 0.14171491695799618,
+                "deficit_residual": 1.1898289664646415,
+                "deficit_z": 8.395933131141748,
+                "turnover_seed_count": 61
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.0,
+                "central_mean_entropy": 0.0,
+                "central_sem": 0.0,
+                "deficit_residual": 2.966305476841614,
+                "deficit_z": null,
+                "turnover_seed_count": 0
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 1.0,
+                "central_mean_entropy": 3.2155987373871433,
+                "central_sem": 0.001114325627286062,
+                "deficit_residual": 0.00040163072480448037,
+                "deficit_z": 0.36042491976304203,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.75,
+                "central_mean_entropy": 3.026812872156829,
+                "central_sem": 0.05057144840114098,
+                "deficit_residual": 0.18918749595511875,
+                "deficit_z": 3.740994215836032,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.5,
+                "central_mean_entropy": 2.7250385081539603,
+                "central_sem": 0.09027682980826895,
+                "deficit_residual": 0.49096185995798747,
+                "deficit_z": 5.43840386288152,
+                "turnover_seed_count": 64
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.25,
+                "central_mean_entropy": 2.0209486194850115,
+                "central_sem": 0.14794537690990542,
+                "deficit_residual": 1.1950517486269363,
+                "deficit_z": 8.077655237275101,
+                "turnover_seed_count": 58
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.0,
+                "central_mean_entropy": 0.0,
+                "central_sem": 0.0,
+                "deficit_residual": 3.216000368111948,
+                "deficit_z": null,
+                "turnover_seed_count": 0
+              }
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_greybody_purity_unitarity",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Over K=[6, 8, 10, 11] (N=64..2048), p_mix=[1.0, 0.75, 0.5, 0.25, 0.0] and 64 fixed seeds, every trajectory uses exactly unitary controlled kernels and remains pure: maximum unitarity error <= 1e-12, maximum state-norm error <= 1e-12, maximum rho_B-rho_R entropy complement error <= 1e-10, maximum reduced trace/purity identity error <= 1e-10, maximum final entropy <= 1e-10, final purity equal to 1 to <= 1e-10, and maximum Schmidt-bound violation <= 1e-10.",
+          "data": {
+            "max_unitarity_error": 5.773159728050814e-15,
+            "max_norm_error": 1.4432899320127035e-15,
+            "max_entropy_complement_error": 8.881784197001252e-16,
+            "max_trace_error": 3.6637359812630166e-15,
+            "max_purity_identity_error": 4.440892098500626e-16,
+            "max_final_entropy": 0.0,
+            "max_final_purity_error": 0.0,
+            "max_schmidt_bound_violation": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_greybody_standard_errors",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Seed-averaged central entropies and standard errors over 64 fixed seeds at K=[6, 8, 10, 11]: all curve standard errors are finite and non-negative; for p_mix > 0 the central relative standard error is <= 15%; at p_mix=0 the central entropy and standard error are zero to <= 1e-10.",
+          "data": {
+            "central": [
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 1.0,
+                "central_mean_entropy": 1.5785906241883543,
+                "central_sem": 0.00765194388025212,
+                "central_relative_sem": 0.004847326319441706,
+                "mean_mixing_steps": 6.0,
+                "mixing_fraction_mean": 1.0
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.75,
+                "central_mean_entropy": 1.4431831831282014,
+                "central_sem": 0.030457112320037158,
+                "central_relative_sem": 0.02110412086012478,
+                "mean_mixing_steps": 4.53125,
+                "mixing_fraction_mean": 0.7552083333333334
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.5,
+                "central_mean_entropy": 1.1609443901651324,
+                "central_sem": 0.06850396823182738,
+                "central_relative_sem": 0.059007105604845886,
+                "mean_mixing_steps": 3.0625,
+                "mixing_fraction_mean": 0.5104166666666666
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.25,
+                "central_mean_entropy": 0.728251168936077,
+                "central_sem": 0.08416803264864856,
+                "central_relative_sem": 0.1155755544774642,
+                "mean_mixing_steps": 1.484375,
+                "mixing_fraction_mean": 0.24739583333333334
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "p_mix": 0.0,
+                "central_mean_entropy": 3.4694469519536138e-18,
+                "central_sem": 2.433721191284077e-18,
+                "central_relative_sem": null,
+                "mean_mixing_steps": 0.0,
+                "mixing_fraction_mean": 0.0
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 1.0,
+                "central_mean_entropy": 2.2694820096723234,
+                "central_sem": 0.0032676352068213435,
+                "central_relative_sem": 0.0014398154261170536,
+                "mean_mixing_steps": 8.0,
+                "mixing_fraction_mean": 1.0
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.75,
+                "central_mean_entropy": 2.122463093042853,
+                "central_sem": 0.03908190777152169,
+                "central_relative_sem": 0.018413468719256837,
+                "mean_mixing_steps": 5.984375,
+                "mixing_fraction_mean": 0.748046875
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.5,
+                "central_mean_entropy": 1.9023817870885127,
+                "central_sem": 0.06267647343579794,
+                "central_relative_sem": 0.032946317012275815,
+                "mean_mixing_steps": 4.015625,
+                "mixing_fraction_mean": 0.501953125
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.25,
+                "central_mean_entropy": 1.2290272478393063,
+                "central_sem": 0.11463984133046001,
+                "central_relative_sem": 0.09327689156770348,
+                "mean_mixing_steps": 1.890625,
+                "mixing_fraction_mean": 0.236328125
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "p_mix": 0.0,
+                "central_mean_entropy": 0.0,
+                "central_sem": 0.0,
+                "central_relative_sem": null,
+                "mean_mixing_steps": 0.0,
+                "mixing_fraction_mean": 0.0
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 1.0,
+                "central_mean_entropy": 2.967268624921778,
+                "central_sem": 0.0020764465315361576,
+                "central_relative_sem": 0.0006997838059204686,
+                "mean_mixing_steps": 10.0,
+                "mixing_fraction_mean": 1.0
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.75,
+                "central_mean_entropy": 2.8221530567170876,
+                "central_sem": 0.033135675528026244,
+                "central_relative_sem": 0.011741275140679939,
+                "mean_mixing_steps": 7.296875,
+                "mixing_fraction_mean": 0.7296875
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.5,
+                "central_mean_entropy": 2.487472607457886,
+                "central_sem": 0.0844865712003659,
+                "central_relative_sem": 0.03396482475708883,
+                "mean_mixing_steps": 4.9375,
+                "mixing_fraction_mean": 0.49375
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.25,
+                "central_mean_entropy": 1.7764765103769724,
+                "central_sem": 0.14171491695799618,
+                "central_relative_sem": 0.0797730316895234,
+                "mean_mixing_steps": 2.640625,
+                "mixing_fraction_mean": 0.2640625
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "p_mix": 0.0,
+                "central_mean_entropy": 0.0,
+                "central_sem": 0.0,
+                "central_relative_sem": null,
+                "mean_mixing_steps": 0.0,
+                "mixing_fraction_mean": 0.0
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 1.0,
+                "central_mean_entropy": 3.2155987373871433,
+                "central_sem": 0.001114325627286062,
+                "central_relative_sem": 0.00034653752482547464,
+                "mean_mixing_steps": 11.0,
+                "mixing_fraction_mean": 1.0
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.75,
+                "central_mean_entropy": 3.026812872156829,
+                "central_sem": 0.05057144840114098,
+                "central_relative_sem": 0.01670782124205289,
+                "mean_mixing_steps": 8.078125,
+                "mixing_fraction_mean": 0.734375
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.5,
+                "central_mean_entropy": 2.7250385081539603,
+                "central_sem": 0.09027682980826895,
+                "central_relative_sem": 0.03312864370104837,
+                "mean_mixing_steps": 5.9375,
+                "mixing_fraction_mean": 0.5397727272727273
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.25,
+                "central_mean_entropy": 2.0209486194850115,
+                "central_sem": 0.14794537690990542,
+                "central_relative_sem": 0.07320590710891285,
+                "mean_mixing_steps": 2.703125,
+                "mixing_fraction_mean": 0.24573863636363635
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "p_mix": 0.0,
+                "central_mean_entropy": 0.0,
+                "central_sem": 0.0,
+                "central_relative_sem": null,
+                "mean_mixing_steps": 0.0,
+                "mixing_fraction_mean": 0.0
+              }
+            ],
+            "max_relative_sem": 0.15
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_large_greybody_deterministic_rerun",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Independent deterministic rerun of the K=[6, 8, 10, 11] greybody ensemble over 64 fixed seeds reproduces every mean curve, central entropy, standard error and mean mixing count: maximum absolute difference <= 1e-12 for each quantity.",
+          "data": {
+            "max_curve_diff": 0.0,
+            "max_central_diff": 0.0,
+            "max_sem_diff": 0.0,
+            "max_mixing_diff": 0.0
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_large_greybody_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "p_mix is a declared toy mixing probability in a finite-dimensional unitary toy model. With probability p_mix a Haar-random unitary acts on B_{k-1}; otherwise the fixed-partition diagonal unitary D_k (x) I_{E_k} acts with no mixing. This is not a physical greybody factor, greybody spectrum, Hawking emission rate, horizon, metric, temperature or semiclassical calculation. The monotone decrease of the seed-averaged central toy entropy with p_mix at N=64..2048 is a finite-N toy-model observation; no quantum-gravity or information-paradox interpretation is claimed (H-018 and H-008 remain HYPOTHESIS).",
+          "data": {
+            "k_values": [
+              6,
+              8,
+              10,
+              11
+            ],
+            "n_seeds": 64,
+            "p_grid": [
+              1.0,
+              0.75,
+              0.5,
+              0.25,
+              0.0
+            ],
+            "scope": "toy model only; p_mix is not a physical greybody factor"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_large_greybody_fast_step",
+          "kind": "critic",
+          "passed": true,
+          "detail": "For K=10,11 the first step samples a Haar-random unit vector in N dimensions instead of forming an N x N Haar matrix. This has the exact same distribution as U_1|0...0> for Haar U_1, so all entropy statistics have the same toy-model distribution; the RNG stream is fixed and deterministic. Steps k>=2 use explicit Haar or diagonal controlled kernels, are cross-checked against dense Kronecker operators at N=16..128, and every trajectory is checked for norm, purity, trace, complement entropy and unitarity to numerical tolerances. Only the explicit N x N matrix U_1 is replaced; no physical approximation or claim is introduced.",
+          "data": {
+            "fast_first_step": true,
+            "max_norm_error": 1.4432899320127035e-15,
+            "max_final_purity_error": 0.0,
+            "crosscheck_max_diff": 3.5527136788004946e-15
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-017",
+      "hypothesis_id": "H-028",
+      "cycle": 21,
+      "updated_at": "2026-12-21T00:00:24+00:00",
+      "reproducibility_hash": "e480b2ea2e237837471baa77afde149e87b9e43de813fc9ac06ff06529621c0a",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
+      "id": "C-PAGE-12",
+      "title": "Four-party Shannon-type entropy inequalities hold with nonzero seed-averaged residuals in the pure toy state at N=128..2048",
+      "statement": "In the pure-state random-unitary toy model at K=[7, 8, 9, 10, 11] (N=128..2048, d=2), even steps k=6..K-2 and 64 fixed seeds, split the radiation into nonempty contiguous blocks A|B|C with sizes a=floor(k/3), b=floor((k-a)/2), c=k-a-b, and let D=B_k (dim 2^(K-k)) be the remaining black hole. For every seed and step, all 12 strong-subadditivity / weak-monotonicity residuals S_XY+S_YZ-S_Y-S_XYZ (triple entropies from the exact pure-state complement) are non-negative: overall minimum residual 0.7964 and maximum violation <= 1e-10. Pair subadditivity and Araki-Lieb violations are <= 1e-10; pair complement identities S_AB=S_CD, S_AC=S_BD, S_AD=S_BC hold to <= 1e-10; reduced trace, hermiticity and state-norm errors are <= 1e-10; pairwise Lanczos entropies agree with dense diagonalization of the same reduced matrices to <= 1e-10; and I(A:BC)-I(A:B)-I(A:C) = -I3(A:B:C) holds to <= 1e-10. The seed-averaged residuals are nonzero: K=7 k=6 (blocks 2:2:2, dim D=2): min SSA mean=1.0062, min pair MI mean=0.1726, I3=-0.8336+-0.0057, I(A:BC)-I(A:B)-I(A:C)=0.8336; K=8 k=6 (blocks 2:2:2, dim D=4): min SSA mean=1.8282, min pair MI mean=0.4360, I3=-1.3922+-0.0056, I(A:BC)-I(A:B)-I(A:C)=1.3922; K=9 k=6 (blocks 2:2:2, dim D=8): min SSA mean=1.6542, min pair MI mean=0.2200, I3=-1.4342+-0.0042, I(A:BC)-I(A:B)-I(A:C)=1.4342; K=9 k=8 (blocks 2:3:3, dim D=2): min SSA mean=1.0133, min pair MI mean=0.0442, I3=-0.9690+-0.0032, I(A:BC)-I(A:B)-I(A:C)=0.9690; K=10 k=6 (blocks 2:2:2, dim D=16): min SSA mean=1.2700, min pair MI mean=0.1081, I3=-1.1619+-0.0020, I(A:BC)-I(A:B)-I(A:C)=1.1619; K=10 k=8 (blocks 2:3:3, dim D=4): min SSA mean=1.8351, min pair MI mean=0.1104, I3=-1.7247+-0.0027, I(A:BC)-I(A:B)-I(A:C)=1.7247; K=11 k=6 (blocks 2:2:2, dim D=32): min SSA mean=0.8218, min pair MI mean=0.0550, I3=-0.7668+-0.0014, I(A:BC)-I(A:B)-I(A:C)=0.7668; K=11 k=8 (blocks 2:3:3, dim D=8): min SSA mean=2.3034, min pair MI mean=0.2298, I3=-2.0737+-0.0020, I(A:BC)-I(A:B)-I(A:C)=2.0737; K=11 k=10 (blocks 3:3:4, dim D=2): min SSA mean=1.1508, min pair MI mean=0.0457, I3=-1.1052+-0.0012, I(A:BC)-I(A:B)-I(A:C)=1.1052. At every row all 12 SSA residual means are >= 0.05 with relative standard error <= 15%; all 6 pair mutual informations have mean >= 0.01, positive per-seed minimum and relative standard error <= 15%; and I3(A:B:C) with D spectator is negative for every seed with |mean| >= 0.1 and relative standard error <= 15%. The residual I(A:BC)-I(A:B)-I(A:C) equals -I3 and is measured positive here; the general inequality I(A:BC) <= I(A:B)+I(A:C) is not a valid Shannon inequality and is not claimed. Direct dense cross-checks of all 4 singles, 6 pairs and 4 triples at K=[5, 6, 7] (N=32,64,128), steps=[4] and 8 seeds agree with the Lanczos pipeline to <= 1e-10 (K=5 (N=32): max |dS| <= 1e-10; K=6 (N=64): max |dS| <= 1e-10; K=7 (N=128): max |dS| <= 1e-10); a deterministic rerun reproduces every mean and standard error to <= 1e-12. This is a NUMERICALLY_SUPPORTED toy-model statement; all quantities are toy entropy combinations.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "assumptions": [
+        "Finite-dimensional random-unitary toy model with N=d^K, d=2 and K=7,8,9,10,11 (N=128..2048); initial state |0...0> on B_0 with radiation empty",
+        "At step k the pure state on R_k (x) B_k is split into four parties A|B|C|D: A, B, C are contiguous nonempty radiation qubit blocks of sizes a=floor(k/3), b=floor((k-a)/2), c=k-a-b, and D=B_k is the remaining black hole of dimension 2^{K-k}",
+        "Even steps k=6,8,...,K-2 are analyzed for 64 fixed seeds 20261220..20261283; steps satisfy 6 <= k < K so all three radiation blocks and D are nonempty",
+        "States are propagated matrix-free with a Haar-random unit vector at k=1 (same toy distribution as U_1|0...0>) and explicit Haar unitaries on B_{k-1} for k>=2; entropies use reduced density matrices on singles and pairs with exact pure-state complement substitution for triples",
+        "Pairwise Lanczos entropies are cross-checked against dense diagonalization on the same reduced matrices at every row; the dense four-party cross-check explicitly builds all 14 nonempty proper subsets at K=5,6,7, step k=4 and 8 fixed seeds using the full-Haar trajectory",
+        "Inequalities checked: pair subadditivity I(X:Y)>=0, Araki-Lieb bounds I(X:Y)<=2 min(S_X,S_Y), strong subadditivity S_XY+S_YZ-S_Y-S_XYZ>=0 for all distinct X,Y,Z with W the remaining party, and weak-monotonicity forms included in these 12 residuals",
+        "Definitions: I(X:Y)=S_X+S_Y-S_XY, I(A:BC)=S_A+S_BC-S_ABC with S_ABC=S_D, I3(A:B:C)=I(A:B)+I(A:C)-I(A:BC), and measured residual I(A:BC)-I(A:B)-I(A:C)=-I3",
+        "Predeclared thresholds: identity/violation errors <= 1e-10, Lanczos/dense difference <= 1e-10, SSA residual mean >= 0.05, pair MI mean >= 0.01, |I3 mean| >= 0.1, relative SEM <= 15%"
+      ],
+      "scope": "Numerical toy-model statement for the pure finite-dimensional random-unitary model at N=128..2048 (d=2, K=7..11), 64 fixed seeds and the declared four-party split only. All entropies are toy entropy combinations; vanishing identities and inequality signs follow from finite-dimensional quantum entropy algebra and global purity. The naive form I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality and is not claimed; its residual equals -I3 and is measured here. No physical Hawking, greybody, quantum-gravity or information-paradox claim is made. H-029 is a toy-model statement; H-018 and H-008 remain HYPOTHESIS.",
+      "evidence": [
+        {
+          "name": "numeric_four_party_identities",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Four-party split A|B|C|D with A, B, C contiguous radiation blocks and D the remaining black hole, for K=[7, 8, 9, 10, 11] (N=128..2048), even steps k=6..K-2 and 64 fixed seeds. For the pure global state all 12 strong-subadditivity / weak-monotonicity residuals S_XY+S_YZ-S_Y-S_XYZ (using exact triple complements) are non-negative with minimum residual 0.7964 and maximum violation <= 1e-10; pair subadditivity and Araki-Lieb violations are <= 1e-10; pair complement identities S_AB=S_CD, S_AC=S_BD, S_AD=S_BC hold to <= 1e-10; reduced trace, hermiticity and state-norm errors are <= 1e-10; pairwise Lanczos entropies agree with dense diagonalization of the same reduced matrices to <= 1e-10; and the identity I(A:BC)-I(A:B)-I(A:C) = -I3(A:B:C) holds to <= 1e-10.",
+          "data": {
+            "min_ssa_residual": 0.7964464103362401,
+            "max_ssa_violation": 0.0,
+            "max_subadditivity_violation": 0.0,
+            "max_araki_lieb_violation": 0.0,
+            "max_pair_complement_error": 8.881784197001252e-16,
+            "max_matrix_error": 1.7763568394002505e-15,
+            "max_norm_error": 1.7763568394002505e-15,
+            "max_lanczos_dense_error": 1.7763568394002505e-15,
+            "max_identity_relation_error": 0.0,
+            "rows": [
+              {
+                "K": 7,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 2,
+                "min_ssa_residual": 0.88838992271591,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 8,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 4,
+                "min_ssa_residual": 1.6960516439780449,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 9,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 8,
+                "min_ssa_residual": 1.5862124508311304,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 9,
+                "k": 8,
+                "blocks": [
+                  2,
+                  3,
+                  3
+                ],
+                "dim_d": 2,
+                "min_ssa_residual": 0.9529380932211193,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 10,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 16,
+                "min_ssa_residual": 1.2183163853036785,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 10,
+                "k": 8,
+                "blocks": [
+                  2,
+                  3,
+                  3
+                ],
+                "dim_d": 4,
+                "min_ssa_residual": 1.7898816594893892,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 11,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 32,
+                "min_ssa_residual": 0.7964464103362401,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 11,
+                "k": 8,
+                "blocks": [
+                  2,
+                  3,
+                  3
+                ],
+                "dim_d": 8,
+                "min_ssa_residual": 2.264282619585985,
+                "max_ssa_violation": 0.0
+              },
+              {
+                "K": 11,
+                "k": 10,
+                "blocks": [
+                  3,
+                  3,
+                  4
+                ],
+                "dim_d": 2,
+                "min_ssa_residual": 1.1321604561139567,
+                "max_ssa_violation": 0.0
+              }
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_four_party_dense_crosscheck",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Direct dense cross-check of four-party reduced matrices at K=[5, 6, 7] (N=32,64,128), steps=[4] and 8 fixed seeds, evaluating all 4 singles, 6 pairs and 4 triples explicitly: K=5 (N=32): max |dS| <= 1e-10, complement error <= 1e-10; K=6 (N=64): max |dS| <= 1e-10, complement error <= 1e-10; K=7 (N=128): max |dS| <= 1e-10, complement error <= 1e-10. Maximum Lanczos/dense entropy difference <= 1e-10 across all rows; full-Haar states from the dense unitary trajectory are used for this check.",
+          "data": {
+            "rows": [
+              {
+                "K": 5,
+                "N": 32,
+                "steps": [
+                  4
+                ],
+                "n_seeds": 8,
+                "max_lanczos_dense_diff": 4.440892098500626e-16,
+                "max_complement_identity_error": 4.440892098500626e-16,
+                "max_matrix_error": 1.1102230246251565e-15,
+                "min_ssa_residual": 0.3354128040336335,
+                "max_ssa_violation": 0.0,
+                "max_subadditivity_violation": 0.0
+              },
+              {
+                "K": 6,
+                "N": 64,
+                "steps": [
+                  4
+                ],
+                "n_seeds": 8,
+                "max_lanczos_dense_diff": 6.661338147750939e-16,
+                "max_complement_identity_error": 8.881784197001252e-16,
+                "max_matrix_error": 8.881784197001252e-16,
+                "min_ssa_residual": 0.5520702230955945,
+                "max_ssa_violation": 0.0,
+                "max_subadditivity_violation": 0.0
+              },
+              {
+                "K": 7,
+                "N": 128,
+                "steps": [
+                  4
+                ],
+                "n_seeds": 8,
+                "max_lanczos_dense_diff": 6.661338147750939e-16,
+                "max_complement_identity_error": 6.661338147750939e-16,
+                "max_matrix_error": 8.881784197001252e-16,
+                "min_ssa_residual": 0.4155125946139018,
+                "max_ssa_violation": 0.0,
+                "max_subadditivity_violation": 0.0
+              }
+            ],
+            "max_lanczos_dense_diff": 6.661338147750939e-16,
+            "max_complement_identity_error": 8.881784197001252e-16,
+            "max_matrix_error": 1.1102230246251565e-15,
+            "max_ssa_violation": 0.0,
+            "max_subadditivity_violation": 0.0,
+            "n_seeds": 8
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_four_party_signal",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Nonzero seed-averaged four-party signal over 64 fixed seeds at K=[7, 8, 9, 10, 11]: K=7 k=6 (A:B:C|D dim D=2): min SSA mean=1.0062, min pair MI mean=0.1726, I3=-0.8336+-0.0057, I(A:BC)-I(A:B)-I(A:C)=0.8336; K=8 k=6 (A:B:C|D dim D=4): min SSA mean=1.8282, min pair MI mean=0.4360, I3=-1.3922+-0.0056, I(A:BC)-I(A:B)-I(A:C)=1.3922; K=9 k=6 (A:B:C|D dim D=8): min SSA mean=1.6542, min pair MI mean=0.2200, I3=-1.4342+-0.0042, I(A:BC)-I(A:B)-I(A:C)=1.4342; K=9 k=8 (A:B:C|D dim D=2): min SSA mean=1.0133, min pair MI mean=0.0442, I3=-0.9690+-0.0032, I(A:BC)-I(A:B)-I(A:C)=0.9690; K=10 k=6 (A:B:C|D dim D=16): min SSA mean=1.2700, min pair MI mean=0.1081, I3=-1.1619+-0.0020, I(A:BC)-I(A:B)-I(A:C)=1.1619; K=10 k=8 (A:B:C|D dim D=4): min SSA mean=1.8351, min pair MI mean=0.1104, I3=-1.7247+-0.0027, I(A:BC)-I(A:B)-I(A:C)=1.7247; K=11 k=6 (A:B:C|D dim D=32): min SSA mean=0.8218, min pair MI mean=0.0550, I3=-0.7668+-0.0014, I(A:BC)-I(A:B)-I(A:C)=0.7668; K=11 k=8 (A:B:C|D dim D=8): min SSA mean=2.3034, min pair MI mean=0.2298, I3=-2.0737+-0.0020, I(A:BC)-I(A:B)-I(A:C)=2.0737; K=11 k=10 (A:B:C|D dim D=2): min SSA mean=1.1508, min pair MI mean=0.0457, I3=-1.1052+-0.0012, I(A:BC)-I(A:B)-I(A:C)=1.1052. At every row all 12 SSA / weak-monotonicity residual means are >= 0.05 with relative standard error <= 15%; all 6 pair mutual informations have mean >= 0.01, positive per-seed minimum and relative standard error <= 15%; and I3(A:B:C) with D spectator is negative for every seed with |mean| >= 0.1 and relative standard error <= 15%. All reported standard errors are finite and positive. The residual I(A:BC)-I(A:B)-I(A:C) equals -I3 and is measured positive here; the general inequality I(A:BC) <= I(A:B)+I(A:C) is not a valid Shannon inequality and is not claimed. All quantities are toy-model entropy combinations.",
+          "data": {
+            "signal_rows": [
+              {
+                "K": 7,
+                "N": 128,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 2,
+                "min_ssa_mean": 1.006202887211296,
+                "max_ssa_relative_sem": 0.005513533950627933,
+                "min_mi_mean": 0.17256343685334985,
+                "i3_mean": -0.8336394503579464,
+                "i3_sem": 0.00571762871924061,
+                "i3_min": -0.9187761569212376,
+                "i3_max": -0.7209748109724221,
+                "combo_mean": 0.8336394503579464,
+                "ok": true
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 4,
+                "min_ssa_mean": 1.828151172256552,
+                "max_ssa_relative_sem": 0.003150810499088117,
+                "min_mi_mean": 0.43598496965429717,
+                "i3_mean": -1.392166202602255,
+                "i3_sem": 0.00558139829688942,
+                "i3_min": -1.4866797842609851,
+                "i3_max": -1.2779518541812824,
+                "combo_mean": 1.392166202602255,
+                "ok": true
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 8,
+                "min_ssa_mean": 1.6542432800911693,
+                "max_ssa_relative_sem": 0.0021656760636502076,
+                "min_mi_mean": 0.22000942932526057,
+                "i3_mean": -1.4342338507659087,
+                "i3_sem": 0.004179983949490344,
+                "i3_min": -1.502792137056487,
+                "i3_max": -1.3583947370818672,
+                "combo_mean": 1.4342338507659087,
+                "ok": true
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "k": 8,
+                "blocks": [
+                  2,
+                  3,
+                  3
+                ],
+                "dim_d": 2,
+                "min_ssa_mean": 1.0132756060991788,
+                "max_ssa_relative_sem": 0.0031041403357860253,
+                "min_mi_mean": 0.044248404807432216,
+                "i3_mean": -0.9690272012917465,
+                "i3_sem": 0.003185218887099473,
+                "i3_min": -1.0526106844631302,
+                "i3_max": -0.9145595468278631,
+                "combo_mean": 0.9690272012917465,
+                "ok": true
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 16,
+                "min_ssa_mean": 1.2699999423235182,
+                "max_ssa_relative_sem": 0.0015726195488267576,
+                "min_mi_mean": 0.1080690030068571,
+                "i3_mean": -1.161930939316661,
+                "i3_sem": 0.0019762497372317563,
+                "i3_min": -1.1965775440088127,
+                "i3_max": -1.1208610160937118,
+                "combo_mean": 1.161930939316661,
+                "ok": true
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "k": 8,
+                "blocks": [
+                  2,
+                  3,
+                  3
+                ],
+                "dim_d": 4,
+                "min_ssa_mean": 1.8350830986390911,
+                "max_ssa_relative_sem": 0.0014482123331731845,
+                "min_mi_mean": 0.1103589044408371,
+                "i3_mean": -1.7247241941982536,
+                "i3_sem": 0.0026702064089093596,
+                "i3_min": -1.7765254405303201,
+                "i3_max": -1.684727843489481,
+                "combo_mean": 1.7247241941982536,
+                "ok": true
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "k": 6,
+                "blocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "dim_d": 32,
+                "min_ssa_mean": 0.8218305379557616,
+                "max_ssa_relative_sem": 0.0017191110571011272,
+                "min_mi_mean": 0.055023176128419046,
+                "i3_mean": -0.7668073618273425,
+                "i3_sem": 0.0014261018801366746,
+                "i3_min": -0.7996662702965329,
+                "i3_max": -0.7440244695457219,
+                "combo_mean": 0.7668073618273425,
+                "ok": true
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "k": 8,
+                "blocks": [
+                  2,
+                  3,
+                  3
+                ],
+                "dim_d": 8,
+                "min_ssa_mean": 2.3034098033977686,
+                "max_ssa_relative_sem": 0.0007750115594425999,
+                "min_mi_mean": 0.22975435115498413,
+                "i3_mean": -2.0736554522427846,
+                "i3_sem": 0.0019588160258639468,
+                "i3_min": -2.1193929514189196,
+                "i3_max": -2.0423703067253056,
+                "combo_mean": 2.0736554522427846,
+                "ok": true
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "k": 10,
+                "blocks": [
+                  3,
+                  3,
+                  4
+                ],
+                "dim_d": 2,
+                "min_ssa_mean": 1.1508285337652588,
+                "max_ssa_relative_sem": 0.0009514143465961265,
+                "min_mi_mean": 0.045674117957975935,
+                "i3_mean": -1.105154415807283,
+                "i3_sem": 0.0011785378929663136,
+                "i3_min": -1.1271580151881233,
+                "i3_max": -1.0880030022435134,
+                "combo_mean": 1.105154415807283,
+                "ok": true
+              }
+            ],
+            "min_ssa_signal": 0.05,
+            "min_mi_signal": 0.01,
+            "min_i3_signal": 0.1,
+            "max_signal_relative_sem": 0.15,
+            "rows": [
+              {
+                "K": 7,
+                "N": 128,
+                "k": 6,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 1.65362348409838,
+                    "sem": 0.006709673050222393,
+                    "min": 1.5203479744483506,
+                    "max": 1.7859212288880342,
+                    "relative_sem": 0.004057557911304561
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 1.0104036704424018,
+                    "sem": 0.005570894940823259,
+                    "min": 0.8941866235922231,
+                    "max": 1.0886650733845817,
+                    "relative_sem": 0.005513533950627933
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 1.006202887211296,
+                    "sem": 0.005458996699692153,
+                    "min": 0.88838992271591,
+                    "max": 1.1051964806631651,
+                    "relative_sem": 0.005425343903377013
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 1.6550889042411976,
+                    "sem": 0.007188215013339818,
+                    "min": 1.5017646612618558,
+                    "max": 1.7862716172312942,
+                    "relative_sem": 0.004343099029254487
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 1.0136831829905515,
+                    "sem": 0.005585456182768882,
+                    "min": 0.9170030086096046,
+                    "max": 1.1226133682070527,
+                    "relative_sem": 0.00551006100968427
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 1.0062028872112962,
+                    "sem": 0.005458996699692143,
+                    "min": 0.8883899227159102,
+                    "max": 1.1051964806631651,
+                    "relative_sem": 0.005425343903377002
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 1.65848878845918,
+                    "sem": 0.006993996954482427,
+                    "min": 1.5051188454054567,
+                    "max": 1.7716153112828752,
+                    "relative_sem": 0.004217090283124678
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 1.0136831829905515,
+                    "sem": 0.0055854561827688885,
+                    "min": 0.9170030086096048,
+                    "max": 1.1226133682070532,
+                    "relative_sem": 0.005510061009684276
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 1.010403670442402,
+                    "sem": 0.005570894940823261,
+                    "min": 0.8941866235922231,
+                    "max": 1.0886650733845817,
+                    "relative_sem": 0.005513533950627933
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 1.65848878845918,
+                    "sem": 0.00699399695448242,
+                    "min": 1.5051188454054567,
+                    "max": 1.771615311282875,
+                    "relative_sem": 0.004217090283124674
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 1.6550889042411976,
+                    "sem": 0.007188215013339823,
+                    "min": 1.5017646612618556,
+                    "max": 1.7862716172312934,
+                    "relative_sem": 0.00434309902925449
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 1.6536234840983801,
+                    "sem": 0.006709673050222389,
+                    "min": 1.5203479744483508,
+                    "max": 1.785921228888034,
+                    "relative_sem": 0.004057557911304558
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.8248493381012336,
+                    "sem": 0.005344271763463975,
+                    "min": 0.6761408313251711,
+                    "max": 0.9144976094499753,
+                    "relative_sem": 0.006479088382087146
+                  },
+                  "AC": {
+                    "mean": 0.8214494538832513,
+                    "sem": 0.005002805530227955,
+                    "min": 0.7368779609209115,
+                    "max": 0.9483917344591588,
+                    "relative_sem": 0.006090217123619855
+                  },
+                  "AD": {
+                    "mean": 0.1800437326326051,
+                    "sem": 0.004414616850497595,
+                    "min": 0.09777342140565048,
+                    "max": 0.2618251421302018,
+                    "relative_sem": 0.02451969188789262
+                  },
+                  "BC": {
+                    "mean": 0.8199840337404336,
+                    "sem": 0.005488424975947668,
+                    "min": 0.7258737970481677,
+                    "max": 0.9062601197807361,
+                    "relative_sem": 0.006693331516361002
+                  },
+                  "BD": {
+                    "mean": 0.17676422008445553,
+                    "sem": 0.003912435396844103,
+                    "min": 0.09390917907641594,
+                    "max": 0.24776737293091644,
+                    "relative_sem": 0.022133638781506773
+                  },
+                  "CD": {
+                    "mean": 0.17256343685334985,
+                    "sem": 0.0037664744015121804,
+                    "min": 0.12377261265603834,
+                    "max": 0.2932143746192297,
+                    "relative_sem": 0.021826607479503643
+                  }
+                },
+                "i3": {
+                  "mean": -0.8336394503579464,
+                  "sem": 0.00571762871924061,
+                  "min": -0.9187761569212376,
+                  "max": -0.7209748109724221,
+                  "relative_sem": -0.00685863500915844
+                },
+                "combo_residual": {
+                  "mean": 0.8336394503579464,
+                  "sem": 0.00571762871924061,
+                  "min": 0.7209748109724221,
+                  "max": 0.9187761569212376,
+                  "relative_sem": 0.00685863500915844
+                }
+              },
+              {
+                "K": 8,
+                "N": 256,
+                "k": 6,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 1.83258088895096,
+                    "sem": 0.004759660530199718,
+                    "min": 1.7526060318665015,
+                    "max": 1.918552334997246,
+                    "relative_sem": 0.002597244443013007
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 1.828151172256552,
+                    "sem": 0.004893528149712057,
+                    "min": 1.72676192524457,
+                    "max": 1.9025146956664873,
+                    "relative_sem": 0.0026767634011752987
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 1.835831716034086,
+                    "sem": 0.004772743617493854,
+                    "min": 1.7286165658096355,
+                    "max": 1.925499966594108,
+                    "relative_sem": 0.0025997718504418943
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 1.829165975767761,
+                    "sem": 0.004936985911455996,
+                    "min": 1.7468013923906416,
+                    "max": 1.8995526489795005,
+                    "relative_sem": 0.002699036597476498
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 1.8333983875738828,
+                    "sem": 0.004317291806744987,
+                    "min": 1.7442830772740465,
+                    "max": 1.9102749798691914,
+                    "relative_sem": 0.0023548028819082873
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 1.835831716034086,
+                    "sem": 0.0047727436174938385,
+                    "min": 1.7286165658096357,
+                    "max": 1.9254999665941075,
+                    "relative_sem": 0.002599771850441886
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 1.833702646084769,
+                    "sem": 0.005777649549489552,
+                    "min": 1.6960516439780449,
+                    "max": 1.929612080753107,
+                    "relative_sem": 0.003150810499088117
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 1.833398387573883,
+                    "sem": 0.004317291806744992,
+                    "min": 1.7442830772740465,
+                    "max": 1.9102749798691923,
+                    "relative_sem": 0.00235480288190829
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 1.8281511722565522,
+                    "sem": 0.004893528149712068,
+                    "min": 1.72676192524457,
+                    "max": 1.9025146956664876,
+                    "relative_sem": 0.002676763401175304
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 1.833702646084769,
+                    "sem": 0.0057776495494895426,
+                    "min": 1.6960516439780449,
+                    "max": 1.9296120807531063,
+                    "relative_sem": 0.003150810499088112
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 1.829165975767761,
+                    "sem": 0.004936985911456003,
+                    "min": 1.7468013923906427,
+                    "max": 1.8995526489795012,
+                    "relative_sem": 0.002699036597476502
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 1.83258088895096,
+                    "sem": 0.0047596605301997085,
+                    "min": 1.7526060318665024,
+                    "max": 1.918552334997245,
+                    "relative_sem": 0.002597244443013002
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.4415364434825141,
+                    "sem": 0.0034949689368286665,
+                    "min": 0.3844649299048495,
+                    "max": 0.5216077303515325,
+                    "relative_sem": 0.007915471052090122
+                  },
+                  "AC": {
+                    "mean": 0.4369997731655059,
+                    "sem": 0.003346226003713021,
+                    "min": 0.38028777094688504,
+                    "max": 0.4966776628333407,
+                    "relative_sem": 0.007657271717726263
+                  },
+                  "AD": {
+                    "mean": 0.4412321849716281,
+                    "sem": 0.0040310347695009475,
+                    "min": 0.37951570317928773,
+                    "max": 0.5319578253665944,
+                    "relative_sem": 0.009135858413774029
+                  },
+                  "BC": {
+                    "mean": 0.4404146863487053,
+                    "sem": 0.003646358469665234,
+                    "min": 0.3623721297762792,
+                    "max": 0.5333249594097493,
+                    "relative_sem": 0.008279375285814542
+                  },
+                  "BD": {
+                    "mean": 0.43598496965429717,
+                    "sem": 0.003401208146091041,
+                    "min": 0.3760309526760359,
+                    "max": 0.4883134622261651,
+                    "relative_sem": 0.007801205047935344
+                  },
+                  "CD": {
+                    "mean": 0.4436655134318311,
+                    "sem": 0.002957501964616566,
+                    "min": 0.3992766261989549,
+                    "max": 0.5108911019800466,
+                    "relative_sem": 0.0066660623264129006
+                  }
+                },
+                "i3": {
+                  "mean": -1.392166202602255,
+                  "sem": 0.00558139829688942,
+                  "min": -1.4866797842609851,
+                  "max": -1.2779518541812824,
+                  "relative_sem": -0.004009146527517044
+                },
+                "combo_residual": {
+                  "mean": 1.392166202602255,
+                  "sem": 0.00558139829688942,
+                  "min": 1.2779518541812824,
+                  "max": 1.4866797842609851,
+                  "relative_sem": 0.004009146527517044
+                }
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "k": 6,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 1.6542432800911693,
+                    "sem": 0.003437555159378958,
+                    "min": 1.5932665377320934,
+                    "max": 1.7243122498993966,
+                    "relative_sem": 0.0020780227435407846
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 2.301447687332467,
+                    "sem": 0.003234988552073538,
+                    "min": 2.243887625346244,
+                    "max": 2.3547199921583206,
+                    "relative_sem": 0.0014056320158304827
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 2.3016900556356834,
+                    "sem": 0.003993237858088222,
+                    "min": 2.218572565126121,
+                    "max": 2.374323871267997,
+                    "relative_sem": 0.0017349155453449466
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 1.6546086917939322,
+                    "sem": 0.003196518083975171,
+                    "min": 1.59122913239562,
+                    "max": 1.703998631534282,
+                    "relative_sem": 0.0019318876419714053
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 2.301817219726215,
+                    "sem": 0.003841123052228709,
+                    "min": 2.223906879553941,
+                    "max": 2.363730754681143,
+                    "relative_sem": 0.0016687350408672258
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 2.3016900556356834,
+                    "sem": 0.003993237858088211,
+                    "min": 2.218572565126122,
+                    "max": 2.3743238712679973,
+                    "relative_sem": 0.0017349155453449418
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 1.6543671621263942,
+                    "sem": 0.0035828233635060544,
+                    "min": 1.5862124508311304,
+                    "max": 1.718585822423789,
+                    "relative_sem": 0.0021656760636502076
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 2.301817219726215,
+                    "sem": 0.0038411230522287032,
+                    "min": 2.223906879553941,
+                    "max": 2.363730754681142,
+                    "relative_sem": 0.0016687350408672232
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 2.301447687332467,
+                    "sem": 0.0032349885520735404,
+                    "min": 2.243887625346244,
+                    "max": 2.354719992158321,
+                    "relative_sem": 0.0014056320158304838
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 1.6543671621263942,
+                    "sem": 0.00358282336350605,
+                    "min": 1.586212450831131,
+                    "max": 1.7185858224237884,
+                    "relative_sem": 0.002165676063650205
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 1.6546086917939324,
+                    "sem": 0.003196518083975185,
+                    "min": 1.591229132395619,
+                    "max": 1.703998631534282,
+                    "relative_sem": 0.0019318876419714133
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 1.6542432800911695,
+                    "sem": 0.0034375551593789455,
+                    "min": 1.5932665377320934,
+                    "max": 1.7243122498993948,
+                    "relative_sem": 0.002078022743540777
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.22013331136048558,
+                    "sem": 0.0023707555627204805,
+                    "min": 0.1788289569357837,
+                    "max": 0.27737215247025304,
+                    "relative_sem": 0.010769635672441151
+                  },
+                  "AC": {
+                    "mean": 0.22037484102802343,
+                    "sem": 0.002171871632365619,
+                    "min": 0.1887293182817027,
+                    "max": 0.2580160331664354,
+                    "relative_sem": 0.009855352009485686
+                  },
+                  "AD": {
+                    "mean": 0.8675833689603063,
+                    "sem": 0.002310686725920709,
+                    "min": 0.8140682506354207,
+                    "max": 0.9041029561932286,
+                    "relative_sem": 0.002663359866717809
+                  },
+                  "BC": {
+                    "mean": 0.22000942932526057,
+                    "sem": 0.0025404256056921104,
+                    "min": 0.1581185917530017,
+                    "max": 0.27063984704902255,
+                    "relative_sem": 0.011546894210322053
+                  },
+                  "BD": {
+                    "mean": 0.867213836566558,
+                    "sem": 0.0023944424811887756,
+                    "min": 0.832068036533999,
+                    "max": 0.9158734427182997,
+                    "relative_sem": 0.002761075043115971
+                  },
+                  "CD": {
+                    "mean": 0.8674562048697747,
+                    "sem": 0.0024430978332209354,
+                    "min": 0.8314244180103914,
+                    "max": 0.9263379030323264,
+                    "relative_sem": 0.0028163932882210472
+                  }
+                },
+                "i3": {
+                  "mean": -1.4342338507659087,
+                  "sem": 0.004179983949490344,
+                  "min": -1.502792137056487,
+                  "max": -1.3583947370818672,
+                  "relative_sem": -0.0029144368244119682
+                },
+                "combo_residual": {
+                  "mean": 1.4342338507659087,
+                  "sem": 0.004179983949490344,
+                  "min": 1.3583947370818672,
+                  "max": 1.502792137056487,
+                  "relative_sem": 0.0029144368244119682
+                }
+              },
+              {
+                "K": 9,
+                "N": 512,
+                "k": 8,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 2.983795292835989,
+                    "sem": 0.003919448260291505,
+                    "min": 2.9165826490226303,
+                    "max": 3.0424159450784805,
+                    "relative_sem": 0.001313578136443205
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 1.1548069635657066,
+                    "sem": 0.0026530561535658545,
+                    "min": 1.1021605599587816,
+                    "max": 1.2165937740696986,
+                    "relative_sem": 0.0022974022821736304
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 1.1512145491897823,
+                    "sem": 0.0021631343322206947,
+                    "min": 1.1171189532366004,
+                    "max": 1.1936873162405477,
+                    "relative_sem": 0.0018790019060678962
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 1.8343214066354863,
+                    "sem": 0.002927839123223093,
+                    "min": 1.7919388307546722,
+                    "max": 1.8865241895890186,
+                    "relative_sem": 0.001596142918374015
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 1.0132756060991788,
+                    "sem": 0.003145349680160493,
+                    "min": 0.9529380932211193,
+                    "max": 1.0883668258659092,
+                    "relative_sem": 0.0031041403357860253
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 1.151214549189782,
+                    "sem": 0.002163134332220686,
+                    "min": 1.1171189532366004,
+                    "max": 1.1936873162405477,
+                    "relative_sem": 0.001879001906067889
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 1.8327827619635517,
+                    "sem": 0.003012083150510871,
+                    "min": 1.7819848187024745,
+                    "max": 1.8816321207079674,
+                    "relative_sem": 0.0016434479923217284
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 1.0132756060991788,
+                    "sem": 0.0031453496801604752,
+                    "min": 0.9529380932211193,
+                    "max": 1.0883668258659083,
+                    "relative_sem": 0.0031041403357860075
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 1.1548069635657066,
+                    "sem": 0.0026530561535658428,
+                    "min": 1.1021605599587807,
+                    "max": 1.2165937740696977,
+                    "relative_sem": 0.00229740228217362
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 1.8327827619635517,
+                    "sem": 0.0030120831505108608,
+                    "min": 1.7819848187024747,
+                    "max": 1.8816321207079674,
+                    "relative_sem": 0.0016434479923217225
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 1.8343214066354863,
+                    "sem": 0.0029278391232230834,
+                    "min": 1.7919388307546722,
+                    "max": 1.8865241895890175,
+                    "relative_sem": 0.0015961429183740097
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 2.9837952928359894,
+                    "sem": 0.0039194482602914965,
+                    "min": 2.9165826490226294,
+                    "max": 3.0424159450784796,
+                    "relative_sem": 0.0013135781364432017
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.8637555606718055,
+                    "sem": 0.002367618469840873,
+                    "min": 0.8214201575352762,
+                    "max": 0.907266784491843,
+                    "relative_sem": 0.0027410746484797205
+                  },
+                  "AC": {
+                    "mean": 0.8652942053437399,
+                    "sem": 0.0028722525669455674,
+                    "min": 0.8202817687784068,
+                    "max": 0.9163881026631295,
+                    "relative_sem": 0.0033193942005015037
+                  },
+                  "AD": {
+                    "mean": 0.044248404807432216,
+                    "sem": 0.0011556527634984642,
+                    "min": 0.02314339363958018,
+                    "max": 0.06041018822014976,
+                    "relative_sem": 0.0261173881528121
+                  },
+                  "BC": {
+                    "mean": 2.0147680915442434,
+                    "sem": 0.002423914710926375,
+                    "min": 1.9613031422226173,
+                    "max": 2.055556996360737,
+                    "relative_sem": 0.0012030738034314095
+                  },
+                  "BD": {
+                    "mean": 0.18577976227396037,
+                    "sem": 0.0021176472682389053,
+                    "min": 0.15157654514885444,
+                    "max": 0.22752496689544488,
+                    "relative_sem": 0.011398697265615584
+                  },
+                  "CD": {
+                    "mean": 0.1821873478980358,
+                    "sem": 0.002327486659346775,
+                    "min": 0.1320012187824542,
+                    "max": 0.2223051079783156,
+                    "relative_sem": 0.012775237612270373
+                  }
+                },
+                "i3": {
+                  "mean": -0.9690272012917465,
+                  "sem": 0.003185218887099473,
+                  "min": -1.0526106844631302,
+                  "max": -0.9145595468278631,
+                  "relative_sem": -0.003287027322714437
+                },
+                "combo_residual": {
+                  "mean": 0.9690272012917465,
+                  "sem": 0.003185218887099473,
+                  "min": 0.9145595468278631,
+                  "max": 1.0526106844631302,
+                  "relative_sem": 0.003287027322714437
+                }
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "k": 6,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 1.2699999423235182,
+                    "sem": 0.0019972267363068193,
+                    "min": 1.2342126344560613,
+                    "max": 1.3213953207365416,
+                    "relative_sem": 0.0015726195488267576
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 2.5387549279012607,
+                    "sem": 0.0018250977207478788,
+                    "min": 2.5074737043272513,
+                    "max": 2.5695615400717333,
+                    "relative_sem": 0.0007188948018139945
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 2.5419737162973473,
+                    "sem": 0.0016391647838828842,
+                    "min": 2.516053301610901,
+                    "max": 2.5793007845312914,
+                    "relative_sem": 0.0006448393912862721
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 1.2703992625845122,
+                    "sem": 0.0017591379458940536,
+                    "min": 1.236173175010201,
+                    "max": 1.303838895416439,
+                    "relative_sem": 0.0013847126629428664
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 2.5407931581952425,
+                    "sem": 0.001852198794036548,
+                    "min": 2.5104461057540624,
+                    "max": 2.5739743573627885,
+                    "relative_sem": 0.0007289844858336238
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 2.5419737162973473,
+                    "sem": 0.001639164783882876,
+                    "min": 2.516053301610901,
+                    "max": 2.5793007845312914,
+                    "relative_sem": 0.0006448393912862688
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 1.271084218458105,
+                    "sem": 0.0018167294805979345,
+                    "min": 1.2183163853036785,
+                    "max": 1.3062914215083428,
+                    "relative_sem": 0.0014292754596557946
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 2.5407931581952425,
+                    "sem": 0.0018521987940365294,
+                    "min": 2.5104461057540632,
+                    "max": 2.573974357362787,
+                    "relative_sem": 0.0007289844858336165
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 2.5387549279012607,
+                    "sem": 0.0018250977207478715,
+                    "min": 2.5074737043272513,
+                    "max": 2.569561540071733,
+                    "relative_sem": 0.0007188948018139917
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 1.271084218458105,
+                    "sem": 0.001816729480597944,
+                    "min": 1.2183163853036787,
+                    "max": 1.3062914215083425,
+                    "relative_sem": 0.0014292754596558022
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 1.2703992625845122,
+                    "sem": 0.0017591379458940589,
+                    "min": 1.236173175010201,
+                    "max": 1.303838895416439,
+                    "relative_sem": 0.0013847126629428705
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 1.2699999423235182,
+                    "sem": 0.0019972267363068175,
+                    "min": 1.2342126344560613,
+                    "max": 1.3213953207365416,
+                    "relative_sem": 0.001572619548826756
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.10915327914144382,
+                    "sem": 0.0013698601127532628,
+                    "min": 0.08400655376263844,
+                    "max": 0.13242317287540706,
+                    "relative_sem": 0.01254987594993056
+                  },
+                  "AC": {
+                    "mean": 0.10846832326785094,
+                    "sem": 0.0011432255975034832,
+                    "min": 0.08445968024904715,
+                    "max": 0.13086915144758482,
+                    "relative_sem": 0.0105397185377376
+                  },
+                  "AD": {
+                    "mean": 1.3788622188785815,
+                    "sem": 0.0016445827361455992,
+                    "min": 1.3412388683973235,
+                    "max": 1.4166408730335345,
+                    "relative_sem": 0.0011927099848185892
+                  },
+                  "BC": {
+                    "mean": 0.1080690030068571,
+                    "sem": 0.0011570103549610887,
+                    "min": 0.08954569330138096,
+                    "max": 0.13069986149860569,
+                    "relative_sem": 0.010706218460141389
+                  },
+                  "BD": {
+                    "mean": 1.3768239885845994,
+                    "sem": 0.0015626953406510788,
+                    "min": 1.3514150974423087,
+                    "max": 1.4182477856836329,
+                    "relative_sem": 0.0011350000825142207
+                  },
+                  "CD": {
+                    "mean": 1.380042776980686,
+                    "sem": 0.0017119390632418195,
+                    "min": 1.3362041777186477,
+                    "max": 1.4098871405361777,
+                    "relative_sem": 0.001240497100377765
+                  }
+                },
+                "i3": {
+                  "mean": -1.161930939316661,
+                  "sem": 0.0019762497372317563,
+                  "min": -1.1965775440088127,
+                  "max": -1.1208610160937118,
+                  "relative_sem": -0.001700832356176006
+                },
+                "combo_residual": {
+                  "mean": 1.161930939316661,
+                  "sem": 0.0019762497372317563,
+                  "min": 1.1208610160937118,
+                  "max": 1.1965775440088127,
+                  "relative_sem": 0.001700832356176006
+                }
+              },
+              {
+                "K": 10,
+                "N": 1024,
+                "k": 8,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 3.176755068125057,
+                    "sem": 0.002911809042428173,
+                    "min": 3.1308304245271286,
+                    "max": 3.225047473601691,
+                    "relative_sem": 0.0009165985352930413
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 2.1845579072818966,
+                    "sem": 0.002126600869374817,
+                    "min": 2.146545341903189,
+                    "max": 2.2198578467989747,
+                    "relative_sem": 0.0009734696719579333
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 2.1859468388643357,
+                    "sem": 0.002253236089778958,
+                    "min": 2.143116276601059,
+                    "max": 2.234362727003495,
+                    "relative_sem": 0.001030782656612812
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 2.1875895641940186,
+                    "sem": 0.0021635803154422444,
+                    "min": 2.1532302364628553,
+                    "max": 2.223901606392649,
+                    "relative_sem": 0.0009890247927926005
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 1.8350830986390911,
+                    "sem": 0.0026575899758467902,
+                    "min": 1.7898816594893892,
+                    "max": 1.8878978155752315,
+                    "relative_sem": 0.0014482123331731817
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 2.1859468388643353,
+                    "sem": 0.0022532360897789534,
+                    "min": 2.1431162766010585,
+                    "max": 2.234362727003495,
+                    "relative_sem": 0.00103078265661281
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 2.185190486167936,
+                    "sem": 0.002122365853465331,
+                    "min": 2.147124947846919,
+                    "max": 2.228812811117435,
+                    "relative_sem": 0.0009712498141007481
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 1.8350830986390911,
+                    "sem": 0.0026575899758467954,
+                    "min": 1.7898816594893892,
+                    "max": 1.8878978155752306,
+                    "relative_sem": 0.0014482123331731845
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 2.184557907281897,
+                    "sem": 0.0021266008693748228,
+                    "min": 2.1465453419031872,
+                    "max": 2.219857846798975,
+                    "relative_sem": 0.0009734696719579357
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 2.185190486167936,
+                    "sem": 0.00212236585346533,
+                    "min": 2.147124947846919,
+                    "max": 2.228812811117434,
+                    "relative_sem": 0.0009712498141007474
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 2.1875895641940186,
+                    "sem": 0.002163580315442264,
+                    "min": 2.1532302364628544,
+                    "max": 2.2239016063926504,
+                    "relative_sem": 0.0009890247927926094
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 3.176755068125057,
+                    "sem": 0.002911809042428183,
+                    "min": 3.130830424527128,
+                    "max": 3.225047473601692,
+                    "relative_sem": 0.0009165985352930444
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.46046629196968186,
+                    "sem": 0.001897874169199847,
+                    "min": 0.42988857878804776,
+                    "max": 0.49553855411782877,
+                    "relative_sem": 0.004121635399372094
+                  },
+                  "AC": {
+                    "mean": 0.46286536999576444,
+                    "sem": 0.001921366439776581,
+                    "min": 0.41353515874094304,
+                    "max": 0.49253957347542254,
+                    "relative_sem": 0.004151026549672884
+                  },
+                  "AD": {
+                    "mean": 0.1103589044408371,
+                    "sem": 0.0010212648072288547,
+                    "min": 0.09354890897756318,
+                    "max": 0.1295138552340509,
+                    "relative_sem": 0.00925403176484368
+                  },
+                  "BC": {
+                    "mean": 1.4520308739268035,
+                    "sem": 0.0013374103325250511,
+                    "min": 1.4270062209365135,
+                    "max": 1.4809773521502638,
+                    "relative_sem": 0.0009210619116577197
+                  },
+                  "BD": {
+                    "mean": 0.4598337130836433,
+                    "sem": 0.0019503874619386911,
+                    "min": 0.40864460496938904,
+                    "max": 0.4971183897733562,
+                    "relative_sem": 0.004241506019337728
+                  },
+                  "CD": {
+                    "mean": 0.46122264466608165,
+                    "sem": 0.0021054748309096605,
+                    "min": 0.4258799075421873,
+                    "max": 0.5014597283188564,
+                    "relative_sem": 0.004564985815980464
+                  }
+                },
+                "i3": {
+                  "mean": -1.7247241941982536,
+                  "sem": 0.0026702064089093596,
+                  "min": -1.7765254405303201,
+                  "max": -1.684727843489481,
+                  "relative_sem": -0.0015481932809266457
+                },
+                "combo_residual": {
+                  "mean": 1.7247241941982536,
+                  "sem": 0.0026702064089093596,
+                  "min": 1.684727843489481,
+                  "max": 1.7765254405303201,
+                  "relative_sem": 0.0015481932809266457
+                }
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "k": 6,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 0.8222781837403801,
+                    "sem": 0.0014135875176811198,
+                    "min": 0.799088485784738,
+                    "max": 0.8589937747287388,
+                    "relative_sem": 0.0017191110571011272
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 2.655032984160586,
+                    "sem": 0.0008672038317465124,
+                    "min": 2.643005303135803,
+                    "max": 2.6690897384050376,
+                    "relative_sem": 0.00032662638728787283
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 2.6548463546693535,
+                    "sem": 0.0009809497533279233,
+                    "min": 2.6352440604515466,
+                    "max": 2.672759737589727,
+                    "relative_sem": 0.0003694939828071878
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 0.8218305379557616,
+                    "sem": 0.0013012081730421907,
+                    "min": 0.7986075463913052,
+                    "max": 0.8519721609271023,
+                    "relative_sem": 0.0015833047239627322
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 2.6551781832809516,
+                    "sem": 0.0010421634399465738,
+                    "min": 2.638019408124234,
+                    "max": 2.676657305457211,
+                    "relative_sem": 0.00039250226086853156
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 2.654846354669354,
+                    "sem": 0.0009809497533279285,
+                    "min": 2.6352440604515452,
+                    "max": 2.6727597375897267,
+                    "relative_sem": 0.0003694939828071897
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 0.8218567309791329,
+                    "sem": 0.0013604414761335005,
+                    "min": 0.7964464103362401,
+                    "max": 0.8458005996072542,
+                    "relative_sem": 0.0016553268043600683
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 2.6551781832809516,
+                    "sem": 0.001042163439946577,
+                    "min": 2.6380194081242343,
+                    "max": 2.6766573054572103,
+                    "relative_sem": 0.0003925022608685328
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 2.655032984160586,
+                    "sem": 0.0008672038317465304,
+                    "min": 2.6430053031358027,
+                    "max": 2.6690897384050376,
+                    "relative_sem": 0.0003266263872878796
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 0.8218567309791328,
+                    "sem": 0.0013604414761335026,
+                    "min": 0.7964464103362408,
+                    "max": 0.8458005996072551,
+                    "relative_sem": 0.001655326804360071
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 0.8218305379557616,
+                    "sem": 0.0013012081730421788,
+                    "min": 0.7986075463913049,
+                    "max": 0.8519721609271023,
+                    "relative_sem": 0.0015833047239627177
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 0.8222781837403801,
+                    "sem": 0.0014135875176811172,
+                    "min": 0.799088485784738,
+                    "max": 0.85899377472874,
+                    "relative_sem": 0.0017191110571011241
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.05504936915179022,
+                    "sem": 0.0006693844793869426,
+                    "min": 0.044195985168949736,
+                    "max": 0.06582477362622097,
+                    "relative_sem": 0.01215971208573194
+                  },
+                  "AC": {
+                    "mean": 0.055023176128419046,
+                    "sem": 0.0006428373050872059,
+                    "min": 0.0426542941581225,
+                    "max": 0.06717755552724114,
+                    "relative_sem": 0.011683027958743831
+                  },
+                  "AD": {
+                    "mean": 1.888370821453609,
+                    "sem": 0.0013110971159364054,
+                    "min": 1.8635584132272403,
+                    "max": 1.9120610344491182,
+                    "relative_sem": 0.0006943006643828375
+                  },
+                  "BC": {
+                    "mean": 0.05547082191303736,
+                    "sem": 0.0005899522072360637,
+                    "min": 0.045056666590919114,
+                    "max": 0.06850092500085436,
+                    "relative_sem": 0.010635360841794318
+                  },
+                  "BD": {
+                    "mean": 1.8882256223332436,
+                    "sem": 0.0013721429168738065,
+                    "min": 1.8593685066384005,
+                    "max": 1.9095794005239437,
+                    "relative_sem": 0.0007266837716026097
+                  },
+                  "CD": {
+                    "mean": 1.8880389928420112,
+                    "sem": 0.0013574407884296806,
+                    "min": 1.857488023479959,
+                    "max": 1.9111881487990323,
+                    "relative_sem": 0.0007189686195973971
+                  }
+                },
+                "i3": {
+                  "mean": -0.7668073618273425,
+                  "sem": 0.0014261018801366746,
+                  "min": -0.7996662702965329,
+                  "max": -0.7440244695457219,
+                  "relative_sem": -0.0018597915866876895
+                },
+                "combo_residual": {
+                  "mean": 0.7668073618273425,
+                  "sem": 0.0014261018801366746,
+                  "min": 0.7440244695457219,
+                  "max": 0.7996662702965329,
+                  "relative_sem": 0.0018597915866876895
+                }
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "k": 8,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 2.984708569042247,
+                    "sem": 0.0015622141242295187,
+                    "min": 2.963155033371578,
+                    "max": 3.01829474765517,
+                    "relative_sem": 0.0005234059165551337
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 2.9857844354351943,
+                    "sem": 0.001682838673739806,
+                    "min": 2.9567987957608954,
+                    "max": 3.017956786412662,
+                    "relative_sem": 0.0005636169355590211
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 2.987187546080068,
+                    "sem": 0.0017966123764134416,
+                    "min": 2.9512279814577127,
+                    "max": 3.0253828313158695,
+                    "relative_sem": 0.0006014394304673114
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 2.304360247702725,
+                    "sem": 0.0015028322355436286,
+                    "min": 2.2756925981884324,
+                    "max": 2.3346724347171213,
+                    "relative_sem": 0.0006521689640505819
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 2.3034098033977686,
+                    "sem": 0.0015976907817049596,
+                    "min": 2.2801229792133526,
+                    "max": 2.3382954572327126,
+                    "relative_sem": 0.0006936198584152068
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 2.987187546080068,
+                    "sem": 0.0017966123764134273,
+                    "min": 2.951227981457713,
+                    "max": 3.025382831315869,
+                    "relative_sem": 0.0006014394304673066
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 2.304791581946236,
+                    "sem": 0.001786240118114329,
+                    "min": 2.2642826195859853,
+                    "max": 2.3386463893467746,
+                    "relative_sem": 0.0007750115594425999
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 2.303409803397769,
+                    "sem": 0.0015976907817049648,
+                    "min": 2.2801229792133517,
+                    "max": 2.3382954572327126,
+                    "relative_sem": 0.000693619858415209
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 2.985784435435195,
+                    "sem": 0.0016828386737398001,
+                    "min": 2.9567987957608954,
+                    "max": 3.017956786412661,
+                    "relative_sem": 0.000563616935559019
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 2.304791581946236,
+                    "sem": 0.001786240118114328,
+                    "min": 2.264282619585985,
+                    "max": 2.3386463893467746,
+                    "relative_sem": 0.0007750115594425994
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 2.3043602477027254,
+                    "sem": 0.001502832235543633,
+                    "min": 2.275692598188433,
+                    "max": 2.3346724347171204,
+                    "relative_sem": 0.0006521689640505838
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 2.984708569042247,
+                    "sem": 0.0015622141242295174,
+                    "min": 2.9631550333715797,
+                    "max": 3.01829474765517,
+                    "relative_sem": 0.0005234059165551332
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.23113612970345163,
+                    "sem": 0.0011769618306950655,
+                    "min": 0.21000791888634884,
+                    "max": 0.24812591242557502,
+                    "relative_sem": 0.005092072071143145
+                  },
+                  "AC": {
+                    "mean": 0.2307047954599404,
+                    "sem": 0.001135814786529093,
+                    "min": 0.20726806113786989,
+                    "max": 0.2569639773897179,
+                    "relative_sem": 0.004923238740073419
+                  },
+                  "AD": {
+                    "mean": 0.22975435115498413,
+                    "sem": 0.0011742808346792673,
+                    "min": 0.21213621781295977,
+                    "max": 0.25582946543545626,
+                    "relative_sem": 0.00511102762048297
+                  },
+                  "BC": {
+                    "mean": 0.9110531167994627,
+                    "sem": 0.001203158860499671,
+                    "min": 0.8953024009571919,
+                    "max": 0.9310465878765153,
+                    "relative_sem": 0.0013206242735071018
+                  },
+                  "BD": {
+                    "mean": 0.9121289831924101,
+                    "sem": 0.001119999273783919,
+                    "min": 0.888085088392633,
+                    "max": 0.9326099046853669,
+                    "relative_sem": 0.0012278957191602137
+                  },
+                  "CD": {
+                    "mean": 0.9135320938372831,
+                    "sem": 0.0013127835394655752,
+                    "min": 0.8884600862607765,
+                    "max": 0.9370355268809991,
+                    "relative_sem": 0.001437041509895115
+                  }
+                },
+                "i3": {
+                  "mean": -2.0736554522427846,
+                  "sem": 0.0019588160258639468,
+                  "min": -2.1193929514189196,
+                  "max": -2.0423703067253056,
+                  "relative_sem": -0.0009446198131639313
+                },
+                "combo_residual": {
+                  "mean": 2.0736554522427846,
+                  "sem": 0.0019588160258639468,
+                  "min": 2.0423703067253056,
+                  "max": 2.1193929514189196,
+                  "relative_sem": 0.0009446198131639313
+                }
+              },
+              {
+                "K": 11,
+                "N": 2048,
+                "k": 10,
+                "ssa_residuals": {
+                  "BA+AC-A-D": {
+                    "mean": 3.169123965650202,
+                    "sem": 0.0013485185758798075,
+                    "min": 3.1462185793691173,
+                    "max": 3.1955021036902336,
+                    "relative_sem": 0.0004255177741534434
+                  },
+                  "BA+AD-A-C": {
+                    "mean": 1.1519367439082995,
+                    "sem": 0.0010959691445255842,
+                    "min": 1.1321604561139575,
+                    "max": 1.1662826180744839,
+                    "relative_sem": 0.0009514143465961265
+                  },
+                  "CA+AD-A-B": {
+                    "mean": 1.2925020725022929,
+                    "sem": 0.0009310055406740687,
+                    "min": 1.268771993086243,
+                    "max": 1.3121786955174741,
+                    "relative_sem": 0.0007203126095354228
+                  },
+                  "AB+BC-B-D": {
+                    "mean": 3.169862386747012,
+                    "sem": 0.0014016771999508842,
+                    "min": 3.1414733278362768,
+                    "max": 3.191182808443907,
+                    "relative_sem": 0.0004421886596122296
+                  },
+                  "AB+BD-B-C": {
+                    "mean": 1.150828533765259,
+                    "sem": 0.001042678955006042,
+                    "min": 1.1336159341447405,
+                    "max": 1.1674721678011206,
+                    "relative_sem": 0.0009060245939459153
+                  },
+                  "CB+BD-B-A": {
+                    "mean": 1.2925020725022929,
+                    "sem": 0.0009310055406740611,
+                    "min": 1.268771993086244,
+                    "max": 1.3121786955174723,
+                    "relative_sem": 0.0007203126095354169
+                  },
+                  "AC+CB-C-D": {
+                    "mean": 2.0180866695125674,
+                    "sem": 0.0011259063747220814,
+                    "min": 1.9947342525409848,
+                    "max": 2.0367880386943056,
+                    "relative_sem": 0.0005579078400007587
+                  },
+                  "AC+CD-C-B": {
+                    "mean": 1.1508285337652588,
+                    "sem": 0.0010426789550060417,
+                    "min": 1.1336159341447396,
+                    "max": 1.1674721678011206,
+                    "relative_sem": 0.0009060245939459153
+                  },
+                  "BC+CD-C-A": {
+                    "mean": 1.1519367439082995,
+                    "sem": 0.0010959691445255769,
+                    "min": 1.1321604561139567,
+                    "max": 1.1662826180744847,
+                    "relative_sem": 0.0009514143465961201
+                  },
+                  "AD+DB-D-C": {
+                    "mean": 2.0180866695125674,
+                    "sem": 0.0011259063747220863,
+                    "min": 1.9947342525409852,
+                    "max": 2.036788038694306,
+                    "relative_sem": 0.0005579078400007611
+                  },
+                  "AD+DC-D-B": {
+                    "mean": 3.1698623867470124,
+                    "sem": 0.0014016771999508704,
+                    "min": 3.1414733278362768,
+                    "max": 3.191182808443907,
+                    "relative_sem": 0.0004421886596122252
+                  },
+                  "BD+DC-D-A": {
+                    "mean": 3.169123965650202,
+                    "sem": 0.0013485185758798065,
+                    "min": 3.146218579369118,
+                    "max": 3.1955021036902322,
+                    "relative_sem": 0.00042551777415344305
+                  }
+                },
+                "pair_mutual_informations": {
+                  "AB": {
+                    "mean": 0.9129322537052844,
+                    "sem": 0.001262286992313909,
+                    "min": 0.8970309314716363,
+                    "max": 0.9419499809927938,
+                    "relative_sem": 0.0013826732347232901
+                  },
+                  "AC": {
+                    "mean": 2.064707970939729,
+                    "sem": 0.0010303366749066355,
+                    "min": 2.047410307627549,
+                    "max": 2.0845094380518976,
+                    "relative_sem": 0.0004990229559862111
+                  },
+                  "AD": {
+                    "mean": 0.045674117957975935,
+                    "sem": 0.0005307108195703181,
+                    "min": 0.03583709992112549,
+                    "max": 0.0583335616565166,
+                    "relative_sem": 0.011619508888132598
+                  },
+                  "BC": {
+                    "mean": 2.063969549842919,
+                    "sem": 0.0009158308780545023,
+                    "min": 2.049961726835625,
+                    "max": 2.0831710597475355,
+                    "relative_sem": 0.00044372305692407275
+                  },
+                  "BD": {
+                    "mean": 0.0467823281010164,
+                    "sem": 0.0005791606555114279,
+                    "min": 0.0355692328499857,
+                    "max": 0.05760749866216974,
+                    "relative_sem": 0.012379902390938191
+                  },
+                  "CD": {
+                    "mean": 0.1873476566950098,
+                    "sem": 0.0010445353932132097,
+                    "min": 0.1719735030516163,
+                    "max": 0.20976882093384486,
+                    "relative_sem": 0.005575385417889948
+                  }
+                },
+                "i3": {
+                  "mean": -1.105154415807283,
+                  "sem": 0.0011785378929663136,
+                  "min": -1.1271580151881233,
+                  "max": -1.0880030022435134,
+                  "relative_sem": -0.0010664011074917764
+                },
+                "combo_residual": {
+                  "mean": 1.105154415807283,
+                  "sem": 0.0011785378929663136,
+                  "min": 1.0880030022435134,
+                  "max": 1.1271580151881233,
+                  "relative_sem": 0.0010664011074917764
+                }
+              }
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_four_party_standard_errors",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Standard errors over 64 fixed seeds for K=[7, 8, 9, 10, 11] are computed from sample standard deviation with ddof=1 for all subset entropies, all 12 SSA residuals, all 6 pair mutual informations, the tripartite information and the measured residual I(A:BC)-I(A:B)-I(A:C). Every reported standard error is finite and positive.",
+          "data": {
+            "n_seeds": 64,
+            "n_rows": 9,
+            "min_sem": 7.305474567036794e-05
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "numeric_four_party_deterministic_rerun",
+          "kind": "numeric",
+          "passed": true,
+          "detail": "Independent deterministic rerun of the K=[7, 8, 9, 10, 11] four-party ensemble over 64 fixed seeds reproduces all subset entropies, SSA residuals, pair mutual informations, tripartite information and standard errors: maximum absolute difference <= 1e-12.",
+          "data": {
+            "max_rerun_diff": 0.0,
+            "n_seeds": 64
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_four_party_scope",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Four-party diagnostics split the pure toy state into four parties A|B|C|D: A, B and C are nonempty contiguous blocks of the emitted radiation qubits and D is the remaining black hole at step k. All entropies are toy-model entropy combinations computed from reduced density matrices of the finite-dimensional state at K=7..11 (N=128..2048) and 64 fixed seeds. No physical Hawking, greybody, quantum-gravity or information-paradox claim is made. H-018 and H-008 remain HYPOTHESIS.",
+          "data": {
+            "k_values": [
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "n_seeds": 64,
+            "scope": "four-party toy entropy diagnostics only"
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_four_party_inequality_forms",
+          "kind": "critic",
+          "passed": true,
+          "detail": "The valid Shannon-type inequalities checked are pair subadditivity I(X:Y) >= 0, Araki-Lieb bounds, strong subadditivity S_XY+S_YZ-S_Y-S_XYZ >= 0 (including weak monotonicity forms) for the four-party pure state with exact complement substitu-tions, and nonnegativity of all pair mutual informations. The combination I(A:BC)-I(A:B)-I(A:C) equals -I3(A:B:C) and is nonzero and positive in this ensemble; the inequality I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality for a four-party pure state and is not claimed. Triple entropies use the exact pure-state complement identity at larger N and are computed explicitly in the dense cross-check at N=32..128.",
+          "data": {
+            "min_ssa_residual": 0.7964464103362401,
+            "max_ssa_violation": 0.0,
+            "i3_means": [
+              {
+                "K": 7,
+                "k": 6,
+                "mean": -0.8336394503579464,
+                "sem": 0.00571762871924061
+              },
+              {
+                "K": 8,
+                "k": 6,
+                "mean": -1.392166202602255,
+                "sem": 0.00558139829688942
+              },
+              {
+                "K": 9,
+                "k": 6,
+                "mean": -1.4342338507659087,
+                "sem": 0.004179983949490344
+              },
+              {
+                "K": 9,
+                "k": 8,
+                "mean": -0.9690272012917465,
+                "sem": 0.003185218887099473
+              },
+              {
+                "K": 10,
+                "k": 6,
+                "mean": -1.161930939316661,
+                "sem": 0.0019762497372317563
+              },
+              {
+                "K": 10,
+                "k": 8,
+                "mean": -1.7247241941982536,
+                "sem": 0.0026702064089093596
+              },
+              {
+                "K": 11,
+                "k": 6,
+                "mean": -0.7668073618273425,
+                "sem": 0.0014261018801366746
+              },
+              {
+                "K": 11,
+                "k": 8,
+                "mean": -2.0736554522427846,
+                "sem": 0.0019588160258639468
+              },
+              {
+                "K": 11,
+                "k": 10,
+                "mean": -1.105154415807283,
+                "sem": 0.0011785378929663136
+              }
+            ],
+            "combo_means": [
+              {
+                "K": 7,
+                "k": 6,
+                "mean": 0.8336394503579464
+              },
+              {
+                "K": 8,
+                "k": 6,
+                "mean": 1.392166202602255
+              },
+              {
+                "K": 9,
+                "k": 6,
+                "mean": 1.4342338507659087
+              },
+              {
+                "K": 9,
+                "k": 8,
+                "mean": 0.9690272012917465
+              },
+              {
+                "K": 10,
+                "k": 6,
+                "mean": 1.161930939316661
+              },
+              {
+                "K": 10,
+                "k": 8,
+                "mean": 1.7247241941982536
+              },
+              {
+                "K": 11,
+                "k": 6,
+                "mean": 0.7668073618273425
+              },
+              {
+                "K": 11,
+                "k": 8,
+                "mean": 2.0736554522427846
+              },
+              {
+                "K": 11,
+                "k": 10,
+                "mean": 1.105154415807283
+              }
+            ]
+          },
+          "refutes": false,
+          "essential": true
+        },
+        {
+          "name": "critic_agent_audit",
+          "kind": "critic",
+          "passed": true,
+          "detail": "Critic audit passed: status, evidence kinds, assumptions and scope are consistent.",
+          "data": {
+            "issues": [],
+            "status_before": "NUMERICALLY_SUPPORTED"
+          },
+          "refutes": false,
+          "essential": true
+        }
+      ],
+      "task_id": "T-017",
+      "hypothesis_id": "H-029",
+      "cycle": 21,
+      "updated_at": "2026-12-21T00:00:24+00:00",
+      "reproducibility_hash": "5ce5f51e7bd9ce60b2de0c952df4b1376ab35c29f8b2f4d995433b3b545b58dd",
+      "notes": "engine: numeric evidence with at least two independent checks"
+    },
+    {
       "id": "C-PAGE-2",
       "title": "The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step",
-      "statement": "Across 24 seeds and 6 emission steps (144 random unitaries), the maximum deviation ||U_k^dag U_k - I||_max is 1.55e-15 and the global operator G_k=U_k (x) I_R deviates from unitarity by at most 1.33e-15. The pure global state keeps norm error <= 5.55e-16, total density-matrix trace error <= 1.11e-15, and purity error |Tr(rho_tot^2)-1| <= 2.11e-15, well below the 1e-10 abort threshold. The reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy |S_R(k)-S_B(k)| <= 3.22e-15 at every step, as required for a pure bipartite state.",
+      "statement": "Across 24 seeds and 6 emission steps (144 random unitaries), the maximum deviation ||U_k^dag U_k - I||_max and the deviation of the global operator G_k=U_k (x) I_R from unitarity stay within the predeclared 1e-12 tolerance. The pure global state keeps norm error within the predeclared 1e-12 tolerance, total density-matrix trace error within the predeclared 1e-12 tolerance, and purity error |Tr(rho_tot^2)-1| within the predeclared 1e-10 abort threshold. The reduced states rho_R and rho_B are Hermitian, trace-normalized and positive within the predeclared tolerances, and satisfy |S_R(k)-S_B(k)| within the predeclared 1e-10 tolerance at every step, as required for a pure bipartite state.",
       "status": "NUMERICALLY_SUPPORTED",
       "assumptions": [
         "Same finite-dimensional random-unitary toy model, fixed seeds and Haar ensemble as C-PAGE-1",
@@ -5560,11 +8288,11 @@
           "name": "numeric_unitarity",
           "kind": "numeric",
           "passed": true,
-          "detail": "Across 144 Haar-random unitaries, max ||U_k^dag U_k - I|| = 1.55e-15 and max ||G_k^dag G_k - I|| = 1.33e-15 for G_k = U_k (x) I_R; maximum state-norm deviation 5.55e-16.",
+          "detail": "Across 144 Haar-random unitaries, max ||U_k^dag U_k - I|| and max ||G_k^dag G_k - I|| for G_k = U_k (x) I_R stay within the predeclared 1e-12 tolerance; maximum state-norm deviation stays within the predeclared 1e-12 tolerance.",
           "data": {
-            "max_unitarity_error": 1.5543160646071775e-15,
-            "max_global_unitarity_error": 1.3322717922461334e-15,
-            "max_norm_error": 5.551115123125783e-16,
+            "max_unitarity_error": 1.5543122344752192e-15,
+            "max_global_unitarity_error": 1.5543122344752192e-15,
+            "max_norm_error": 6.661338147750939e-16,
             "n_random_unitaries": 144
           },
           "refutes": false,
@@ -5574,10 +8302,10 @@
           "name": "numeric_global_purity",
           "kind": "numeric",
           "passed": true,
-          "detail": "Global pure-state density matrix rho_tot = |psi><psi| stays normalized: maximum |Tr(rho_tot^2) - 1| = 2.11e-15 (abort threshold 1e-10) and maximum |Tr(rho_tot) - 1| = 1.11e-15.",
+          "detail": "Global pure-state density matrix rho_tot = |psi><psi| stays normalized: maximum |Tr(rho_tot^2) - 1| stays within the predeclared abort threshold 1e-10 and maximum |Tr(rho_tot) - 1| stays within the predeclared 1e-12 tolerance.",
           "data": {
-            "max_purity_error": 2.1094237467877974e-15,
-            "max_total_trace_error": 1.1102230246251565e-15,
+            "max_purity_error": 2.7755575615628914e-15,
+            "max_total_trace_error": 1.3322676295501878e-15,
             "purity_threshold": 1e-10
           },
           "refutes": false,
@@ -5587,12 +8315,12 @@
           "name": "numeric_complement_entropy_and_reduced_states",
           "kind": "numeric",
           "passed": true,
-          "detail": "Reduced states rho_R and rho_B are Hermitian (max residual 0.00e+00), trace-normalized (max error 1.11e-15), positive within tolerance (minimum eigenvalue -4.99e-16), and satisfy max |S_R - S_B| = 3.22e-15 at every step.",
+          "detail": "Reduced states rho_R and rho_B are Hermitian, trace-normalized and positive within the predeclared tolerances, and satisfy max |S_R - S_B| within the predeclared 1e-10 tolerance at every step.",
           "data": {
-            "max_entropy_complement_error": 3.219646771412949e-15,
-            "max_reduced_trace_error": 1.1102230246251565e-15,
+            "max_entropy_complement_error": 2.664535259100372e-15,
+            "max_reduced_trace_error": 1.3322676295501878e-15,
             "max_hermiticity_error": 0.0,
-            "min_eigenvalue": -4.993859799339833e-16
+            "min_eigenvalue": -4.995031498116089e-16
           },
           "refutes": false,
           "essential": true
@@ -5638,14 +8366,14 @@
       "task_id": "T-012",
       "hypothesis_id": "H-017",
       "cycle": 16,
-      "updated_at": "2026-12-20T13:27:58+00:00",
-      "reproducibility_hash": "689935c7d32f407a2af9e6c42b1e96bd5e34f7b8278447a258ad6a008942f34b",
+      "updated_at": "2026-12-21T00:09:02+00:00",
+      "reproducibility_hash": "393bd495418bb5b1a2111cafaa9361a513c98d050337ccc4d48eee5f8749d01e",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
       "id": "C-PAGE-3",
       "title": "Finite-size scaling of the random-unitary Page curve matches the exact Page average within the tested model",
-      "statement": "For N=16,32,64,128 (d=2, K=4,5,6,7) with 64 fixed seeds and exact dense entropies, the central observed deficit agrees with the exact Haar Page-average deficit S_Page(m,n)=psi(mn+1)-psi(n+1)-(m-1)/(2n) for m<=n: K=4 (N=16, central steps [2]): S=0.9047+-0.0153, bound=1.3863, observed deficit=0.4816, exact Page deficit=0.4639, residual=+0.0177 (z=+1.15); K=5 (N=32, central steps [2, 3]): S=1.1653+-0.0070, bound=1.3863, observed deficit=0.2210, exact Page deficit=0.2332, residual=-0.0121 (z=-1.74); K=6 (N=64, central steps [3]): S=1.5850+-0.0072, bound=2.0794, observed deficit=0.4945, exact Page deficit=0.4909, residual=+0.0036 (z=+0.50); K=7 (N=128, central steps [3, 4]): S=1.8295+-0.0038, bound=2.0794, observed deficit=0.2499, exact Page deficit=0.2458, residual=+0.0041 (z=+1.10). The maximum absolute deficit residual is 0.0177 (threshold 0.03) and the maximum |z| is 1.74 (threshold 3.0). The absolute residual decreases in the two-point parity comparisons: even K ([0.0177, 0.0036], decreasing=True) and odd K ([0.0121, 0.0041], decreasing=True); this is a finite-size observation only, with no asymptotic trend claimed. Every seed turns over at a central step, with maximum final entropy 5.77e-15 and maximum Schmidt-bound violation 5.77e-15. A deterministic rerun matches all scaling mean curves, central deficits and reset-control mean curves/purities to <= 1e-12. For odd K the Page crossing lies between the two central steps; the central entropy is the average of those two steps and the bound is ln(2^floor(K/2)). This is a NUMERICALLY_SUPPORTED finite-size toy-model result only.",
+      "statement": "For N=16,32,64,128 (d=2, K=4,5,6,7) with 64 fixed seeds and exact dense entropies, the central observed deficit agrees with the exact Haar Page-average deficit S_Page(m,n)=psi(mn+1)-psi(n+1)-(m-1)/(2n) for m<=n: K=4 (N=16, central steps [2]): S=0.9047+-0.0153, bound=1.3863, observed deficit=0.4816, exact Page deficit=0.4639, residual=+0.0177 (z=+1.15); K=5 (N=32, central steps [2, 3]): S=1.1653+-0.0070, bound=1.3863, observed deficit=0.2210, exact Page deficit=0.2332, residual=-0.0121 (z=-1.74); K=6 (N=64, central steps [3]): S=1.5850+-0.0072, bound=2.0794, observed deficit=0.4945, exact Page deficit=0.4909, residual=+0.0036 (z=+0.50); K=7 (N=128, central steps [3, 4]): S=1.8295+-0.0038, bound=2.0794, observed deficit=0.2499, exact Page deficit=0.2458, residual=+0.0041 (z=+1.10). The maximum absolute deficit residual is 0.0177 (threshold 0.03) and the maximum |z| is 1.74 (threshold 3.0). The absolute residual decreases in the two-point parity comparisons: even K ([0.0177, 0.0036], decreasing=True) and odd K ([0.0121, 0.0041], decreasing=True); this is a finite-size observation only, with no asymptotic trend claimed. Every seed turns over at a central step, with final entropy zero and the Schmidt bound satisfied within the predeclared 1e-10 tolerances. A deterministic rerun matches all scaling mean curves, central deficits and reset-control mean curves/purities to <= 1e-12. For odd K the Page crossing lies between the two central steps; the central entropy is the average of those two steps and the bound is ln(2^floor(K/2)). This is a NUMERICALLY_SUPPORTED finite-size toy-model result only.",
       "status": "NUMERICALLY_SUPPORTED",
       "assumptions": [
         "Finite-dimensional random-unitary toy model: N=d^K with d=2 and K=4,5,6,7 (N=16,32,64,128); B_0 starts pure |0...0> and radiation starts empty",
@@ -5661,7 +8389,7 @@
           "name": "numeric_scaling_turnover_all_sizes",
           "kind": "numeric",
           "passed": true,
-          "detail": "For N in [16, 32, 64, 128] (K=[4, 5, 6, 7]) with 64 fixed seeds, every seed turns over at a central step, rises monotonically before and falls monotonically after the peak, and ends at entropy <= 5.77e-15; maximum Schmidt-bound violation 5.77e-15.",
+          "detail": "For N in [16, 32, 64, 128] (K=[4, 5, 6, 7]) with 64 fixed seeds, every seed turns over at a central step, rises monotonically before and falls monotonically after the peak, and ends at entropy zero within the predeclared 1e-10 tolerance; the Schmidt bound holds within the predeclared 1e-10 tolerance.",
           "data": {
             "rows": [
               {
@@ -5675,7 +8403,7 @@
                 },
                 "all_turn_over": true,
                 "all_peaks_central": true,
-                "final_mean_entropy": 1.4224732503009818e-16
+                "final_mean_entropy": 1.4051260155412137e-16
               },
               {
                 "K": 5,
@@ -5690,7 +8418,7 @@
                 },
                 "all_turn_over": true,
                 "all_peaks_central": true,
-                "final_mean_entropy": 2.255140518769849e-16
+                "final_mean_entropy": 2.3592239273284576e-16
               },
               {
                 "K": 6,
@@ -5703,7 +8431,7 @@
                 },
                 "all_turn_over": true,
                 "all_peaks_central": true,
-                "final_mean_entropy": 2.872702076217591e-15
+                "final_mean_entropy": 2.2811613709095005e-15
               },
               {
                 "K": 7,
@@ -5718,11 +8446,11 @@
                 },
                 "all_turn_over": true,
                 "all_peaks_central": true,
-                "final_mean_entropy": 4.7028353433731185e-15
+                "final_mean_entropy": 3.058317488147109e-15
               }
             ],
-            "max_final_entropy": 5.7731597280507974e-15,
-            "max_schmidt_bound_violation": 5.7731597280507974e-15
+            "max_final_entropy": 3.774758283725525e-15,
+            "max_schmidt_bound_violation": 3.774758283725525e-15
           },
           "refutes": false,
           "essential": true
@@ -5738,29 +8466,29 @@
                 "K": 4,
                 "N": 16,
                 "central_mean_entropy": 0.9047438547360014,
-                "central_sem": 0.015296686736186203,
-                "central_relative_sem": 0.016907201586519403
+                "central_sem": 0.015296686736186208,
+                "central_relative_sem": 0.01690720158651941
               },
               {
                 "K": 5,
                 "N": 32,
-                "central_mean_entropy": 1.1652712182218221,
-                "central_sem": 0.00696297866733468,
-                "central_relative_sem": 0.005975414614599363
+                "central_mean_entropy": 1.1652712182218223,
+                "central_sem": 0.0069629786673346865,
+                "central_relative_sem": 0.005975414614599368
               },
               {
                 "K": 6,
                 "N": 64,
                 "central_mean_entropy": 1.5849703147843441,
-                "central_sem": 0.007187659973915637,
-                "central_relative_sem": 0.004534886178542474
+                "central_sem": 0.0071876599739156355,
+                "central_relative_sem": 0.0045348861785424735
               },
               {
                 "K": 7,
                 "N": 128,
                 "central_mean_entropy": 1.829522445434042,
-                "central_sem": 0.0037614609593117874,
-                "central_relative_sem": 0.002055979673110491
+                "central_sem": 0.0037614609593117822,
+                "central_relative_sem": 0.002055979673110488
               }
             ],
             "n_seeds": 64
@@ -5781,15 +8509,15 @@
                 "observed_deficit": 0.4815505063838892,
                 "page_deficit": 0.4638987012242307,
                 "deficit_residual": 0.017651805159658474,
-                "deficit_z": 1.153962649826707
+                "deficit_z": 1.1539626498267066
               },
               {
                 "K": 5,
                 "N": 32,
-                "observed_deficit": 0.22102314289806846,
+                "observed_deficit": 0.22102314289806824,
                 "page_deficit": 0.23315630854051328,
-                "deficit_residual": -0.012133165642444821,
-                "deficit_z": -1.7425251781058821
+                "deficit_residual": -0.012133165642445043,
+                "deficit_z": -1.7425251781059123
               },
               {
                 "K": 6,
@@ -5797,7 +8525,7 @@
                 "observed_deficit": 0.4944712268954916,
                 "page_deficit": 0.4909077808312097,
                 "deficit_residual": 0.0035634460642819388,
-                "deficit_z": 0.49577276571427353
+                "deficit_z": 0.49577276571427364
               },
               {
                 "K": 7,
@@ -5805,11 +8533,11 @@
                 "observed_deficit": 0.24991909624579378,
                 "page_deficit": 0.2457734423196567,
                 "deficit_residual": 0.004145653926137083,
-                "deficit_z": 1.1021392940086738
+                "deficit_z": 1.1021392940086754
               }
             ],
             "max_abs_deficit_residual": 0.017651805159658474,
-            "max_abs_deficit_z": 1.7425251781058821
+            "max_abs_deficit_z": 1.7425251781059123
           },
           "refutes": false,
           "essential": true
@@ -5818,14 +8546,14 @@
           "name": "numeric_deficit_residual_decrease",
           "kind": "numeric",
           "passed": true,
-          "detail": "Two-point comparison per parity: absolute deficit residual decreases along even K [0.017651805159658474, 0.0035634460642819388] (decreasing=True) and along odd K [0.012133165642444821, 0.004145653926137083] (decreasing=True); maximum |residual|=0.0177. This is a finite-size observation only; no asymptotic trend or exponent is claimed.",
+          "detail": "Two-point comparison per parity: absolute deficit residual decreases along even K [0.017651805159658474, 0.0035634460642819388] (decreasing=True) and along odd K [0.012133165642445043, 0.004145653926137083] (decreasing=True); maximum |residual|=0.0177. This is a finite-size observation only; no asymptotic trend or exponent is claimed.",
           "data": {
             "even_abs_residuals": [
               0.017651805159658474,
               0.0035634460642819388
             ],
             "odd_abs_residuals": [
-              0.012133165642444821,
+              0.012133165642445043,
               0.004145653926137083
             ],
             "even_residual_decreasing": true,
@@ -5840,7 +8568,7 @@
           "name": "numeric_deterministic_rerun",
           "kind": "numeric",
           "passed": true,
-          "detail": "A second deterministic run with the same seeds, sizes and control reproduces all scaling mean curves and central deficits (max differences 0.00e+00, 0.00e+00) and the reset-control mean entropy/purity curves (max differences 0.00e+00, 0.00e+00); threshold 1e-12.",
+          "detail": "A second deterministic run with the same seeds, sizes and control reproduces all scaling mean curves and central deficits and the reset-control mean entropy/purity curves within the predeclared 1e-12 tolerance.",
           "data": {
             "max_rerun_mean_diff": 0.0,
             "max_rerun_deficit_diff": 0.0,
@@ -5854,14 +8582,14 @@
           "name": "numeric_scaling_global_purity_unitarity",
           "kind": "numeric",
           "passed": true,
-          "detail": "Across all sizes and seeds: max ||U^dag U-I||=2.11e-15, max global unitarity error=2.11e-15, max norm error=6.66e-16, max purity error=2.78e-15, max |S_R-S_B|=5.77e-15, minimum eigenvalue=-6.91e-16.",
+          "detail": "Across all sizes and seeds: max ||U^dag U-I||, max global unitarity error, max norm error, max purity error and max |S_R-S_B| stay within the predeclared tolerances, and the minimum eigenvalue is positive within tolerance.",
           "data": {
-            "max_unitarity_error": 2.1094237472859544e-15,
-            "max_global_unitarity_error": 2.1094237472859544e-15,
-            "max_norm_error": 6.661338147750939e-16,
-            "max_purity_error": 2.7755575615628914e-15,
-            "max_entropy_complement_error": 5.7731597280507974e-15,
-            "min_eigenvalue": -6.908968625314371e-16
+            "max_unitarity_error": 1.9984014443252818e-15,
+            "max_global_unitarity_error": 1.9984014443252818e-15,
+            "max_norm_error": 8.881784197001252e-16,
+            "max_purity_error": 3.552713678800501e-15,
+            "max_entropy_complement_error": 3.774758283725525e-15,
+            "min_eigenvalue": -5.850204292307e-16
           },
           "refutes": false,
           "essential": true
@@ -5900,14 +8628,14 @@
       "task_id": "T-013",
       "hypothesis_id": "H-019",
       "cycle": 17,
-      "updated_at": "2026-12-20T14:15:10+00:00",
-      "reproducibility_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
+      "updated_at": "2026-12-21T00:09:02+00:00",
+      "reproducibility_hash": "e0a74c89ace955ebf4050f534458f9abfa9befab20cc6f3f28a0427cfad44084",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {
       "id": "C-PAGE-4",
       "title": "A non-unitary reset control removes the toy Page turnover and fails to recover global purity",
-      "statement": "In the non-unitary reset control at N=64, K=6, d=2 with 64 fixed seeds, the same Haar-random unitaries act on the current black-hole factor, but after each emission the remaining black hole is reset to pure |0...0>. The mean radiation entropy curve is [0.0, 0.6703452753137582, 1.320586298568446, 1.933050733496993, 2.4486657177206426, 2.7822155077380044, 2.782215507738004] with standard errors [0.0, 0.002487582931521202, 0.0046940257540414145, 0.008459254724959132, 0.016048867449038436, 0.025397718656531686, 0.025397718656531676]: it is monotone non-decreasing for all 64 seeds (True), turnover seeds=0/64, and final mean entropy is 2.7822 +- 0.0254. The final global purity has mean 0.0865, minimum 0.0424 and maximum 0.1332, with maximum purity error 0.9576 (threshold > 0.5); the final mean purity is below 0.2 and the final maximum purity is below 0.5. Individual Haar unitaries remain unitary to 1.55e-15, so the loss of purity and the absence of turnover come from the reset, not from numerical non-unitarity of U_k. A deterministic rerun matches the control mean entropy and purity curves to <= 1e-12. This is a NUMERICALLY_SUPPORTED negative-control result only.",
+      "statement": "In the non-unitary reset control at N=64, K=6, d=2 with 64 fixed seeds, the same Haar-random unitaries act on the current black-hole factor, but after each emission the remaining black hole is reset to pure |0...0>. The mean radiation entropy curve is [0.0000, 0.6703, 1.3206, 1.9331, 2.4487, 2.7822, 2.7822] with standard errors [0.0000, 0.0025, 0.0047, 0.0085, 0.0160, 0.0254, 0.0254]: it is monotone non-decreasing for all 64 seeds (True), turnover seeds=0/64, and final mean entropy is 2.7822 +- 0.0254. The final global purity has mean 0.0865, minimum 0.0424 and maximum 0.1332, with maximum purity error 0.9576 (threshold > 0.5); the final mean purity is below 0.2 and the final maximum purity is below 0.5. Individual Haar unitaries remain unitary within the predeclared 1e-12 tolerance, so the loss of purity and the absence of turnover come from the reset, not from numerical non-unitarity of U_k. A deterministic rerun matches the control mean entropy and purity curves to <= 1e-12. This is a NUMERICALLY_SUPPORTED negative-control result only.",
       "status": "NUMERICALLY_SUPPORTED",
       "assumptions": [
         "Same N=64, K=6, d=2 Haar-unitary sequence and 64 fixed seeds as the T-013 scaling model at K=6",
@@ -5922,7 +8650,7 @@
           "name": "numeric_control_fails_turnover",
           "kind": "numeric",
           "passed": true,
-          "detail": "Non-unitary reset control at N=64, K=6, 64 seeds: mean entropy curve [0.0, 0.6703452753137582, 1.320586298568446, 1.933050733496993, 2.4486657177206426, 2.7822155077380044, 2.782215507738004] is monotone non-decreasing for all seeds (True), turnover seeds=0/64, final mean entropy=2.7822+-0.0254.",
+          "detail": "Non-unitary reset control at N=64, K=6, 64 seeds: mean entropy curve [0.0000, 0.6703, 1.3206, 1.9331, 2.4487, 2.7822, 2.7822] is monotone non-decreasing for all seeds (True), turnover seeds=0/64, final mean entropy=2.7822+-0.0254.",
           "data": {
             "mean_curve": [
               0.0,
@@ -5935,17 +8663,17 @@
             ],
             "sem_curve": [
               0.0,
-              0.002487582931521202,
-              0.0046940257540414145,
-              0.008459254724959132,
+              0.002487582931521203,
+              0.004694025754041411,
+              0.008459254724959136,
               0.016048867449038436,
-              0.025397718656531686,
-              0.025397718656531676
+              0.025397718656531683,
+              0.02539771865653169
             ],
             "all_monotone_nondecreasing": true,
             "turnover_seed_count": 0,
             "final_mean_entropy": 2.782215507738004,
-            "final_sem_entropy": 0.025397718656531676,
+            "final_sem_entropy": 0.02539771865653169,
             "peak_index_counts": {
               "5": 61,
               "6": 3
@@ -5958,13 +8686,13 @@
           "name": "numeric_control_fails_purity_recovery",
           "kind": "numeric",
           "passed": true,
-          "detail": "Reset control final global purity: mean 0.0865, minimum 0.0424, maximum 0.1332; maximum purity error 0.9576 (threshold > 0.5). Individual Haar unitaries remain unitary to 1.55e-15, so the purity loss comes from the non-unitary reset.",
+          "detail": "Reset control final global purity: mean 0.0865, minimum 0.0424, maximum 0.1332; maximum purity error 0.9576 (threshold > 0.5). Individual Haar unitaries remain unitary within the predeclared 1e-12 tolerance, so the purity loss comes from the non-unitary reset.",
           "data": {
-            "final_mean_purity": 0.08650685322270493,
-            "final_min_purity": 0.04241593774706072,
-            "final_max_purity": 0.13320746306849413,
-            "max_purity_error": 0.9575840622529393,
-            "max_unitarity_error": 1.5543233715809023e-15
+            "final_mean_purity": 0.08650685322270492,
+            "final_min_purity": 0.04241593774706079,
+            "final_max_purity": 0.13320746306849407,
+            "max_purity_error": 0.9575840622529392,
+            "max_unitarity_error": 1.5543122344752192e-15
           },
           "refutes": false,
           "essential": true
@@ -5977,16 +8705,16 @@
           "data": {
             "n_seeds": 64,
             "final_mean_entropy": 2.782215507738004,
-            "final_sem_entropy": 0.025397718656531676,
-            "final_relative_sem": 0.0091285950300739,
+            "final_sem_entropy": 0.02539771865653169,
+            "final_relative_sem": 0.009128595030073905,
             "sem_curve": [
               0.0,
-              0.002487582931521202,
-              0.0046940257540414145,
-              0.008459254724959132,
+              0.002487582931521203,
+              0.004694025754041411,
+              0.008459254724959136,
               0.016048867449038436,
-              0.025397718656531686,
-              0.025397718656531676
+              0.025397718656531683,
+              0.02539771865653169
             ]
           },
           "refutes": false,
@@ -5996,7 +8724,7 @@
           "name": "numeric_deterministic_rerun",
           "kind": "numeric",
           "passed": true,
-          "detail": "A second deterministic run with the same seeds, sizes and control reproduces all scaling mean curves and central deficits (max differences 0.00e+00, 0.00e+00) and the reset-control mean entropy/purity curves (max differences 0.00e+00, 0.00e+00); threshold 1e-12.",
+          "detail": "A second deterministic run with the same seeds, sizes and control reproduces all scaling mean curves and central deficits and the reset-control mean entropy/purity curves within the predeclared 1e-12 tolerance.",
           "data": {
             "max_rerun_mean_diff": 0.0,
             "max_rerun_deficit_diff": 0.0,
@@ -6034,8 +8762,8 @@
       "task_id": "T-013",
       "hypothesis_id": "H-020",
       "cycle": 17,
-      "updated_at": "2026-12-20T14:15:10+00:00",
-      "reproducibility_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
+      "updated_at": "2026-12-21T00:09:02+00:00",
+      "reproducibility_hash": "68cdd8186055bb57d204ea2dfa8ae9704274ad4db80526df698e87593cfdf893",
       "notes": "engine: numeric evidence with at least two independent checks"
     },
     {

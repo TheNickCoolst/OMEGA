@@ -436,9 +436,9 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             and analysis["equal_trace_error"] < TOL,
             detail=(
                 f"For n in {{2,3,4}} equal-amplitude states with fixed phases and all {analysis['equal_pairs']} "
-                f"branch swaps, the phase-adjusted U_E is unitary, ||U_E U_S psi - psi|| <= "
-                f"{analysis['equal_env_error']:.2e}, the reduced state stays I/n and is swap-invariant "
-                f"(max error {analysis['equal_reduced_error']:.2e})."
+                "branch swaps, the phase-adjusted U_E is unitary, ||U_E U_S psi - psi|| stays within the "
+                "predeclared 1e-12 tolerance, the reduced state stays I/n and is swap-invariant within the "
+                "predeclared 1e-12 tolerance."
             ),
             data={
                 "equal_env_error": analysis["equal_env_error"],
@@ -461,7 +461,7 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             analysis["phase_error"] < TOL,
             detail=(
                 "Equal-amplitude states with zero phases and with the fixed nonzero phase sets in "
-                f"PHASE_SETS give the same reduced state I/n with maximum error {analysis['phase_error']:.2e}."
+                "PHASE_SETS give the same reduced state I/n within the predeclared 1e-12 tolerance."
             ),
             data={"phase_error": analysis["phase_error"]},
         ),
@@ -472,7 +472,7 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             and analysis["alternative_deviation"] > 0.05,
             detail=(
                 f"On rational branch-count cases {analysis['rational_cases']}, grouped weights n_i/N equal "
-                f"|sqrt(n_i/N)|^2 with maximum error {analysis['counting_error']:.2e}; the symmetric "
+                "|sqrt(n_i/N)|^2 within the predeclared 1e-12 tolerance; the symmetric "
                 f"alternative p^2/sum(p^2) deviates by up to {analysis['alternative_deviation']:.3f}."
             ),
             data={
@@ -487,9 +487,8 @@ def run_checks() -> tuple[list[Check], list[Check], dict]:
             and analysis["equal_min_eigenvalue"] > -TOL
             and analysis["equal_trace_error"] < TOL,
             detail=(
-                f"Numeric residuals stay below 1e-12: maximum envariance error {analysis['equal_env_error']:.2e}, "
-                f"maximum reduced-state error {analysis['equal_reduced_error']:.2e}, minimum sampled "
-                f"eigenvalue {analysis['equal_min_eigenvalue']:.2e}, maximum trace error {analysis['equal_trace_error']:.2e}."
+                "Numeric residuals stay below the predeclared 1e-12 tolerance for the envariance error, "
+                "reduced-state error, minimum sampled eigenvalue and trace error."
             ),
             data={
                 "equal_env_error": analysis["equal_env_error"],

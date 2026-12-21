@@ -149,10 +149,24 @@
     },
     {
       "id": "H-028",
-      "title": "Toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold with nonzero seed-averaged residuals",
-      "statement": "In the finite-dimensional unitary toy model at K=10,11 (N=1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and preserves the monotone decrease of the seed-averaged central entropy with p_mix; four-party Shannon-type entropy inequalities for a split of radiation and remaining black hole hold with fixed seeds and measured residuals.",
+      "title": "Toy greybody p_mix entropy decrease persists at N=1024,2048",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8,10,11 (N=64,256,1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and the seed-averaged central radiation entropy decreases monotonically as p_mix decreases over (1.0,0.75,0.5,0.25,0.0) at each N, with p_mix=0 zero to numerical precision and p_mix=1 showing a Page turnover and agreement with the exact Haar Page-average deficit.",
       "status": "HYPOTHESIS",
-      "notes": "Proposed for T-017. Toy-model statement only; p_mix is not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim."
+      "notes": "Proposed for T-017. Toy-model statement only; the k=1 fast step samples a Haar-random unit vector with the same toy distribution as U_1|0...0>; p_mix is not a physical greybody factor; no physical claim."
+    },
+    {
+      "id": "H-029",
+      "title": "Four-party Shannon-type toy entropy inequalities hold with nonzero seed-averaged residuals at N=128..2048",
+      "statement": "In the pure-state random-unitary toy model at K=7..11 (N=128..2048, d=2), even steps k=6..K-2 and 64 fixed seeds, with radiation split into nonempty contiguous blocks A|B|C and D the remaining black hole, all 12 strong-subadditivity / weak-monotonicity residuals, pair subadditivity and Araki-Lieb bounds are nonnegative to numerical precision, pair complement identities hold, and seed-averaged residuals and pair mutual informations are nonzero with negative tripartite information I3(A:B:C).",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-017. Toy-model entropy combinations only; the naive inequality I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality and is not claimed; no physical claim."
+    },
+    {
+      "id": "H-030",
+      "title": "Toy greybody partial mixing changes four-party and conditional entropy residuals at N=1024,2048 while preserving SSA and purity",
+      "statement": "In the finite-dimensional unitary toy model at K=7..11 (N=128..2048, d=2) with 64 fixed seeds, four-party Shannon-type entropy residuals for the split A|B|C|D depend on the declared toy mixing probability p_mix, while all SSA/weak-monotonicity inequalities remain nonnegative and every trajectory stays unitary and pure; a five-party split satisfies the tested Shannon-type inequalities with nonzero seed-averaged residuals.",
+      "status": "HYPOTHESIS",
+      "notes": "Proposed for T-018. Toy-model statement only; p_mix is not a physical greybody factor; no physical claim."
     }
   ],
   "tasks": [
@@ -1106,8 +1120,8 @@
       "id": "T-017",
       "title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
       "priority": 17,
-      "status": "proposed",
-      "experiment": null,
+      "status": "pending",
+      "experiment": "page_curve_large_greybody_four_party",
       "hypothesis_ids": [
         "H-017",
         "H-018",
@@ -1115,7 +1129,8 @@
         "H-024",
         "H-026",
         "H-027",
-        "H-028"
+        "H-028",
+        "H-029"
       ],
       "objective": "Extend the T-016 toy greybody-inspired partial-mixing control to larger dimensions N=1024,2048 (K=10,11) with matrix-free methods, compare the p_mix dependence across N, and test four-party entropy inequalities for a split of the toy radiation plus remaining black hole, keeping every claim strictly within the toy model and zero-cost limits.",
       "equations": [
@@ -1164,6 +1179,73 @@
       ],
       "hypothesis_seed": [
         "The T-016 toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold in the pure finite-dimensional toy state with a nonzero seed-averaged signal."
+      ],
+      "prompt_generated": false
+    },
+    {
+      "id": "T-018",
+      "title": "Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048",
+      "priority": 18,
+      "status": "proposed",
+      "experiment": null,
+      "hypothesis_ids": [
+        "H-017",
+        "H-018",
+        "H-023",
+        "H-024",
+        "H-026",
+        "H-027",
+        "H-028",
+        "H-029",
+        "H-030"
+      ],
+      "objective": "Extend the T-017 toy four-party entropy program to the T-016 greybody-inspired partial-mixing ensemble across p_mix at K=7..11 (N=128..2048), measure how four-party inequality residuals and pair mutual informations depend on the declared toy mixing probability, and test five-party Shannon-type entropy inequalities for a split of the toy radiation plus remaining black hole with fixed seeds and dense cross-checks at small N.",
+      "equations": [
+        "Four-party toy split A|B|C|D at even steps k=6..K-2 with A, B, C contiguous radiation blocks and D=B_k the remaining black hole",
+        "Toy greybody-inspired step: with probability p_mix apply a Haar-random unitary on B_{k-1}, otherwise D_k (x) I_{E_k}; p_mix in [0,1] is a declared toy parameter, not a physical greybody factor",
+        "SSA / weak-monotonicity residuals S_XY+S_YZ-S_Y-S_XYZ for four parties and tested Shannon-type inequalities for a five-party split",
+        "Seed-averaged residuals and pair mutual informations as functions of p_mix at fixed N, with exact purity-based identities and dense cross-checks at small N"
+      ],
+      "affected_files": [
+        "simulations/page_curve.py",
+        "experiments/exp_page_curve.py",
+        "experiments/registry.py",
+        "tests/test_page_curve.py"
+      ],
+      "verification_methods": [
+        "Deterministic seeds and standard errors; deterministic rerun check",
+        "Cross-check dense and matrix-free/Lanczos reduced-state entropies on overlapping N=16..128",
+        "Direct dense cross-check of four-party and five-party reduced matrices at small N, exact purity-based identities at larger N",
+        "Critic audit of scope, toy-model assumptions and inequality forms; no physical claim"
+      ],
+      "abort_criteria": [
+        "A claimed p_mix dependence of four-party residuals is not stable across seeds or N",
+        "Runtime exceeds 600 seconds",
+        "Any physical greybody, Hawking, quantum-gravity or information-paradox interpretation is stated without explicit toy-model scope"
+      ],
+      "resource_limits": {
+        "max_runtime_seconds": 600,
+        "max_llm_calls": 4,
+        "max_llm_tokens": 1500
+      },
+      "commit_requirements": [
+        "All random seeds fixed; parameters bounded",
+        "Toy-model scope documented",
+        "All tests pass"
+      ],
+      "next_steps": [
+        "Implement greybody-inspired partial-mixing four-party trajectories at K=7..11 with p_mix grid and matrix-free/fast-first-step states",
+        "Measure seed-averaged four-party residuals and pair mutual informations versus p_mix and compare with dense cross-checks at small N",
+        "Implement five-party Shannon-type entropy inequality checks for a split of radiation plus remaining black hole",
+        "Report toy-model results and keep every physical interpretation HYPOTHESIS"
+      ],
+      "expected_results": [
+        "NUMERICALLY_SUPPORTED or REFUTED: whether four-party residuals change with p_mix while valid Shannon inequalities and purity hold",
+        "NUMERICALLY_SUPPORTED or REFUTED: five-party toy Shannon-type inequality checks with measured seed-averaged residuals",
+        "HYPOTHESIS remains for any physical interpretation"
+      ],
+      "hypothesis_seed": [
+        "Toy greybody partial mixing changes four-party residuals while preserving SSA and purity, and five-party Shannon-type inequalities hold in the pure finite-dimensional toy state with a nonzero seed-averaged signal."
       ],
       "prompt_generated": false
     }

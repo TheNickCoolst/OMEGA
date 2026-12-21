@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T23:25:32+00:00",
+  "updated_at": "2026-12-21T00:09:02+00:00",
   "hypotheses": [
     {
       "id": "H-001",
@@ -130,7 +130,7 @@
       "task_id": "T-009",
       "cycle": 11,
       "notes": "Numerically supported for 2x2 and 2x3 toy systems and six perturbation curves; exact symbolic remainder identity and diagonal 2x2 thermal derivative identity are FORMALLY_VERIFIED in C-ENT-3. No gravity or holography claim; H-008 remains HYPOTHESIS.",
-      "reproducibility_hash": "daa8ec112d91c9c4ecc396607777ff2f86b135fe60658e258ea524b9f1d36f6c",
+      "reproducibility_hash": "6e2704e6e02798e1270a7e7b3afcad6738c48c67e0875917e7761f0aeca7d28a",
       "updated_at": "2026-12-18T17:05:43+00:00"
     },
     {
@@ -202,7 +202,7 @@
       "task_id": "T-012",
       "cycle": 16,
       "notes": "Proposed and numerically supported by T-012 only for N=64, K=6, d=2 and 24 fixed seeds (C-PAGE-1 and C-PAGE-2). T-013 later tested finite-size scaling for N=16,32,64,128 under H-019/C-PAGE-3; H-017 remains limited to the N=64 baseline. Toy-model statement only; no claim about physical black holes, semiclassical Hawking radiation or resolving the information paradox.",
-      "reproducibility_hash": "55bb1cdfac5b33096c33d6bff4235cdf8eee472086a2d760a0af5c1231575156",
+      "reproducibility_hash": "0db243f54d0f51f028c97385739229eaa78cd40b3fed1bd1453720460c08e5b8",
       "updated_at": "2026-12-20T13:27:58+00:00"
     },
     {
@@ -226,7 +226,7 @@
       "task_id": "T-013",
       "cycle": 17,
       "notes": "Proposed and numerically supported by T-013 only for N=16,32,64,128, d=2, K=4,5,6,7 and 64 fixed seeds (C-PAGE-3). Extra seeds were used for the scaling ensemble than in T-012 (64 vs 24). The residual decrease is a two-point comparison per parity, not an asymptotic trend. No asymptotic exponent beyond N=128 and no physical Hawking, quantum-gravity or information-paradox claim is made. Toy-model statement only.",
-      "reproducibility_hash": "75bef3dd98f2f2706c551405972dc71b1c32e7389b39d87962218158e93fb09d",
+      "reproducibility_hash": "e0a74c89ace955ebf4050f534458f9abfa9befab20cc6f3f28a0427cfad44084",
       "updated_at": "2026-12-20T14:15:10+00:00"
     },
     {
@@ -238,7 +238,7 @@
       "task_id": "T-013",
       "cycle": 17,
       "notes": "Proposed and numerically supported by T-013 as a deliberately non-unitary negative control at N=64 (C-PAGE-4). It is not a physical evaporation model and does not claim that nature is non-unitary; no claim about resolving the information paradox is made. H-018 and H-008 remain HYPOTHESIS.",
-      "reproducibility_hash": "c5c7dc577ea4cd751249cc5a90f8a7b84e3c3f4a3a906310517403bed7093bec",
+      "reproducibility_hash": "68cdd8186055bb57d204ea2dfa8ae9704274ad4db80526df698e87593cfdf893",
       "updated_at": "2026-12-20T14:15:10+00:00"
     },
     {
@@ -326,14 +326,38 @@
     },
     {
       "id": "H-028",
-      "title": "Toy p_mix dependence persists at N=1024,2048 and four-party entropy inequalities hold with nonzero seed-averaged residuals",
-      "statement": "In the finite-dimensional unitary toy model at K=10,11 (N=1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and preserves the monotone decrease of the seed-averaged central entropy with p_mix; four-party Shannon-type entropy inequalities for a split of radiation and remaining black hole hold with fixed seeds and measured residuals.",
+      "title": "Toy greybody p_mix entropy decrease persists at N=1024,2048",
+      "statement": "In the finite-dimensional unitary toy model at K=6,8,10,11 (N=64,256,1024,2048, d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps trajectories unitary and pure and the seed-averaged central radiation entropy decreases monotonically as p_mix decreases over [1.0,0.75,0.5,0.25,0.0] at each N, with p_mix=0 zero to numerical precision and p_mix=1 showing a Page turnover and agreement with the exact Haar Page-average deficit within predeclared bounds.",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-11",
+      "task_id": "T-017",
+      "cycle": 21,
+      "notes": "Proposed and numerically supported by T-017 (C-PAGE-11) for the toy model only at K=6,8,10,11 (N=64..2048), 64 fixed seeds and the declared p_mix grid. The k=1 fast step samples a Haar-random unit vector with the same toy distribution as U_1|0...0>; p_mix is not a physical greybody factor. No physical Hawking, quantum-gravity or information-paradox claim is made.",
+      "reproducibility_hash": "e480b2ea2e237837471baa77afde149e87b9e43de813fc9ac06ff06529621c0a",
+      "updated_at": "2026-12-21T00:00:24+00:00"
+    },
+    {
+      "id": "H-029",
+      "title": "Four-party Shannon-type toy entropy inequalities hold with nonzero seed-averaged residuals at N=128..2048",
+      "statement": "In the pure-state random-unitary toy model at K=7..11 (N=128..2048, d=2), even steps k=6..K-2 and 64 fixed seeds, with radiation split into nonempty contiguous blocks A|B|C and D the remaining black hole, all 12 strong-subadditivity / weak-monotonicity residuals, pair subadditivity and Araki-Lieb bounds are nonnegative to numerical precision, pair complement identities hold, and the seed-averaged residuals and pair mutual informations are nonzero with negative tripartite information I3(A:B:C).",
+      "status": "NUMERICALLY_SUPPORTED",
+      "claim_id": "C-PAGE-12",
+      "task_id": "T-017",
+      "cycle": 21,
+      "notes": "Proposed and numerically supported by T-017 (C-PAGE-12) for the toy model only at K=7..11 (N=128..2048) and 64 fixed seeds. The inequality I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality and is not claimed; the valid SSA/weak-monotonicity forms are checked. No physical claim is made.",
+      "reproducibility_hash": "5ce5f51e7bd9ce60b2de0c952df4b1376ab35c29f8b2f4d995433b3b545b58dd",
+      "updated_at": "2026-12-21T00:00:24+00:00"
+    },
+    {
+      "id": "H-030",
+      "title": "Toy greybody partial mixing changes four-party and conditional entropy residuals at N=1024,2048 while preserving SSA and purity",
+      "statement": "In the finite-dimensional unitary toy model at K=7..11 (N=128..2048, d=2) with 64 fixed seeds, four-party Shannon-type entropy residuals for the split A|B|C|D depend on the declared toy mixing probability p_mix, while all SSA/weak-monotonicity inequalities remain nonnegative and every trajectory stays unitary and pure; a five-party split satisfies the tested Shannon-type inequalities with nonzero seed-averaged residuals.",
       "status": "HYPOTHESIS",
       "claim_id": null,
       "task_id": null,
       "cycle": 0,
-      "notes": "Proposed for T-017. Toy-model statement only; p_mix is not a physical greybody factor; no physical Hawking, quantum-gravity or information-paradox claim.",
-      "updated_at": "2026-12-20T23:25:32+00:00"
+      "notes": "Proposed for T-018. Toy-model statement only; p_mix is not a physical greybody factor; no physical claim.",
+      "updated_at": "2026-12-21T00:00:24+00:00"
     }
   ]
 }

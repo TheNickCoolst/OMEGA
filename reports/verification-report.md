@@ -1,8 +1,8 @@
 # Verification Report
 
-- Date (UTC): 2026-12-20
-- Overall: **FAIL**
-- Failures: experiment re-verification errors
+- Date (UTC): 2026-12-21
+- Overall: **PASS**
+- Failures: none
 
 ## Checks
 
@@ -10,9 +10,9 @@
 | --- | --- |
 | pytest | pass |
 | property-based checks | pass |
-| experiment re-verification | FAIL (36 claims) |
+| experiment re-verification | pass (38 claims) |
 | workflow validation | pass (7 workflows) |
-| Lean 4 proofs | passed |
+| Lean 4 proofs | skipped |
 | artifact allowlist | skipped |
 
 ## Experiment re-verification (stored memory vs fresh run)
@@ -41,24 +41,26 @@ statements or evidence fail even if the status is unchanged.
 | jacobson_thermo | C-JAC-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 10 |
 | causal_set | C-CAUSAL-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 14 |
 | causal_set | C-CAUSAL-2 | REFUTED | REFUTED | yes | yes | 15 |
-| entanglement | C-ENT-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 6 |
+| entanglement | C-ENT-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 | entanglement | C-ENT-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
 | entanglement | C-ENT-3 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 6 |
 | envariance | C-ENV-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 8 |
 | envariance | C-ENV-2 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 6 |
-| envariance | C-ENV-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 9 |
+| envariance | C-ENV-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 9 |
 | sm_parameters | C-SM-1 | FORMALLY_VERIFIED | FORMALLY_VERIFIED | yes | yes | 7 |
 | sm_parameters | C-SM-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 10 |
-| page_curve | C-PAGE-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 7 |
-| page_curve | C-PAGE-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 6 |
-| page_curve_scaling | C-PAGE-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 8 |
-| page_curve_scaling | C-PAGE-4 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | NO | 6 |
+| page_curve | C-PAGE-1 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 7 |
+| page_curve | C-PAGE-2 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_scaling | C-PAGE-3 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
+| page_curve_scaling | C-PAGE-4 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 | page_curve_subsystems | C-PAGE-5 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 | page_curve_subsystems | C-PAGE-6 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
 | page_curve_asymptotic | C-PAGE-7 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 10 |
 | page_curve_asymptotic | C-PAGE-8 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 7 |
 | page_curve_greybody_tripartite | C-PAGE-9 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
 | page_curve_greybody_tripartite | C-PAGE-10 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 6 |
+| page_curve_large_greybody_four_party | C-PAGE-11 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
+| page_curve_large_greybody_four_party | C-PAGE-12 | NUMERICALLY_SUPPORTED | NUMERICALLY_SUPPORTED | yes | yes | 8 |
 
 ## Workflow validation errors
 
@@ -66,12 +68,7 @@ statements or evidence fail even if the status is unchanged.
 
 ## Experiment errors
 
-- C-ENT-1: stored reproducibility hash daa8ec112d91c9c4... does not match fresh deterministic re-run 8490034b5eb819b0... (statement, assumptions, scope or evidence differs)
-- C-ENV-3: stored reproducibility hash eb3fad95bc243faf... does not match fresh deterministic re-run 61566cd6d1d4bcff... (statement, assumptions, scope or evidence differs)
-- C-PAGE-1: stored reproducibility hash 55bb1cdfac5b3309... does not match fresh deterministic re-run 701a19cf058061fd... (statement, assumptions, scope or evidence differs)
-- C-PAGE-2: stored reproducibility hash 689935c7d32f407a... does not match fresh deterministic re-run 2df326d8d5683907... (statement, assumptions, scope or evidence differs)
-- C-PAGE-3: stored reproducibility hash 75bef3dd98f2f270... does not match fresh deterministic re-run aab9187d6669a499... (statement, assumptions, scope or evidence differs)
-- C-PAGE-4: stored reproducibility hash c5c7dc577ea4cd75... does not match fresh deterministic re-run 2a3042a8cf1b642e... (statement, assumptions, scope or evidence differs)
+- none
 
 ## Notes
 

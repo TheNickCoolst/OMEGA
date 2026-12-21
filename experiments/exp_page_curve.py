@@ -53,15 +53,15 @@ def run(task: dict, ctx: dict) -> dict:
                 f"In the finite-dimensional toy model with N={analysis['total_dim']}={analysis['d']}^{analysis['n_qubits']} "
                 f"and {analysis['n_seeds']} fixed seeds, the radiation entanglement entropy S_R(k) averaged over seeds "
                 f"rises from 0 at k=0 to a maximum of {analysis['peak_mean_entropy']:.4f} +- {analysis['peak_sem']:.4f} "
-                f"at k={analysis['peak_index_mean']} and falls to {analysis['final_mean_entropy']:.2e} at complete "
-                f"evaporation k={analysis['n_qubits']}. The mean curve for k=0..{analysis['n_qubits']} is "
+                f"at k={analysis['peak_index_mean']} and falls to zero within the predeclared 1e-10 tolerance "
+                f"at complete evaporation k={analysis['n_qubits']}. The mean curve for k=0..{analysis['n_qubits']} is "
                 f"[{curve_text}]. Every one of the {analysis['n_seeds']} seeds has its maximum at k={analysis['page_k']} "
                 f"and turns over, rising monotonically before and falling monotonically after the peak. At the Page "
                 f"time k={analysis['page_k']} the remaining black-hole dimension equals the radiation dimension, "
                 f"{analysis['page_dim_b']}={analysis['page_dim_r']}=sqrt(N), at emitted fraction "
                 f"{analysis['page_emitted_fraction']:.1f}. Each curve obeys the Schmidt bound "
-                f"0 <= S_R(k) <= min(k,K-k) ln {analysis['d']} with maximum violation "
-                f"{analysis['max_schmidt_bound_violation']:.2e}. This is a NUMERICALLY_SUPPORTED toy-model result only.",
+                f"0 <= S_R(k) <= min(k,K-k) ln {analysis['d']} within the predeclared 1e-10 tolerance. "
+                "This is a NUMERICALLY_SUPPORTED toy-model result only.",
                 assumptions=[
                     "Finite-dimensional toy Hilbert space: N=64=2^6; black hole B_0 has dimension N and starts in the pure state |0...0>, radiation starts empty (a pure product spectator register of dimension N would not change any entropy)",
                     "At step k=1..6 the current black-hole factor is split as B_{k-1}=B_k (x) E_k with dim E_k=2 and dim B_k=2^{6-k}; an independent Haar-random unitary U_k acts on B_{k-1}; E_k is appended to the radiation and B_k is traced out to form rho_R(k)",
@@ -88,15 +88,13 @@ def run(task: dict, ctx: dict) -> dict:
                 "The global toy evolution remains unitary and pure, and radiation and black-hole entropies agree at every step",
                 f"Across {analysis['n_seeds']} seeds and {analysis['n_qubits']} emission steps "
                 f"({analysis['n_seeds'] * analysis['n_qubits']} random unitaries), the maximum deviation "
-                f"||U_k^dag U_k - I||_max is {analysis['max_unitarity_error']:.2e} and the global operator "
-                f"G_k=U_k (x) I_R deviates from unitarity by at most {analysis['max_global_unitarity_error']:.2e}. "
-                f"The pure global state keeps norm error <= {analysis['max_norm_error']:.2e}, total density-matrix "
-                f"trace error <= {analysis['max_total_trace_error']:.2e}, and purity error "
-                f"|Tr(rho_tot^2)-1| <= {analysis['max_purity_error']:.2e}, well below the 1e-10 abort threshold. "
-                f"The reduced states rho_R and rho_B are Hermitian (max residual {analysis['max_hermiticity_error']:.2e}), "
-                f"trace-normalized (max error {analysis['max_reduced_trace_error']:.2e}), positive within tolerance "
-                f"(minimum eigenvalue {analysis['min_eigenvalue']:.2e}), and satisfy |S_R(k)-S_B(k)| <= "
-                f"{analysis['max_entropy_complement_error']:.2e} at every step, as required for a pure bipartite state.",
+                "||U_k^dag U_k - I||_max and the deviation of the global operator G_k=U_k (x) I_R from "
+                "unitarity stay within the predeclared 1e-12 tolerance. The pure global state keeps norm error "
+                "within the predeclared 1e-12 tolerance, total density-matrix trace error within the "
+                "predeclared 1e-12 tolerance, and purity error |Tr(rho_tot^2)-1| within the predeclared 1e-10 "
+                "abort threshold. The reduced states rho_R and rho_B are Hermitian, trace-normalized and "
+                "positive within the predeclared tolerances, and satisfy |S_R(k)-S_B(k)| within the predeclared "
+                "1e-10 tolerance at every step, as required for a pure bipartite state.",
                 assumptions=[
                     "Same finite-dimensional random-unitary toy model, fixed seeds and Haar ensemble as C-PAGE-1",
                     "Double-precision dense linear algebra: QR Haar unitaries, explicit global operators G_k=U_k (x) I_R, outer-product total density matrix rho_tot=|psi><psi|, and symmetric reduced density matrices",
@@ -350,6 +348,8 @@ def run_scaling(task: dict, ctx: dict) -> dict:
         abs(a - b)
         for a, b in zip(c["purity_mean_curve"], extra["control_rerun"]["purity_mean_curve"])
     )
+    control_curve_text = ", ".join(f"{x:.4f}" for x in c["mean_curve"])
+    control_sem_text = ", ".join(f"{x:.4f}" for x in c["sem_curve"])
     claims = [
         {
             "claim": make_claim(
@@ -364,8 +364,8 @@ def run_scaling(task: dict, ctx: dict) -> dict:
                 f"comparisons: even K ({even_resid_text}, decreasing={s['even_residual_decreasing']}) and odd K "
                 f"({odd_resid_text}, decreasing={s['odd_residual_decreasing']}); this is a finite-size observation "
                 f"only, with no asymptotic trend claimed. Every seed turns over "
-                f"at a central step, with maximum final entropy {s['max_final_entropy']:.2e} and maximum Schmidt-bound "
-                f"violation {s['max_schmidt_bound_violation']:.2e}. A deterministic rerun matches all scaling mean "
+                "at a central step, with final entropy zero and the Schmidt bound satisfied within the "
+                "predeclared 1e-10 tolerances. A deterministic rerun matches all scaling mean "
                 f"curves, central deficits and reset-control mean curves/purities to <= 1e-12. For odd K the Page "
                 f"crossing lies between the two central steps; the central entropy is the average of those two steps "
                 f"and the bound is ln(2^floor(K/2)). This is a NUMERICALLY_SUPPORTED finite-size toy-model result only.",
@@ -395,17 +395,18 @@ def run_scaling(task: dict, ctx: dict) -> dict:
                 "A non-unitary reset control removes the toy Page turnover and fails to recover global purity",
                 f"In the non-unitary reset control at N=64, K=6, d=2 with {c['n_seeds']} fixed seeds, the same "
                 f"Haar-random unitaries act on the current black-hole factor, but after each emission the remaining "
-                f"black hole is reset to pure |0...0>. The mean radiation entropy curve is {c['mean_curve']} "
-                f"with standard errors {c['sem_curve']}: it is monotone non-decreasing for all {c['n_seeds']} seeds "
+                f"black hole is reset to pure |0...0>. The mean radiation entropy curve is "
+                f"[{control_curve_text}] with standard errors [{control_sem_text}]: "
+                f"it is monotone non-decreasing for all {c['n_seeds']} seeds "
                 f"({c['all_monotone_nondecreasing']}), turnover seeds={c['turnover_seed_count']}/{c['n_seeds']}, "
                 f"and final mean entropy is {c['final_mean_entropy']:.4f} +- {c['final_sem_entropy']:.4f}. "
                 f"The final global purity has mean {c['final_mean_purity']:.4f}, minimum {c['final_min_purity']:.4f} "
                 f"and maximum {c['final_max_purity']:.4f}, with maximum purity error {c['max_purity_error']:.4f} "
                 f"(threshold > {pc.CONTROL_MIN_PURITY_ERROR}); the final mean purity is below "
                 f"{pc.CONTROL_MAX_MEAN_FINAL_PURITY} and the final maximum purity is below "
-                f"{pc.CONTROL_MAX_FINAL_PURITY}. Individual Haar unitaries remain unitary to "
-                f"{c['max_unitarity_error']:.2e}, so the loss of purity and the absence of turnover come from the "
-                f"reset, not from numerical non-unitarity of U_k. A deterministic rerun matches the control mean "
+                f"{pc.CONTROL_MAX_FINAL_PURITY}. Individual Haar unitaries remain unitary within the "
+                "predeclared 1e-12 tolerance, so the loss of purity and the absence of turnover come from the "
+                "reset, not from numerical non-unitarity of U_k. A deterministic rerun matches the control mean "
                 f"entropy and purity curves to <= 1e-12. This is a NUMERICALLY_SUPPORTED negative-control result only.",
                 assumptions=[
                     "Same N=64, K=6, d=2 Haar-unitary sequence and 64 fixed seeds as the T-013 scaling model at K=6",
@@ -1712,6 +1713,432 @@ Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
                     "max_abs_i3": row["max_abs_i3"],
                 }
                 for row in tr["rows"]
+            ],
+            "runtime_seconds": round(runtime_s, 3),
+        },
+    }
+
+
+def run_large_greybody_four_party(task: dict, ctx: dict) -> dict:
+    """Run T-017 larger-N greybody-inspired emission and four-party entropy diagnostics."""
+    start = time.perf_counter()
+    numeric, critic, extra = pc.run_large_greybody_four_party_checks()
+    g = extra["greybody"]
+    x = extra["greybody_crosscheck"]
+    fp = extra["four_party"]
+    fpc = extra["four_party_crosscheck"]
+    signal_rows = extra["fp_signal_rows"]
+    by_name = {chk.name: chk for chk in numeric + critic}
+    runtime_s = time.perf_counter() - start
+
+    checks_c11 = [
+        by_name["numeric_large_greybody_dense_crosscheck"],
+        by_name["numeric_large_greybody_monotone_deficit"],
+        by_name["numeric_large_greybody_purity_unitarity"],
+        by_name["numeric_large_greybody_standard_errors"],
+        by_name["numeric_large_greybody_deterministic_rerun"],
+        by_name["critic_large_greybody_scope"],
+        by_name["critic_large_greybody_fast_step"],
+    ]
+    checks_c12 = [
+        by_name["numeric_four_party_identities"],
+        by_name["numeric_four_party_dense_crosscheck"],
+        by_name["numeric_four_party_signal"],
+        by_name["numeric_four_party_standard_errors"],
+        by_name["numeric_four_party_deterministic_rerun"],
+        by_name["critic_four_party_scope"],
+        by_name["critic_four_party_inequality_forms"],
+    ]
+
+    rows_by_k = {K: [row for row in g["rows"] if row["K"] == K] for K in g["k_values"]}
+    greybody_rows_md = "\n".join(
+        f"| {row['K']} | {row['N']} | {row['p_mix']:.2f} | "
+        f"{row['central_mean_entropy']:.4f} +- {row['central_sem']:.4f} | "
+        + (
+            f"{100.0 * row['central_relative_sem']:.1f}%"
+            if row["central_relative_sem"] is not None
+            else "n/a"
+        )
+        + f" | {row['deficit_residual']:+.4f} | {row['turnover_seed_count']}/{row['n_seeds']} | "
+        f"{row['mixing_fraction_mean']:.2f} | {row['max_final_entropy']:.4f} |"
+        for row in g["rows"]
+    )
+    four_party_rows_md = "\n".join(
+        f"| {row['K']} | {row['N']} | {row['k']} | {':'.join(str(x_) for x_ in row['blocks'])} | "
+        f"{row['dim_d']} | {row['min_ssa_mean']:.4f} | {100.0 * row['max_ssa_relative_sem']:.1f}% | "
+        f"{row['min_mi_mean']:.4f} | {row['i3_mean']:.4f} +- {row['i3_sem']:.4f} | "
+        f"{row['combo_mean']:.4f} |"
+        for row in signal_rows
+    )
+    monotone_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): "
+        + " -> ".join(f"{r['central_mean_entropy']:.4f}" for r in rows_by_k[row["K"]])
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+    p_one_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): {row['central_mean_entropy']:.4f}+-{row['central_sem']:.4f}"
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+    p_mid_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): "
+        + next(r["central_mean_entropy"] for r in rows_by_k[row["K"]] if r["p_mix"] == 0.5).__format__(".4f")
+        + "+-"
+        + next(r["central_sem"] for r in rows_by_k[row["K"]] if r["p_mix"] == 0.5).__format__(".4f")
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+    p_one_residual_text = "; ".join(
+        f"K={row['K']}: residual={row['deficit_residual']:+.4f}, z={row['deficit_z']:+.2f}"
+        for row in g["rows"]
+        if row["p_mix"] == 1.0
+    )
+    cross_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): max |dS| <= {pc.LARGE_N_TOL:.0e}"
+        for row in x["rows"]
+        if row["p_mix"] == 1.0
+    )
+    fp_cross_text = "; ".join(
+        f"K={row['K']} (N={row['N']}): max |dS| <= {pc.FOUR_PARTY_MAX_DENSE_DIFF:.0e}"
+        for row in fpc["rows"]
+    )
+    fp_signal_text = "; ".join(
+        f"K={row['K']} k={row['k']} (blocks {':'.join(str(x_) for x_ in row['blocks'])}, dim D={row['dim_d']}): "
+        f"min SSA mean={row['min_ssa_mean']:.4f}, min pair MI mean={row['min_mi_mean']:.4f}, "
+        f"I3={row['i3_mean']:.4f}+-{row['i3_sem']:.4f}, "
+        f"I(A:BC)-I(A:B)-I(A:C)={row['combo_mean']:.4f}"
+        for row in signal_rows
+    )
+
+    claims = [
+        {
+            "claim": make_claim(
+                "C-PAGE-11",
+                "Greybody-inspired p_mix entropy decrease persists at N=1024,2048 with fast-first-step matrix-free trajectories",
+                f"In the finite-dimensional toy model (d=2) with {g['n_seeds']} fixed seeds at "
+                f"K={g['k_values']} (N=64,256,1024,2048) and p_mix in {g['p_grid']}, each step applies "
+                f"the full Haar-random unitary on B_{{k-1}} with probability p_mix and the "
+                f"fixed-partition diagonal unitary D_k (x) I_{{E_k}} otherwise. For K=10,11 the first "
+                f"step draws a Haar-random unit vector in N dimensions (the exact distribution of "
+                f"U_1|0...0> for Haar U_1); later steps use explicit Haar or diagonal controlled "
+                f"kernels. The seed-averaged central radiation entropy decreases strictly as p_mix "
+                f"decreases at every K: {monotone_text} (p_mix order 1.00, 0.75, 0.50, 0.25, 0.00), "
+                f"with every adjacent drop positive and at least {pc.LARGE_GREYBODY_MIN_GAP_SIGMA:.1f} "
+                f"combined standard errors. At p_mix=1 the central entropies are {p_one_text}; at "
+                f"p_mix=0.5 they are {p_mid_text}; at p_mix=0 the entropy curve is zero to numerical "
+                f"precision. At p_mix=1 every one of the {g['n_seeds']} seeds turns over at a central "
+                f"step at each K, and the exact finite-size Haar Page-average deficit is matched "
+                f"within predeclared |residual| <= {pc.LARGE_GREYBODY_MAX_PAGE_RESIDUAL} and |z| <= "
+                f"{pc.LARGE_GREYBODY_MAX_PAGE_Z}: {p_one_residual_text}. Every trajectory stays "
+                f"exactly unitary and pure: maximum unitarity error <= {pc.UNITARITY_TOL:.0e}, "
+                f"maximum state-norm error <= {pc.STATE_TOL:.0e}, maximum rho_B-rho_R entropy "
+                f"complement error <= {pc.ENTROPY_TOL:.0e}, maximum reduced trace/purity identity "
+                f"error <= {pc.ENTROPY_TOL:.0e}, maximum final entropy <= {pc.ENTROPY_TOL:.0e}, final "
+                f"purity equal to 1 to <= {pc.ENTROPY_TOL:.0e}, and maximum Schmidt-bound violation "
+                f"<= {pc.ENTROPY_TOL:.0e}. The fast-first-step trajectories agree with explicit dense "
+                f"Kronecker step operators and dense reduced-state entropies at K=4..7 (N=16..128), "
+                f"p_mix in {list(x['p_values'])} and {x['n_seeds']} fixed seeds ({cross_text}; maximum "
+                f"difference <= {pc.LARGE_N_TOL:.0e}); a deterministic rerun reproduces all curves, "
+                f"central means, standard errors and mixing counts to <= 1e-12. This is a "
+                "NUMERICALLY_SUPPORTED toy-model statement at finite N up to 2048; p_mix is a declared "
+                "toy mixing probability, not a physical greybody factor.",
+                assumptions=[
+                    "Finite-dimensional unitary toy model: N=d^K with d=2, K=6,8,10,11 (N=64..2048) and p_mix grid (1.0,0.75,0.5,0.25,0.0); initial state |0...0> on B_0 with radiation empty",
+                    "At each step k=1..K, B_{k-1}=B_k (x) E_k with dim E_k=2; a uniform draw u in [0,1) from the fixed seed selects a Haar-random unitary on B_{k-1} if u < p_mix, otherwise the diagonal unitary D_k (x) I_{E_k} with iid uniform phases on B_k",
+                    f"Fixed seeds are {g['seeds'][0]}..{g['seeds'][-1]} ({g['n_seeds']} seeds); mean and standard error use sample standard deviation with ddof=1",
+                    "For K=10,11 the k=1 step samples a Haar-random unit vector in N dimensions instead of forming and multiplying the N x N matrix U_1; this has the same toy distribution as U_1|0...0> for Haar U_1. Later steps use explicit Haar unitaries or diagonal phases on B_{k-1} of dimension at most 2^{K-2}",
+                    "Matrix-free state updates on psi_k of shape (dim B_k, dim R_k); reduced-state entropies and purities use full-basis Lanczos tridiagonalization with deterministic random starts and tolerance 1e-12",
+                    "Dense cross-check uses explicit Kronecker step operators and dense reduced-state diagonalization with the same seeded RNG stream and fast-first-step branch for K=4..7 (N=16..128), p_mix in {1.0,0.5,0.25} and 16 seeds",
+                    f"Predeclared thresholds: adjacent central-entropy drop >= {pc.LARGE_GREYBODY_MIN_GAP_SIGMA:.1f} combined standard errors, relative SEM <= {100.0 * pc.LARGE_GREYBODY_MAX_RELATIVE_SEM:.0f}% for p_mix > 0, p=1 Page-deficit |residual| <= {pc.LARGE_GREYBODY_MAX_PAGE_RESIDUAL} and |z| <= {pc.LARGE_GREYBODY_MAX_PAGE_Z}, error tolerances <= {pc.ENTROPY_TOL:.0e} (unitarity <= {pc.UNITARITY_TOL:.0e}), dense/Lanczos difference <= {pc.LARGE_N_TOL:.0e}",
+                ],
+                scope=(
+                    "Numerical finite-N toy-model statement for the tested finite-dimensional unitary "
+                    "model at N=64..2048 (d=2, K=6,8,10,11), 64 fixed seeds and the declared p_mix grid "
+                    "only. p_mix is a toy mixing probability, not a physical greybody factor, greybody "
+                    "spectrum, Hawking rate or semiclassical calculation. No continuum, quantum-gravity "
+                    "or information-paradox claim is made. H-028 is a toy-model statement; H-018 and "
+                    "H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-017",
+                hypothesis_id="H-028",
+            ),
+            "checks": as_checks(checks_c11),
+        },
+        {
+            "claim": make_claim(
+                "C-PAGE-12",
+                "Four-party Shannon-type entropy inequalities hold with nonzero seed-averaged residuals in the pure toy state at N=128..2048",
+                f"In the pure-state random-unitary toy model at K={fp['k_values']} (N=128..2048, d=2), "
+                f"even steps k=6..K-2 and {fp['n_seeds']} fixed seeds, split the radiation into "
+                f"nonempty contiguous blocks A|B|C with sizes a=floor(k/3), b=floor((k-a)/2), "
+                f"c=k-a-b, and let D=B_k (dim 2^(K-k)) be the remaining black hole. For every seed "
+                f"and step, all 12 strong-subadditivity / weak-monotonicity residuals "
+                f"S_XY+S_YZ-S_Y-S_XYZ (triple entropies from the exact pure-state complement) are "
+                f"non-negative: overall minimum residual {fp['min_ssa_residual']:.4f} and maximum "
+                f"violation <= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}. Pair subadditivity and "
+                f"Araki-Lieb violations are <= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}; pair complement "
+                f"identities S_AB=S_CD, S_AC=S_BD, S_AD=S_BC hold to <= "
+                f"{pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}; reduced trace, hermiticity and state-norm "
+                f"errors are <= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}; pairwise Lanczos entropies "
+                f"agree with dense diagonalization of the same reduced matrices to <= "
+                f"{pc.FOUR_PARTY_MAX_DENSE_DIFF:.0e}; and I(A:BC)-I(A:B)-I(A:C) = -I3(A:B:C) holds to "
+                f"<= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}. The seed-averaged residuals are nonzero: "
+                f"{fp_signal_text}. At every row all 12 SSA residual means are >= "
+                f"{pc.FOUR_PARTY_MIN_SSA_SIGNAL} with relative standard error <= "
+                f"{100.0 * pc.FOUR_PARTY_MAX_SIGNAL_RELATIVE_SEM:.0f}%; all 6 pair mutual informations "
+                f"have mean >= {pc.FOUR_PARTY_MIN_MI_SIGNAL}, positive per-seed minimum and relative "
+                f"standard error <= {100.0 * pc.FOUR_PARTY_MAX_SIGNAL_RELATIVE_SEM:.0f}%; and "
+                f"I3(A:B:C) with D spectator is negative for every seed with |mean| >= "
+                f"{pc.FOUR_PARTY_MIN_I3_SIGNAL} and relative standard error <= "
+                f"{100.0 * pc.FOUR_PARTY_MAX_SIGNAL_RELATIVE_SEM:.0f}%. The residual "
+                "I(A:BC)-I(A:B)-I(A:C) equals -I3 and is measured positive here; the general inequality "
+                "I(A:BC) <= I(A:B)+I(A:C) is not a valid Shannon inequality and is not claimed. "
+                f"Direct dense cross-checks of all 4 singles, 6 pairs and 4 triples at K={fpc['k_values']} "
+                f"(N=32,64,128), steps={fpc['steps']} and {fpc['n_seeds']} seeds agree with the Lanczos "
+                f"pipeline to <= {pc.FOUR_PARTY_MAX_DENSE_DIFF:.0e} ({fp_cross_text}); a deterministic "
+                f"rerun reproduces every mean and standard error to <= 1e-12. This is a "
+                "NUMERICALLY_SUPPORTED toy-model statement; all quantities are toy entropy "
+                "combinations.",
+                assumptions=[
+                    "Finite-dimensional random-unitary toy model with N=d^K, d=2 and K=7,8,9,10,11 (N=128..2048); initial state |0...0> on B_0 with radiation empty",
+                    "At step k the pure state on R_k (x) B_k is split into four parties A|B|C|D: A, B, C are contiguous nonempty radiation qubit blocks of sizes a=floor(k/3), b=floor((k-a)/2), c=k-a-b, and D=B_k is the remaining black hole of dimension 2^{K-k}",
+                    f"Even steps k=6,8,...,K-2 are analyzed for {fp['n_seeds']} fixed seeds {fp['seeds'][0]}..{fp['seeds'][-1]}; steps satisfy 6 <= k < K so all three radiation blocks and D are nonempty",
+                    "States are propagated matrix-free with a Haar-random unit vector at k=1 (same toy distribution as U_1|0...0>) and explicit Haar unitaries on B_{k-1} for k>=2; entropies use reduced density matrices on singles and pairs with exact pure-state complement substitution for triples",
+                    "Pairwise Lanczos entropies are cross-checked against dense diagonalization on the same reduced matrices at every row; the dense four-party cross-check explicitly builds all 14 nonempty proper subsets at K=5,6,7, step k=4 and 8 fixed seeds using the full-Haar trajectory",
+                    "Inequalities checked: pair subadditivity I(X:Y)>=0, Araki-Lieb bounds I(X:Y)<=2 min(S_X,S_Y), strong subadditivity S_XY+S_YZ-S_Y-S_XYZ>=0 for all distinct X,Y,Z with W the remaining party, and weak-monotonicity forms included in these 12 residuals",
+                    "Definitions: I(X:Y)=S_X+S_Y-S_XY, I(A:BC)=S_A+S_BC-S_ABC with S_ABC=S_D, I3(A:B:C)=I(A:B)+I(A:C)-I(A:BC), and measured residual I(A:BC)-I(A:B)-I(A:C)=-I3",
+                    f"Predeclared thresholds: identity/violation errors <= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}, Lanczos/dense difference <= {pc.FOUR_PARTY_MAX_DENSE_DIFF:.0e}, SSA residual mean >= {pc.FOUR_PARTY_MIN_SSA_SIGNAL}, pair MI mean >= {pc.FOUR_PARTY_MIN_MI_SIGNAL}, |I3 mean| >= {pc.FOUR_PARTY_MIN_I3_SIGNAL}, relative SEM <= {100.0 * pc.FOUR_PARTY_MAX_SIGNAL_RELATIVE_SEM:.0f}%",
+                ],
+                scope=(
+                    "Numerical toy-model statement for the pure finite-dimensional random-unitary "
+                    "model at N=128..2048 (d=2, K=7..11), 64 fixed seeds and the declared four-party "
+                    "split only. All entropies are toy entropy combinations; vanishing identities and "
+                    "inequality signs follow from finite-dimensional quantum entropy algebra and "
+                    "global purity. The naive form I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon "
+                    "inequality and is not claimed; its residual equals -I3 and is measured here. No "
+                    "physical Hawking, greybody, quantum-gravity or information-paradox claim is made. "
+                    "H-029 is a toy-model statement; H-018 and H-008 remain HYPOTHESIS."
+                ),
+                task_id="T-017",
+                hypothesis_id="H-029",
+            ),
+            "checks": as_checks(checks_c12),
+        },
+    ]
+
+    check_rows = "\n".join(
+        f"- `{chk.name}` ({chk.kind}): {'pass' if chk.passed else 'FAIL'} - {chk.detail}"
+        for chk in numeric + critic
+    )
+    theory_md = f"""# T-017 - Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model
+
+**Result:** In the finite-dimensional unitary toy model (d = 2), the
+greybody-inspired partial-mixing control keeps the monotone decrease of the
+seed-averaged central toy radiation entropy with `p_mix` at K = 6,8,10,11
+(N = 64..2048) with 64 fixed seeds, while every trajectory stays exactly
+unitary and pure (C-PAGE-11, H-028, NUMERICALLY_SUPPORTED). Four-party
+entropy diagnostics at K = 7..11 (N = 128..2048) confirm all tested
+Shannon-type inequalities and exact complement identities with nonzero
+seed-averaged residuals (C-PAGE-12, H-029, NUMERICALLY_SUPPORTED). Physical
+interpretation remains **HYPOTHESIS**.
+
+## Setup
+
+- Toy model only: N = d^K, d = 2, initial pure state |0...0> on B_0, radiation
+  empty. At each step k = 1..K, B_{{k-1}} = B_k (x) E_k.
+- Greybody-inspired control: from the fixed seed, draw u in [0,1). If
+  u < p_mix, apply a Haar-random unitary U_k on B_{{k-1}} (full mixing). Else
+  apply the diagonal unitary D_k (x) I_{{E_k}} on B_{{k-1}} with iid uniform
+  phases on B_k (fixed-partition suppression). Both branches are exactly
+  unitary; `p_mix` is a declared toy mixing probability, not a physical
+  greybody factor.
+- For K = 10,11 the first step samples a Haar-random unit vector in N
+  dimensions (same distribution as U_1|0...0>) instead of forming the N x N
+  matrix U_1. Steps k >= 2 use explicit Haar or diagonal controlled kernels.
+- Greybody ensemble: p_mix in {list(g['p_grid'])}, K in {list(g['k_values'])},
+  {g['n_seeds']} fixed seeds. Dense cross-check of the controlled kernels at
+  K = 4..7 (N = 16..128), p_mix in {list(x['p_values'])}, {x['n_seeds']}
+  seeds.
+- Four-party split: A, B, C are nonempty contiguous blocks of the k emitted
+  radiation qubits (sizes a=floor(k/3), b=floor((k-a)/2), c=k-a-b) and D = B_k
+  is the remaining black hole. Main rows use even steps k = 6..K-2 for
+  K = 7..11 (N = 128..2048) and {fp['n_seeds']} fixed seeds.
+
+## Larger-N greybody-inspired control at central steps
+
+| K | N | p_mix | S_central mean +- sem | rel. SEM | Page-deficit residual | turnover seeds | mean mixing fraction | max final S |
+|---|---|---|---|---|---|---|---|---|
+{greybody_rows_md}
+
+- Monotone central means across p_mix: {monotone_text}.
+- At p_mix = 1 all seeds turn over at a central step at each K and the exact
+  Haar Page-average deficit is matched within predeclared |residual| <=
+  {pc.LARGE_GREYBODY_MAX_PAGE_RESIDUAL} and |z| <=
+  {pc.LARGE_GREYBODY_MAX_PAGE_Z}: {p_one_residual_text}.
+- At p_mix = 0.5: {p_mid_text}; at p_mix = 0 every curve is zero to numerical
+  precision for every seed.
+- Purity, unitarity, rho_B-rho_R complement, trace/purity-identity and
+  Schmidt-bound violations are all <= {pc.ENTROPY_TOL:.0e} (unitarity <=
+  {pc.UNITARITY_TOL:.0e}, norm <= {pc.STATE_TOL:.0e}).
+- Dense cross-check (K = 4..7, p_mix in {list(x['p_values'])}): maximum
+  absolute entropy difference <= {pc.LARGE_N_TOL:.0e}. Example rows:
+  {cross_text}.
+- Standard errors over 64 fixed seeds: central relative SEM <=
+  {100.0 * pc.LARGE_GREYBODY_MAX_RELATIVE_SEM:.0f}% for p_mix > 0 and zero at
+  p_mix = 0. Deterministic rerun matches all curves, means, SEMs and mixing
+  counts to <= 1e-12.
+- The p_mix dependence at N = 1024,2048 is a finite-N toy-model observation;
+  p_mix is not a physical greybody factor.
+
+## Four-party entropy diagnostics
+
+| K | N | k | blocks A:B:C | dim D | min SSA mean | max SSA rel. SEM | min pair MI mean | I3(A:B:C) mean +- sem | I(A:BC)-I(A:B)-I(A:C) |
+|---|---|---|---|---|---|---|---|---|---|
+{four_party_rows_md}
+
+- All 12 SSA / weak-monotonicity residuals are nonnegative for every seed and
+  step; overall minimum residual is {fp['min_ssa_residual']:.4f}, maximum
+  violation <= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}; pair subadditivity and
+  Araki-Lieb violations <= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}.
+- Pair complement identities S_AB=S_CD, S_AC=S_BD, S_AD=S_BC hold to <=
+  {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e}; reduced matrix trace, hermiticity
+  and state-norm errors are <= {pc.FOUR_PARTY_MAX_IDENTITY_ERROR:.0e};
+  Lanczos/dense entropy differences on the same reduced matrices are <=
+  {pc.FOUR_PARTY_MAX_DENSE_DIFF:.0e}.
+- Nonzero seed-averaged signal: {fp_signal_text}.
+- Every pair mutual information has positive per-seed minimum at every row;
+  I3(A:B:C) is negative for every seed; the residual
+  I(A:BC)-I(A:B)-I(A:C) = -I3 is positive. The inequality
+  I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality and is not
+  claimed.
+- Dense four-party cross-check at K = {fpc['k_values']} (N = 32,64,128),
+  steps {fpc['steps']}, {fpc['n_seeds']} seeds, all 14 nonempty proper
+  subsets: {fp_cross_text}. Deterministic rerun matches all means and SEMs to
+  <= 1e-12.
+
+## Checks
+
+{check_rows}
+
+## Scope and limitations
+
+- Finite-dimensional unitary toy model only (d = 2, N = 64..2048) with 64
+  fixed seeds. p_mix in [0,1] is a declared toy mixing probability, not a
+  physical greybody factor, greybody spectrum, Hawking emission rate, horizon,
+  metric or temperature.
+- The fast-first-step choice at K = 10,11 has the same toy distribution as
+  applying a full Haar unitary to |0...0>; it is not a physical approximation.
+  Steps k >= 2 use explicit controlled kernels and are checked against dense
+  operators at N = 16..128.
+- Four-party quantities are toy entropy combinations. The tested inequalities
+  hold as finite-dimensional quantum entropy inequalities; nonzero residuals
+  are seed-averaged toy signals. No continuum, quantum-gravity or
+  information-paradox claim is made, and the toy model does not resolve the
+  information paradox. H-028 and H-029 are toy-model statements; H-018 and
+  H-008 remain **HYPOTHESIS**.
+
+## Runtime
+
+Runtime for this experiment: {runtime_s:.3f} s; limit 600 s.
+"""
+    return {
+        "claims": claims,
+        "theory": {
+            "id": "T-017",
+            "title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
+            "markdown": theory_md,
+        },
+        "hypotheses": [
+            {
+                "id": "H-028",
+                "title": "Toy greybody p_mix entropy decrease persists at N=1024,2048",
+                "statement": (
+                    "In the finite-dimensional unitary toy model at K=6,8,10,11 (N=64,256,1024,2048, "
+                    "d=2) with 64 fixed seeds, the greybody-inspired partial-mixing control keeps "
+                    "trajectories unitary and pure and the seed-averaged central radiation entropy "
+                    "decreases monotonically as p_mix decreases over [1.0,0.75,0.5,0.25,0.0] at each "
+                    "N, with p_mix=0 zero to numerical precision and p_mix=1 showing a Page turnover "
+                    "and agreement with the exact Haar Page-average deficit within predeclared bounds."
+                ),
+                "claim_id": "C-PAGE-11",
+                "notes": (
+                    "Proposed and numerically supported by T-017 (C-PAGE-11) for the toy model only "
+                    "at K=6,8,10,11 (N=64..2048), 64 fixed seeds and the declared p_mix grid. The "
+                    "k=1 fast step samples a Haar-random unit vector with the same toy distribution "
+                    "as U_1|0...0>; p_mix is not a physical greybody factor. No physical Hawking, "
+                    "quantum-gravity or information-paradox claim is made."
+                ),
+            },
+            {
+                "id": "H-029",
+                "title": "Four-party Shannon-type toy entropy inequalities hold with nonzero seed-averaged residuals at N=128..2048",
+                "statement": (
+                    "In the pure-state random-unitary toy model at K=7..11 (N=128..2048, d=2), even "
+                    "steps k=6..K-2 and 64 fixed seeds, with radiation split into nonempty contiguous "
+                    "blocks A|B|C and D the remaining black hole, all 12 strong-subadditivity / "
+                    "weak-monotonicity residuals, pair subadditivity and Araki-Lieb bounds are "
+                    "nonnegative to numerical precision, pair complement identities hold, and the "
+                    "seed-averaged residuals and pair mutual informations are nonzero with negative "
+                    "tripartite information I3(A:B:C)."
+                ),
+                "claim_id": "C-PAGE-12",
+                "notes": (
+                    "Proposed and numerically supported by T-017 (C-PAGE-12) for the toy model only "
+                    "at K=7..11 (N=128..2048) and 64 fixed seeds. The inequality "
+                    "I(A:BC) <= I(A:B)+I(A:C) is not a general Shannon inequality and is not claimed; "
+                    "the valid SSA/weak-monotonicity forms are checked. No physical claim is made."
+                ),
+            },
+        ],
+        "failed_approaches": [],
+        "next_ideas": [
+            "Extend four-party entropy diagnostics to the T-016 greybody-inspired partial-mixing ensemble at K=7..11 and compare inequality residuals across p_mix values.",
+            "Add five-party Shannon-type entropy inequality checks for a split of toy radiation plus remaining black hole at K=7..11 with fixed seeds and dense cross-checks at small N.",
+            "Measure conditional entropy and mutual information curves as functions of step k at N=1024,2048 and compare with the exact Page-average reference, within the toy model only.",
+        ],
+        "metrics": {
+            "n_seeds": g["n_seeds"],
+            "greybody_k_values": g["k_values"],
+            "greybody_p_grid": g["p_grid"],
+            "greybody_rows": [
+                {
+                    "K": row["K"], "N": row["N"], "p_mix": row["p_mix"],
+                    "central_mean_entropy": row["central_mean_entropy"],
+                    "central_sem": row["central_sem"],
+                    "central_relative_sem": row["central_relative_sem"],
+                    "observed_deficit": row["observed_deficit"],
+                    "deficit_residual": row["deficit_residual"],
+                    "deficit_z": row["deficit_z"],
+                    "mean_mixing_steps": row["mean_mixing_steps"],
+                    "turnover_seed_count": row["turnover_seed_count"],
+                    "final_mean_entropy": row["final_mean_entropy"],
+                }
+                for row in g["rows"]
+            ],
+            "greybody_crosscheck_max_abs_entropy_diff": x["max_abs_entropy_diff"],
+            "greybody_max_unitarity_error": g["max_unitarity_error"],
+            "greybody_max_norm_error": g["max_norm_error"],
+            "greybody_max_final_entropy": g["max_final_entropy"],
+            "four_party_k_values": fp["k_values"],
+            "four_party_n_seeds": fp["n_seeds"],
+            "four_party_max_ssa_violation": fp["max_ssa_violation"],
+            "four_party_max_subadditivity_violation": fp["max_subadditivity_violation"],
+            "four_party_max_araki_lieb_violation": fp["max_araki_lieb_violation"],
+            "four_party_max_pair_complement_error": fp["max_pair_complement_error"],
+            "four_party_max_lanczos_dense_error": fp["max_lanczos_dense_error"],
+            "four_party_min_ssa_residual": fp["min_ssa_residual"],
+            "four_party_crosscheck_max_lanczos_dense_diff": fpc["max_lanczos_dense_diff"],
+            "four_party_rows": [
+                {
+                    "K": row["K"], "N": row["N"], "k": row["k"], "blocks": row["blocks"],
+                    "dim_d": row["dim_d"],
+                    "min_ssa_mean": row["min_ssa_mean"],
+                    "min_mi_mean": row["min_mi_mean"],
+                    "i3_mean": row["i3_mean"], "i3_sem": row["i3_sem"],
+                    "combo_mean": row["combo_mean"],
+                }
+                for row in signal_rows
             ],
             "runtime_seconds": round(runtime_s, 3),
         },

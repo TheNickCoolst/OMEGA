@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "cycle": 20,
+  "cycle": 21,
   "status": "completed",
-  "task_id": "T-016",
-  "next_task_id": "T-017",
-  "next_task_title": "Larger-N greybody-inspired emission and four-party entropy diagnostics in the toy Page model",
-  "next_prompt_path": "prompts/generated/T-017-larger-n-greybody-inspired-emission-and-four-par.md",
+  "task_id": "T-017",
+  "next_task_id": "T-018",
+  "next_task_title": "Four-party entropy residuals under toy greybody partial mixing and five-party Shannon checks at N=1024,2048",
+  "next_prompt_path": "prompts/generated/T-018-four-party-entropy-residuals-under-toy-greybody.md",
   "next_step": "A new session must read memory/next_prompt.md and prompts/generated/ before any work.",
-  "last_report": "reports/cycle-0020.md",
-  "state_hash": "fb1cd000a741ff138e9728bf82245759b4fd031b4dbe462bb59b5e22d91cd690",
+  "last_report": "reports/cycle-0021.md",
+  "state_hash": "927a4c1b0a54acc57468710f38b9061f38e185b8018d3cf360cdcd4f3aa309e0",
   "pending_changes": [],
-  "updated_at": "2026-12-20T23:25:32+00:00",
-  "budget_remaining_today": 6,
+  "updated_at": "2026-12-21T00:00:24+00:00",
+  "budget_remaining_today": 11,
   "claims": {
-    "C-PAGE-9": "NUMERICALLY_SUPPORTED",
-    "C-PAGE-10": "NUMERICALLY_SUPPORTED"
+    "C-PAGE-11": "NUMERICALLY_SUPPORTED",
+    "C-PAGE-12": "NUMERICALLY_SUPPORTED"
   },
-  "theory_note": "theories/T-016-greybody-inspired-partial-mixing-emission-contro.md",
-  "runtime_seconds": 20.309,
+  "theory_note": "theories/T-017-larger-n-greybody-inspired-emission-and-four-par.md",
+  "runtime_seconds": 115.088,
   "discovery_backend": "deterministic",
   "infrastructure_issues": []
 }

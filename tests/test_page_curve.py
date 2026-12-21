@@ -1,4 +1,4 @@
-"""Tests for T-012..T-016: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control and tripartite information."""
+"""Tests for T-012..T-017: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control, tripartite information and four-party diagnostics."""
 from __future__ import annotations
 
 import numpy as np
@@ -9,6 +9,7 @@ from experiments.exp_page_curve import (
     run,
     run_asymptotic,
     run_greybody_tripartite,
+    run_large_greybody_four_party,
     run_scaling,
     run_subsystems,
 )
@@ -593,3 +594,147 @@ def test_t016_experiment_registered_and_claims_evaluated():
     assert "p_mix" in markdown
     assert "greybody" in markdown
     assert "tripartite" in markdown
+
+
+def test_t017_fast_first_step_and_large_greybody_small_ensemble():
+    seed = pc.SEEDS[0]
+    mixed = pc.simulate_seed_greybody(seed, 6, 2, 0.5, fast_first_step=True)
+    dense = pc.simulate_seed_greybody_dense(seed, 6, 2, 0.5, fast_first_step=True)
+    assert len(mixed["radiation_entropies"]) == 7
+    assert mixed["mixing_steps"] + mixed["suppressed_steps"] == 6
+    assert mixed["max_norm_error"] < 1e-12
+    assert mixed["max_entropy_complement_error"] < 1e-10
+    assert max(abs(a - b) for a, b in zip(mixed["radiation_entropies"], dense["radiation_entropies"])) < 1e-10
+    assert max(abs(a - b) for a, b in zip(mixed["black_hole_entropies"], dense["black_hole_entropies"])) < 1e-10
+
+    full = pc.simulate_seed_greybody(seed, 6, 2, 1.0, fast_first_step=True)
+    states = pc._unitary_trajectory_fast(seed, 6, 2)
+    for k in range(1, 7):
+        psi = states[k]
+        rho_r = pc._reduce_radiation_axes(psi, k, 2, range(1, k + 1))
+        s_r = pc.entropy_from_density(rho_r)
+        assert abs(s_r - full["radiation_entropies"][k]) < 1e-10
+
+    x = pc.run_greybody_crosscheck(
+        seeds=pc.SEEDS[:3], k_values=(4, 5), p_values=(1.0, 0.5, 0.25), fast_first_step=True
+    )
+    assert x["fast_first_step"] is True
+    assert x["max_abs_entropy_diff"] < 1e-10
+
+    g = pc.run_greybody_analysis(
+        seeds=pc.SEEDS[:6], k_values=(6, 10), p_grid=(1.0, 0.5, 0.0), fast_first_step=True
+    )
+    assert g["fast_first_step"] is True
+    assert g["k_values"] == [6, 10]
+    for K in (6, 10):
+        rows = [row for row in g["rows"] if row["K"] == K]
+        assert [row["p_mix"] for row in rows] == [1.0, 0.5, 0.0]
+        central = [row["central_mean_entropy"] for row in rows]
+        assert central[0] > central[1] > central[2] >= 0.0
+        assert central[2] < 1e-12
+    assert g["max_final_entropy"] < 1e-10
+    assert g["max_final_purity_error"] < 1e-10
+    assert g["max_unitarity_error"] < 1e-12
+    assert g["max_norm_error"] < 1e-12
+    assert g["max_entropy_complement_error"] < 1e-10
+
+
+def test_t017_four_party_small_ensemble_and_crosscheck():
+    seed = pc.SEEDS[0]
+    r = pc.simulate_four_party_seed(seed, 7, 2)
+    assert r["steps"] == [6]
+    row = r["rows"][0]
+    assert row["blocks"] == [2, 2, 2]
+    assert row["dim_d"] == 2
+    assert len(row["ssa_residuals"]) == 12
+    assert len(row["mi"]) == 6
+    assert row["min_ssa_residual"] > 0.0
+    assert row["max_ssa_violation"] < 1e-10
+    assert row["pair_complement_error"] < 1e-10
+    assert row["matrix_error"] < 1e-10
+    assert row["lanczos_dense_error"] < 1e-10
+    assert row["norm_error"] < 1e-10
+    assert row["subadditivity_violation"] < 1e-10
+    assert row["identity_relation_error"] < 1e-10
+    assert abs(row["combo_residual"] + row["i3"]) < 1e-10
+    assert row["i3"] < 0.0
+    assert all(v > 0.0 for v in row["mi"].values())
+
+    dense = pc.simulate_four_party_dense(seed, 5, 2, steps=(4,))
+    drow = dense["rows"][0]
+    assert drow["blocks"] == [1, 1, 2]
+    assert len(drow["s_subsets_dense"]) == 14
+    assert drow["max_lanczos_dense_diff"] < 1e-10
+    assert drow["complement_identity_error"] < 1e-10
+    assert drow["matrix_error"] < 1e-10
+    assert drow["max_ssa_violation"] < 1e-10
+    assert drow["subadditivity_violation"] < 1e-10
+    assert all(v > 0.0 for v in drow["ssa_residuals"].values())
+
+    x = pc.run_four_party_crosscheck(seeds=pc.SEEDS[:3])
+    assert x["max_lanczos_dense_diff"] < 1e-10
+    assert x["max_complement_identity_error"] < 1e-10
+    assert x["max_ssa_violation"] < 1e-10
+    assert x["max_subadditivity_violation"] < 1e-10
+
+    fp = pc.run_four_party_analysis(seeds=pc.SEEDS[:6], k_values=(7, 8))
+    assert fp["k_values"] == [7, 8]
+    assert len(fp["rows"]) == 2
+    assert fp["max_ssa_violation"] < 1e-10
+    assert fp["max_subadditivity_violation"] < 1e-10
+    assert fp["max_araki_lieb_violation"] < 1e-10
+    assert fp["max_pair_complement_error"] < 1e-10
+    assert fp["max_matrix_error"] < 1e-10
+    assert fp["max_lanczos_dense_error"] < 1e-10
+    assert fp["min_ssa_residual"] > 0.0
+    for row in fp["rows"]:
+        assert row["n_seeds"] == 6
+        assert row["i3"]["mean"] < 0.0
+        assert row["i3"]["sem"] > 0.0
+        assert all(v["sem"] > 0.0 for v in row["ssa_residuals"].values())
+        assert all(v["sem"] > 0.0 and v["mean"] > 0.0 for v in row["pair_mutual_informations"].values())
+        assert abs(row["identity_relation_error"]) < 1e-10
+
+
+def test_t017_experiment_registered_and_claims_evaluated():
+    assert EXPERIMENTS.get("page_curve_large_greybody_four_party") is run_large_greybody_four_party
+    out = run_large_greybody_four_party({"id": "T-017"}, {"cycle": 21})
+    assert {item["claim"].id for item in out["claims"]} == {"C-PAGE-11", "C-PAGE-12"}
+    engine = VerificationEngine(21)
+    critic = CriticAgent(None, {})
+    evaluated = []
+    for item in out["claims"]:
+        claim = engine.evaluate(item["claim"], item["checks"])
+        issues = critic._audit(claim)
+        audit = Check(
+            name="critic_agent_audit",
+            kind="critic",
+            passed=not issues,
+            essential=True,
+            detail=(
+                "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                if not issues
+                else "Critic audit found issues: " + "; ".join(issues)
+            ),
+            data={"issues": issues, "status_before": claim.status},
+        )
+        claim = engine.evaluate(claim, [Check.from_dict(e) for e in claim.evidence] + [audit])
+        evaluated.append(claim)
+    by_id = {c.id: c for c in evaluated}
+    assert by_id["C-PAGE-11"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-11"].notes
+    assert by_id["C-PAGE-12"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-12"].notes
+    assert all(e["passed"] for c in evaluated for e in c.evidence), [
+        (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
+    ]
+
+    hyps = {h["id"]: h for h in out["hypotheses"]}
+    assert set(hyps) == {"H-028", "H-029"}
+    assert hyps["H-028"]["claim_id"] == "C-PAGE-11"
+    assert hyps["H-029"]["claim_id"] == "C-PAGE-12"
+    markdown = out["theory"]["markdown"].lower()
+    assert "toy model only" in markdown
+    assert "does not resolve" in markdown
+    assert "hypothesis" in markdown
+    assert "p_mix" in markdown
+    assert "four-party" in markdown
+    assert "greybody" in markdown

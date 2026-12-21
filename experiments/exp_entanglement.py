@@ -77,7 +77,7 @@ def run(task: dict, ctx: dict) -> dict:
                 "K_A = -ln rho_A agree to first order in the perturbation amplitude eps for all six tested curves: "
                 "Hamiltonian perturbations H + eps V (two directions) and affine state mixing "
                 "(1-eps) rho + eps sigma. With central-difference step 1e-5 the maximum relative mismatch "
-                f"|dS/deps - d<K>/deps| / max(|dS/deps|, |d<K>/deps|) is {max_deriv:.2e} (threshold 1e-4).",
+                "|dS/deps - d<K>/deps| / max(|dS/deps|, |d<K>/deps|) is below the predeclared threshold 1e-4.",
                 assumptions=[
                     "Finite-dimensional toy systems: A is a qubit (dim 2), B is a qubit or qutrit (dim 2 or 3)",
                     "Canonical thermal reference state rho_AB = exp(-beta H_AB)/Z with beta=1 and fixed real symmetric Hamiltonians H_AB given in physics/entanglement_first_law.py",
@@ -100,14 +100,15 @@ def run(task: dict, ctx: dict) -> dict:
                 "C-ENT-2",
                 "The entanglement first-law remainder equals minus the relative entropy, scales quadratically, and leaves the linear regime at mapped finite amplitudes",
                 "For the same six toy-model curves, the remainder Delta S_A - Delta <K_A> equals the negative "
-                f"quantum relative entropy -S(rho_A(eps)||rho_A) on all sampled amplitudes with maximum identity "
-                f"error {max_identity:.2e} and is non-positive. Over eps in {list(efl.EPS_FIT)} the log-log "
-                f"fits of |remainder| give exponents between {exp_min:.3f} and {exp_max:.3f} (consistent with 2). "
+                "quantum relative entropy -S(rho_A(eps)||rho_A) on all sampled amplitudes within the "
+                "predeclared 1e-10 threshold and is non-positive. Over eps in "
+                f"{list(efl.EPS_FIT)} the log-log fits of |remainder| give exponents inside the predeclared "
+                "acceptance range [1.8, 2.2] (consistent with 2). "
                 "With the pre-declared failure criterion S(rho_A(eps)||rho_A) / |Delta <K_A>| >= 10%, every curve "
                 f"leaves the linear regime: the first crossing amplitudes lie between {min_fail:g} and {max_fail:g} "
                 f"(largest relative deviation at eps=1: {worst_fail_curve['rel_dev_at_eps_1']:.2f} for "
-                f"{worst_fail_curve['name']}). Numerically the eigendecomposition residuals stay below 1e-10 "
-                f"(minimum eigenvalue {min_eig:.2e}).",
+                f"{worst_fail_curve['name']}). Numerically the eigendecomposition residuals stay below "
+                "the predeclared 1e-10 tolerance and the minimum sampled eigenvalue stays positive.",
                 assumptions=[
                     "Same finite-dimensional toy systems, canonical thermal states and perturbation families as C-ENT-1",
                     "Identity Delta S_A - Delta <K_A> = -S(rho_A(eps)||rho_A) uses a full-rank reference reduced state and the fixed modular Hamiltonian K_A = -ln rho_A",

@@ -14,8 +14,8 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-016 executed and verified (36 claims: 13
-  FORMALLY_VERIFIED, 21 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
+- Research: T-001..T-017 executed and verified (38 claims: 13
+  FORMALLY_VERIFIED, 23 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
   T-008 (spectral dimension of 2D causal sets) is a negative result: simple
   graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
   [failures/](failures/). T-009 (entanglement first law in a finite-dimensional
@@ -73,8 +73,20 @@ epistemic statuses. Nothing is called a discovery without proof.
   (C-PAGE-10, NUMERICALLY_SUPPORTED). p_mix is a declared toy parameter, not a
   physical greybody factor; physical interpretation remains HYPOTHESIS.
   T-017 (larger-N greybody-inspired emission and four-party entropy
-  diagnostics) is proposed with a complete implementation prompt in
-  [prompts/generated/](prompts/generated/). See [reports/](reports/) and
+  diagnostics) extends the toy greybody control to N=1024,2048 (K=10,11) with
+  matrix-free trajectories and dense cross-checks. The seed-averaged central
+  entropy decreases strictly as p_mix decreases at every K=6,8,10,11, and at
+  p_mix=1 all 64 seeds turn over and match the exact finite-size Haar Page
+  average within the predeclared residual and z thresholds (C-PAGE-11,
+  NUMERICALLY_SUPPORTED). Four-party checks for A|B|C|D at K=7..11 find
+  nonzero seed-averaged SSA and mutual-information signals with no inequality
+  violations; pure-state identities and dense cross-checks hold to numerical
+  tolerance (C-PAGE-12, NUMERICALLY_SUPPORTED). p_mix remains a declared toy
+  parameter, not a physical greybody factor; physical interpretation remains
+  HYPOTHESIS. T-018 (four-party entropy residuals under toy greybody partial
+  mixing and five-party Shannon checks) is proposed with a complete
+  implementation prompt in [prompts/generated/](prompts/generated/). See
+  [reports/](reports/) and
   [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
   quantized open-weight models (licences and numbers in
@@ -189,4 +201,4 @@ notes and the exact status of what was verified on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-017).
+  agent session implements the next generated prompt (currently T-018).
