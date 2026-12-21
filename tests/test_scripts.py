@@ -3,12 +3,18 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
+import sys
 import tarfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
+import scripts.recover as recover
+import scripts.verify_all as verify_all
+from experiments.common import make_claim
+from mathematics.status import Check
 from orchestrator.state import MemoryStore, load_json, save_json_atomic
 from scripts.artifact_policy import (
     allowed_artifact_file,
@@ -463,3 +469,134 @@ def test_dashboard_requires_placeholder(fresh_repo):
     (fresh_repo / "dashboard" / "template.html").write_text("<html></html>", encoding="utf-8")
     with pytest.raises(ValueError):
         build_dashboard(fresh_repo)
+
+
+# ---------- JSON, registry and recovery error paths ----------
+
+def test_recover_checkpoint_validation_and_github_json_parsing(tmp_path):
+    ckpt = tmp_path / "checkpoint.json"
+    assert "missing" in recover.checkpoint_problem(ckpt)
+    ckpt.write_text("{not json", encoding="utf-8")
+    assert "unreadable" in recover.checkpoint_problem(ckpt)
+    ckpt.write_text("{}", encoding="utf-8")
+    assert "incomplete" in recover.checkpoint_problem(ckpt)
+    valid = {
+        "schema_version": 1,
+        "cycle": 2,
+        "status": "completed",
+        "next_step": "go",
+        "next_task_id": None,
+        "last_report": None,
+        "pending_changes": [],
+        "updated_at": "2026-12-18T00:00:00+00:00",
+    }
+    ckpt.write_text(json.dumps(valid), encoding="utf-8")
+    assert recover.checkpoint_problem(ckpt) is None
+    ckpt.write_text(json.dumps(dict(valid, cycle=True)), encoding="utf-8")
+    assert "integer" in recover.checkpoint_problem(ckpt)
+    with pytest.raises(ValueError):
+        recover.parse_github_list("{}")
+    with pytest.raises(ValueError):
+        recover.parse_github_list("{not json")
+    assert recover.parse_github_list('[{"a":1}, "x"]') == [{"a": 1}]
+
+
+def test_decide_action_tolerates_naive_timestamps_and_malformed_inputs():
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    runs = [{
+        "status": "completed",
+        "conclusion": "success",
+        "createdAt": "2026-12-18T11:00:00",
+        "updatedAt": "2026-12-18T11:00:00",
+    }]
+    decision = recover.decide_action(
+        runs,
+        [],
+        {"daily": {now.date().isoformat(): {"cycles": "bad"}}},
+        {"budget": {"max_cycles_per_day": "bad"}},
+        now=now,
+    )
+    assert decision["dispatch"] is False and "recent successful" in decision["reason"]
+    malformed = recover.decide_action("bad", "bad", "bad", "bad", now=now)
+    assert malformed["dispatch"] is True
+
+
+def test_recover_cli_rejects_incomplete_checkpoint(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "omega.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "memory").mkdir()
+    (tmp_path / "memory" / "checkpoint.json").write_text("{}", encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "recover.py"), "--root", str(tmp_path), "--dry-run"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 0
+    payload = json.loads(proc.stdout)
+    assert payload["dispatch"] is False and "checkpoint incomplete" in payload["reason"]
+
+
+def test_recover_cli_reports_invalid_json_inputs(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "omega.json").write_text("{not json", encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "recover.py"), "--root", str(tmp_path), "--dry-run"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["dispatch"] is False and "cannot read recovery inputs" in payload["reason"]
+
+
+def _fake_verification_experiment(task, ctx):
+    claim = make_claim("C-JSON-1", "t", "s", ["a"], "unit test", "T-TEST")
+    checks = [
+        Check("n1", "numeric", True, "ok"),
+        Check("n2", "numeric", True, "ok"),
+        Check("critic_numeric_parameters", "critic", True, "ok"),
+    ]
+    return {"claims": [{"claim": claim, "checks": checks}]}
+
+
+def test_reverify_experiments_reports_corrupt_stored_json(fresh_repo, monkeypatch):
+    monkeypatch.setattr(verify_all, "EXPERIMENTS", {"fake": _fake_verification_experiment})
+    stored = fresh_repo / "memory" / "verified_results.json"
+    stored.write_text("{not json", encoding="utf-8")
+    out = verify_all.reverify_experiments(fresh_repo, CONFIG)
+    assert any("cannot read stored verified_results.json" in e for e in out["errors"])
+    assert out["results"][0]["claim_id"] == "C-JSON-1"
+
+    stored.write_text(json.dumps({"claims": "bad"}), encoding="utf-8")
+    out = verify_all.reverify_experiments(fresh_repo, CONFIG)
+    assert any("claims must be a list" in e for e in out["errors"])
+
+    stored.write_text(json.dumps({"claims": ["bad", {"status": "X"}]}), encoding="utf-8")
+    out = verify_all.reverify_experiments(fresh_repo, CONFIG)
+    assert sum("stored claim entry is malformed" in e for e in out["errors"]) == 2
+    assert out["results"][0]["claim_id"] == "C-JSON-1"
+
+
+def test_verify_all_cli_reports_invalid_config_json(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "omega.json").write_text("{not json", encoding="utf-8")
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "verify_all.py"),
+            "--root",
+            str(tmp_path),
+            "--skip-pytest",
+            "--skip-lean",
+            "--skip-git-allowlist",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["overall_passed"] is False
+    assert "cannot read config/omega.json" in payload["failures"][0]

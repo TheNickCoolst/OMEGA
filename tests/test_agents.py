@@ -1,6 +1,8 @@
 """Tests for the ten-role agent system and prompt generation."""
 from __future__ import annotations
 
+import json
+
 from agents.archivist import ArchivistAgent
 from agents.base import AgentContext
 from agents.critic import CriticAgent
@@ -116,3 +118,37 @@ def test_critic_audit_keeps_status_and_attaches_audit_check(fresh_repo):
     assert audited.status == "NUMERICALLY_SUPPORTED"
     assert out["report"]["total_issues"] == 0
     assert any(e["name"] == "critic_agent_audit" and e["passed"] for e in audited.evidence)
+
+
+def test_archivist_handles_corrupt_registry_and_malformed_memory_shapes(fresh_repo):
+    store = MemoryStore(fresh_repo).load()
+    store.verified_results = {"claims": "bad"}
+    store.failed_approaches = {"approaches": "bad"}
+    ctx = AgentContext(root=fresh_repo, store=store, config={"budget": {}}, cycle=2, llm=DeterministicBackend(), mode="deterministic")
+    archivist = ArchivistAgent(store, {"budget": {}})
+
+    archivist._merge_verified_results(["bad", {"id": "C-NEW", "status": "UNVERIFIED"}], "now")
+    assert [c["id"] for c in store.verified_results["claims"]] == ["C-NEW"]
+
+    (fresh_repo / "hypotheses" / "registry.json").write_text("{not json", encoding="utf-8")
+    (fresh_repo / "config" / "research_program.json").write_text("{not json", encoding="utf-8")
+    registry = archivist._merge_hypotheses(
+        ctx,
+        {"hypotheses": ["bad", {"id": "H-NEW", "title": "t", "statement": "s"}]},
+        {},
+        "now",
+    )
+    assert [h["id"] for h in registry["hypotheses"]] == ["H-NEW"]
+    saved = json.loads((fresh_repo / "hypotheses" / "registry.json").read_text(encoding="utf-8"))
+    assert saved["hypotheses"][0]["id"] == "H-NEW"
+
+    approaches = archivist._merge_failures(
+        ctx,
+        {"failed_approaches": [{"id": "F-1", "title": "bad approach", "description": "d", "reason": "r"}]},
+        [],
+        "now",
+        "T-001",
+    )
+    assert [a["id"] for a in approaches] == ["F-1"]
+    assert store.failed_approaches["approaches"][0]["id"] == "F-1"
+    assert list((fresh_repo / "failures").glob("F-1-*.md"))

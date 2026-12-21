@@ -6,8 +6,9 @@ from datetime import datetime, timezone
 
 import pytest
 
+from mathematics.status import Claim
 from orchestrator.budget import Budget
-from orchestrator.state import MemoryStore, bounded_append, load_json, save_json_atomic
+from orchestrator.state import MemoryStore, bounded_append, json_safe, load_json, save_json_atomic
 from scripts.init_memory import initialize_memory
 
 
@@ -77,6 +78,37 @@ def test_budget_daily_limit_and_new_day():
     assert b2.can_run()[0] is True
     assert b2.day["cycles"] == 0
     assert usage["totals"]["cycles"] == 2
+
+
+def test_json_safe_serialization_handles_non_finite_floats(tmp_path):
+    path = tmp_path / "x.json"
+    save_json_atomic(path, {"nan": float("nan"), "inf": float("inf"), "ninf": float("-inf"), "nested": [1.5]})
+    text = path.read_text(encoding="utf-8")
+    assert "NaN" not in text and "Infinity" not in text
+
+    def reject(token):
+        raise ValueError(token)
+
+    data = json.loads(text, parse_constant=reject)
+    assert data["nan"] == "nan" and data["inf"] == "inf" and data["ninf"] == "-inf"
+    assert data["nested"] == [1.5]
+    assert json_safe((float("nan"),)) == ["nan"]
+
+
+def test_non_finite_evidence_keeps_hash_after_json_roundtrip(tmp_path):
+    claim = Claim(
+        id="C-NAN-1",
+        title="t",
+        statement="s",
+        assumptions=["a"],
+        scope="unit test",
+        evidence=[{"name": "n", "kind": "numeric", "passed": True, "data": {"value": float("nan")}}],
+    )
+    claim.finalize()
+    path = tmp_path / "claim.json"
+    save_json_atomic(path, claim.to_dict())
+    reloaded = Claim.from_dict(load_json(path))
+    assert reloaded.compute_hash() == claim.reproducibility_hash
 
 
 def test_budget_history_is_bounded():
