@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from verification.lean import (
+    check_lean_file,
     scan_source,
     strip_lean_comments,
     verify_lean_proofs,
@@ -159,3 +161,71 @@ def test_verify_lean_rejects_symlink_manifest(tmp_path):
     result = verify_lean_proofs(root, run=False)
     assert result["passed"] is False
     assert any("unsafe Lean manifest path" in e for e in result["errors"])
+
+
+def test_check_lean_file_kills_hanging_lean_and_removes_partial_artifact(tmp_path, monkeypatch):
+    proof = tmp_path / "proof.lean"
+    proof.write_text("theorem t : True := trivial\n", encoding="utf-8")
+    pidfile = tmp_path / "lean.pid"
+    fake = tmp_path / "fake_lean.py"
+    fake.write_text(
+        "#!/usr/bin/env python3\n"
+        "import os, pathlib, sys, time\n"
+        "sys.stdout.write('PARTIAL OUTPUT\\n')\n"
+        "sys.stdout.flush()\n"
+        "src = pathlib.Path(sys.argv[1])\n"
+        "art = src.with_suffix('.olean')\n"
+        "art.write_text('PARTIAL ARTIFACT', encoding='utf-8')\n"
+        "pidfile = os.environ.get('LEAN_FAKE_PIDFILE')\n"
+        "if pidfile:\n"
+        "    pathlib.Path(pidfile).write_text(str(os.getpid()), encoding='utf-8')\n"
+        "    pathlib.Path(pidfile + '.child').write_text('', encoding='utf-8')\n"
+        "try:\n"
+        "    child = os.fork()\n"
+        "except AttributeError:\n"
+        "    child = -1\n"
+        "if child == 0:\n"
+        "    time.sleep(300)\n"
+        "    raise SystemExit(0)\n"
+        "if child > 0 and pidfile:\n"
+        "    pathlib.Path(pidfile + '.child').write_text(str(child), encoding='utf-8')\n"
+        "time.sleep(300)\n",
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    monkeypatch.setenv("LEAN_FAKE_PIDFILE", str(pidfile))
+
+    import time as _time
+    started = _time.monotonic()
+    result = check_lean_file(proof, lean_bin=str(fake), timeout=1)
+    elapsed = _time.monotonic() - started
+
+    assert result["passed"] is False
+    assert "timed out" in result["detail"]
+    assert "PARTIAL OUTPUT" in (result.get("stdout") or "")
+    assert elapsed < 8, elapsed
+    # Partial artifact must have been removed.
+    assert not proof.with_suffix(".olean").exists()
+
+    # The child process must be dead.
+    pid_text = pidfile.read_text(encoding="utf-8").strip()
+    pid = int(pid_text)
+    # give OS a moment
+    _time.sleep(0.2)
+    try:
+        os.kill(pid, 0)
+        alive = True
+    except ProcessLookupError:
+        alive = False
+    assert not alive, f"fake lean process {pid} still alive"
+
+    child_pid_text = (pidfile.parent / (pidfile.name + ".child")).read_text(encoding="utf-8").strip()
+    if child_pid_text:
+        child_pid = int(child_pid_text)
+        _time.sleep(0.2)
+        try:
+            os.kill(child_pid, 0)
+            child_alive = True
+        except ProcessLookupError:
+            child_alive = False
+        assert not child_alive, f"grandchild process {child_pid} still alive"
