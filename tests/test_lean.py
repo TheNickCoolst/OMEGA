@@ -1,6 +1,9 @@
 """Tests for the Lean 4 bridge (compile test skips if Lean is not installed)."""
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -32,3 +35,41 @@ def test_skip_mode_still_checks_forbidden_tokens():
     assert result["passed"] is True
     assert all(f["passed"] for f in result["files"])
     assert all(f["theorems_present"].values() for f in result["files"])
+
+
+def test_verify_lean_cli_reports_malformed_manifest_and_symlink_report(tmp_path):
+    root = tmp_path / "repo"
+    (root / "proofs" / "lean").mkdir(parents=True)
+    (root / "proofs" / "lean" / "manifest.json").write_bytes(b"\xff\xfe")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "verify_lean.py"), "--root", str(root), "--report", str(tmp_path / "report.json")],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["passed"] is False
+    assert payload.get("errors") or payload.get("error")
+
+    good_root = tmp_path / "good"
+    (good_root / "proofs" / "lean").mkdir(parents=True)
+    (good_root / "proofs" / "lean" / "manifest.json").write_text(json.dumps({"files": []}), encoding="utf-8")
+    target = tmp_path / "target.json"
+    target.write_text("keep", encoding="utf-8")
+    link = tmp_path / "link.json"
+    link.symlink_to(target)
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "verify_lean.py"), "--root", str(good_root), "--report", str(link)],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["passed"] is False and "symlink" in payload["error"]
+    assert target.read_text(encoding="utf-8") == "keep"
+
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "verify_lean.py"), "--root", str(tmp_path / "missing")],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 1
+    payload = json.loads(proc.stdout)
+    assert payload["passed"] is False and "directory" in payload["error"]

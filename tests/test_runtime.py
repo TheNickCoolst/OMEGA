@@ -159,3 +159,16 @@ def test_get_backend_uses_local_mock_when_available(monkeypatch, mock_llama):
     assert response.text.startswith("mock reply:")
     stats = backend.stats()
     assert stats["calls"] == 1 and stats["total_tokens"] == 8
+
+
+def test_run_cycle_llm_backend_rejects_malformed_or_non_utf8_config(tmp_path):
+    from scripts.run_cycle import _llm_backend
+
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    (config_dir / "omega.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        _llm_backend(tmp_path, "deterministic")
+    (config_dir / "omega.json").write_bytes(b"\xff\xfe")
+    with pytest.raises(ValueError, match="cannot read config/omega.json"):
+        _llm_backend(tmp_path, "deterministic")

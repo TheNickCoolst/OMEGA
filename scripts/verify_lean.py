@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from orchestrator.state import json_safe, save_json_atomic  # noqa: E402
 from verification.lean import verify_lean_proofs  # noqa: E402
 
 
@@ -23,19 +24,37 @@ def main() -> int:
     parser.add_argument("--report", default=None)
     args = parser.parse_args()
     root = Path(args.root).resolve()
-    result = verify_lean_proofs(root, run=True)
-    out = Path(args.report) if args.report else root / "reports" / "formal-proofs-report.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    try:
+        if not root.is_dir():
+            raise ValueError(f"root is not a directory: {root}")
+        result = verify_lean_proofs(root, run=True)
+        if not isinstance(result, dict):
+            raise RuntimeError("Lean verification returned a non-object result")
+        out = Path(args.report) if args.report else root / "reports" / "formal-proofs-report.json"
+        if out.is_symlink():
+            raise ValueError("report path must not be a symlink")
+        if out.exists() and out.is_dir():
+            raise ValueError("report path must be a file, not a directory")
+        save_json_atomic(out, result)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"passed": False, "error": f"{type(exc).__name__}: {exc}"}, indent=2))
+        return 1
+    files = result.get("files")
+    if not isinstance(files, list):
+        files = []
+    errors = result.get("errors")
+    if not isinstance(errors, list):
+        errors = []
     ok = bool(result.get("available")) and bool(result.get("passed"))
-    print(json.dumps({
+    summary = {
         "passed": ok,
         "available": result.get("available"),
         "lean_bin": result.get("lean_bin"),
-        "errors": result.get("errors", []),
-        "files": [{k: f.get(k) for k in ("path", "passed", "detail")} for f in result.get("files", [])],
+        "errors": errors,
+        "files": [{k: f.get(k) for k in ("path", "passed", "detail")} for f in files if isinstance(f, dict)],
         "report": str(out),
-    }, indent=2))
+    }
+    print(json.dumps(json_safe(summary), indent=2, allow_nan=False))
     return 0 if ok else 1
 
 
