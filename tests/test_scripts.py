@@ -579,6 +579,89 @@ def test_reverify_experiments_reports_corrupt_stored_json(fresh_repo, monkeypatc
     assert out["results"][0]["claim_id"] == "C-JSON-1"
 
 
+def test_dashboard_tolerates_corrupt_and_empty_cycle_data(fresh_repo):
+    for rel in ("memory/research_state.json", "memory/verified_results.json", "memory/resource_usage.json",
+                "memory/hypotheses.json"):
+        (fresh_repo / rel).write_text("{not json", encoding="utf-8")
+    (fresh_repo / "hypotheses" / "registry.json").write_text("[]", encoding="utf-8")
+    save_json_atomic(fresh_repo / "memory" / "task_queue.json", {"tasks": "corrupt"})
+    summary = build_dashboard(fresh_repo)
+    data = json.loads((fresh_repo / "dashboard" / "data.json").read_text(encoding="utf-8"))
+    assert summary["claims"] == 0 and summary["reports"] == 0
+    assert data["stats"]["cycles_completed"] == 0
+    assert data["claims"] == [] and data["tasks"] == []
+    assert data["resource_usage"]["history"] == []
+
+
+def test_dashboard_strict_json_with_malformed_and_non_finite_entries(fresh_repo):
+    save_json_atomic(fresh_repo / "memory" / "verified_results.json", {
+        "claims": ["bad", {"id": "C-BAD-1", "status": ["unhashable"], "data": float("nan")}],
+    })
+    (fresh_repo / "memory" / "research_state.json").write_text(
+        json.dumps({"cycle": "bad", "open_questions": []}), encoding="utf-8"
+    )
+    save_json_atomic(fresh_repo / "memory" / "task_queue.json", {
+        "tasks": [
+            "bad",
+            {"id": "T-X", "status": "pending", "priority": "bad"},
+            {"id": "T-Y", "status": "completed", "completed_cycle": "bad"},
+        ],
+    })
+    save_json_atomic(fresh_repo / "memory" / "resource_usage.json", {
+        "daily": {"2026-12-21": "bad", "2026-12-20": {"cycles": 2}},
+        "history": ["bad", {"llm_calls": "bad", "llm_tokens": 5}],
+        "totals": "bad",
+    })
+    build_dashboard(fresh_repo)
+    data_text = (fresh_repo / "dashboard" / "data.json").read_text(encoding="utf-8")
+
+    def reject(token):
+        raise ValueError(token)
+
+    data = json.loads(data_text, parse_constant=reject)
+    assert data["stats"]["cycles_completed"] == 0
+    assert [t["id"] for t in data["upcoming_tasks"]] == ["T-X"]
+    assert [t["id"] for t in data["completed_tasks"]] == ["T-Y"]
+    assert data["resource_usage"]["daily"] == [{"date": "2026-12-20", "cycles": 2}]
+    assert data["claims"][0]["id"] == "C-BAD-1"
+    assert data["claims"][0]["data"] == "nan"
+    html = (fresh_repo / "dashboard" / "index.html").read_text(encoding="utf-8")
+    assert "NaN" not in html and "Infinity" not in html
+
+
+def test_publish_rejects_malformed_meta_and_config(fresh_repo, tmp_path):
+    meta = {"cycle": "bad", "status": "completed", "task_id": "T-001", "title": "x", "claims": {}}
+    bad_cycle = _make_tar(tmp_path / "badcycle.tar.gz", {"reports/cycle-0001.md": b"x"}, meta)
+    with pytest.raises(ValueError, match="invalid cycle"):
+        publish(bad_cycle, fresh_repo)
+    not_object = tmp_path / "notobject.tar.gz"
+    with tarfile.open(not_object, "w:gz") as tf:
+        data = b"[1, 2, 3]"
+        info = tarfile.TarInfo("artifact_meta.json")
+        info.size = len(data)
+        tf.addfile(info, io.BytesIO(data))
+    with pytest.raises(ValueError, match="JSON object"):
+        publish(not_object, fresh_repo)
+    broken_meta = tmp_path / "brokenmeta.tar.gz"
+    with tarfile.open(broken_meta, "w:gz") as tf:
+        data = b"{not json"
+        info = tarfile.TarInfo("artifact_meta.json")
+        info.size = len(data)
+        tf.addfile(info, io.BytesIO(data))
+    with pytest.raises(ValueError, match="not valid JSON"):
+        publish(broken_meta, fresh_repo)
+    (fresh_repo / "config" / "omega.json").write_text("{not json", encoding="utf-8")
+    ok = _make_tar(tmp_path / "ok.tar.gz", {"reports/cycle-0001.md": b"x"}, {"cycle": 1, "status": "completed", "task_id": "T-001", "title": "x", "claims": {}})
+    with pytest.raises(ValueError, match="cannot read config/omega.json"):
+        publish(ok, fresh_repo)
+    (fresh_repo / "config" / "omega.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON object"):
+        publish(ok, fresh_repo)
+    save_json_atomic(fresh_repo / "config" / "omega.json", {"budget": {"artifact_max_bytes": 0}})
+    with pytest.raises(ValueError, match="artifact_max_bytes"):
+        publish(ok, fresh_repo)
+
+
 def test_verify_all_cli_reports_invalid_config_json(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "omega.json").write_text("{not json", encoding="utf-8")

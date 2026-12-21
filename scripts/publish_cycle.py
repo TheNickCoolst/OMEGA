@@ -36,12 +36,34 @@ def _write_github_output(values: dict) -> None:
             handle.write(f"{key}={value}\n")
 
 
+def _safe_int(value, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
 def publish(artifact: str | Path, root: str | Path) -> dict:
     root = Path(root).resolve()
-    config = load_json(root / "config" / "omega.json")
-    state = load_json(root / "memory" / "research_state.json", {})
-    current_cycle = int(state.get("cycle", 0))
-    max_total = int((config.get("budget") or {}).get("artifact_max_bytes", 8_000_000))
+    try:
+        config = load_json(root / "config" / "omega.json", {})
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read config/omega.json: {exc}") from exc
+    if not isinstance(config, dict):
+        raise ValueError("config/omega.json must contain a JSON object")
+    try:
+        state = load_json(root / "memory" / "research_state.json", {})
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"cannot read memory/research_state.json: {exc}") from exc
+    if not isinstance(state, dict):
+        raise ValueError("memory/research_state.json must contain a JSON object")
+    current_cycle = _safe_int(state.get("cycle", 0), 0)
+    budget = config.get("budget") if isinstance(config.get("budget"), dict) else {}
+    max_total = _safe_int(budget.get("artifact_max_bytes", 8_000_000), 8_000_000)
+    if max_total <= 0:
+        raise ValueError("artifact_max_bytes must be positive")
 
     with tarfile.open(artifact, "r:gz") as tf:
         members = tf.getmembers()
@@ -50,9 +72,20 @@ def publish(artifact: str | Path, root: str | Path) -> dict:
         meta_member = next((m for m in members if m.name == "artifact_meta.json"), None)
         if meta_member is None or not meta_member.isfile():
             raise ValueError("artifact_meta.json missing from artifact")
-        meta = json.loads(tf.extractfile(meta_member).read().decode("utf-8"))
+        extracted_meta = tf.extractfile(meta_member)
+        if extracted_meta is None:
+            raise ValueError("cannot read artifact_meta.json from artifact")
+        try:
+            meta = json.loads(extracted_meta.read().decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ValueError(f"artifact_meta.json is not valid JSON: {exc}") from exc
+        if not isinstance(meta, dict):
+            raise ValueError("artifact_meta.json must contain a JSON object")
         status = meta.get("status")
-        cycle = int(meta.get("cycle", 0))
+        raw_cycle = meta.get("cycle", 0)
+        cycle = _safe_int(raw_cycle, -1)
+        if cycle < 0:
+            raise ValueError(f"artifact_meta.json has invalid cycle: {raw_cycle!r}")
         if status not in PUBLISHABLE_STATUSES:
             result = {"publish": "skipped", "reason": f"status {status!r} has nothing to publish", "cycle": cycle}
             _write_github_output({"publish": "skipped", "status": str(status), "cycle": str(cycle), "task_id": ""})
