@@ -9,8 +9,10 @@ import json
 import re
 import shutil
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
+from orchestrator.state import safe_path
 
 FORBIDDEN_TOKENS = ("sorry", "admit", "axiom", "unsafe", "implemented_by", "native_decide")
 
@@ -27,7 +29,7 @@ def find_lean() -> str | None:
 
 def strip_lean_comments(text: str) -> str:
     """Remove line comments and nested block comments for token scanning."""
-    text = re.sub(r"/-.*?-/", " ", text, flags=re.S)
+    text = re.sub(r"/-.*?-/", " ", text, flags=re.DOTALL)
     text = re.sub(r"--[^\n]*", " ", text)
     return text
 
@@ -43,9 +45,16 @@ def scan_source(text: str) -> list[str]:
 
 def check_lean_file(path: Path, lean_bin: str | None = None, timeout: int = 180) -> dict:
     path = Path(path)
+    if path.is_symlink():
+        return {"path": str(path), "passed": False, "detail": "file is a symlink", "available": bool(lean_bin)}
     if not path.exists():
         return {"path": str(path), "passed": False, "detail": "file missing", "available": bool(lean_bin)}
-    source = path.read_text(encoding="utf-8")
+    if not path.is_file():
+        return {"path": str(path), "passed": False, "detail": "file is not a regular file", "available": bool(lean_bin)}
+    try:
+        source = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return {"path": str(path), "passed": False, "detail": f"cannot read file: {exc}", "available": bool(lean_bin)}
     forbidden = scan_source(source)
     if forbidden:
         return {
@@ -65,7 +74,9 @@ def check_lean_file(path: Path, lean_bin: str | None = None, timeout: int = 180)
             timeout=timeout,
             check=False,
         )
-    except Exception as exc:  # pragma: no cover
+    except subprocess.TimeoutExpired:
+        return {"path": str(path), "passed": False, "detail": f"Lean timed out after {timeout}s", "available": True}
+    except Exception as exc:  # noqa: BLE001
         return {"path": str(path), "passed": False, "detail": f"Lean execution error: {exc}", "available": True}
     passed = proc.returncode == 0 and "error" not in (proc.stderr or "").lower() and "error" not in (proc.stdout or "").lower()
     return {
@@ -79,11 +90,17 @@ def check_lean_file(path: Path, lean_bin: str | None = None, timeout: int = 180)
     }
 
 
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
+
+
 def _load_manifest(path: Path) -> tuple[dict, list[str]]:
+    if path.is_symlink():
+        return {"files": []}, [f"unsafe Lean manifest path: refusing symlink path: {path.name}"]
     if not path.exists():
-        return {"files": []}, []
+        return {"files": []}, [f"Lean manifest missing: {path}"]
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
     except (OSError, ValueError) as exc:
         return {"files": []}, [f"cannot read Lean manifest: {exc}"]
     if not isinstance(data, dict) or not isinstance(data.get("files", []), list):
@@ -92,9 +109,16 @@ def _load_manifest(path: Path) -> tuple[dict, list[str]]:
 
 
 def verify_lean_proofs(root: Path, run: bool = True) -> dict:
-    root = Path(root)
+    root = Path(root).resolve()
     manifest_path = root / "proofs" / "lean" / "manifest.json"
-    manifest, errors = _load_manifest(manifest_path)
+    manifest: dict
+    errors: list[str]
+    try:
+        safe_path(root, manifest_path)
+    except ValueError as exc:
+        manifest, errors = {"files": []}, [f"unsafe Lean manifest path: {exc}"]
+    else:
+        manifest, errors = _load_manifest(manifest_path)
     lean_bin = find_lean()
     results = []
     for entry in manifest.get("files", []):
@@ -109,12 +133,57 @@ def verify_lean_proofs(root: Path, run: bool = True) -> dict:
             })
             continue
         rel = entry["path"]
-        path = root / rel
+        try:
+            path = safe_path(root, root / rel)
+        except ValueError as exc:
+            errors.append(f"unsafe Lean proof path {rel!r}: {exc}")
+            results.append({
+                "path": rel,
+                "passed": False,
+                "available": bool(lean_bin),
+                "detail": f"unsafe proof path: {exc}",
+                "theorems_present": {},
+            })
+            continue
+        if path.exists() and not path.is_file():
+            errors.append(f"Lean proof path is not a regular file: {rel!r}")
+            results.append({
+                "path": rel,
+                "passed": False,
+                "available": bool(lean_bin),
+                "detail": "proof path is not a regular file",
+                "theorems_present": {},
+            })
+            continue
+        raw_theorems = entry.get("theorems", [])
+        if not isinstance(raw_theorems, list) or not all(isinstance(t, str) and t for t in raw_theorems):
+            errors.append(f"invalid theorems list in Lean manifest entry: {rel!r}")
+            results.append({
+                "path": rel,
+                "passed": False,
+                "available": bool(lean_bin),
+                "detail": "invalid theorems list",
+                "theorems_present": {},
+            })
+            continue
+        source = None
+        if path.exists():
+            try:
+                source = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                errors.append(f"cannot read Lean proof {rel!r}: {exc}")
+                results.append({
+                    "path": rel,
+                    "passed": False,
+                    "available": bool(lean_bin),
+                    "detail": f"cannot read proof file: {exc}",
+                    "theorems_present": {},
+                })
+                continue
         name_checks = {}
-        source = path.read_text(encoding="utf-8") if path.exists() else None
         if source is not None:
             clean = strip_lean_comments(source)
-            for theorem in entry.get("theorems", []):
+            for theorem in raw_theorems:
                 name_checks[theorem] = bool(re.search(rf"\btheorem\s+{re.escape(theorem)}\b", clean))
         theorem_error = None
         if not all(name_checks.values()):
@@ -151,5 +220,5 @@ def verify_lean_proofs(root: Path, run: bool = True) -> dict:
         "files": results,
         "errors": errors,
         "passed": passed,
-        "checked_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "checked_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
     }

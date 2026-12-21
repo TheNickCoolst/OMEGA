@@ -6,16 +6,16 @@ import json
 import subprocess
 import sys
 import tarfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from conftest import make_repo
 
-import scripts.recover as recover
-import scripts.verify_all as verify_all
 from experiments.common import make_claim
 from mathematics.status import Check
 from orchestrator.state import MemoryStore, load_json, save_json_atomic
+from scripts import recover, verify_all
 from scripts.artifact_policy import (
     allowed_artifact_file,
     existing_allowed_paths,
@@ -25,14 +25,17 @@ from scripts.artifact_policy import (
     validate_changed_files,
 )
 from scripts.build_dashboard import build_dashboard
-from scripts.find_research_pr import AUTOMERGE_LABEL, find_pr, validate_automerge_pr, validate_pr
+from scripts.find_research_pr import (
+    AUTOMERGE_LABEL,
+    find_pr,
+    validate_automerge_pr,
+    validate_pr,
+)
 from scripts.merge_research_pr import merge_pr
 from scripts.open_research_pr import commit_message_for, open_pr, pr_body_for
 from scripts.package_artifacts import package_artifacts
 from scripts.publish_cycle import publish
 from scripts.recover import decide_action
-
-from conftest import make_repo
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = load_json(ROOT / "config" / "omega.json")
@@ -307,20 +310,20 @@ def _recover_inputs(now: datetime):
 
 
 def test_recovery_dispatches_when_stalled():
-    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     runs, prs, usage = _recover_inputs(now)
     decision = decide_action(runs, prs, usage, CONFIG, now=now)
     assert decision["dispatch"] is True
 
 
 def test_recovery_skips_when_run_active():
-    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     runs = [{"status": "in_progress", "conclusion": None, "createdAt": now.isoformat(), "updatedAt": now.isoformat()}]
     assert decide_action(runs, [], {"daily": {}}, CONFIG, now=now)["dispatch"] is False
 
 
 def test_recovery_skips_when_research_pr_open():
-    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     prs = [{"number": 3, "headRefName": "research/cycle-0001"}]
     d = decide_action([], prs, {"daily": {}}, CONFIG, now=now)
     assert d["dispatch"] is False and "PR" in d["reason"]
@@ -329,14 +332,14 @@ def test_recovery_skips_when_research_pr_open():
 
 
 def test_recovery_skips_after_recent_success():
-    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     runs = [{"status": "completed", "conclusion": "success", "createdAt": (now - timedelta(minutes=50)).isoformat(), "updatedAt": (now - timedelta(minutes=30)).isoformat()}]
     d = decide_action(runs, [], {"daily": {}}, CONFIG, now=now)
     assert d["dispatch"] is False and "recent successful" in d["reason"]
 
 
 def test_recovery_skips_on_daily_budget_or_recent_failed_run():
-    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     old_success = {"status": "completed", "conclusion": "success", "createdAt": (now - timedelta(hours=5)).isoformat(), "updatedAt": (now - timedelta(hours=4)).isoformat()}
     today = now.date().isoformat()
     d = decide_action([old_success], [], {"daily": {today: {"cycles": 12}}}, CONFIG, now=now)
@@ -524,7 +527,7 @@ def test_recover_checkpoint_validation_and_github_json_parsing(tmp_path):
 
 
 def test_decide_action_tolerates_naive_timestamps_and_malformed_inputs():
-    now = datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     runs = [{
         "status": "completed",
         "conclusion": "success",
@@ -550,6 +553,7 @@ def test_recover_cli_rejects_incomplete_checkpoint(tmp_path):
     (tmp_path / "memory" / "checkpoint.json").write_text("{}", encoding="utf-8")
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "recover.py"), "--root", str(tmp_path), "--dry-run"],
+        check=False,
         capture_output=True,
         text=True,
         timeout=60,
@@ -564,6 +568,7 @@ def test_recover_cli_reports_invalid_json_inputs(tmp_path):
     (tmp_path / "config" / "omega.json").write_text("{not json", encoding="utf-8")
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "recover.py"), "--root", str(tmp_path), "--dry-run"],
+        check=False,
         capture_output=True,
         text=True,
         timeout=60,
@@ -685,7 +690,12 @@ def test_publish_rejects_malformed_meta_and_config(fresh_repo, tmp_path):
 
 
 def test_artifact_policy_rejects_symlink_escape_and_malformed_config(fresh_repo, tmp_path):
-    from scripts.artifact_policy import existing_allowed_paths, normalize_rel, validate_artifact_member, validate_changed_files
+    from scripts.artifact_policy import (
+        existing_allowed_paths,
+        normalize_rel,
+        validate_artifact_member,
+        validate_changed_files,
+    )
 
     outside = tmp_path / "outside"
     outside.mkdir()
@@ -786,7 +796,7 @@ def test_find_pr_tolerates_malformed_payloads_and_gh_failures(tmp_path, monkeypa
         raise subprocess.TimeoutExpired(cmd, timeout=120)
 
     monkeypatch.setattr(frp.subprocess, "run", fake_timeout)
-    code, out, err = frp._gh(["pr", "list"])
+    code, _out, err = frp._gh(["pr", "list"])
     assert code == 1 and "timed out" in err
 
     monkeypatch.setattr(frp, "_gh", lambda args: (0, "{not json", ""))
@@ -807,6 +817,66 @@ def test_run_simulation_rejects_invalid_inputs():
         run_simulation("lqc_bounce", True)
 
 
+def test_run_simulation_cli_rejects_unsafe_output_directories(tmp_path, monkeypatch, capsys):
+    import scripts.run_simulation as run_sim
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    link = tmp_path / "link"
+    link.symlink_to(outside)
+    monkeypatch.setattr(sys, "argv", ["run_simulation.py", "--experiment", "lqc_bounce", "--seed", "1", "--out", str(link / "out.json")])
+    assert run_sim.main() == 1
+    assert "symlink" in json.loads(capsys.readouterr().out)["error"]
+    blocker = tmp_path / "blocker"
+    blocker.write_text("x", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["run_simulation.py", "--experiment", "lqc_bounce", "--seed", "1", "--out", str(blocker / "out.json")])
+    assert run_sim.main() == 1
+    assert "not a directory" in json.loads(capsys.readouterr().out)["error"]
+    assert not (outside / "out.json").exists()
+
+
+def test_run_simulation_cli_reports_exception_without_overwriting_output(tmp_path, monkeypatch, capsys):
+    import scripts.run_simulation as run_sim
+
+    out = tmp_path / "result.json"
+    out.write_text("keep", encoding="utf-8")
+
+    def boom():
+        raise RuntimeError("numeric failure")
+
+    monkeypatch.setattr(run_sim.spectral_dimension, "run_default_suite", boom)
+    monkeypatch.setattr(sys, "argv", ["run_simulation.py", "--experiment", "spectral_dimension", "--seed", "7", "--out", str(out)])
+    assert run_sim.main() == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert "numeric failure" in payload["error"]
+    assert out.read_text(encoding="utf-8") == "keep"
+
+
+def test_run_simulation_cli_sanitizes_non_finite_results(tmp_path, monkeypatch, capsys):
+    import scripts.run_simulation as run_sim
+
+    monkeypatch.setattr(run_sim.spectral_dimension, "run_default_suite", lambda: {
+        "lattices": {"L": {"d_s": float("nan")}},
+        "er_control": {"window_spread": float("inf")},
+    })
+    monkeypatch.setattr(run_sim.lqc_numeric, "solve_bounce", lambda: {"max_relative_error_vs_analytic": float("nan")})
+    out = tmp_path / "result.json"
+    monkeypatch.setattr(sys, "argv", ["run_simulation.py", "--experiment", "all", "--seed", "20261218", "--out", str(out)])
+    assert run_sim.main() == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["lattice_d_s"] == {} and "er_window_spread" not in payload
+    assert payload["lqc_max_relative_error"] == "nan"
+    assert "NaN" not in json.dumps(payload) and "Infinity" not in json.dumps(payload)
+
+    def reject(token):
+        raise ValueError(token)
+
+    saved = json.loads(out.read_text(encoding="utf-8"), parse_constant=reject)
+    assert saved["spectral_dimension"]["lattices"]["L"]["d_s"] == "nan"
+    assert saved["spectral_dimension"]["er_control"]["window_spread"] == "inf"
+    assert saved["lqc_bounce"]["max_relative_error_vs_analytic"] == "nan"
+
+
 def test_verify_all_cli_reports_invalid_config_json(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "omega.json").write_text("{not json", encoding="utf-8")
@@ -820,6 +890,7 @@ def test_verify_all_cli_reports_invalid_config_json(tmp_path):
             "--skip-lean",
             "--skip-git-allowlist",
         ],
+        check=False,
         capture_output=True,
         text=True,
         timeout=60,
@@ -1103,14 +1174,14 @@ def test_recover_rejects_symlink_checkpoint_and_handles_gh_timeout(tmp_path, mon
         raise subprocess.TimeoutExpired(cmd, timeout=120)
 
     monkeypatch.setattr(rec.subprocess, "run", fake_timeout)
-    code, out, err = rec._gh(["run", "list"])
+    code, _out, err = rec._gh(["run", "list"])
     assert code == 1 and "timed out" in err
 
     def fake_oserror(cmd, **kwargs):
         raise OSError("gh missing")
 
     monkeypatch.setattr(rec.subprocess, "run", fake_oserror)
-    code, out, err = rec._gh(["pr", "list"])
+    code, _out, err = rec._gh(["pr", "list"])
     assert code == 1 and "gh command failed" in err
 
 
@@ -1139,6 +1210,7 @@ def test_recover_cli_reports_invalid_workflow_name(tmp_path):
     )
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "recover.py"), "--root", str(tmp_path), "--dry-run"],
+        check=False,
         capture_output=True,
         text=True,
         timeout=60,
