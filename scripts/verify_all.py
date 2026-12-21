@@ -27,14 +27,21 @@ from verification.engine import VerificationEngine, verify_reproducibility  # no
 from verification.lean import verify_lean_proofs  # noqa: E402
 
 
-def run_pytest(root: Path, timeout: int = 600) -> dict:
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q"],
-        cwd=str(root),
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
+def run_pytest(root: Path, timeout: int | float = 600) -> dict:
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
+        raise ValueError("timeout must be a positive number")
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return {"passed": False, "returncode": None, "tail": [], "stderr_tail": [f"pytest timed out after {timeout}s"], "timed_out": True}
+    except OSError as exc:
+        return {"passed": False, "returncode": None, "tail": [], "stderr_tail": [f"cannot run pytest: {exc}"]}
     tail = (proc.stdout or "").strip().splitlines()[-12:]
     return {"passed": proc.returncode == 0, "returncode": proc.returncode, "tail": tail, "stderr_tail": (proc.stderr or "").strip().splitlines()[-5:]}
 
@@ -74,10 +81,32 @@ def reverify_experiments(root: Path, config: dict | None = None) -> dict:
     errors = list(errors)
     for name, fn in EXPERIMENTS.items():
         task = {"id": f"VERIFY-{name}", "title": name, "objective": "read-only verification sweep"}
-        out = fn(task, {"cycle": 0, "root": str(root)})
+        try:
+            out = fn(task, {"cycle": 0, "root": str(root)})
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{name}: experiment failed: {type(exc).__name__}: {exc}")
+            continue
+        if not isinstance(out, dict) or not isinstance(out.get("claims"), list):
+            errors.append(f"{name}: experiment result must be a mapping with a claims list")
+            continue
         engine = VerificationEngine(0)
-        for item in out["claims"]:
-            fresh = engine.evaluate(item["claim"], item["checks"])
+        for index, item in enumerate(out["claims"]):
+            if not isinstance(item, dict) or "claim" not in item or "checks" not in item:
+                errors.append(f"{name}: claim entry {index} is malformed")
+                continue
+            claim_obj = item["claim"]
+            checks_raw = item["checks"]
+            if not isinstance(claim_obj, Claim) or not isinstance(checks_raw, list):
+                errors.append(f"{name}: claim entry {index} has malformed claim or checks")
+                continue
+            try:
+                checks = [Check.from_dict(e) if isinstance(e, dict) else e for e in checks_raw]
+                if not all(isinstance(c, Check) for c in checks):
+                    raise ValueError("checks must contain Check objects or dicts")
+                fresh = engine.evaluate(claim_obj, checks)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{name}: claim entry {index} could not be evaluated: {type(exc).__name__}: {exc}")
+                continue
             issues = critic._audit(fresh)
             audit_check = Check(
                 name="critic_agent_audit",

@@ -4,6 +4,8 @@ from __future__ import annotations
 from fractions import Fraction
 
 import mpmath as mp
+import numpy as np
+import pytest
 import sympy as sp
 
 from mathematics import intervals as ivmath
@@ -106,3 +108,45 @@ def test_spectral_dimension_suite_is_deterministic_and_bounded():
     small = sd.er_graph_control(N=120, mean_degree=8.0, seed=7)
     again = sd.er_graph_control(N=120, mean_degree=8.0, seed=7)
     assert small == again
+
+
+def test_spectral_dimension_rejects_invalid_parameters():
+    with pytest.raises(ValueError, match="d must be"):
+        sd.lattice_eigenvalues(0, 4)
+    with pytest.raises(ValueError, match="L must be"):
+        sd.lattice_eigenvalues(2, 1)
+    with pytest.raises(ValueError, match="d must be"):
+        sd.lattice_eigenvalues(2.5, 4)
+    with pytest.raises(ValueError, match="L must be"):
+        sd.lattice_spectral_dimension(2, 1)
+    with pytest.raises(ValueError, match="n_sigmas"):
+        sd.lattice_spectral_dimension(2, 8, n_sigmas=1)
+    with pytest.raises(ValueError, match="sigma_min"):
+        sd.lattice_spectral_dimension(2, 8, sigma_min=0.0)
+    with pytest.raises(ValueError, match="upper_divisor"):
+        sd.lattice_spectral_dimension(2, 8, upper_divisor=-1.0)
+
+
+def test_spectral_dimension_helpers_reject_malformed_arrays_and_graphs():
+    with pytest.raises(ValueError, match="empty"):
+        sd.return_probability_from_eigenvalues([], [1.0])
+    with pytest.raises(ValueError, match="finite"):
+        sd.return_probability_from_eigenvalues([0.0, np.nan], [1.0])
+    with pytest.raises(ValueError, match="non-negative"):
+        sd.return_probability_from_eigenvalues([0.0, 1.0], [-1.0])
+    with pytest.raises(ValueError, match="square"):
+        sd.normalized_laplacian_eigenvalues([[0, 1, 2], [1, 0, 3]])
+    with pytest.raises(ValueError, match="finite"):
+        sd.normalized_laplacian_eigenvalues([[0, np.inf], [np.inf, 0]])
+    with pytest.raises(ValueError, match="N must be"):
+        sd.er_graph_control(N=1)
+    with pytest.raises(ValueError, match="mean_degree"):
+        sd.er_graph_control(N=10, mean_degree=-1.0)
+    with pytest.raises(ValueError, match="mean_degree"):
+        sd.er_graph_control(N=10, mean_degree=100.0)
+    with pytest.raises(ValueError, match="seed"):
+        sd.er_graph_control(N=10, mean_degree=2.0, seed=-1)
+    with pytest.raises(ValueError, match="L_values"):
+        sd.lattice_convergence(2, [])
+    with pytest.raises(ValueError, match="L must be"):
+        sd.lattice_convergence(2, [8, 1])

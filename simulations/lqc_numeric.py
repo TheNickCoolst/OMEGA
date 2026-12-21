@@ -35,13 +35,27 @@ def is_unimodal_minimum(values, atol: float = UNIMODAL_ATOL, rtol: float = UNIMO
     at the grid midpoint. The tolerance scales with the value magnitude so
     last-bit platform jitter near the minimum cannot flip the result.
     """
-    arr = np.asarray(values, dtype=float)
+    try:
+        arr = np.asarray(values, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("values must be a numeric 1D array") from exc
+    if arr.ndim != 1:
+        raise ValueError("values must be a 1D array")
+    try:
+        atol_f = float(atol)
+        rtol_f = float(rtol)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("atol and rtol must be non-negative finite numbers") from exc
+    if isinstance(atol, bool) or isinstance(rtol, bool) or not (math.isfinite(atol_f) and math.isfinite(rtol_f)) or atol_f < 0 or rtol_f < 0:
+        raise ValueError("atol and rtol must be non-negative finite numbers")
     if arr.size < 3:
+        return False
+    if not np.all(np.isfinite(arr)):
         return False
     diffs = np.diff(arr)
     min_index = int(np.argmin(arr))
     scale = max(1.0, float(np.max(np.abs(arr))))
-    tol = max(float(atol), float(rtol) * scale)
+    tol = max(atol_f, rtol_f * scale)
     return bool(np.all(diffs[:min_index] <= tol) and np.all(diffs[min_index:] >= -tol))
 
 
@@ -63,6 +77,25 @@ def rho_over_rho_c(tau):
 
 def solve_bounce(tau_max: float = 5.0, n_points: int = 401, rtol: float = 1e-11, atol: float = 1e-13) -> dict:
     """Integrate the smooth (x, u) system across the bounce and check all diagnostics."""
+    try:
+        tau_max_f = float(tau_max)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("tau_max must be a positive finite number") from exc
+    if isinstance(tau_max, bool) or not math.isfinite(tau_max_f) or tau_max_f <= 0:
+        raise ValueError("tau_max must be a positive finite number")
+    if isinstance(n_points, bool) or not isinstance(n_points, (int, np.integer)) or int(n_points) < 3:
+        raise ValueError("n_points must be an integer >= 3")
+    n_points = int(n_points)
+    try:
+        rtol_f = float(rtol)
+        atol_f = float(atol)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("rtol and atol must be positive finite numbers") from exc
+    if isinstance(rtol, bool) or isinstance(atol, bool) or not (math.isfinite(rtol_f) and math.isfinite(atol_f)) or rtol_f <= 0 or atol_f <= 0:
+        raise ValueError("rtol and atol must be positive finite numbers")
+    tau_max = tau_max_f
+    rtol = rtol_f
+    atol = atol_f
 
     def rhs(t, y):
         x, u = float(y[0]), float(y[1])
@@ -77,6 +110,10 @@ def solve_bounce(tau_max: float = 5.0, n_points: int = 401, rtol: float = 1e-11,
     tau = np.concatenate([-tau_pos[:0:-1], tau_pos])
     x_num = np.concatenate([sol_b.y[0][:0:-1], sol_f.y[0]])
     u_num = np.concatenate([sol_b.y[1][:0:-1], sol_f.y[1]])
+    if not (np.all(np.isfinite(x_num)) and np.all(np.isfinite(u_num))):
+        raise RuntimeError("LQC bounce produced non-finite values")
+    if np.any(x_num <= 0):
+        raise RuntimeError("LQC bounce produced non-positive scale factor")
     x_ana = analytic_x(tau)
     abs_err = np.abs(x_num - x_ana)
     rel_err = abs_err / x_ana

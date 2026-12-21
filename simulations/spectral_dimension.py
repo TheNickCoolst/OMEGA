@@ -22,7 +22,56 @@ from mathematics.numerics import spectral_dimension_from_return_probability
 THRESHOLD_EPS = 1e-12
 
 
+def _require_int(value, name: str, minimum: int | None = None) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)):
+        raise ValueError(f"{name} must be an integer")
+    value = int(value)
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{name} must be at least {minimum}")
+    return value
+
+
+def _finite_float(value, name: str, *, positive: bool = False) -> float:
+    try:
+        num = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a finite number") from exc
+    if isinstance(value, bool) or not np.isfinite(num):
+        raise ValueError(f"{name} must be a finite number")
+    if positive and num <= 0:
+        raise ValueError(f"{name} must be a positive finite number")
+    return num
+
+
+def _as_1d_finite(values, name: str) -> np.ndarray:
+    try:
+        arr = np.asarray(values, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a numeric 1D array") from exc
+    if arr.ndim != 1:
+        raise ValueError(f"{name} must be a 1D array")
+    if arr.size == 0:
+        raise ValueError(f"{name} must not be empty")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must contain only finite values")
+    return arr
+
+
+def _as_square_finite(values, name: str) -> np.ndarray:
+    try:
+        arr = np.asarray(values, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a non-empty square matrix") from exc
+    if arr.ndim != 2 or arr.shape[0] != arr.shape[1] or arr.shape[0] == 0:
+        raise ValueError(f"{name} must be a non-empty square matrix")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must contain only finite values")
+    return arr
+
+
 def lattice_eigenvalues(d: int, L: int) -> np.ndarray:
+    d = _require_int(d, "d", 1)
+    L = _require_int(L, "L", 2)
     lam = np.zeros([L] * d, dtype=float)
     for axis in range(d):
         k = np.arange(L)
@@ -34,11 +83,23 @@ def lattice_eigenvalues(d: int, L: int) -> np.ndarray:
 
 
 def return_probability_from_eigenvalues(eigenvalues: np.ndarray, sigmas: np.ndarray) -> np.ndarray:
-    ev = np.asarray(eigenvalues, dtype=float).ravel()
-    return np.array([float(np.mean(np.exp(-s * ev))) for s in sigmas])
+    try:
+        ev = np.asarray(eigenvalues, dtype=float).ravel()
+    except (TypeError, ValueError) as exc:
+        raise ValueError("eigenvalues must be a numeric array") from exc
+    ev = _as_1d_finite(ev, "eigenvalues")
+    sig = _as_1d_finite(sigmas, "sigmas")
+    if np.any(sig < 0):
+        raise ValueError("sigmas must be non-negative")
+    return np.array([float(np.mean(np.exp(-s * ev))) for s in sig])
 
 
 def lattice_spectral_dimension(d: int, L: int, sigma_min: float = 10.0, upper_divisor: float = 25.0, n_sigmas: int = 80) -> dict:
+    d = _require_int(d, "d", 1)
+    L = _require_int(L, "L", 2)
+    sigma_min = _finite_float(sigma_min, "sigma_min", positive=True)
+    upper_divisor = _finite_float(upper_divisor, "upper_divisor", positive=True)
+    n_sigmas = _require_int(n_sigmas, "n_sigmas", 2)
     sigma_max = max(L * L / upper_divisor, sigma_min * 2.0)
     sigmas = np.geomspace(max(0.1, sigma_min / 4.0), sigma_max, n_sigmas)
     ev = lattice_eigenvalues(d, L)
@@ -55,7 +116,7 @@ def lattice_spectral_dimension(d: int, L: int, sigma_min: float = 10.0, upper_di
 
 
 def normalized_laplacian_eigenvalues(adjacency: np.ndarray) -> np.ndarray:
-    A = np.asarray(adjacency, dtype=float)
+    A = _as_square_finite(adjacency, "adjacency matrix")
     deg = A.sum(axis=1)
     inv_sqrt = np.where(deg > 0, 1.0 / np.sqrt(np.maximum(deg, 1.0)), 0.0)
     D = np.diag(inv_sqrt)
@@ -65,6 +126,11 @@ def normalized_laplacian_eigenvalues(adjacency: np.ndarray) -> np.ndarray:
 
 def er_graph_control(N: int = 1200, mean_degree: float = 10.0, seed: int = 20261218) -> dict:
     """Erdos-Renyi random graph: non-geometric negative control."""
+    N = _require_int(N, "N", 2)
+    mean_degree = _finite_float(mean_degree, "mean_degree")
+    if mean_degree < 0 or mean_degree > N - 1:
+        raise ValueError("mean_degree must be between 0 and N - 1")
+    seed = _require_int(seed, "seed", 0)
     rng = np.random.default_rng(seed)
     p = mean_degree / (N - 1)
     upper = rng.random((N, N)) < p
@@ -95,6 +161,10 @@ def er_graph_control(N: int = 1200, mean_degree: float = 10.0, seed: int = 20261
 
 
 def lattice_convergence(d: int, L_values: list[int], sigma_min: float = 10.0, upper_divisor: float = 25.0) -> dict:
+    d = _require_int(d, "d", 1)
+    if not isinstance(L_values, (list, tuple)) or not L_values:
+        raise ValueError("L_values must be a non-empty list of integers")
+    L_values = [_require_int(L, "L", 2) for L in L_values]
     results = [lattice_spectral_dimension(d, L, sigma_min=sigma_min, upper_divisor=upper_divisor) for L in L_values]
     d_s = [r["d_s"] for r in results]
     monotone_toward_d = (
