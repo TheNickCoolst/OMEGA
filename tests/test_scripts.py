@@ -749,6 +749,21 @@ def test_package_artifacts_handles_corrupt_state_and_non_finite_meta(fresh_repo,
         package_artifacts(fresh_repo, artifact)
 
 
+def test_find_pr_rejects_non_finite_json_constants(tmp_path, monkeypatch):
+    import scripts.find_research_pr as frp
+
+    root = tmp_path / "repo"
+    (root / "config").mkdir(parents=True)
+    (root / "config" / "omega.json").write_text(json.dumps(CONFIG), encoding="utf-8")
+
+    fixture = tmp_path / "nan.json"
+    fixture.write_text("[NaN]", encoding="utf-8")
+    res = find_pr(root, run_id="42", pr_json=str(fixture))
+    assert res["eligible"] is False
+    assert "cannot read PR fixture" in res["errors"][0]
+
+
+
 def test_find_pr_tolerates_malformed_payloads_and_gh_failures(tmp_path, monkeypatch):
     import scripts.find_research_pr as frp
 

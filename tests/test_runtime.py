@@ -99,6 +99,43 @@ def test_llama_cpp_backend_against_local_mock(mock_llama):
     assert response.latency_s >= 0
 
 
+def test_llama_cpp_rejects_non_finite_json_payload(mock_llama, monkeypatch):
+    import models.runtime as rt
+
+    original_handler = None
+    # Patch the mock server's do_POST by monkeypatching urlopen? Instead, use a custom server.
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class _NanHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"status":"ok"}')
+
+        def do_POST(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"model":"m","choices":[{"message":{"content":"x"}}],"usage":{},"n":NaN}')
+
+        def log_message(self, *args):
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _NanHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        backend = LlamaCppBackend(base_url=url, model="m", timeout=5)
+        with pytest.raises(ValueError, match="invalid JSON constant"):
+            backend.generate("hi")
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 def test_budgeted_backend_enforces_call_limit():
     inner = LlamaCppBackend(base_url="http://127.0.0.1:1", model="unused")
     backend = BudgetedBackend(inner, max_calls=1, max_tokens=1000)

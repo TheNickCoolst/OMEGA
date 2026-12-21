@@ -23,6 +23,10 @@ AUTOMERGE_LABEL = "automerge"
 GH_TIMEOUT = 120
 
 
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant: {token}")
+
+
 def _gh(args: list[str], timeout: int = GH_TIMEOUT) -> tuple[int, str, str]:
     try:
         proc = subprocess.run(["gh"] + args, capture_output=True, text=True, check=False, timeout=timeout)
@@ -94,8 +98,11 @@ def _safe_int(value, default: int = 0) -> int:
 
 
 def _load_prs(pr_json: str) -> tuple[list[dict] | None, str | None]:
+    path = Path(pr_json)
+    if path.is_symlink():
+        return None, f"cannot read PR fixture: refusing symlink path: {path.name}"
     try:
-        payload = json.loads(Path(pr_json).read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
     except (OSError, ValueError) as exc:
         return None, f"cannot read PR fixture: {exc}"
     raw = payload if isinstance(payload, list) else [payload]
@@ -104,7 +111,7 @@ def _load_prs(pr_json: str) -> tuple[list[dict] | None, str | None]:
 
 def _parse_gh_prs(out: str) -> tuple[list[dict] | None, str | None]:
     try:
-        payload = json.loads(out or "[]")
+        payload = json.loads(out or "[]", parse_constant=_reject_constant)
     except ValueError as exc:
         return None, f"gh returned invalid JSON: {exc}"
     if not isinstance(payload, list):
@@ -251,7 +258,7 @@ def find_pr(
         if code != 0:
             return _error([f"gh pr view failed: {(view_err or view_out or '').strip()[:300]}"], mode)
         try:
-            pr = json.loads(view_out)
+            pr = json.loads(view_out, parse_constant=_reject_constant)
         except ValueError as exc:
             return _error([f"gh pr view returned invalid JSON: {exc}"], mode)
         return validate_automerge_pr(pr, config, head_sha)
@@ -280,7 +287,7 @@ def find_pr(
             if code != 0:
                 continue
             try:
-                viewed = json.loads(view_out)
+                viewed = json.loads(view_out, parse_constant=_reject_constant)
             except ValueError:
                 continue
             if isinstance(viewed, dict):
