@@ -1,4 +1,4 @@
-"""Tests for T-012..T-018: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control, tripartite information, four-party diagnostics and five-party Shannon checks."""
+"""Tests for T-012..T-019: random-unitary toy Page curve, scaling, controls, subsystems, large-N Lanczos, greybody control, tripartite information, four-party diagnostics, five-party Shannon checks and conditional/MI curves."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ from agents.critic import CriticAgent
 from experiments.exp_page_curve import (
     run,
     run_asymptotic,
+    run_conditional_information_curves,
     run_greybody_four_five_party,
     run_greybody_tripartite,
     run_large_greybody_four_party,
@@ -992,4 +993,157 @@ def test_t018_experiment_registered_and_claims_evaluated():
     assert "p_mix" in theory
     assert "four-party" in theory
     assert "five-party" in theory
+    assert "greybody" in theory
+
+
+def test_t019_conditional_small_ensemble_and_crosscheck():
+    seed = pc.COND_SEEDS[0]
+    r = pc.simulate_conditional_seed(seed, 6, 2, p_mix=0.5)
+    assert r["steps"] == [2, 3, 4]
+    assert [row["blocks"] for row in r["rows"]] == [[1, 1], [1, 2], [2, 2]]
+    assert r["mixing_steps"] + r["suppressed_steps"] == 6
+    assert r["max_unitarity_error"] < 1e-12
+    assert r["max_norm_error"] < 1e-12
+    for row in r["rows"]:
+        assert row["complement_identity_error"] < 1e-10
+        assert row["matrix_error"] < 1e-10
+        assert row["norm_error"] < 1e-10
+        assert row["subadditivity_violation"] < 1e-10
+        assert row["i_ab_araki_lieb_violation"] < 1e-10
+        assert row["cond_upper_violation"] < 1e-10
+        assert row["cond_lower_violation"] < 1e-10
+        assert abs(row["s_a_given_b"] - (row["s_ab"] - row["s_b"])) < 1e-10
+        assert abs(row["i_ab"] - (row["s_a"] + row["s_b"] - row["s_ab"])) < 1e-10
+        assert row["i_ab"] >= -1e-12
+
+    zero = pc.simulate_conditional_seed(seed, 6, 2, p_mix=0.0)
+    for row in zero["rows"]:
+        assert abs(row["s_a"]) < 1e-12
+        assert abs(row["s_b"]) < 1e-12
+        assert abs(row["s_ab"]) < 1e-12
+        assert abs(row["s_a_given_b"]) < 1e-12
+        assert abs(row["i_ab"]) < 1e-12
+
+    dense = pc.simulate_conditional_dense(seed, 6, 2, p_mix=0.5, steps=(4,))
+    drow = dense["rows"][0]
+    assert drow["blocks"] == [2, 2]
+    assert len(drow["s_subsets_dense"]) == 6
+    assert drow["max_lanczos_dense_diff"] < 1e-10
+    assert drow["complement_identity_error"] < 1e-10
+    assert drow["matrix_error"] < 1e-10
+    assert drow["subadditivity_violation"] < 1e-10
+    assert drow["araki_lieb_violation"] < 1e-10
+
+    x = pc.run_conditional_dense_crosscheck(
+        seeds=pc.COND_DENSE_SEEDS[:2], k_values=(4, 5), p_values=pc.COND_P_GRID
+    )
+    assert len(x["rows"]) == 10
+    assert x["max_lanczos_dense_diff"] < 1e-10
+    assert x["max_complement_identity_error"] < 1e-10
+    assert x["max_matrix_error"] < 1e-10
+    assert x["max_subadditivity_violation"] < 1e-10
+    assert x["max_araki_lieb_violation"] < 1e-10
+    assert x["max_norm_error"] < 1e-12
+
+    a = pc.run_conditional_analysis(
+        seeds=pc.COND_SEEDS[:4], k_values=(6,), p_grid=(1.0, 0.0)
+    )
+    assert a["k_values"] == [6]
+    assert a["n_seeds"] == 4
+    assert len(a["rows"]) == 6
+    assert a["max_complement_identity_error"] < 1e-10
+    assert a["max_matrix_error"] < 1e-10
+    assert a["max_norm_error"] < 1e-10
+    assert a["max_subadditivity_violation"] < 1e-10
+    assert a["max_i_ab_araki_lieb_violation"] < 1e-10
+    assert a["max_cond_upper_violation"] < 1e-10
+    assert a["max_cond_lower_violation"] < 1e-10
+    assert a["max_unitarity_error"] < 1e-12
+    assert a["max_trajectory_norm_error"] < 1e-12
+    for row in a["rows"]:
+        if row["p_mix"] == 0.0:
+            assert abs(row["s_a"]["mean"]) < 1e-12
+            assert abs(row["s_b"]["mean"]) < 1e-12
+            assert abs(row["s_ab"]["mean"]) < 1e-12
+            assert abs(row["s_a_given_b"]["mean"]) < 1e-12
+            assert abs(row["i_ab"]["mean"]) < 1e-12
+        else:
+            assert row["s_a"]["mean"] > 0.0
+            assert row["s_b"]["mean"] > 0.0
+            assert row["s_ab"]["mean"] > 0.0
+            assert row["i_ab"]["mean"] > 0.0
+
+
+def test_t019_experiment_registered_and_claims_evaluated():
+    """Validate T-019 claims from verified memory instead of repeating the 40 s runner.
+
+    The full fresh T-019 run plus reproducibility-hash check is executed by
+    scripts/verify_all.py in the same CI verification sweep, so this test keeps
+    the registration, status, evidence, critic-audit, hypothesis and scope
+    assertions while avoiding a duplicate slow computation inside pytest.
+    The 32-seed signal thresholds and 4-seed rerun subset remain enforced by the
+    stored evidence and by the fresh verify_all run.
+    """
+    assert EXPERIMENTS.get("page_curve_conditional_information_curves") is run_conditional_information_curves
+    root = Path(__file__).resolve().parents[1]
+    stored = json.loads((root / "memory" / "verified_results.json").read_text(encoding="utf-8"))
+    claims = {c["id"]: c for c in stored["claims"]}
+    assert {"C-PAGE-15", "C-PAGE-16"} <= set(claims)
+    engine = VerificationEngine(23)
+    critic = CriticAgent(None, {})
+    evaluated = []
+    for claim_id in ("C-PAGE-15", "C-PAGE-16"):
+        old = claims[claim_id]
+        fresh_claim = Claim(
+            id=old["id"],
+            title=old["title"],
+            statement=old["statement"],
+            assumptions=list(old.get("assumptions", [])),
+            scope=old.get("scope", ""),
+            task_id=old.get("task_id", ""),
+            hypothesis_id=old.get("hypothesis_id", ""),
+            notes=old.get("notes", ""),
+        )
+        claim = engine.evaluate(fresh_claim, [Check.from_dict(e) for e in old.get("evidence", [])])
+        issues = critic._audit(claim)
+        audit = Check(
+            name="critic_agent_audit",
+            kind="critic",
+            passed=not issues,
+            essential=True,
+            detail=(
+                "Critic audit passed: status, evidence kinds, assumptions and scope are consistent."
+                if not issues
+                else "Critic audit found issues: " + "; ".join(issues)
+            ),
+            data={"issues": issues, "status_before": claim.status},
+        )
+        claim = engine.evaluate(claim, [Check.from_dict(e) for e in claim.evidence] + [audit])
+        evaluated.append(claim)
+    by_id = {c.id: c for c in evaluated}
+    assert by_id["C-PAGE-15"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-15"].notes
+    assert by_id["C-PAGE-16"].status == "NUMERICALLY_SUPPORTED", by_id["C-PAGE-16"].notes
+    assert all(e["passed"] for c in evaluated for e in c.evidence), [
+        (c.id, e["name"]) for c in evaluated for e in c.evidence if not e["passed"]
+    ]
+    for claim in evaluated:
+        assert verify_reproducibility(claim) is True
+    assert claims["C-PAGE-15"]["hypothesis_id"] == "H-031"
+    assert claims["C-PAGE-16"]["hypothesis_id"] == "H-031"
+    assert claims["C-PAGE-15"]["task_id"] == "T-019"
+    assert claims["C-PAGE-16"]["task_id"] == "T-019"
+
+    hyps = json.loads((root / "hypotheses" / "registry.json").read_text(encoding="utf-8"))
+    by_hyp = {h["id"]: h for h in hyps["hypotheses"]}
+    assert by_hyp["H-031"]["status"] == "NUMERICALLY_SUPPORTED"
+    assert by_hyp["H-031"]["claim_id"] == "C-PAGE-15"
+    assert by_hyp["H-031"]["task_id"] == "T-019"
+
+    theory = next((root / "theories").glob("T-019-*.md")).read_text(encoding="utf-8").lower()
+    assert "toy model only" in theory
+    assert "does not resolve" in theory
+    assert "hypothesis" in theory
+    assert "p_mix" in theory
+    assert "conditional" in theory
+    assert "mutual information" in theory
     assert "greybody" in theory

@@ -14,8 +14,8 @@ epistemic statuses. Nothing is called a discovery without proof.
 - Infrastructure: bootstrapped (mathematics engine, verification engine,
   ten-role deterministic agent system, persistent memory, FreePath model
   runtime, seven GitHub Actions workflows, public dashboard).
-- Research: T-001..T-018 executed and verified (40 claims: 13
-  FORMALLY_VERIFIED, 25 NUMERICALLY_SUPPORTED, 2 REFUTED; four planning cycles).
+- Research: T-001..T-019 executed and verified (42 claims: 13
+  FORMALLY_VERIFIED, 27 NUMERICALLY_SUPPORTED, 2 REFUTED; five planning cycles).
   T-008 (spectral dimension of 2D causal sets) is a negative result: simple
   graph-Laplacian walks show no stable d_s = 2 plateau and are recorded in
   [failures/](failures/). T-009 (entanglement first law in a finite-dimensional
@@ -89,9 +89,18 @@ epistemic statuses. Nothing is called a discovery without proof.
   and dense cross-checks hold (C-PAGE-13, NUMERICALLY_SUPPORTED), and positive
   seed-averaged five-party residuals for p_mix>0 with all tested identities
   satisfied (C-PAGE-14, NUMERICALLY_SUPPORTED). T-019 (conditional entropy and
-  mutual information curves versus step k) is proposed with a complete
-  implementation prompt in [prompts/generated/](prompts/generated/). See
-  [reports/](reports/) and
+  mutual information curves versus step k) measures contiguous radiation splits
+  A|B at K=10,11 (N=1024,2048, 32 fixed seeds) across p_mix: all pure-state
+  complement identities, conditional/mutual-information bounds, purity checks
+  and dense cross-checks at N=16..128 hold, and at every (K,k) row the
+  seed-averaged S(A), S(B), S(AB) and I(A:B) increase strictly with p_mix
+  (C-PAGE-15 and C-PAGE-16, NUMERICALLY_SUPPORTED). At p_mix=1 the conditional
+  entropy is positive at early steps and negative at late steps, while mutual
+  information increases strictly with step k at both K. p_mix remains a
+  declared toy parameter, not a physical greybody factor; physical
+  interpretation remains HYPOTHESIS. T-020 (extended radiation partitions and
+  larger K) is proposed with a complete implementation prompt in
+  [prompts/generated/](prompts/generated/). See [reports/](reports/) and
   [memory/verified_results.json](memory/verified_results.json).
 - FreePath model check: real CPU benchmarks were run with `llama.cpp` on
   quantized open-weight models (licences and numbers in
@@ -212,4 +221,4 @@ remaining blockers on GitHub.
 - The scheduled loop is deterministic: it executes registered experiments and
   writes prompts, but it cannot write new experiment code by itself. When no
   executable pending task remains it becomes idle (no commits, no PRs) until an
-  agent session implements the next generated prompt (currently T-019).
+  agent session implements the next generated prompt (currently T-020).

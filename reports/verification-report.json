@@ -6,9 +6,9 @@
     "passed": true,
     "returncode": 0,
     "tail": [
-      "........................................................................ [ 36%]",
-      "........................................................................ [ 72%]",
-      ".......................................................                  [100%]",
+      "........................................................................ [ 57%]",
+      "........................................................................ [ 86%]",
+      ".................................                                        [100%]",
       "=============================== warnings summary ===============================",
       "../../../../../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/anyio/pytest_plugin.py:14",
       "  /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.",
@@ -529,10 +529,34 @@
         "stored_hash": "d42411b350f5a0fae08659c9ddc6f74afa8a23c84af3177e497df0c1cf20862c",
         "checks": 9,
         "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_conditional_information_curves",
+        "claim_id": "C-PAGE-15",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "a9d377adffc840a7c05ef06a0cc9f2e727bb73c245288dbe56684091f249187b",
+        "stored_hash": "a9d377adffc840a7c05ef06a0cc9f2e727bb73c245288dbe56684091f249187b",
+        "checks": 7,
+        "failed_checks": []
+      },
+      {
+        "experiment": "page_curve_conditional_information_curves",
+        "claim_id": "C-PAGE-16",
+        "fresh_status": "NUMERICALLY_SUPPORTED",
+        "stored_status": "NUMERICALLY_SUPPORTED",
+        "match": true,
+        "hash_match": true,
+        "fresh_hash": "5cd2292467afaf7e326abe6c868e0ac55a251f3e8b6b62ff10da6a52193cfa3c",
+        "stored_hash": "5cd2292467afaf7e326abe6c868e0ac55a251f3e8b6b62ff10da6a52193cfa3c",
+        "checks": 8,
+        "failed_checks": []
       }
     ],
     "errors": [],
-    "stored_claim_count": 40
+    "stored_claim_count": 42
   },
   "workflows": {
     "passed": true,
@@ -562,5 +586,5 @@
     "passed": true,
     "skipped": "disabled"
   },
-  "generated_at": "2026-12-21T06:50:38+00:00"
+  "generated_at": "2026-12-21T07:54:03+00:00"
 }
