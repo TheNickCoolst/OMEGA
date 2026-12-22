@@ -32,7 +32,7 @@ jobs:
           ref: main
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Find and validate linked PR metadata
@@ -60,7 +60,7 @@ jobs:
           ref: ${{ needs.find-pr.outputs.head_sha }}
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -85,7 +85,7 @@ jobs:
         with:
           ref: main
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Confirm head SHA, merge, dispatch follow-up workflows
