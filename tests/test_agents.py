@@ -85,7 +85,17 @@ def test_director_selection_rules(fresh_repo):
     assert director.select_task(task_id="T-017")["id"] == "T-017"
     assert director.select_task(task_id="T-018")["id"] == "T-018"
     assert director.select_task(task_id="T-019")["id"] == "T-019"
-    assert director.select_task(task_id="T-020") is None  # proposed tasks have no experiment yet
+    assert director.select_task(task_id="T-020")["id"] == "T-020"
+    store.task_queue["tasks"].append(
+        {
+            "id": "T-998",
+            "title": "unimplemented proposed task",
+            "priority": 999,
+            "status": "proposed",
+            "experiment": None,
+        }
+    )
+    assert director.select_task(task_id="T-998") is None  # proposed tasks have no experiment yet
     import pytest
 
     with pytest.raises(ValueError):

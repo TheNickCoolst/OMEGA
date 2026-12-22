@@ -101,8 +101,8 @@ def test_planning_cycle_generates_prompts_then_goes_idle(fresh_repo):
     assert summary["status"] == "planning"
     assert summary["cycle"] == 1
     written_ids = [p["id"] for p in summary["prompts_written"]]
-    # T-019 is executable now; the only proposed task is T-020.
-    assert written_ids == ["T-020"]
+    # T-019 is executable now; the proposed tasks are T-020 and T-021.
+    assert written_ids == ["T-020", "T-021"]
     for p in summary["prompts_written"]:
         assert (fresh_repo / p["path"]).exists()
         assert "implementation" in (fresh_repo / p["path"]).read_text(encoding="utf-8")
