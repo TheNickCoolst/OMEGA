@@ -16,7 +16,7 @@ def test_repository_workflows_pass_validation():
     result = validate_all(ROOT)
     assert result["passed"] is True, result["errors"]
     assert sorted(result["files"]) == sorted(REQUIRED_WORKFLOWS)
-    assert len(result["files"]) == 7
+    assert len(result["files"]) == 8
 
 
 def test_workflow_yaml_limits_and_safety_rules():

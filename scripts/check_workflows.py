@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_WORKFLOWS = [
     "research-cycle.yml",
     "verification.yml",
+    "tests.yml",
     "formal-proofs.yml",
     "simulation.yml",
     "auto-merge.yml",
@@ -191,6 +192,13 @@ def validate_specific(name: str, path: Path) -> list[str]:
             errors.append("verification must be read-only")
         if "verify_all.py" not in text:
             errors.append("verification must run verify_all.py")
+    elif name == "tests.yml":
+        if not {"push", "pull_request", "workflow_dispatch"} <= triggers:
+            errors.append("tests must trigger on push, pull_request and workflow_dispatch")
+        if _has_write(top_perms):
+            errors.append("tests must be read-only")
+        if "pytest" not in text:
+            errors.append("tests must run pytest")
     elif name == "formal-proofs.yml":
         if _has_write(top_perms):
             errors.append("formal-proofs must be read-only")

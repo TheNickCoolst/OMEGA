@@ -107,7 +107,7 @@ def test_infrastructure_agent_reports_no_issues(fresh_repo):
     ctx = AgentContext(root=fresh_repo, store=store, config={"budget": {}}, cycle=1, llm=DeterministicBackend(), mode="deterministic")
     result = InfrastructureAgent(store, {"budget": {}}).run(ctx)
     assert result["issues"] == []
-    assert len(result["workflows_present"]) == 7
+    assert len(result["workflows_present"]) == 8
     assert result["workflow_validation"]["passed"] is True
 
 
