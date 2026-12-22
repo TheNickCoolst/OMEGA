@@ -2,7 +2,7 @@
 sympy==1.14.0
 numpy==2.5.5
 scipy==1.18.1
-mpmath==1.3.0
+mpmath==1.4.1
 z3-solver==5.5.0.0
 PyYAML==6.0.5
 pytest==9.2.0
