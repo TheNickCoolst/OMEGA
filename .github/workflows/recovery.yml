@@ -23,7 +23,7 @@ jobs:
       actions: write
     steps:
       - name: Checkout trusted main (read-only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false

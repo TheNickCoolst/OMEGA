@@ -27,7 +27,7 @@ jobs:
       mode: ${{ steps.find.outputs.mode }}
     steps:
       - name: Checkout trusted main (read-only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false
@@ -55,7 +55,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout PR head (read-only, no credentials persisted)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.find-pr.outputs.head_sha }}
           persist-credentials: false
@@ -81,7 +81,7 @@ jobs:
       actions: write
     steps:
       - name: Checkout trusted main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
       - name: Set up Python
