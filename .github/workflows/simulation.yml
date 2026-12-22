@@ -49,7 +49,7 @@ jobs:
           OMEGA_EXPERIMENT: ${{ inputs.experiment || 'all' }}
         run: python scripts/run_simulation.py --experiment "$OMEGA_EXPERIMENT" --seed 20261218 --out /tmp/simulation-result.json
       - name: Upload simulation result
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: simulation-result-${{ github.run_id }}
           path: /tmp/simulation-result.json
