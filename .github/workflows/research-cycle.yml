@@ -59,7 +59,7 @@ jobs:
       - name: Package research artefacts
         run: python scripts/package_artifacts.py --out /tmp/omega-artifacts.tar.gz --run-id "${{ github.run_id }}"
       - name: Upload research artefacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: research-cycle-${{ github.run_id }}
           path: /tmp/omega-artifacts.tar.gz
